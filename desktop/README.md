@@ -13,10 +13,13 @@ Builds the AppImage, copies it to `~/PolyRunner`, and puts `PolyRunner.desktop` 
 ## Build a single-file app (AppImage)
     npm install
     npm run dist
-The result is `dist/PolyRunner-1.2.0.AppImage`. `chmod +x` it and double-click, or run it from a terminal.
+The result is `dist/PolyRunner-1.3.0.AppImage`. `chmod +x` it and double-click, or run it from a terminal.
 (If it complains about FUSE, run it with `--appimage-extract-and-run`.)
 
 ## Updating the game (no reinstall)
+From 1.3: press **Update** on the main menu (just above Changes). It checks https://poly-runner.theunassumingtavern.dev/ and, if a newer version is there, press it again: the app downloads that game zip, merges it into `~/.config/PolyRunner/game` and reloads.
+
+By hand:
 1. In the app, choose **Game > Open game folder**. A folder opens (`~/.config/PolyRunner/game`).
 2. Paste the new `game` folder's contents over it (replace everything, including `lib` and `fonts`).
 3. **Game > Reload**, or restart.

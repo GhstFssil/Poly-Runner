@@ -1,27 +1,26 @@
-# Handoff (2026-11-28, afternoon)
+# Handoff (2026-11-28, late afternoon)
 
 ## Goal
-Ricky's chosen backlog items: Comet's Lock Heading, mirrored faceting, Tavern step 1 (Downloads page). Published as v200; Downloads page live at https://poly-runner.theunassumingtavern.dev/ (Pages Source: GitHub Actions).
+Ricky's picks after v200: backlog cleanup, Supersede for Ledges (bottom = ground where the ledge starts), Mirror Bulge 1 for Comet's torso, Update button (Tavern step 2). All on `next`, not published.
 
 ## Done
-- Comet Lock Heading: `isComet()` skip removed from `lockHeadingTry`; works on her feet and in Hover; a trip ends Hover (`setHover(false, true)`) and she Faceplants. Leaving Hover faster than 40 Zips (`HOV_FP`, comet.js) trips her too, including when Power runs out. `tests/lh1.py` covers Comet.
-- Molly: Mirror Bulge 1 on for both torso parts in `molly-settings.json` (bulge 2 values written mirrored too), molly.glb re-baked; comet.glb kept as it was. `tests/fu/bmir1.py` now starts from the old lopsided bulges. Backlog item deleted.
-- Downloads page: `site/index.html` (opening-screen checks, logo, card, buttons), `.github/workflows/pages.yml` (after `Build downloads`, on `site/` changes, or by hand: zips to `files/`, `latest.json`). Checked at 390 / 1280 px against the real v199 release data.
-- Tavern-Landing `next`: Poly Runner door -> https://poly-runner.theunassumingtavern.dev/.
-- CHANGELOG v200 entry: Comet's Lock Heading, Hover Faceplant, mirrored Molly.
+- BACKLOG: face assets, Comet Lock Heading, Tavern step 1 removed (docs-only on `main`); Ledge Supersede and Update button removed on `next`.
+- Ledge Supersede: `sandbox.js` keeps a superseding ledge (not one on an Oceana deck) in `B.sups` as discs along it (`k: 'ledge'`, `sbSupD` measures the footprint); its bottom is `level3H` at its start without sups. `sbLedge` doesn't cut a superseding ledge by itself. A true Y is still its top at the start. Path Editor offers Supersede on ledges. `fu/sup1.py` covers it.
+- Comet: Mirror Bulge 1 on both torso parts in `comet-settings.json` (bulge 2 written mirrored); comet.glb re-baked, molly.glb unchanged.
+- Update button `#bUpd` (`page-body.html`, `.updBtn`, `menu-wiring.js`): desktop app checks `latest.json`, a second click installs, then the app reloads; browser or apps before 1.3 open the Downloads page. `desktop/update.js` (own zip reader, merges `game/` into `~/.config/PolyRunner/game`, path checks), IPC in `main.js`/`preload.js`. Desktop app 1.3.0. `fu/upd1.py`; also tried by hand against the live v200 zip (16 files).
+- CHANGELOG v201 entry (label still v200 until publish); GLOSSARY: Update button, Supersede for Ledges.
 
 ## In progress
 - Nothing.
 
 ## Decisions
-- Ricky: Comet's Lock Heading works the same as Molly's; Hover exit over 40 Zips Faceplants; Mirror Bulge 1 on for Molly.
-- Mine: the Downloads page hosts the zips itself (same origin, CORS-free) so the Update button (step 2) can read `latest.json` and fetch from there.
+- Ricky: ledges Supersede from their starting height.
+- Mine: the Update button needs desktop app 1.3 (new IPC). Older apps and browsers get the Downloads page. Installing merges, so files the zip lacks stay.
 
 ## Next steps
-1. (done) DNS, Pages source, v200 and Tavern v5 published; page checked live (v200 zips, CORS *).
-2. Possibly Mirror Bulge 1 for Comet's torso too (same lopsided values as Molly had). Tavern step 2: Update button.
+1. Publish when Ricky says: merge `next` into `main`, bump the label to v201. The desktop zip then carries app 1.3.0; reinstall the app once to get the button working.
 
 ## Gotchas
-- `bake_models.py` re-bakes comet.glb as well; it came out 8 KB different with no settings change, so it was reverted.
-- `site/` is not built from `src/`; the Downloads page copies the game's menu CSS by hand.
+- `bake_models.py` re-bakes molly.glb too: check it is unchanged (it was here).
+- `net.fetch` in main.js; the Update check can't run in tests, so `upd1.py` mocks `window.polyrunner`.
 - Shallow clone: `git -c push.negotiate=true push`. Tests leave `shots/` behind; don't commit it.

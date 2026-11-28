@@ -1,8 +1,9 @@
 // Poly Runner: a thin desktop shell around the game. The game itself lives in a plain folder ("game") so it can be
 // updated by pasting a new folder over the old one: no reinstall needed.
-const { app, BrowserWindow, Menu, shell, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog, ipcMain, net } = require('electron');
 const os = require('os');
 const { saveBackup, readLatest } = require('./backup');
+const updater = require('./update');
 const path = require('path');
 const fs = require('fs');
 
@@ -27,6 +28,17 @@ const userGame = () => path.join(app.getPath('userData'), 'game');  // ~/.config
 function gameDir() {
   return fs.existsSync(path.join(userGame(), 'index.html')) ? userGame() : bundled;
 }
+
+// The Update button: the page asks what the Downloads page has, then asks for it to be installed. The app alone picks the address and the folder.
+ipcMain.handle('polyrunner-update-check', async () => { try { return await updater.latest(net.fetch); } catch (err) { return { error: String(err && err.message || err) }; } });
+ipcMain.handle('polyrunner-update-install', async () => {
+  try {
+    const l = await updater.latest(net.fetch), buf = await updater.download(net.fetch, l.game.name);
+    const n = updater.install(buf, userGame());
+    setTimeout(() => { if (win) win.loadFile(path.join(gameDir(), 'index.html')); }, 600);   // a moment for the page to say it is done
+    return { ok: true, version: l.version, files: n };
+  } catch (err) { return { error: String(err && err.message || err) }; }
+});
 
 function copyDir(src, dst) {
   fs.mkdirSync(dst, { recursive: true });

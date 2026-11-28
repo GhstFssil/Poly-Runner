@@ -52,6 +52,7 @@
   .clogBtn { position: absolute; left: 12px; bottom: 30px; display: none; font: 10px 'Press Start 2P', monospace; color: #f7efe0; background: #6b4a2b; border: 2px solid #2b1d14; border-radius: 6px; padding: 6px 9px; cursor: pointer; box-shadow: 0 3px 0 #2b1d14; }
   .clogBtn:hover { background: #7d5833; } .clogBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #2b1d14; } .clogBtn:focus-visible { outline: 3px solid #f7efe0; outline-offset: 2px; }
   #start:has(#scr-main.on) .clogBtn { display: block; }
+  .updBtn { bottom: 66px; }
   #clogList { text-align: left; max-height: min(62vh, 560px); overflow-y: auto; padding-right: 6px; font-family: var(--font-display); }
   #clogList details { margin: 0 0 8px; border: 2px solid currentColor; border-radius: 8px; padding: 6px 12px; }
   #clogList summary { cursor: pointer; font-weight: 700; letter-spacing: 0.08em; padding: 4px 0; }
@@ -268,6 +269,7 @@
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
     <div class="ver">v200</div>
+    <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
       <h1 class="logo"><span>POLY</span><span>RUNNER</span></h1>
@@ -9946,6 +9948,15 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v201', d: 'Nov 28, 2026', t: 'Update button, Supersede for Ledges', g: [
+    ['Added', [
+      'Main menu: an Update button just above Changes. In the desktop app (1.3 or newer) it checks the Downloads page; if there is a newer version, click it again to download it and the game reloads into it. In a browser it opens the Downloads page.'
+    ]],
+    ['Changed', [
+      'Path Editor: Ledges can use Supersede too. The ground under the ledge (and any other ledge, hill or crag it crosses) is flattened to the height where the ledge starts, with a short slope at the edge, and the ledge stands on that.',
+      'Comet\'s torso is now the same on both sides, like Molly\'s: her two bulges are a matched pair, which changes her shape a little.'
+    ]]
+  ] },
   { v: 'v200', d: 'Nov 28, 2026', t: 'Comet\'s Lock Heading, mirrored Molly', g: [
     ['Changed', [
       'Comet has Lock Heading too: the Caps Lock press that turns Free Look on turns her along the path under her, on her feet or in Hover. Too sharp a turn at speed trips her into her Faceplant and ends Hover.',
@@ -11125,6 +11136,31 @@ function showScreen(name) {                                // the menu shows one
   on('bLevels', function () { showScreen('levels'); });
   on('bChars', function () { showScreen('chars'); });
   on('bClog', function () { showScreen('clog'); });
+  // Update (Tavern step 2): in the desktop app, checks the Downloads page's latest.json; a newer version takes a second click to install, then the app reloads into it.
+  // In a browser, or an app from before 1.3, it opens the Downloads page instead.
+  (function () {
+    var b = document.getElementById('bUpd'), PR = window.polyrunner, stage = 0, found = '', back = 0, SITE = 'https://poly-runner.theunassumingtavern.dev/';
+    function say(t, ms, tip) { b.textContent = t; if (tip !== undefined) b.title = tip; clearTimeout(back); if (ms) back = setTimeout(function () { stage = 0; b.textContent = 'Update'; b.title = 'Check for a newer version'; }, ms); }
+    function vnum(v) { return String(v || '').replace(/^v/, '').split('.').map(function (x) { return parseInt(x, 10) || 0; }); }
+    function newer(a, c) { a = vnum(a); c = vnum(c); for (var i = 0; i < Math.max(a.length, c.length); i++) { if ((a[i] || 0) !== (c[i] || 0)) return (a[i] || 0) > (c[i] || 0); } return false; }
+    if (PR && PR.updateCheck) b.title = 'Check for a newer version';
+    b.addEventListener('click', function () {
+      if (!PR || !PR.updateCheck) { window.open(SITE, '_blank', 'noopener'); return; }
+      if (stage === 1 || stage === 3) return;
+      var cur = (document.querySelector('#start .ver') || {}).textContent || '';
+      if (stage === 2) {
+        stage = 3; say('Updating...');
+        PR.updateInstall().then(function (r) { if (r && r.ok) say('Updated to ' + r.version); else { stage = 0; say('Update failed', 5000, (r && r.error) || 'Update failed'); } }, function (e) { stage = 0; say('Update failed', 5000, String(e)); });
+        return;
+      }
+      stage = 1; say('Checking...');
+      PR.updateCheck().then(function (r) {
+        if (!r || r.error) { stage = 0; say('No connection', 4000, (r && r.error) || 'Could not reach the Downloads page'); return; }
+        if (!newer(r.version, cur)) { stage = 0; say('Up to date', 3000); return; }
+        found = r.version; stage = 2; say('Get ' + found + '?', 8000, 'Click again to download ' + found + (r.game.size ? ' (' + Math.round(r.game.size / 1e5) / 10 + ' MB)' : '') + ' and reload');
+      }, function (e) { stage = 0; say('No connection', 4000, String(e)); });
+    });
+  })();
   on('clBack', function () { showScreen('main'); });
   on('chBack', function () { showScreen('main'); });
   on('bDevT', function () { showScreen('devt'); });

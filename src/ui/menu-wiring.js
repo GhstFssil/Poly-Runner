@@ -69,6 +69,31 @@ function showScreen(name) {                                // the menu shows one
   on('bLevels', function () { showScreen('levels'); });
   on('bChars', function () { showScreen('chars'); });
   on('bClog', function () { showScreen('clog'); });
+  // Update (Tavern step 2): in the desktop app, checks the Downloads page's latest.json; a newer version takes a second click to install, then the app reloads into it.
+  // In a browser, or an app from before 1.3, it opens the Downloads page instead.
+  (function () {
+    var b = document.getElementById('bUpd'), PR = window.polyrunner, stage = 0, found = '', back = 0, SITE = 'https://poly-runner.theunassumingtavern.dev/';
+    function say(t, ms, tip) { b.textContent = t; if (tip !== undefined) b.title = tip; clearTimeout(back); if (ms) back = setTimeout(function () { stage = 0; b.textContent = 'Update'; b.title = 'Check for a newer version'; }, ms); }
+    function vnum(v) { return String(v || '').replace(/^v/, '').split('.').map(function (x) { return parseInt(x, 10) || 0; }); }
+    function newer(a, c) { a = vnum(a); c = vnum(c); for (var i = 0; i < Math.max(a.length, c.length); i++) { if ((a[i] || 0) !== (c[i] || 0)) return (a[i] || 0) > (c[i] || 0); } return false; }
+    if (PR && PR.updateCheck) b.title = 'Check for a newer version';
+    b.addEventListener('click', function () {
+      if (!PR || !PR.updateCheck) { window.open(SITE, '_blank', 'noopener'); return; }
+      if (stage === 1 || stage === 3) return;
+      var cur = (document.querySelector('#start .ver') || {}).textContent || '';
+      if (stage === 2) {
+        stage = 3; say('Updating...');
+        PR.updateInstall().then(function (r) { if (r && r.ok) say('Updated to ' + r.version); else { stage = 0; say('Update failed', 5000, (r && r.error) || 'Update failed'); } }, function (e) { stage = 0; say('Update failed', 5000, String(e)); });
+        return;
+      }
+      stage = 1; say('Checking...');
+      PR.updateCheck().then(function (r) {
+        if (!r || r.error) { stage = 0; say('No connection', 4000, (r && r.error) || 'Could not reach the Downloads page'); return; }
+        if (!newer(r.version, cur)) { stage = 0; say('Up to date', 3000); return; }
+        found = r.version; stage = 2; say('Get ' + found + '?', 8000, 'Click again to download ' + found + (r.game.size ? ' (' + Math.round(r.game.size / 1e5) / 10 + ' MB)' : '') + ' and reload');
+      }, function (e) { stage = 0; say('No connection', 4000, String(e)); });
+    });
+  })();
   on('clBack', function () { showScreen('main'); });
   on('chBack', function () { showScreen('main'); });
   on('bDevT', function () { showScreen('devt'); });
