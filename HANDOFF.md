@@ -10,7 +10,7 @@ Clear the npm warnings from the desktop app install: Node 18 too old, 18 vulnera
 - CHANGELOG v202, label v202, ARCHITECTURE desktop line.
 
 ## In progress
-- Nothing.
+- On `next`, not on `main` yet: `build-and-install.sh` loads nvm itself (double-click shells skip ~/.bashrc, so it saw apt's Node 18 and closed at once) and waits for Enter on errors. Waiting on Ricky: push to main, and which version.
 
 ## Decisions
 - Ricky: app version 1.3.1, push to main.
