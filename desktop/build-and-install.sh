@@ -6,8 +6,15 @@ cd "$(dirname "$(readlink -f "$0")")"
 
 say() { printf '\n== %s\n' "$1"; }
 need() { command -v "$1" >/dev/null 2>&1 || { echo "Missing '$1'. $2"; exit 1; }; }
-need node "Install Node.js first:  sudo apt install nodejs npm   (or use nvm)"
+need node "Install Node.js 22 first with nvm (see desktop/README.md)"
 need npm  "Install npm first:      sudo apt install npm"
+NODE_MAJOR="$(node -p 'process.versions.node.split(".").map(Number).slice(0,2).join(" ")' 2>/dev/null || echo "0 0")"
+set -- $NODE_MAJOR
+if [ "$1" -lt 22 ] || { [ "$1" -eq 22 ] && [ "$2" -lt 12 ]; }; then
+  echo "Node $(node -v) is too old: the app's build tools need Node 22.12 or newer."
+  echo "Install it with nvm (see desktop/README.md), open a new terminal, then run this again."
+  exit 1
+fi
 
 say "Installing build tools (first time takes a few minutes)"
 npm install

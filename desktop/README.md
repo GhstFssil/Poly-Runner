@@ -2,6 +2,14 @@
 
 A thin Electron shell around the game. The game itself is the `game/` folder.
 
+## Needs Node.js 22.12 or newer
+Ubuntu's `apt` Node is too old (18), so install Node 22 with nvm, once:
+    curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.5/install.sh | bash
+    # open a new terminal, then:
+    nvm install 22
+    node -v        # should say v22.x
+`build-and-install.sh` stops with a message if Node is older.
+
 ## One step: build and put it on the Desktop
     bash build-and-install.sh
 Builds the AppImage, copies it to `~/PolyRunner`, and puts `PolyRunner.desktop` and `Run Poly Runner.sh` on the Desktop.
@@ -13,7 +21,7 @@ Builds the AppImage, copies it to `~/PolyRunner`, and puts `PolyRunner.desktop` 
 ## Build a single-file app (AppImage)
     npm install
     npm run dist
-The result is `dist/PolyRunner-1.3.0.AppImage`. `chmod +x` it and double-click, or run it from a terminal.
+The result is `dist/PolyRunner-1.3.1.AppImage`. `chmod +x` it and double-click, or run it from a terminal.
 (If it complains about FUSE, run it with `--appimage-extract-and-run`.)
 
 ## Updating the game (no reinstall)
