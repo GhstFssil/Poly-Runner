@@ -1,4 +1,4 @@
-# Supersede (Height With Others on a Hill or Crags): everything under its footprint is flat at its bottom, the stamp stands on that, easing back over a short slope; ledges are cut too. Path Editor round trip
+# Supersede (Height With Others on a Hill, Crags or a Ledge): everything under its footprint is flat at its bottom, the stamp stands on that, easing back over a short slope; ledges are cut too. Path Editor round trip
 import sys,json,math
 sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
@@ -45,6 +45,21 @@ chk('the edge eases (biggest step %.3f per 0.5 unit)'%mx, mx<1.2)
 cr={'type':'crag','id':4,'x':-120,'z':-300,'radius':20,'count':6,'heightMode':'supersede'}
 hc=heights(lay('supersede',cr),[(-120+dx,-300+dz) for dx in range(-20,21,4) for dz in range(-20,21,4)])
 chk('superseding Crags build and rise (top %.1f)'%max(v[0] for v in hc), max(v[0] for v in hc)>2)
+def layL():
+    j=lay(None); j['objects'][3]['heightMode']='supersede'; return j
+bl=heights(lay(None),[(140,-240)])[0][0]
+lpts=[(130,-240),(100,-240),(80,-240),(60,-240),(30,-240)]
+hL=heights(layL(),lpts)
+for (a,b),(y,gy) in zip(lpts,hL):
+    chk('superseding ledge at (%d,%d): ground %.3f == its start %.3f, top +%.3f'%(a,b,y,bl,gy-y), abs(y-bl)<0.02 and abs(gy-y-5)<0.02)
+offL=[(80,-215),(100,-220)]
+chk('superseding ledge leaves the ground beside it alone', all(abs(a[0]-b[0])<1e-6 for a,b in zip(heights(layL(),offL),heights(lay(None),offL))))
+lineL=[(100,-240+4.5+i*0.5) for i in range(0,16)]
+hlL=[v[0] for v in heights(layL(),lineL)]
+chk('the ledge edge eases (biggest step %.3f per 0.5 unit)'%max(abs(hlL[i+1]-hlL[i]) for i in range(len(hlL)-1)), max(abs(hlL[i+1]-hlL[i]) for i in range(len(hlL)-1))<1.2)
+jT=layL(); jT['objects'][3]['yAbs']=12
+yT=heights(jT,[(140,-240),(80,-240)])
+chk('a true Y is still its top at the start (%.3f), the top stays flat along it (%.3f)'%(yT[0][1],yT[1][1]), abs(yT[0][1]-yT[1][1])<0.02 and abs(yT[0][1]-yT[0][0]-(yT[0][1]-bl))<0.02)
 g.close() if hasattr(g,'close') else None
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
@@ -54,6 +69,6 @@ with sync_playwright() as p:
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(j)); pg.wait_for_timeout(400)
     o=json.loads(pg.evaluate("document.getElementById('json').value"))['objects']
     m={x['id']:x.get('heightMode') for x in o}
-    chk('Path Editor keeps it: hill %s, crags %s, ledge %s (ledges cannot)'%(m.get(2),m.get(4),m.get(3)), m.get(2)=='supersede' and m.get(4)=='supersede' and m.get(3) is None)
+    chk('Path Editor keeps it: hill %s, crags %s, ledge %s'%(m.get(2),m.get(4),m.get(3)), m.get(2)=='supersede' and m.get(4)=='supersede' and m.get(3)=='supersede')
     b.close()
 print('ALL PASS' if ok else 'SOME FAILED')

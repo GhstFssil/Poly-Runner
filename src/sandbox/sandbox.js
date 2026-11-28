@@ -139,7 +139,7 @@
     }
     // the objects
     (j.objects || []).forEach(function (r) {
-      var o = { t: r.type, rot: r.rot || 0, id: r.id, y: r.y || 0, ind: r.heightMode === 'independent', sup: r.heightMode === 'supersede' && (r.type === 'hill' || r.type === 'crag'), ya: typeof r.yAbs === 'number' ? r.yAbs : undefined, yc: r.yFrom && r.yFrom.length === 2 ? r.yFrom : null };   // ya: a true Y typed in the editor (measured from where her feet are at the start of the path); without one a stamp sits on the ground
+      var o = { t: r.type, rot: r.rot || 0, id: r.id, y: r.y || 0, ind: r.heightMode === 'independent', sup: r.heightMode === 'supersede' && (r.type === 'hill' || r.type === 'crag' || r.type === 'ledge'), ya: typeof r.yAbs === 'number' ? r.yAbs : undefined, yc: r.yFrom && r.yFrom.length === 2 ? r.yFrom : null };   // ya: a true Y typed in the editor (measured from where her feet are at the start of the path); without one a stamp sits on the ground
       if (r.s !== undefined) { o.s = r.s; o.u = r.u; } else { o.x = r.x; o.z = r.z; }
       if (r.type === 'tree' && r.exact) { o.ex = true; o.tH = r.trunkHeight || 15.5; o.tW = r.trunkWidth || 1.6; o.cH = r.canopyHeight || 14.9; o.cW = r.canopyWidth || 7.4; }
       if (r.type === 'toxic') { o.w = r.width || 12; o.d = r.length || 12; }
@@ -263,6 +263,13 @@
       B.dLedgeH = anyDL ? dLH : null; B.dHills = B.hills.filter(function (h) { return h.dk; }); B.hills = B.hills.filter(function (h) { return !h.dk; }); B.hillsT = B.hills.filter(function (h) { return h.T !== undefined; });
       B.dHillR = 0; B.dHills.forEach(function (h) { B.dHillR = Math.max(B.dHillR, h.r); });
     }
+    B.objs.forEach(function (o) {                                 // a superseding ledge (not one standing on an Oceana deck): its footprint as discs along it, kept with the other superseding stamps (see sbSupApply); its bottom is the ground where it starts
+      if (o.t !== 'ledge' || !o.sup || o.dk) return;
+      var lh = Math.max(o.w / 2, 1.3) + 1.5, lp = [], nl = Math.ceil(o.len / 1.5), mnx = 1e9, mxx = -1e9, mnz = 1e9, mxz = -1e9, lq;
+      for (var lk = 0; lk <= nl; lk++) { lq = shapeAt(o, Math.min(o.len, lk * 1.5)); lp.push([lq.x, lq.z]); mnx = Math.min(mnx, lq.x); mxx = Math.max(mxx, lq.x); mnz = Math.min(mnz, lq.z); mxz = Math.max(mxz, lq.z); }
+      B.sups.push({ k: 'ledge', o: o, pts: lp, half: lh, x0: o.ax, z0: o.az, minx: mnx - lh - SUP_SL, maxx: mxx + lh + SUP_SL, minz: mnz - lh - SUP_SL, maxz: mxz + lh + SUP_SL });
+      B.supReady = false;
+    });
     var lT = B.objs.filter(function (o) { return o.t === 'ledge' && o.T !== undefined; });
     if (lT.length) { var keepSB = SB; SB = B; try { lT.forEach(function (o) { var q0 = shapeAt(o, 0); if (o.dk) { sbNoBump = true; try { o.hgt = o.T - sbDeckTop(L3_X + q0.x, q0.z, null); } finally { sbNoBump = false; } } else o.hgt = o.T - level3H(L3_X + q0.x, q0.z); }); } finally { SB = keepSB; } }   // a ledge with a true Y: its top is at it where the ledge starts (and keeps the ground's shape along it)
     return B;
@@ -499,22 +506,28 @@
     var dep = SH_RAV_D * (0.7 + 0.6 * vnoise(x / 350 - 2.2, z / 350 + 8.4, 67));
     return dep * smooth01((hw - d) / (0.6 * hw)) * smooth01((Math.hypot(x, z) - 150) / 100);   // walls over the outer 60% of each side; none right at the start
   }
-  // Supersede (a hill's or Crags' Height With Others): everything else under its footprint (terrain, path, other stamps, ledges) is cut or filled flat to its bottom, easing back over SUP_SL units outside it, and the stamp stands on that. Its bottom is its true Y, or the ground at its centre without any superseding stamp
+  // Supersede (a hill's, Crags' or ledge's Height With Others): everything else under its footprint (terrain, path, other stamps, ledges) is cut or filled flat to its bottom, easing back over SUP_SL units outside it, and the stamp stands on that. A hill's or Crags' bottom is its true Y, or the ground at its centre without any superseding stamp; a ledge's is the ground where it starts without any (a true Y on a ledge is still its top there)
   var SUP_SL = 6, sbSupOff = false;
   function sbSupInit(B) {
-    sbSupOff = true; try { B.sups.forEach(function (S) { S.bot = S.T !== undefined ? S.T : level3H(L3_X + S.x, S.z); }); } finally { sbSupOff = false; } B.supReady = true;
+    sbSupOff = true; try { B.sups.forEach(function (S) { S.bot = S.k === 'ledge' ? level3H(L3_X + S.x0, S.z0) : S.T !== undefined ? S.T : level3H(L3_X + S.x, S.z); }); } finally { sbSupOff = false; } B.supReady = true;
   }
   function sbSupK(B, ex, z) {                                     // how fully the superseding stamps own (ex, z): 1 inside a footprint, easing to 0 over SUP_SL outside
-    var k = 0; for (var i = 0; i < B.sups.length; i++) { var S = B.sups[i], d = Math.hypot(ex - S.x, z - S.z); if (d < S.R + SUP_SL) k = Math.max(k, 1 - smooth01((d - S.R) / SUP_SL)); } return k;
+    var k = 0; for (var i = 0; i < B.sups.length; i++) { var e = sbSupD(B.sups[i], ex, z); if (e < SUP_SL) k = Math.max(k, 1 - smooth01(e / SUP_SL)); } return k;
+  }
+  function sbSupD(S, ex, z) {                                     // how far (ex, z) is outside a superseding stamp's footprint (negative or 0: inside)
+    if (S.k !== 'ledge') return Math.hypot(ex - S.x, z - S.z) - S.R;
+    if (ex < S.minx || ex > S.maxx || z < S.minz || z > S.maxz) return 1e9;
+    var m = 1e9; for (var i = 0; i < S.pts.length; i++) { var dd = Math.hypot(ex - S.pts[i][0], z - S.pts[i][1]); if (dd < m) m = dd; } return m - S.half;
   }
   function sbSupApply(B, ex, z, y) {                              // the ground at (ex, z) with the superseding stamps applied (sets the colour flags where one owns it); sbSupHit: how fully
     sbSupHit = 0;
     for (var i = 0; i < B.sups.length; i++) {
-      var S = B.sups[i], d = Math.hypot(ex - S.x, z - S.z); if (d >= S.R + SUP_SL) continue;
-      var k = 1 - smooth01((d - S.R) / SUP_SL), own = 0, rk = false;
-      if (S.k === 'hill') { if (d < S.R) { own = S.h * (1 - smooth01(d / S.R)); rk = S.rock === 'rock' && d < S.R * 0.75; } }
+      var S = B.sups[i], e = sbSupD(S, ex, z); if (e >= SUP_SL) continue;
+      var d = e + (S.R || 0), k = 1 - smooth01(e / SUP_SL), own = 0, rk = false;   // (a ledge adds nothing to the ground: it stands on it, see sbLedge)
+      if (S.k === 'ledge') ;
+      else if (S.k === 'hill') { if (d < S.R) { own = S.h * (1 - smooth01(d / S.R)); rk = S.rock === 'rock' && d < S.R * 0.75; } }
       else S.cones.forEach(function (c) { var dc = Math.hypot(c.x - ex, c.z - z); if (dc < c.rad) own = Math.max(own, c.h * (1 - dc / c.rad)); });
-      if (S.k !== 'hill') rk = own > 0.5;
+      if (S.k === 'crag') rk = own > 0.5;
       y += (S.bot + own - y) * k; if (k > sbSupHit) sbSupHit = k;
       if (k >= 0.5) { wSt = rk ? 1 : 0; wL2 = 0; wPl = 0; wMud = 0; wF = 0; }
     }
@@ -621,10 +634,11 @@
   }
   function sbLedge(x, z) {
     if (!SB) return 0;
-    var best = 0, bi = 0, bt = false, bit = false, ex = x - L3_X, base = 0; ledTox = false;
+    var best = 0, bi = 0, bt = false, bit = false, ex = x - L3_X, base = 0, bs = 0, bst = false; ledTox = false;
     if (SB.terrain === 'level1' || SB.terrain === 'level2') base = SB.terrain === 'level2' ? oldLedgeH(L2_X + ex, z + L2_SBZ) : oldLedgeH(ex, z);
-    sbNear(SB.ledgeH, ex, z, SB.maxL, function (e) { if (sbIn(e, ex, z, 0)) { if (e.o.ind) { if (Math.abs(e.o.hgt) > Math.abs(bi)) { bi = e.o.hgt; bit = !!e.o.tox; } } else if (Math.abs(e.o.hgt) > Math.abs(best)) { best = e.o.hgt; bt = !!e.o.tox; } } });
+    sbNear(SB.ledgeH, ex, z, SB.maxL, function (e) { if (sbIn(e, ex, z, 0)) { if (e.o.sup && !e.o.dk) { if (Math.abs(e.o.hgt) > Math.abs(bs)) { bs = e.o.hgt; bst = !!e.o.tox; } } else if (e.o.ind) { if (Math.abs(e.o.hgt) > Math.abs(bi)) { bi = e.o.hgt; bit = !!e.o.tox; } } else if (Math.abs(e.o.hgt) > Math.abs(best)) { best = e.o.hgt; bt = !!e.o.tox; } } });
     if (SB.sups.length && !sbSupOff) { var sK2 = 1 - sbSupK(SB, ex, z); if (sK2 < 1) { best *= sK2; bi *= sK2; base *= sK2; } }   // a superseding stamp cuts ledges flat too
+    if (Math.abs(bs) > Math.abs(best)) { best = bs; bt = bst; }   // a superseding ledge is not cut by itself: it stands on the flat ground it made
     ledA = base + best; ledI = bi === 0 ? NaN : bi; ledTox = ledI === ledI && Math.abs(ledI) > Math.abs(best) ? bit : bt;   // ledTox: the ledge whose top this is has a toxic surface
     return ledI === ledI && Math.abs(ledI) > Math.abs(best) ? ledI + (base ? base : 0) : base + best;   // for anything that only wants one number: the taller of the two
   }

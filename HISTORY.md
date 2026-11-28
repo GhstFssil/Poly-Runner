@@ -106,3 +106,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-28 13:35 | v200 | Published v200: Comet Lock Heading and Hover Faceplant, mirrored Molly, Downloads page
 - 2026-11-28 13:50 | main | HANDOFF: Downloads page live
 - 2026-11-28 14:18 | main | BACKLOG: removed done items (face assets, Comet Lock Heading, Tavern step 1)
+- 2026-11-28 14:22 | next | Supersede for Ledges: the ground under a superseding ledge is flat at the ground where it starts; Path Editor offers it; fu/sup1.py covers it
