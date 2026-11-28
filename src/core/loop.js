@@ -111,6 +111,18 @@
       if (plOn) heading = plHu + fromPl(toPl(wrapA(heading - plHu)) + dpsi); else heading += dpsi;
     }
 
+    if (level === 3 && playing && !wallOn) {                 // Wind: a true vector sum, like the slope's pull above. Her velocity plus the wind's push (up to its top speed along it) gives her new speed and direction. An upward push lifts her off the ground once it beats gravity
+      var wnd = sbWindAt(player.position.x, player.position.y + 1, player.position.z);
+      if (wnd) {
+        var wvx = -Math.sin(heading) * speed, wvz = -Math.cos(heading) * speed, wdv = sbWindDv(wnd, wvx, grounded ? 0 : vy, wvz, sdt);
+        if (wdv > 0) {
+          wvx += wnd.dx * wdv; wvz += wnd.dz * wdv; var wsp = Math.hypot(wvx, wvz);
+          if (wsp > 1e-4) { var wnh = Math.atan2(-wvx, -wvz); if (fpOn) fpHead = wnh; heading = wnh; } speed = wsp; if (fpOn) fpSpeed = Math.max(fpSpeed, wsp);
+          if (!grounded) vy += wnd.dy * wdv;
+          else if (wnd.dy * wnd.acc > GRAV) { grounded = false; vy = wnd.dy * wdv; player.position.y += 0.02; cfac = 1; }
+        }
+      }
+    }
     if (fpOn) {                                              // sliding along on her face: slowed at 25 Zips a second, no steering, until she stops
       fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); speed = Math.min(speed, fpSpeed); heading = fpHead;
       if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; speed = 0; }

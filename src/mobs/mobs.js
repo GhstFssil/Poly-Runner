@@ -129,7 +129,7 @@
       if (dl > mx) { dvx *= mx / dl; dvz *= mx / dl; } e.vx += dvx; e.vz += dvz; e.x += e.vx * dt; e.z += e.vz * dt;
       e.ay += (ty - e.ay) * Math.min(1, dt * 3);
     }
-    e.fy = Math.max(e.ay, ground + 0.5);
+    e.fy = Math.max(e.ay + (e.pyo || 0), ground + 0.5);   // (pyo: how far Wind has lifted or lowered it)
     if (seen || Math.hypot(e.vx, e.vz) < 0.5) { if (D > 0.001) e.face = Math.atan2(-(pp.x - e.x), -(pp.z - e.z)); } else e.face = Math.atan2(-e.vx, -e.vz);
     var ddy = (pp.y + PLAYER_H * 0.5) - (e.fy + e.H * 0.55);
     if (playing && Math.hypot(pp.x - e.x, ddy, pp.z - e.z) <= c.range) {
@@ -150,7 +150,7 @@
   })();
   function reviveMob(e, x, z) {
     e.bits.forEach(function (b) { scene.remove(b.m); }); e.bits = [];
-    e.dead = false; e.act = true; e.hx = x; e.hz = z; e.x = x; e.z = z; e.vx = e.vz = 0; e.face = 0; e.phase = 0; e.fy = SB && level === 3 ? sbFoot(x, z) : groundH(x, z); e.hearts = e.c.hearts; e.idle = false; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
+    e.dead = false; e.act = true; e.hx = x; e.hz = z; e.x = x; e.z = z; e.vx = e.vz = 0; e.pwx = e.pwy = e.pwz = e.pyo = 0; e.face = 0; e.phase = 0; e.fy = SB && level === 3 ? sbFoot(x, z) : groundH(x, z); e.hearts = e.c.hearts; e.idle = false; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
     e.g.position.set(x, e.fy, z); e.g.rotation.y = 0; e.g.visible = true;
     e.parts.forEach(function (p) { if (p.parent !== e.model.body) e.model.body.add(p); });
     e.parts.forEach(function (p) { p.position.copy(p.userData.rest); }); e.model.body.position.y = 0;
@@ -160,7 +160,7 @@
     if (!mobsReady) return;
     MOBS.forEach(function (e) {
       e.bits.forEach(function (b) { scene.remove(b.m); });
-      e.bits = []; e.dead = false; e.x = e.hx; e.z = e.hz; e.vx = e.vz = 0; e.face = 0; e.phase = 0; e.hearts = e.c.hearts; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
+      e.bits = []; e.dead = false; e.x = e.hx; e.z = e.hz; e.vx = e.vz = 0; e.pwx = e.pwy = e.pwz = e.pyo = 0; e.face = 0; e.phase = 0; e.hearts = e.c.hearts; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
       e.g.position.set(e.x, e.fy, e.z); e.g.rotation.y = 0; e.g.visible = false;
       e.parts.forEach(function (p) { if (p.parent !== e.model.body) e.model.body.add(p); });
       e.parts.forEach(function (p) { p.position.copy(p.userData.rest); }); e.model.body.position.y = 0;
@@ -196,6 +196,20 @@
   function bounceOffBig(e, rs) {                          // thrown back along the ground, not up
     if (invulnMode) return;
     pushOutOf(e.x, e.z, rs + 2); speed *= 0.35; shake(0.5);
+  }
+  function mobWind(e, dt) {                                    // Wind pushes every mob, idle ones too: a push velocity of its own (pwx, pwz; a Gazer's also up and down), on top of how it moves, never past the wind's top speed. Out of the wind it dies away
+    if (level !== 3) return;
+    var w = sbWindAt(e.x, e.fy + e.H * 0.5, e.z), dec = Math.max(0.1, e.c.acc) * TILE * dt;
+    if (w) { var dv = sbWindDv(w, e.vx + (e.pwx || 0), e.gz ? e.pwy || 0 : 0, e.vz + (e.pwz || 0), dt); e.pwx = (e.pwx || 0) + w.dx * dv; e.pwz = (e.pwz || 0) + w.dz * dv; if (e.gz) e.pwy = (e.pwy || 0) + w.dy * dv; }
+    else {
+      var ps = Math.hypot(e.pwx || 0, e.pwz || 0); if (ps > 0) { var nps = Math.max(0, ps - dec); e.pwx *= nps / ps; e.pwz *= nps / ps; }
+      if (e.pwy) e.pwy = e.pwy > 0 ? Math.max(0, e.pwy - dec) : Math.min(0, e.pwy + dec);
+    }
+    if (!e.pwx && !e.pwz && !e.pwy) return;
+    var mx = (e.pwx || 0) * dt, mz = (e.pwz || 0) * dt;
+    if (e.gz) { e.x += mx; e.z += mz; e.hx += mx; e.hz += mz; e.pyo = (e.pyo || 0) + (e.pwy || 0) * dt; e.fy = Math.max(e.fy + (e.pwy || 0) * dt, groundH(e.x, e.z) + 0.5); return; }   // a Gazer drifts with its roost (its home and its pattern move too)
+    var x0 = e.x, z0 = e.z; e.x += mx; e.z += mz;
+    if (e.l2) { var gn = groundH(e.x, e.z); if (gn - e.fy > 0.3 + Math.hypot(mx, mz) * 0.9) { e.x = x0; e.z = z0; e.pwx = e.pwz = 0; } }   // it cannot be blown up a wall or a ledge
   }
   function updateMobs(dt, now) {
     if (!mobsReady) return;
@@ -250,6 +264,7 @@
         if (!e.idle && od < mr && od > 0.0001) { var pu = (mr - od) / 2; e.x += ox / od * pu; e.z += oz / od * pu; }
       }
       }
+      mobWind(e, dt);
       // Molly: closest approach this frame (she can cover 8 units a frame), then the touch rules
       var sx = pp.x - ax, sz = pp.z - az, sl = sx * sx + sz * sz, tt = sl > 1e-6 ? Math.max(0, Math.min(1, ((e.x - ax) * sx + (e.z - az) * sz) / sl)) : 1;
       var qx = ax + sx * tt, qz = az + sz * tt, hd = Math.hypot(qx - e.x, qz - e.z), rs = pr + e.R;

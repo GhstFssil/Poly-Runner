@@ -64,7 +64,7 @@
   }
   function sbBuild(j) {
     j = j || {};
-    var B = { discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
+    var B = { winds: [], windH: null, discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
     var sm = B.samples, x = 0, z = 0, th = 0, s = 0, y0b = (j.terrain === 'level2' ? L2_Y : 0), y = y0b, STEP = 4;      // Oceana Crags' path runs at 40
     var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
     B.pathStart = []; B.pathEnd = [];
@@ -130,7 +130,7 @@
       if (Math.abs(Bn) < 1e-4) return { x: b0.x + Math.sin(h0) * dd, z: b0.z - Math.cos(h0) * dd, th: h0 };
       var Rr = L / Bn, t2 = h0 + Bn * dd / L; return { x: b0.x + Math.cos(h0) * Rr - Math.cos(t2) * Rr, z: b0.z + Math.sin(h0) * Rr - Math.sin(t2) * Rr, th: t2 };
     }
-    var STRIPT = { segchain: 1, ledge: 1, platform: 1, gap: 1, mud: 1 };
+    var STRIPT = { segchain: 1, ledge: 1, platform: 1, gap: 1, mud: 1, wind: 1 };
     function pos(o) {
       var r = (o.rot || 0) * Math.PI / 180;
       if (STRIPT[o.t]) { var q = shapeAt(o, 0); return { x: q.x, z: q.z, th: q.th }; }
@@ -148,10 +148,11 @@
       if (r.type === 'ledge') { o.w = r.thickness || 4; o.hgt = r.height === undefined ? 5 : r.height; }
       if (r.type === 'platform') { o.w = r.width || 16; o.hgt = r.height === undefined ? 10 : r.height; o.move = r.move || 'none'; }
       if (r.type === 'gap') o.w = r.width || 15;
+      if (r.type === 'wind') { o.w = r.width || 16; o.hgt = r.height || 20; o.wdir = r.blowDir === 'fixed' ? 'fixed' : 'strip'; o.dh = r.blowAngle || 0; o.dv = Math.max(-90, Math.min(90, r.upAngle || 0)); o.acc = Math.max(0, r.strength === undefined ? 15 : r.strength); o.top = Math.max(0, r.topSpeed === undefined ? 30 : r.topSpeed); o.cyc = r.blows === 'cycle'; o.on = Math.max(0, r.onTime === undefined ? 3 : r.onTime); o.off = Math.max(0, r.offTime === undefined ? 3 : r.offTime); o.phase = r.phase || 0; }
       o.sq = (r.type === 'gap' || r.type === 'ledge' || r.type === 'mud') && r.ends === 'square';
       o.tox = (r.type === 'ledge' || r.type === 'platform') && !!r.toxic;   // a toxic top: it hurts to stand on, like a toxic patch
       if (r.type === 'mud') { o.len = r.length || 150; o.follow = r.s !== undefined; if (!o.follow) o.w = r.width || 12; }   // mud on the path follows it and is as wide as it; mud anywhere else has its own curve and width
-      if (r.type === 'ledge' || r.type === 'platform' || r.type === 'gap') { o.len = r.length || 40; o.follow = r.s !== undefined; }
+      if (r.type === 'ledge' || r.type === 'platform' || r.type === 'gap' || r.type === 'wind') { o.len = r.length || (r.type === 'wind' ? 60 : 40); o.follow = r.s !== undefined; }
       if (STRIPT[r.type] && !o.follow) { o.th = r.rot !== undefined ? r.rot : r.heading || 0;  /* old saves say heading */ o.bend = r.bend || 0; }
       if (typeof r.after === 'number' && r.type !== 'door') { o.after = r.after; o.turn = r.turn || 0; o.follow = false; o.bend = r.bend || 0; }   // starts from the end of another piece (a door's "after" is its mode once what it is linked to is beaten, not this)
       if (r.type === 'crag') { o.r = r.radius || 60; o.count = r.count || 25; o.seed = r.seed || ((r.id || 0) * 7919 + 13); if (r.heightVar !== undefined) { o.base = r.baseRadius || 5.5; o.baseV = r.baseRadiusVar || 0; o.hgt = r.height || 4; o.hgtV = r.heightVar || 0; o.gap = r.spacing || 0; o.gapV = r.spacingVar || 0; } else { o.base = 5.5; o.baseV = 2; o.hgt = 0.675 * (r.height || 6); o.hgtV = 0.325 * (r.height || 6); o.gap = 0; o.gapV = 0; } }
@@ -206,6 +207,11 @@
       else if (o.t === 'door') {                                   // a wall across the way: it slides into the floor and/or tilts between its shut and open poses, on a cycle, held, or when what it is linked to has been beaten
         var dfx = Math.sin(p.th), dfz = -Math.cos(p.th), drr = o.w / 2 + 2 * o.hgt + 8;
         B.movers.push({ o: o, door: true, depth: 2, cx: p.x, cz: p.z, pts: [[p.x - dfx, p.z - dfz, p.th], [p.x + dfx, p.z + dfz, p.th]], half: o.w / 2, hgt: o.hgt, thick: o.hgt + 8, base: 0, off: [0, 0], dy: 0, sx: 0, sz: 0, k: o.cfgB.mode === 'open' ? 1 : 0, tx: 0, tz: 0, side: 0, th0: p.th, cfg: o.cfgB, minx: p.x - drr, maxx: p.x + drr, minz: p.z - drr, maxz: p.z + drr });
+      }
+      else if (o.t === 'wind') {                                   // Wind: a box along the strip, from the ground up to its height, that pushes whoever is inside (see sbWindAt). Filed as short boxes 1 unit apart, like a squared ledge
+        if (!B.windH) B.windH = sbHash(12);
+        var Wd = { o: o, half: o.w / 2, dv: o.dv * Math.PI / 180, acc: o.acc * TILE, top: o.top * TILE }; B.winds.push(Wd); B.maxW = Math.max(B.maxW || 0, o.w / 2 + 2);
+        n = Math.max(1, Math.ceil(o.len)); for (k = 0; k <= n; k++) { q = shapeAt(o, Math.min(o.len, k)); var wh = o.wdir === 'fixed' ? o.dh * Math.PI / 180 : q.th + o.dh * Math.PI / 180; sbAdd(B.windH, q.x, q.z, { x: q.x, z: q.z, th: q.th, half: Wd.half, hl: k === 0 || k === n ? 0.5 : 0.55, sq: true, W: Wd, dx: Math.sin(wh), dz: -Math.cos(wh), gy: undefined }); }
       }
       else if (o.t === 'ramp') B.ramps.push({ T: T, y: o.y, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hl: o.len / 2, tn: Math.tan(o.ang * Math.PI / 180), boost: o.boost, rr: Math.hypot(o.w, o.len) / 2 + 1 });
       else if (o.t === 'hill' && o.sup) B.sups.push({ k: 'hill', x: p.x, z: p.z, R: o.r, h: o.h, rock: o.rock, T: T });   // a superseding hill: kept apart, see sbSupApply
@@ -945,6 +951,51 @@
     else col.setHSL(0.085 + (j1 - 0.5) * 0.012, 0.19 + (j1 - 0.5) * 0.05, (0.50 + (j1 - 0.5) * 0.07 + (j2 - 0.5) * 0.03) * k);
   }
   var sbPyOv;                                                    // when set (a height, or null for any), the height to treat as the feet when finding a slab or platform top: objects and mobs use it so they stand on a slab instead of the ground under it
+  // Wind: what is pushing at a world point right now. WIND (reused) holds the direction (dx, dy, dz, a unit vector), the push (acc, units/s^2) and the
+  // top speed (units/s) of the strongest wind there, or sbWindAt returns null. A cycling wind blows for its On seconds, then rests for its Off seconds (sbWindOn)
+  var WIND = { dx: 0, dy: 0, dz: 0, acc: 0, top: 0 };
+  function sbWindOn(o, t) { if (!o.cyc) return true; var P = Math.max(0.1, o.on + o.off), u = (((t + o.phase) % P) + P) % P; return u < o.on; }
+  function sbWindAt(wx, wy, wz) {
+    var B = SB; if (!B || !B.windH) return null;
+    var ex = wx - L3_X, best = null;
+    sbNear(B.windH, ex, wz, B.maxW, function (e) {
+      if ((best && e.W.acc <= best.W.acc) || !sbIn(e, ex, wz, 0) || !sbWindOn(e.W.o, B.T || 0)) return;
+      if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z);         // the ground under this piece (once)
+      if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) return;
+      best = e;
+    });
+    if (!best) return null;
+    var c = Math.cos(best.W.dv); WIND.dx = best.dx * c; WIND.dz = best.dz * c; WIND.dy = Math.sin(best.W.dv); WIND.acc = best.W.acc; WIND.top = best.W.top;
+    return WIND;
+  }
+  function sbWindDv(w, vx, vy, vz, dt) {                         // how much speed the wind adds along its direction this frame: its push, but never past its top speed (along the wind)
+    var along = vx * w.dx + vy * w.dy + vz * w.dz; return along >= w.top ? 0 : Math.min(w.acc * dt, w.top - along);
+  }
+  // Wind's look: faint streaks drifting the way it blows, only near her (a pool of short additive lines, each born at a random spot in a wind
+  // within WFX_R of her and carried along until it leaves the wind or its life ends). A cycling wind's streaks stop while it rests
+  var WFX_N = 48, WFX_R = 32;
+  function sbWindFx(dt) {
+    var B = SB; if (!B || !B.windH) return;
+    if (!B.windFx) {
+      var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WFX_N * 6), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(WFX_N * 6), 3));
+      var m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+      m.frustumCulled = false; scene.add(m); B.meshes.push(m); B.windFx = { m: m, s: [] };
+      for (var i = 0; i < WFX_N; i++) B.windFx.s.push({ life: 0, age: 1, x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0, v: 0, L: 0 });
+    }
+    var F = B.windFx, P = F.m.geometry.attributes.position.array, C = F.m.geometry.attributes.color.array, pp = player.position, tries = 6;
+    for (var k = 0; k < F.s.length; k++) {
+      var t = F.s[k]; t.age += dt;
+      if (t.age < t.life) { t.x += t.dx * t.v * dt; t.y += t.dy * t.v * dt; t.z += t.dz * t.v * dt; if (!sbWindAt(t.x, t.y, t.z)) t.age = t.life; }
+      if (t.age >= t.life && tries > 0) {                          // a new streak somewhere near her, if that spot is in a wind
+        tries--; var a = Math.random() * 6.2832, r = Math.sqrt(Math.random()) * WFX_R, x = pp.x + Math.cos(a) * r, z = pp.z + Math.sin(a) * r, y = pp.y + Math.random() * 8 - 1, w = sbWindAt(x, y, z);
+        if (w) { t.x = x; t.y = y; t.z = z; t.dx = w.dx; t.dy = w.dy; t.dz = w.dz; t.v = Math.max(12, w.top * 0.6); t.L = 1.5 + Math.random() * 2.5; t.life = 0.6 + Math.random() * 0.8; t.age = 0; }
+      }
+      var o = k * 6, on = t.age < t.life, f = on ? Math.sin(Math.PI * t.age / t.life) * Math.max(0, 1 - Math.hypot(t.x - pp.x, t.z - pp.z) / WFX_R) * 0.8 : 0;   // fades in and out, and with distance from her
+      P[o] = t.x; P[o + 1] = t.y; P[o + 2] = t.z; P[o + 3] = t.x - t.dx * t.L; P[o + 4] = t.y - t.dy * t.L; P[o + 5] = t.z - t.dz * t.L;
+      C[o] = C[o + 1] = C[o + 2] = f; C[o + 3] = C[o + 4] = C[o + 5] = 0;   // bright at its head, nothing at its tail
+    }
+    F.m.geometry.attributes.position.needsUpdate = true; F.m.geometry.attributes.color.needsUpdate = true;
+  }
   function sbFoot(wx, wz) { sbPyOv = null; var h = groundH(wx, wz); sbPyOv = undefined; return h; }
   function sbMovPy(x, z) { if (sbPyOv !== undefined) return sbPyOv; var pp = player.position; return (x - pp.x < 8 && pp.x - x < 8 && z - pp.z < 8 && pp.z - z < 8) ? pp.y : null; }
   function sbMoverInit() { SB.movers.forEach(function (m) { m.base = l3Top(L3_X + m.pts[0][0], m.pts[0][1]); if (m.o && m.o.T !== undefined) m.base = m.door ? m.o.T : m.o.T - m.hgt; }); }   // a true Y: a platform's top (at its start), a door's foot
@@ -1309,6 +1360,7 @@
   }
   function sbTick(dt, now) {
     var B = SB; if (!B || !playing) return;
+    if (B.windH) sbWindFx(dt);
     var pp = player.position, ex = pp.x - L3_X, ez = pp.z, i, c, sn, onTox = false;
     if (B.movers.length) {                                       // the platforms: new positions on the level clock, and whoever stands on one is carried
       B.T += dt;
@@ -1461,6 +1513,8 @@
   window.__br = function () { return [breath, breathT]; };
   window.__shDbg = function (x, z) { return [shBase(x, z), shRavine(x, z)]; };   // (tests: Sunset Hill's height without ravines, and the ravine's depth)
   window.__sbTick = function (dt) { sbTick(dt, performance.now()); };
+  window.__wind = function (x, y, z) { var w = sbWindAt(x, y, z); return w ? { dx: w.dx, dy: w.dy, dz: w.dz, acc: w.acc, top: w.top } : null; };   // (tests: the wind at a world point, units/s)
+  window.__windFx = function () { var F = SB && SB.windFx; if (!F) return null; var C = F.m.geometry.attributes.color.array, n = 0; for (var i = 0; i < C.length; i += 6) if (C[i] > 0.01) n++; return n; };   // (tests: streaks showing)
   function terrainProbe(kind, x0, z0, nx, nz, cell) {            // the level's own ground at a grid of points (the editor paints it under the layout): height and what it is made of
     var h = new Float32Array(nx * nz), k = new Uint8Array(nx * nz), i, j, ex, ez, y, kk, lg;
     {

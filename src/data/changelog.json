@@ -2,11 +2,12 @@
   {
     "v": "v201",
     "d": "Nov 28, 2026",
-    "t": "Update button, Supersede for Ledges",
+    "t": "Wind, Update button, Supersede for Ledges",
     "g": [
       [
         "Added",
         [
+          "Path Editor: Wind. Lay a strip anywhere, like a ledge, with no collision: inside it, from the ground up to its height, she is pushed the way it blows (along the strip or a fixed direction, tilted up or down), up to its top speed. It blows all the time or on a cycle, pushes every mob too, and shows as faint streaks near her.",
           "Main menu: an Update button just above Changes. In the desktop app (1.3 or newer) it checks the Downloads page; if there is a newer version, click it again to download it and the game reloads into it. In a browser it opens the Downloads page."
         ]
       ],
