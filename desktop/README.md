@@ -21,7 +21,7 @@ Builds the AppImage, copies it to `~/PolyRunner`, and puts `PolyRunner.desktop` 
 ## Build a single-file app (AppImage)
     npm install
     npm run dist
-The result is `dist/PolyRunner-1.3.1.AppImage`. `chmod +x` it and double-click, or run it from a terminal.
+The result is `dist/PolyRunner-1.3.2.AppImage`. `chmod +x` it and double-click, or run it from a terminal.
 (If it complains about FUSE, run it with `--appimage-extract-and-run`.)
 
 ## Updating the game (no reinstall)
