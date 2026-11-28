@@ -100,3 +100,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-27 19:05 | next | Comet: ringlets (new Head stats Ringlet Turns/Width, hair.ring/hair.ringW; hang below the widest line; centre-line locks wave) and no ponytail (new Ponytail switch ponyOn); her own Faceplant (belly-flop, m.fall.* keys); comet.glb re-baked; test fu/ringlet1.py; docs
 - 2026-11-28 11:19 | next | Molly's drawn face: eyes, brows and mouth painted on a face sheet over her head, tuned by new Face stats and a Brows colour in the Rig Editor; molly.glb re-baked
 - 2026-11-28 12:37 | v199 | Drawn face on for Comet too (comet.glb re-baked); v199 published: drawn faces, Stretch and Draw, Comet's ringlets
+- 2026-11-28 13:20 | next | Comet: Lock Heading (on her feet and in Hover; a trip ends Hover); leaving Hover over 40 Zips (HOV_FP) trips her into the Faceplant; lh1.py covers Comet

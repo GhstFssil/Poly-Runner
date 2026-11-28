@@ -1,5 +1,19 @@
 [
   {
+    "v": "v200",
+    "d": "Nov 28, 2026",
+    "t": "Comet's Lock Heading",
+    "g": [
+      [
+        "Changed",
+        [
+          "Comet has Lock Heading too: the Caps Lock press that turns Free Look on turns her along the path under her, on her feet or in Hover. Too sharp a turn at speed trips her into her Faceplant and ends Hover.",
+          "Comet falls on her face if she leaves Hover faster than 40 Zips (also when her Power runs out)."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v199",
     "d": "Nov 28, 2026",
     "t": "Drawn faces, Stretch and Draw, Comet's ringlets",

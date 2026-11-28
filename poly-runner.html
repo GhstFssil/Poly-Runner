@@ -9677,8 +9677,8 @@ requestAnimationFrame(tick);
     if (sideMove(Math.cos(heading) * dir, -Math.sin(heading) * dir, SIDESTEP_SPEED * sdt) > 1e-3) sideNow = dir;
   }
 
-  // ---- Lock Heading: the Caps Lock press that turns Free Look on also turns Molly, once, to face along the path she is standing on (whichever of its two ways is nearer
-  // her own). It never steers her after that. It only works on her feet or in the Barrier on a path (not a wall path, not a circular deck, not in the air, not off a path),
+  // ---- Lock Heading: the Caps Lock press that turns Free Look on also turns her (Molly or Comet), once, to face along the path she is standing on (whichever of its two ways is nearer
+  // her own). It never steers her after that. It only works on her feet or in the Barrier or Hover on a path (not a wall path, not a circular deck, not in the air, not off a path),
   // and at most once a second. A turn of more than 30 degrees while she is faster than 20 Zips trips her instead: the Faceplant, and her heading stays as it was.
   var LH_COOL = 1000, LH_TRIP_DEG = 30, LH_TRIP_ZIPS = 20, lhNext = 0;
   function lockHeadingPath() {                                  // the heading of the stretch of path under her feet, or null
@@ -9696,13 +9696,13 @@ requestAnimationFrame(tick);
     return best;
   }
   function lockHeadingTry() {                                   // called by input.js when a Caps Lock press turns Free Look on
-    if (!playing || isComet() || fpOn || wallOn || !grounded) return;
+    if (!playing || fpOn || wallOn || !grounded) return;
     var now = performance.now(); if (now < lhNext) return;
     var h = lockHeadingPath(); if (h === null) return;
     lhNext = now + LH_COOL;
     var d = wrapA(h - heading); if (Math.abs(d) > Math.PI / 2) { h = wrapA(h + Math.PI); d = wrapA(h - heading); }
     if (Math.abs(d) > LH_TRIP_DEG * Math.PI / 180 && Math.abs(speed) > LH_TRIP_ZIPS * TILE) {   // too sharp a turn at speed: she trips
-      if (ballOn) setBall(false, true);
+      if (ballOn) setBall(false, true); if (hovOn) setHover(false, true);
       fpOn = true; fpSpeed = Math.abs(speed); fpHead = heading; shake(0.5);
       return;
     }
@@ -9797,9 +9797,11 @@ requestAnimationFrame(tick);
     STARS.push({ g: g, d: d, left: pr.range, dmg: pr.dmg, r: pr.size / 2, a: 0, nrm: nrm, hitAt: 0 });
   }
   function starHitTarget(tg, dmg, now) { if (tg.on) return false; tg.hp = (tg.hp === undefined ? 1 : tg.hp) - dmg; if (tg.hp <= 1e-6) sbTargetBreak(tg, now); return true; }
+  var HOV_FP = 40;                                               // Zips: leaving Hover faster than this trips her into the Faceplant
   function setHover(on, quiet) {
     if (on === hovOn) return;
     if (on) { if (!isComet() || ballOn) return; var c = cometC('hov.cost'); if (segCount < c || segCount <= 0) { powerDeny(); return; } setPower(segCount - c); }
+    if (!on && !quiet && playing && Math.abs(speed) > HOV_FP * TILE) { fpOn = true; fpSpeed = Math.abs(speed); fpHead = heading; shake(0.5); }   // out of Hover faster than 40 Zips: her Faceplant
     hovOn = on; if (!on) flyOn = false; applyStats();
   }
   function cometInput(dt) {                                      // per step: the charge, the Power that Hover and Fly use, and whether she is flying
@@ -9926,6 +9928,12 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v200', d: 'Nov 28, 2026', t: 'Comet\'s Lock Heading', g: [
+    ['Changed', [
+      'Comet has Lock Heading too: the Caps Lock press that turns Free Look on turns her along the path under her, on her feet or in Hover. Too sharp a turn at speed trips her into her Faceplant and ends Hover.',
+      'Comet falls on her face if she leaves Hover faster than 40 Zips (also when her Power runs out).'
+    ]]
+  ] },
   { v: 'v199', d: 'Nov 28, 2026', t: 'Drawn faces, Stretch and Draw, Comet\'s ringlets', g: [
     ['Added', [
       'Molly and Comet have drawn faces: anime eyes with a heavy lash line and wing, a layered iris with a catch light, slanted brows and a small smile, over a little pyramid nose. In the Rig Editor, Stats > Face sets their size and place, and Colours has a new Brows colour.',

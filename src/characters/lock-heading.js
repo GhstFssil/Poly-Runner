@@ -1,5 +1,5 @@
-  // ---- Lock Heading: the Caps Lock press that turns Free Look on also turns Molly, once, to face along the path she is standing on (whichever of its two ways is nearer
-  // her own). It never steers her after that. It only works on her feet or in the Barrier on a path (not a wall path, not a circular deck, not in the air, not off a path),
+  // ---- Lock Heading: the Caps Lock press that turns Free Look on also turns her (Molly or Comet), once, to face along the path she is standing on (whichever of its two ways is nearer
+  // her own). It never steers her after that. It only works on her feet or in the Barrier or Hover on a path (not a wall path, not a circular deck, not in the air, not off a path),
   // and at most once a second. A turn of more than 30 degrees while she is faster than 20 Zips trips her instead: the Faceplant, and her heading stays as it was.
   var LH_COOL = 1000, LH_TRIP_DEG = 30, LH_TRIP_ZIPS = 20, lhNext = 0;
   function lockHeadingPath() {                                  // the heading of the stretch of path under her feet, or null
@@ -17,13 +17,13 @@
     return best;
   }
   function lockHeadingTry() {                                   // called by input.js when a Caps Lock press turns Free Look on
-    if (!playing || isComet() || fpOn || wallOn || !grounded) return;
+    if (!playing || fpOn || wallOn || !grounded) return;
     var now = performance.now(); if (now < lhNext) return;
     var h = lockHeadingPath(); if (h === null) return;
     lhNext = now + LH_COOL;
     var d = wrapA(h - heading); if (Math.abs(d) > Math.PI / 2) { h = wrapA(h + Math.PI); d = wrapA(h - heading); }
     if (Math.abs(d) > LH_TRIP_DEG * Math.PI / 180 && Math.abs(speed) > LH_TRIP_ZIPS * TILE) {   // too sharp a turn at speed: she trips
-      if (ballOn) setBall(false, true);
+      if (ballOn) setBall(false, true); if (hovOn) setHover(false, true);
       fpOn = true; fpSpeed = Math.abs(speed); fpHead = heading; shake(0.5);
       return;
     }

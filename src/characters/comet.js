@@ -45,9 +45,11 @@
     STARS.push({ g: g, d: d, left: pr.range, dmg: pr.dmg, r: pr.size / 2, a: 0, nrm: nrm, hitAt: 0 });
   }
   function starHitTarget(tg, dmg, now) { if (tg.on) return false; tg.hp = (tg.hp === undefined ? 1 : tg.hp) - dmg; if (tg.hp <= 1e-6) sbTargetBreak(tg, now); return true; }
+  var HOV_FP = 40;                                               // Zips: leaving Hover faster than this trips her into the Faceplant
   function setHover(on, quiet) {
     if (on === hovOn) return;
     if (on) { if (!isComet() || ballOn) return; var c = cometC('hov.cost'); if (segCount < c || segCount <= 0) { powerDeny(); return; } setPower(segCount - c); }
+    if (!on && !quiet && playing && Math.abs(speed) > HOV_FP * TILE) { fpOn = true; fpSpeed = Math.abs(speed); fpHead = heading; shake(0.5); }   // out of Hover faster than 40 Zips: her Faceplant
     hovOn = on; if (!on) flyOn = false; applyStats();
   }
   function cometInput(dt) {                                      // per step: the charge, the Power that Hover and Fly use, and whether she is flying
