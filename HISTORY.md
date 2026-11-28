@@ -111,3 +111,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-28 14:31 | next | Update button on the main menu (desktop app 1.3.0, desktop/update.js), CHANGELOG v201, docs
 - 2026-11-28 14:45 | next | Wind (1/5): Path Editor object (strip; direction, strength, top speed, height, cycle); not in the game yet
 - 2026-11-28 15:00 | next | Wind (2-5/5): in the game (sbWindAt, pushes Molly/Comet and every mob, up to its top speed; cycle; faint streaks); fu/wind1.py; CHANGELOG, GLOSSARY, BACKLOG
+- 2026-11-28 15:03 | v201 | Published: next merged into main, label v201 (Wind, Update button / desktop app 1.3.0, Ledge Supersede, Comet mirrored torso)

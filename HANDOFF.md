@@ -1,7 +1,7 @@
 # Handoff (2026-11-28, evening)
 
 ## Goal
-Ricky's picks after v200: backlog cleanup, Supersede for Ledges, Mirror Bulge 1 for Comet's torso, Update button (Tavern step 2), then Wind. All on `next`, not published.
+Ricky's picks after v200: backlog cleanup, Supersede for Ledges, Mirror Bulge 1 for Comet's torso, Update button (Tavern step 2), then Wind. Published as v201 (desktop app 1.3.0).
 
 ## Done
 - BACKLOG: face assets, Comet Lock Heading, Tavern step 1 removed (docs-only on `main`); Ledge Supersede and Update button removed on `next`.
@@ -21,7 +21,7 @@ Ricky's picks after v200: backlog cleanup, Supersede for Ledges, Mirror Bulge 1 
 - Mine (Wind): walking mobs get no vertical push (Gazers do); friction still acts on a runner who isn't running, so a weak wind barely moves her standing; strongest wind wins where two overlap.
 
 ## Next steps
-1. Publish when Ricky says: merge `next` into `main`, bump the label to v201. The desktop zip then carries app 1.3.0; reinstall the app once to get the button working.
+1. (done) v201 published. Reinstall the desktop app once (1.3.0) to get the Update button working; check the release and Downloads page show v201.
 
 ## Gotchas
 - `bake_models.py` re-bakes molly.glb too: check it is unchanged (it was here).
