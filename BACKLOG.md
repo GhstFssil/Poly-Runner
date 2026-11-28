@@ -3,7 +3,6 @@ Open work only, in focused groups. Ricky decides priority and version numbers (s
 Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to reproduce`. The sweeps tag theirs `(nightly/<name>)`. Older entries below have no who or date.
 
 ## Characters and looks
-- [ ] Runner model faceting should be mirrored down the center line. (Claude, 2026-11-27) Done on `next` except: the shipped torso bulges are not mirror pairs (Lower Torso 154/-155 and widths 50/51; Upper Torso start/end widths 0.16/0.31 vs 0.2/0.2), so the welds fall back to the old way until Mirror Bulge 1 is on for both torso parts (Ricky's call: it changes her shape a little). With it on, 48 of 3776 facets are left, all hair (the locks at the head and the ponytail top). Review with Ricky.
 - [ ] (Ricky, 2026-11-23) Add special assets for the faces (eyes, mouth, nose).
 
 ## Editor tools

@@ -101,3 +101,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-28 11:19 | next | Molly's drawn face: eyes, brows and mouth painted on a face sheet over her head, tuned by new Face stats and a Brows colour in the Rig Editor; molly.glb re-baked
 - 2026-11-28 12:37 | v199 | Drawn face on for Comet too (comet.glb re-baked); v199 published: drawn faces, Stretch and Draw, Comet's ringlets
 - 2026-11-28 13:20 | next | Comet: Lock Heading (on her feet and in Hover; a trip ends Hover); leaving Hover over 40 Zips (HOV_FP) trips her into the Faceplant; lh1.py covers Comet
+- 2026-11-28 13:50 | next | Molly: Mirror Bulge 1 on for both torso parts in the shipped settings (body mirrored but for a few hair facets), molly.glb re-baked; bmir1.py starts from the old lopsided bulges

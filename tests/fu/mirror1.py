@@ -1,6 +1,6 @@
 # Faceting mirrored down the centre line: each facet has a mirror image (x to -x) with the same shade. Limbs (elbows, wrists, knees, ankles) must match exactly;
-# quads across the centre plane are fanned into four round their middle; the welds are made mirrored when the body is its own mirror image, which with the shipped bulges it is not
-# (they differ side to side), so the shipped figure is held to a share; with Mirror Bulge 1 on for both torso parts nearly all of it (the hair locks are still not)
+# quads across the centre plane are fanned into four round their middle; the welds are made mirrored when the body is its own mirror image, which it is with Mirror Bulge 1
+# on for both torso parts (shipped that way since v200); nearly all of it is mirrored then (the hair locks are still not)
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from righ import *
 g=Rig(w=700,h=600,draw=False); g.open()

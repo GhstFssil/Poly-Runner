@@ -2,13 +2,14 @@
   {
     "v": "v200",
     "d": "Nov 28, 2026",
-    "t": "Comet's Lock Heading",
+    "t": "Comet's Lock Heading, mirrored Molly",
     "g": [
       [
         "Changed",
         [
           "Comet has Lock Heading too: the Caps Lock press that turns Free Look on turns her along the path under her, on her feet or in Hover. Too sharp a turn at speed trips her into her Faceplant and ends Hover.",
-          "Comet falls on her face if she leaves Hover faster than 40 Zips (also when her Power runs out)."
+          "Comet falls on her face if she leaves Hover faster than 40 Zips (also when her Power runs out).",
+          "Molly's body is now the same on both sides: the facets on her left are the mirror image of those on her right (except a few in her hair), and her torso's two bulges are a matched pair, which changes her shape a little."
         ]
       ]
     ]

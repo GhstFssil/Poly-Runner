@@ -13,7 +13,8 @@ STAT="""()=>{var m=document.getElementById('rigHost').__rigdbg().sk,geo=m.geomet
     if(o===undefined){if(limb)limbOff++;continue}ok++;if(!o[col(t)]){shade++;if(limb)limbShade++;}}
   return {tris:tri,mirrored:ok,shadeDiffers:shade,limbOff:limbOff,limbShade:limbShade}}"""
 D="document.getElementById('rigHost').__rigdbg()"
-g.ev("()=>%s.setP('jit',0.2)"%D); g.pg.wait_for_timeout(800); r0=g.ev(STAT)
+# the shipped torso has Mirror Bulge 1 on (v200): start from the old lopsided bulges, Mirror Bulge 1 off
+g.ev("()=>{var d=%s;d.setP('LowerTorso.umir',0);d.setP('UpperTorso.umir',0);d.setP('LowerTorso.u2a',-155);d.setP('UpperTorso.u2ws',0.2);d.setP('jit',0.2);}"%D); g.pg.wait_for_timeout(1200); r0=g.ev(STAT)
 g.ev("()=>{var d=%s;d.setP('LowerTorso.umir',1);}"%D); g.pg.wait_for_timeout(1200)
 v=g.ev("()=>{var P=%s.P,a='LowerTorso.u1',b='LowerTorso.u2';return [P[a+'a'],P[b+'a'],P[a+'wl'],P[b+'wr'],P[a+'wr'],P[b+'wl'],P[a+'d'],P[b+'d'],P[a+'p'],P[b+'p']]}"%D)
 chk('bulge 2 mirrors bulge 1', v[1]==-v[0] and v[2]==v[3] and v[4]==v[5] and v[6]==v[7] and v[8]==v[9], v)
