@@ -104,3 +104,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-28 13:50 | next | Molly: Mirror Bulge 1 on for both torso parts in the shipped settings (body mirrored but for a few hair facets), molly.glb re-baked; bmir1.py starts from the old lopsided bulges
 - 2026-11-28 14:20 | next | Downloads page: site/index.html (the game menu look) and .github/workflows/pages.yml (Pages, newest release zips + latest.json) for poly-runner.theunassumingtavern.dev
 - 2026-11-28 13:35 | v200 | Published v200: Comet Lock Heading and Hover Faceplant, mirrored Molly, Downloads page
+- 2026-11-28 13:50 | main | HANDOFF: Downloads page live

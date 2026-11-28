@@ -1,7 +1,7 @@
 # Handoff (2026-11-28, afternoon)
 
 ## Goal
-Ricky's chosen backlog items: Comet's Lock Heading, mirrored faceting, Tavern step 1 (Downloads page). All on `next`, not published (v200 when it is).
+Ricky's chosen backlog items: Comet's Lock Heading, mirrored faceting, Tavern step 1 (Downloads page). Published as v200; Downloads page live at https://poly-runner.theunassumingtavern.dev/ (Pages Source: GitHub Actions).
 
 ## Done
 - Comet Lock Heading: `isComet()` skip removed from `lockHeadingTry`; works on her feet and in Hover; a trip ends Hover (`setHover(false, true)`) and she Faceplants. Leaving Hover faster than 40 Zips (`HOV_FP`, comet.js) trips her too, including when Power runs out. `tests/lh1.py` covers Comet.
@@ -18,9 +18,8 @@ Ricky's chosen backlog items: Comet's Lock Heading, mirrored faceting, Tavern st
 - Mine: the Downloads page hosts the zips itself (same origin, CORS-free) so the Update button (step 2) can read `latest.json` and fetch from there.
 
 ## Next steps
-1. Ricky: Cloudflare CNAME `poly-runner` -> ghstfssil.github.io; poly-runner Settings > Pages: Source GitHub Actions, custom domain poly-runner.theunassumingtavern.dev.
-2. Publish poly-runner `next` as v200 (page deploys after the release), then the Tavern as v5.
-3. Possibly Mirror Bulge 1 for Comet's torso too (same lopsided values as Molly had). Tavern step 2: Update button.
+1. (done) DNS, Pages source, v200 and Tavern v5 published; page checked live (v200 zips, CORS *).
+2. Possibly Mirror Bulge 1 for Comet's torso too (same lopsided values as Molly had). Tavern step 2: Update button.
 
 ## Gotchas
 - `bake_models.py` re-bakes comet.glb as well; it came out 8 KB different with no settings change, so it was reverted.
