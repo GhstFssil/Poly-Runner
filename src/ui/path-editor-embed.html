@@ -93,6 +93,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       <button data-tool="platform">Platform</button>
       <button data-tool="gap">Gap</button>
       <button data-tool="mud">Mud</button>
+      <button data-tool="wind">Wind</button>
       <button data-tool="forest">Trees (Patch)</button>
       <button data-tool="crag">Crags</button>
       <button data-tool="patch">Terrain Patch</button>
@@ -154,15 +155,15 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var $ = function (id) { return SR.getElementById(id); };
   var cv = $('cv'), ctx = cv.getContext('2d');
   var KEY = 'polyrunner-path-editor-v2';
-  var DEF = { tree: { tH: 15.5, tW: 1.6, cH: 14.9, cW: 7.4, ex: false }, forest: { shape: 'circle', r: 60, w: 120, d: 80, count: 20, gap: 4, gapV: 2, tH: 15.5, tHV: 3, tW: 1.6, tWV: 0.3, cH: 14.9, cHV: 3, cW: 7.4, cWV: 1.5 }, cave: { shape: 'rect', w: 8, h: 8, roll: 0, ang: 20, len: 60, bend: 0, slope: 0, carve: 0 }, bigminion: {}, gazer: { gm: 'chase', hgt: 6, move: 'side', dist: 40, period: 4, phase: 0 }, toxic: { w: 12, d: 12 }, ramp: { len: 45, w: 9, ang: 30, boost: 15 }, door: { w: 12, hgt: 10, mode: 'cycle', open: 3, shut: 3, phase: 0, speed: 0.5, slide: 'down', sTx: 0, sTz: 0, oTx: 0, oTz: 0 }, checkpoint: { w: 16 }, seg: { big: false, h: 0 }, ledge: { len: 80, w: 4, hgt: 5, bend: 0, ends: 'round', tox: false }, platform: { len: 40, w: 16, hgt: 10, thick: 2, bend: 0, move: 'none', dist: 40, period: 4, tox: false }, gap: { len: 30, bend: 0, ends: 'round' }, mud: { len: 150, slow: 50, ends: 'round', w: 12 }, crag: { r: 60, count: 25, base: 5.5, baseV: 2, hgt: 4, hgtV: 2, gap: 6, gapV: 3 }, patch: { shape: 'ellipse', w: 200, d: 150, ground: 'grass', edge: 'soft', soft: 30 }, spawner: { r: 40, every: 3, max: 6 }, hill: { r: 80, h: 20, rock: 'rock' }, lake: { r: 100, depth: 12 }, goal: { kind: 'regular', style: 'banner', w: 16 }, segchain: { big: false, len: 120, gap: 12, h: 0, rise: 0, arc: 0 }, tip: { shape: 'circle', r: 40, w: 80, d: 60, text: 'A tip!' }, sign: { text: 'Caution!' }, start: {}, plate: { shape: 'rect', w: 8, d: 8, r: 4, look: 'gray', whl: false }, target: { size: 6, post: true, h: 7, tilt: 0, spin: 0, hb: 1, k: 20, sd: 0, sp: 4, vd: 0, vp: 4, phase: 0 } };
+  var DEF = { tree: { tH: 15.5, tW: 1.6, cH: 14.9, cW: 7.4, ex: false }, forest: { shape: 'circle', r: 60, w: 120, d: 80, count: 20, gap: 4, gapV: 2, tH: 15.5, tHV: 3, tW: 1.6, tWV: 0.3, cH: 14.9, cHV: 3, cW: 7.4, cWV: 1.5 }, cave: { shape: 'rect', w: 8, h: 8, roll: 0, ang: 20, len: 60, bend: 0, slope: 0, carve: 0 }, bigminion: {}, gazer: { gm: 'chase', hgt: 6, move: 'side', dist: 40, period: 4, phase: 0 }, toxic: { w: 12, d: 12 }, ramp: { len: 45, w: 9, ang: 30, boost: 15 }, door: { w: 12, hgt: 10, mode: 'cycle', open: 3, shut: 3, phase: 0, speed: 0.5, slide: 'down', sTx: 0, sTz: 0, oTx: 0, oTz: 0 }, checkpoint: { w: 16 }, seg: { big: false, h: 0 }, ledge: { len: 80, w: 4, hgt: 5, bend: 0, ends: 'round', tox: false }, platform: { len: 40, w: 16, hgt: 10, thick: 2, bend: 0, move: 'none', dist: 40, period: 4, tox: false }, gap: { len: 30, bend: 0, ends: 'round' }, mud: { len: 150, slow: 50, ends: 'round', w: 12 }, wind: { len: 60, w: 16, hgt: 20, wdir: 'strip', dh: 0, dv: 0, acc: 15, top: 30, wcyc: 'always', on: 3, off: 3, phase: 0 }, crag: { r: 60, count: 25, base: 5.5, baseV: 2, hgt: 4, hgtV: 2, gap: 6, gapV: 3 }, patch: { shape: 'ellipse', w: 200, d: 150, ground: 'grass', edge: 'soft', soft: 30 }, spawner: { r: 40, every: 3, max: 6 }, hill: { r: 80, h: 20, rock: 'rock' }, lake: { r: 100, depth: 12 }, goal: { kind: 'regular', style: 'banner', w: 16 }, segchain: { big: false, len: 120, gap: 12, h: 0, rise: 0, arc: 0 }, tip: { shape: 'circle', r: 40, w: 80, d: 60, text: 'A tip!' }, sign: { text: 'Caution!' }, start: {}, plate: { shape: 'rect', w: 8, d: 8, r: 4, look: 'gray', whl: false }, target: { size: 6, post: true, h: 7, tilt: 0, spin: 0, hb: 1, k: 20, sd: 0, sp: 4, vd: 0, vp: 4, phase: 0 } };
   var S = { more: [], width: 9, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }, { len: 1005.3, ang: 90, r: 640, dy: 0, ov: 1 }, { len: 400, ang: 0, r: 640, dy: 20, ov: 1 }, { len: 502.65, ang: -45, r: 640, dy: 0, ov: 1 }, { len: 300, ang: 0, r: 640, dy: 0, ov: 1 }], objs: [] };
   var GH = null, DEFUSER = {};                                  // GH: the not-yet-placed stamp whose settings the panel shows while a stamp tool is chosen
   function ghostMode() { return tool !== 'select' && tool !== 'erase' && tool !== 'preset' && tool !== 'forest' && !NOSTAMP[tool]; }
   var NOSTAMP = { pathdraw: 1, stretch: 1 };                      // tools that place no stamp: no ghost, no next-stamp panel
   var tool = 'select', view = { cx: 300, cz: -300, zoom: 0.5 }, samples = [], total = 0, hist = [], hover = null, sel = -1, dpr = 1;
-  var STRIPS = { segchain: 1, ledge: 1, platform: 1, gap: 1, mud: 1 };
+  var STRIPS = { segchain: 1, ledge: 1, platform: 1, gap: 1, mud: 1, wind: 1 };
   var MOB_KINDS = ['minion', 'bigminion'];                         // mob kinds that can be set Idle (add any new mob kind here)
-  var NAMES = { tree: 'Tree', minion: 'Minion', bigminion: 'Big Minion', gazer: 'Roost Gazer', cave: 'Cave', toxic: 'Toxic Patch', sign: 'Caution Sign', seg: 'Seg', segchain: 'Seg Chain', ledge: 'Ledge', platform: 'Platform', gap: 'Gap', mud: 'Mud', crag: 'Crags', patch: 'Terrain Patch', spawner: 'Spawner', hill: 'Hill', lake: 'Lake', goal: 'Goal', checkpoint: 'Checkpoint', ramp: 'Ramp', tip: 'Tip Area', start: 'Player Start', door: 'Door', plate: 'Pressure Plate', target: 'Target' };
+  var NAMES = { tree: 'Tree', minion: 'Minion', bigminion: 'Big Minion', gazer: 'Roost Gazer', cave: 'Cave', toxic: 'Toxic Patch', sign: 'Caution Sign', seg: 'Seg', segchain: 'Seg Chain', ledge: 'Ledge', platform: 'Platform', gap: 'Gap', mud: 'Mud', wind: 'Wind', crag: 'Crags', patch: 'Terrain Patch', spawner: 'Spawner', hill: 'Hill', lake: 'Lake', goal: 'Goal', checkpoint: 'Checkpoint', ramp: 'Ramp', tip: 'Tip Area', start: 'Player Start', door: 'Door', plate: 'Pressure Plate', target: 'Target' };
 
   var msel = [], clip = null, marq = null, nextLayer = 2;
   function setSel(i) { sel = i; msel = []; }
@@ -547,6 +548,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       ctx.globalAlpha = ga * 0.8; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.strokeStyle = acc; var a = w2s(pts0[0][0] - v[0] * hd, pts0[0][1] - v[1] * hd), b = w2s(pts0[0][0] + v[0] * hd, pts0[0][1] + v[1] * hd); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = ga;
     }
     if (o.t === 'gap') { ctx.strokeStyle = '#c9222a'; ctx.lineWidth = W + 4; strokePts(pts); }
+    if (o.t === 'wind') { windDraw(o, pts, W, selected); return; }
     ctx.strokeStyle = o.tox ? '#3c4f3a' : o.t === 'ledge' ? '#7a6a58' : o.t === 'platform' ? '#7fa6bf' : o.t === 'gap' ? '#241c1c' : '#6b4a2b';
     if (o.t === 'platform' && o.move === 'vertical' && clock !== null) ctx.globalAlpha = ga * (0.55 + 0.45 * Math.sin(2 * Math.PI * (clock + (o.phase || 0)) / Math.max(0.1, o.period)));
     ctx.lineWidth = W; strokePts(pts); ctx.globalAlpha = ga;
@@ -555,6 +557,20 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     ctx.fillStyle = css('--ink'); ctx.font = 'bold 11px ' + css('--font-d');
     var lab = (o.tox ? 'TOXIC ' : '') + (o.t === 'ledge' ? 'H ' + o.hgt : o.t === 'platform' ? 'PLATFORM +' + o.hgt + (o.move === 'vertical' ? ' ↕' : o.move === 'side' ? ' ↔' : o.move === 'forward' ? ' ⇅' : '') + (o.group ? ' · G' + o.group + ' @' + (o.phase || 0) + 's' : '') : o.t === 'gap' ? 'GAP' : 'MUD ' + o.slow + '%');
     ctx.fillText(lab, q[0] + 8, q[1] - 8);
+  }
+  function windOn(o, t) { if (o.wcyc !== 'cycle') return true; var P = Math.max(0.1, (o.on || 0) + (o.off || 0)), u = (((t + (o.phase || 0)) % P) + P) % P; return u < (o.on || 0); }   // (the game's own rule: sbWindOn)
+  function windDraw(o, pts, W, selected) {                       // a pale blue band with arrows the way it blows (dimmed while a cycling wind is off in Play)
+    var ga = ctx.globalAlpha, z = view.zoom, off = clock !== null && !windOn(o, clock);
+    ctx.globalAlpha = ga * (off ? 0.12 : 0.3); ctx.strokeStyle = '#7fc4e8'; ctx.lineWidth = W; strokePts(pts); ctx.globalAlpha = ga * (off ? 0.3 : 0.9);
+    ctx.strokeStyle = '#2f7fa8'; ctx.lineWidth = 1.5; var step = Math.max(1, Math.round(pts.length / Math.max(1, Math.min(8, o.len / 12))));
+    for (var i = Math.floor(step / 2); i < pts.length; i += step) {
+      var c = pts[i], th = o.wdir === 'fixed' ? (o.dh || 0) * Math.PI / 180 : c[2] + (o.dh || 0) * Math.PI / 180, L = Math.max(12, Math.min(W * 0.6, 30)) * Math.max(0.3, Math.cos((o.dv || 0) * Math.PI / 180)) / Math.max(z, 1e-3);   // screen pixels, as world units; shorter the steeper it blows
+      var a = w2s(c[0] - Math.sin(th) * L / 2, c[1] + Math.cos(th) * L / 2), b = w2s(c[0] + Math.sin(th) * L / 2, c[1] - Math.cos(th) * L / 2), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(b[0] - 6 * Math.cos(ang - 0.5), b[1] - 6 * Math.sin(ang - 0.5)); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - 6 * Math.cos(ang + 0.5), b[1] - 6 * Math.sin(ang + 0.5)); ctx.stroke();
+    }
+    ctx.globalAlpha = ga; var m = pts[Math.floor(pts.length / 2)], q = w2s(m[0], m[1]);
+    ctx.fillStyle = css('--ink'); ctx.font = 'bold 11px ' + css('--font-d');
+    ctx.fillText('WIND ' + o.acc + ' → ' + o.top + (o.dv > 0 ? ' ↑' : o.dv < 0 ? ' ↓' : '') + (o.wcyc === 'cycle' ? ' · ' + o.on + '/' + o.off + 's' : ''), q[0] + 8, q[1] - 8);
   }
   function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   function drawGhostPaths() {                                    // paths on hidden layers: a faint shadow of the road, so you can see they are there
@@ -837,7 +853,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       h += num('len', 'Length', 1, 5000, 1, o.len) + num('slow', 'Slowdown %', 0, 95, 1, o.slow) + endsF(o);
     }
     else if (STRIPS[o.t]) {
-      var canJoin = o.t === 'segchain' || o.t === 'ledge' || o.t === 'gap';
+      var canJoin = o.t === 'segchain' || o.t === 'ledge' || o.t === 'gap' || o.t === 'wind';
       if (canJoin && !ghost) h += '<label class="f">Starts From<select data-ok="after"><option value="">Its Own Start</option>' + S.objs.filter(function (q) { return q !== o && q.t === o.t; }).map(function (q) { return '<option value="' + q.id + '"' + (o.after === q.id ? ' selected' : '') + '>End of ' + NAMES[q.t] + ' #' + (S.objs.indexOf(q) + 1) + '</option>'; }).join('') + '</select></label>';
       if (o.after !== undefined) h += num('turn', 'Turn at the Joint °', -180, 180, 1, o.turn || 0) + num('bend', 'Bend ° (+ right, − left)', -720, 720, 1, Math.round(o.bend * 10) / 10);
       else {
@@ -857,6 +873,14 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (o.move !== 'none') h += num('dist', 'Travel (units)', 1, 1000, 1, o.dist) + num('period', 'Seconds per Full Cycle', 0.5, 120, 0.5, o.period) + num('group', 'Link Group (0 = none)', 0, 99, 1, o.group || 0) + num('phase', 'Phase (seconds into the cycle)', 0, 120, 0.1, o.phase || 0);
       }
       if (o.t === 'gap') h += num('w', 'Width (across)', 1, 300, 1, o.w) + endsF(o);
+      if (o.t === 'wind') {
+        h += num('w', 'Width (across)', 1, 500, 1, o.w) + num('hgt', 'Height Above the Ground', 1, 1000, 1, o.hgt);
+        h += '<label class="f">Direction<select data-ok="wdir"><option value="strip"' + (o.wdir === 'fixed' ? '' : ' selected') + '>Along the Strip (turns with its bends)</option><option value="fixed"' + (o.wdir === 'fixed' ? ' selected' : '') + '>Fixed (a compass direction)</option></select></label>';
+        h += num('dh', o.wdir === 'fixed' ? 'Blows Toward ° (0 = north, 90 = east)' : 'Blows Toward ° (0 = along it, 90 = to its right)', -360, 360, 1, o.dh) + num('dv', 'Up/Down ° (+ up, − down)', -90, 90, 1, o.dv);
+        h += num('acc', 'Strength (Zips per second)', 0, 500, 0.5, o.acc) + num('top', 'Top Speed (Zips)', 0, 500, 0.5, o.top);
+        h += '<label class="f">Blows<select data-ok="wcyc"><option value="always"' + (o.wcyc === 'cycle' ? '' : ' selected') + '>All the Time</option><option value="cycle"' + (o.wcyc === 'cycle' ? ' selected' : '') + '>On a Cycle</option></select></label>';
+        if (o.wcyc === 'cycle') h += num('on', 'Seconds On', 0.1, 120, 0.1, o.on) + num('off', 'Seconds Off', 0, 120, 0.1, o.off) + num('phase', 'Phase (seconds into the cycle)', 0, 120, 0.1, o.phase || 0);
+      }
     }
     if (isOneCrag(o)) h += num('base', 'Base Radius', 1, 15, 0.1, o.base) + num('hgt', 'Peak Height', 0.3, 200, 0.1, o.hgt);
     else if (o.t === 'crag') h += (ghost ? '' : '<div class="row"><button class="small" data-oact="split">Break Into Separate Crags</button></div>') + num('r', 'Patch Radius', 2, 2000, 1, o.r) + num('count', 'Total Number of Crags', 1, 500, 1, o.count) + num('base', 'Average Base Radius', 1, 15, 0.1, o.base) + num('baseV', 'Base Radius Variation (±)', 0, 14, 0.1, o.baseV) + num('hgt', 'Average Peak Height', 0.3, 200, 0.1, o.hgt) + num('hgtV', 'Peak Height Variation (±)', 0, 200, 0.1, o.hgtV) + num('gap', 'Average Space Between (edge to edge)', 0, 1000, 0.5, o.gap) + num('gapV', 'Spacing Variation (±)', 0, 1000, 0.5, o.gapV) + '<div class="row"><button class="small" data-oact="reroll">Re-Roll the Layout</button></div>';
@@ -923,7 +947,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       h += num('up', 'Activates Up to This Far Above It (0 = no limit)', 0, 5000, 1, o.up || 0) + num('dn', 'Activates Up to This Far Below It (0 = no limit)', 0, 5000, 1, o.dn || 0);
     }
     h += '</div>';
-    if (o.t === 'segchain' || o.t === 'ledge' || o.t === 'gap' || o.t === 'cave') h += '<div class="row"><button class="small" data-oact="next">' + (o.t === 'cave' ? 'Add a Tunnel From This One\'s End' : 'Add Next Piece (joined)') + '</button></div>';
+    if (o.t === 'segchain' || o.t === 'ledge' || o.t === 'gap' || o.t === 'wind' || o.t === 'cave') h += '<div class="row"><button class="small" data-oact="next">' + (o.t === 'cave' ? 'Add a Tunnel From This One\'s End' : 'Add Next Piece (joined)') + '</button></div>';
     if (o.t === 'platform' && o.group && o.move !== 'none') h += '<div class="row"><button class="small" data-oact="space">Space This Group Evenly</button></div>';
     if (o.t === 'tip') h += '<label class="f">Tip Text<textarea data-ok="text" style="height:64px">' + (o.text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</textarea></label>';
     if (!ghost) h += '<div class="stats">' + (o.t === 'segchain' ? (chainPts(o).length + ' segs' + (o.follow === false ? ', on its own curve' : ', following the path')) : o.s !== undefined ? 'attached to the path: ' + Math.round(o.s) + ' along, ' + Math.round(o.u * 10) / 10 + ' across' : 'free on the map') + '</div>';
@@ -960,7 +984,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }
     else if (k === 'idle') { o.idle = t.value === '1'; DEF[o.t] = DEF[o.t] || {}; DEF[o.t].idle = o.idle; }
     else if (k === 'big') { o.big = t.value === '1'; DEF[o.t].big = o.big; }
-    else if (k === 'text' || k === 'shape' || k === 'move' || k === 'kind' || k === 'style' || k === 'rock' || k === 'ground' || k === 'edge' || k === 'ends' || k === 'gm') { o[k] = t.value; DEF[o.t][k] = t.value; }
+    else if (k === 'text' || k === 'shape' || k === 'move' || k === 'kind' || k === 'style' || k === 'rock' || k === 'ground' || k === 'edge' || k === 'ends' || k === 'gm' || k === 'wdir' || k === 'wcyc') { o[k] = t.value; DEF[o.t][k] = t.value; }
     else if (k === 'tox') { o.tox = t.value === '1'; DEF[o.t].tox = o.tox; }
     else if (k === 'whl' || k === 'post') { o[k] = t.value === '1'; DEF[o.t][k] = o[k]; }
     else if (k === 'look') { o.look = t.value; DEF[o.t].look = t.value; }
@@ -1012,6 +1036,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (o.t === 'ledge') { r.thickness = o.w; r.height = o.hgt; }
       if (o.t === 'platform') { r.width = o.w; r.height = o.hgt; r.thick = o.thick === undefined ? 2 : o.thick; r.move = o.move; if (o.move !== 'none') { r.travel = o.dist; r.period = o.period; r.phase = o.phase || 0; if (o.group) r.group = o.group; } }
       if (o.t === 'gap') r.width = o.w;
+      if (o.t === 'wind') { r.width = o.w; r.height = o.hgt; r.blowDir = o.wdir === 'fixed' ? 'fixed' : 'strip'; r.blowAngle = o.dh || 0; r.upAngle = o.dv || 0; r.strength = o.acc; r.topSpeed = o.top; if (o.wcyc === 'cycle') { r.blows = 'cycle'; r.onTime = o.on; r.offTime = o.off; r.phase = o.phase || 0; } }
       if (o.t === 'gap' || o.t === 'ledge' || o.t === 'mud') r.ends = endsOf(o);
       if ((o.t === 'ledge' || o.t === 'platform') && o.tox) r.toxic = true;
       if (o.t === 'mud') { r.slowdown = o.slow; if (o.follow === false) r.width = mudW(o); }
@@ -1202,10 +1227,11 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (r.type === 'platform') { o.w = r.width || 16; o.thick = r.thick === undefined ? 2 : r.thick; o.hgt = r.height === undefined ? 10 : r.height; o.move = r.move || 'none'; o.dist = r.travel || 40; o.period = r.period || 4; o.phase = r.phase || 0; o.group = r.group || 0; }
         if (r.type === 'gazer') { o.gm = r.mode === 'idle' || r.mode === 'cycle' ? r.mode : 'chase'; o.hgt = r.height === undefined ? 6 : r.height; o.move = r.move === 'forward' || r.move === 'vertical' ? r.move : 'side'; o.dist = r.travel || 40; o.period = r.period || 4; o.phase = r.phase || 0; }
         if (r.type === 'gap') o.w = r.width || 15;
+        if (r.type === 'wind') { o.w = r.width || 16; o.hgt = r.height || 20; o.wdir = r.blowDir === 'fixed' ? 'fixed' : 'strip'; o.dh = r.blowAngle || 0; o.dv = r.upAngle || 0; o.acc = r.strength === undefined ? 15 : r.strength; o.top = r.topSpeed === undefined ? 30 : r.topSpeed; o.wcyc = r.blows === 'cycle' ? 'cycle' : 'always'; o.on = r.onTime === undefined ? 3 : r.onTime; o.off = r.offTime === undefined ? 3 : r.offTime; o.phase = r.phase || 0; }
         if (r.type === 'gap' || r.type === 'ledge' || r.type === 'mud') o.ends = r.ends === 'square' ? 'square' : 'round';
         if (r.type === 'ledge' || r.type === 'platform') o.tox = !!r.toxic;
         if (r.type === 'mud') { o.slow = r.slowdown === undefined ? 50 : r.slowdown; o.len = r.length || 150; o.follow = r.s !== undefined; if (!o.follow) { o.th = r.rot !== undefined ? r.rot : r.heading || 0; o.bend = r.bend || 0; o.w = r.width || 12; } }
-        if (r.type === 'ledge' || r.type === 'platform' || r.type === 'gap') { o.len = r.length || 40; o.follow = r.s !== undefined; if (!o.follow) { o.th = r.rot !== undefined ? r.rot : r.heading || 0; o.bend = r.bend || 0; } }
+        if (r.type === 'ledge' || r.type === 'platform' || r.type === 'gap' || r.type === 'wind') { o.len = r.length || (r.type === 'wind' ? 60 : 40); o.follow = r.s !== undefined; if (!o.follow) { o.th = r.rot !== undefined ? r.rot : r.heading || 0; o.bend = r.bend || 0; } }
         if (r.id !== undefined) o.id = r.id; if (r.layer !== undefined) o.layer = r.layer; if (r.heightMode === 'independent') o.hm = 'ind'; else if (r.heightMode === 'supersede') o.hm = 'sup';
         if (typeof r.after === 'number' && r.type !== 'door') { o.after = r.after; o.turn = r.turn || 0; o.follow = false; }   // starts from the end of another piece (a door's "after" is its mode once beaten, not this)
         if (r.type === 'tree' && r.exact) { o.ex = true; o.tH = r.trunkHeight || 15.5; o.tW = r.trunkWidth || 1.6; o.cH = r.canopyHeight || 14.9; o.cW = r.canopyWidth || 7.4; }

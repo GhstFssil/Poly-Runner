@@ -109,3 +109,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-28 14:22 | next | Supersede for Ledges: the ground under a superseding ledge is flat at the ground where it starts; Path Editor offers it; fu/sup1.py covers it
 - 2026-11-28 14:25 | next | Comet: Mirror Bulge 1 on for both torso parts (bulge 2 written mirrored), comet.glb re-baked
 - 2026-11-28 14:31 | next | Update button on the main menu (desktop app 1.3.0, desktop/update.js), CHANGELOG v201, docs
+- 2026-11-28 14:45 | next | Wind (1/5): Path Editor object (strip; direction, strength, top speed, height, cycle); not in the game yet
