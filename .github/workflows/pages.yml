@@ -1,0 +1,52 @@
+# Publishes the downloads page (site/) to GitHub Pages at poly-runner.theunassumingtavern.dev, with the newest release's zips beside it
+# (files/) and latest.json describing them (the Update button, Tavern step 2, will read latest.json). Runs after "Build downloads" finishes,
+# when site/ changes on main, or by hand. Needs Settings > Pages > Source: GitHub Actions, and the custom domain set there.
+name: Downloads page
+on:
+  workflow_run:
+    workflows: ['Build downloads']
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['site/**', '.github/workflows/pages.yml']
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: site
+      - name: Put the newest release's zips beside the page
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p _site/files && cp -r site/. _site/
+          gh release view --repo "$GITHUB_REPOSITORY" --json tagName,publishedAt,body,assets > "$RUNNER_TEMP/rel.json"
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.zip' --dir _site/files
+          python3 - "$RUNNER_TEMP/rel.json" > _site/latest.json <<'PY'
+          import json, re, sys
+          r = json.load(open(sys.argv[1]))
+          z = [a for a in r['assets'] if a['name'].endswith('.zip')]
+          pick = lambda p: next(({'name': a['name'], 'size': a['size']} for a in z if a['name'].startswith(p)), None)
+          d = pick('polyrunner-desktop-'); app = re.match(r'polyrunner-desktop-(.+)\.zip$', d['name']) if d else None
+          print(json.dumps({'version': r['tagName'], 'app': app.group(1) if app else '', 'date': r['publishedAt'],
+                            'game': pick('polyrunner-game-'), 'desktop': d}, indent=1))
+          PY
+          cat _site/latest.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

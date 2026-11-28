@@ -162,6 +162,7 @@ The rows for src, part, build and the game file describe the source split, which
 | version label | the `v184` in `<div class="ver">`; a push to `main` bumps it | |
 | next, main | `next` is where work happens; `main` is what ships | |
 | publish | merge `next` into `main` as the next version; the release workflow does the rest | CLAUDE.md |
+| Downloads page | the Pages site at poly-runner.theunassumingtavern.dev (the Tavern's Poly Runner door): the newest release's game and desktop zips and `latest.json` describing them, rebuilt after each release | `site/index.html`, `.github/workflows/pages.yml` |
 | nightly sweep | the three overnight reviews (bugs, edges, perf), on `nightly/*` branches; they report, they don't change design | `SWEEP-*.md` |
 | CHANGELOG | the player-facing log, `var CHANGELOG` in the game | |
 | HISTORY, HANDOFF, BACKLOG | the change record (append-only), the state of the work, the list of bugs and ideas | |

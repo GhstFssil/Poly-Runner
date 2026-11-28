@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poly Runner: Downloads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=DM+Mono:wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  /* The same look as the game's opening screen (src/ui/page-head.html: #start.splash, .logo, .card, .go) */
+  :root {
+    --ink: #2b1d14; --card: #f6ecdd; --card-ink: #3a2616; --accent: #c9602b;
+    --tile-light: #c8a070; --tile-dark: #6b4426;
+    --font-display: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    color-scheme: light;
+  }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0; color: var(--ink);
+    background: conic-gradient(var(--tile-dark) 25%, var(--tile-light) 0 50%, var(--tile-dark) 0 75%, var(--tile-light) 0) 0 0 / 120px 120px fixed;
+  }
+  main { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px 16px 40px; }
+  .logo { margin: 0; display: flex; flex-direction: column; align-items: center; line-height: 0.95; text-align: center;
+    font-family: var(--font-display); font-weight: 800; color: var(--card); letter-spacing: 0.06em;
+    text-shadow: 0 4px 0 #2b1d14, 3px 3px 0 #2b1d14, -3px 3px 0 #2b1d14, 0 12px 30px rgba(43, 29, 20, 0.6); }
+  .logo span:first-child { font-size: clamp(2.2rem, 9vw, 4.2rem); color: var(--accent); }
+  .logo span:last-child { font-size: clamp(3rem, 14vw, 7.5rem); }
+  .card { width: min(560px, 100%); box-sizing: border-box; background: var(--card); color: var(--card-ink); border-radius: 14px; padding: 22px 24px; box-shadow: 0 18px 50px rgba(43, 29, 20, 0.35); font-family: var(--font-display); }
+  .card h2 { margin: 0 0 4px; font-size: 1.3rem; }
+  .meta { margin: 0 0 16px; font-family: var(--font-mono); font-size: 0.85rem; opacity: 0.75; }
+  .dl { display: flex; flex-direction: column; gap: 14px; }
+  .go { display: block; box-sizing: border-box; width: 100%; text-align: center; text-decoration: none;
+    font-family: var(--font-display); font-weight: 700; font-size: 1rem; padding: 12px 16px; border: 0; border-radius: 10px;
+    background: var(--accent); color: #fff; cursor: pointer; box-shadow: 0 6px 0 #2b1d14; }
+  .go:hover { filter: brightness(1.08); } .go:active { transform: translateY(2px); box-shadow: 0 4px 0 #2b1d14; }
+  .go:focus-visible { outline: 3px solid var(--card-ink); outline-offset: 2px; }
+  .go[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+  .go small { display: block; font-family: var(--font-mono); font-weight: 400; font-size: 0.75rem; opacity: 0.85; margin-top: 2px; }
+  .hint { margin: 6px 2px 0; font-size: 0.9rem; line-height: 1.4; }
+  code { font-family: var(--font-mono); font-size: 0.85em; background: rgba(43, 29, 20, 0.08); padding: 1px 4px; border-radius: 4px; }
+  .links { margin: 18px 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.9rem; }
+  .links a { color: var(--accent); font-weight: 700; }
+  .ver { position: fixed; left: 12px; bottom: 10px; font: 10px 'Press Start 2P', monospace; color: #f7efe0; text-shadow: 1px 1px 0 #2b1d14, -1px 1px 0 #2b1d14; }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="logo"><span>POLY</span><span>RUNNER</span></h1>
+  <section class="card" aria-labelledby="dlh">
+    <h2 id="dlh">Downloads</h2>
+    <p class="meta" id="meta">Looking up the latest version…</p>
+    <div class="dl">
+      <div>
+        <a class="go" id="dlGame" aria-disabled="true">The game<small id="dlGameSub">&nbsp;</small></a>
+        <p class="hint">Unzip and open <code>game/index.html</code> in a browser. For the desktop app, paste its contents over <code>~/.config/PolyRunner/game</code>.</p>
+      </div>
+      <div>
+        <a class="go" id="dlApp" aria-disabled="true">The desktop app<small id="dlAppSub">&nbsp;</small></a>
+        <p class="hint">The app with this game built in. Unzip it and run <code>bash build-and-install.sh</code>.</p>
+      </div>
+    </div>
+    <p class="links"><a href="https://github.com/GhstFssil/poly-runner/releases">All versions</a><a href="https://theunassumingtavern.dev/">Back to the Tavern</a></p>
+  </section>
+</main>
+<div class="ver" id="ver"></div>
+<script>
+  // latest.json and the zips are put beside this page by .github/workflows/pages.yml from the newest release
+  (function () {
+    function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
+    function set(id, f) {
+      var a = document.getElementById(id); if (!f) return;
+      a.href = 'files/' + encodeURIComponent(f.name); a.setAttribute('download', f.name); a.removeAttribute('aria-disabled');
+      document.getElementById(id + 'Sub').textContent = f.name + ' · ' + kb(f.size);
+    }
+    fetch('latest.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (L) {
+      document.getElementById('meta').textContent = 'Version ' + L.version + (L.app ? ' · desktop app ' + L.app : '') + (L.date ? ' · ' + new Date(L.date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '');
+      document.getElementById('ver').textContent = L.version;
+      set('dlGame', L.game); set('dlApp', L.desktop);
+    }).catch(function () {
+      document.getElementById('meta').innerHTML = 'Couldn’t load the latest version here. Get it from <a href="https://github.com/GhstFssil/poly-runner/releases/latest">the Releases page</a>.';
+    });
+  })();
+</script>
+</body>
+</html>

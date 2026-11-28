@@ -15,7 +15,7 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 
 ## Infrastructure
 - [ ] (Ricky, 2026-11-22) Tavern and Update Buttons:
-  - Step 1: Set up the subdomain with the GitHub page, and have it open a downloads menu for the game assets. Should have the same background as the menu inside the game.
+  - Step 1: done on `next` (Downloads page, `site/`); live once it's on `main` and the DNS and Pages settings are in.
   - Step 2: Add an Update button to the main menu, just above the Changes button, which fetches the version release files from the page, unzips, and merges the "game" file into the game's .config file automatically, then refreshes.
 - [ ] (Ricky, 2026-11-24) Installing the game works fine, but throws warnings about unsupported and deprecated tools. Should we make sure we're using supported tools or current versions of them?
 
