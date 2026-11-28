@@ -40,7 +40,11 @@ jobs:
           r = json.load(open(sys.argv[1]))
           z = [a for a in r['assets'] if a['name'].endswith('.zip')]
           pick = lambda p: next(({'name': a['name'], 'size': a['size']} for a in z if a['name'].startswith(p)), None)
-          d = pick('polyrunner-desktop-'); app = re.match(r'polyrunner-desktop-(.+)\.zip$', d['name']) if d else None
+          # a release can keep older desktop zips (files are never removed): offer the highest app version
+          vk = lambda a: [int(x) if x.isdigit() else 0 for x in re.match(r'polyrunner-desktop-(.+)\.zip$', a['name']).group(1).split('.')]
+          ds = [a for a in z if re.match(r'polyrunner-desktop-(.+)\.zip$', a['name'])]
+          d = {'name': max(ds, key=vk)['name'], 'size': max(ds, key=vk)['size']} if ds else None
+          app = re.match(r'polyrunner-desktop-(.+)\.zip$', d['name']) if d else None
           print(json.dumps({'version': r['tagName'], 'app': app.group(1) if app else '', 'date': r['publishedAt'],
                             'game': pick('polyrunner-game-'), 'desktop': d}, indent=1))
           PY

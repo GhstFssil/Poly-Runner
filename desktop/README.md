@@ -8,7 +8,7 @@ Ubuntu's `apt` Node is too old (18), so install Node 22 with nvm, once:
     # open a new terminal, then:
     nvm install 22
     node -v        # should say v22.x
-`build-and-install.sh` loads nvm itself (so double-click works too) and stops with a message if Node is older; on any error it waits for Enter before the window closes.
+`build-and-install.sh` loads nvm itself (so double-click works too) and stops with a message if Node is older; when it ends, done or stopped, it waits for Enter before the window closes.
 
 ## One step: build and put it on the Desktop
     bash build-and-install.sh
@@ -21,7 +21,7 @@ Builds the AppImage, copies it to `~/PolyRunner`, and puts `PolyRunner.desktop` 
 ## Build a single-file app (AppImage)
     npm install
     npm run dist
-The result is `dist/PolyRunner-1.3.2.AppImage`. `chmod +x` it and double-click, or run it from a terminal.
+The result is `dist/PolyRunner-1.3.3.AppImage`. `chmod +x` it and double-click, or run it from a terminal.
 (If it complains about FUSE, run it with `--appimage-extract-and-run`.)
 
 ## Updating the game (no reinstall)

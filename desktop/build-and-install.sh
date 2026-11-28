@@ -4,8 +4,8 @@
 set -e
 cd "$(dirname "$(readlink -f "$0")")"
 
-# Run by double-click, the window would close before an error could be read: on failure, wait for Enter.
-trap 'st=$?; if [ $st -ne 0 ] && [ -t 0 ]; then echo; echo "Stopped (error $st). Press Enter to close."; read -r _; fi' EXIT
+# The window stays open when the script ends, done or stopped, until Enter is pressed.
+trap 'st=$?; if [ -t 0 ]; then echo; if [ $st -ne 0 ]; then echo "Stopped (error $st). Press Enter to close."; else echo "Finished. Press Enter to close."; fi; read -r _; fi' EXIT
 
 # A double-click or "Run as a Program" shell skips ~/.bashrc, so nvm's Node isn't on PATH: load nvm here.
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
