@@ -8,7 +8,7 @@ Ubuntu's `apt` Node is too old (18), so install Node 22 with nvm, once:
     # open a new terminal, then:
     nvm install 22
     node -v        # should say v22.x
-`build-and-install.sh` stops with a message if Node is older.
+`build-and-install.sh` loads nvm itself (so double-click works too) and stops with a message if Node is older; on any error it waits for Enter before the window closes.
 
 ## One step: build and put it on the Desktop
     bash build-and-install.sh

@@ -113,3 +113,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-28 15:00 | next | Wind (2-5/5): in the game (sbWindAt, pushes Molly/Comet and every mob, up to its top speed; cycle; faint streaks); fu/wind1.py; CHANGELOG, GLOSSARY, BACKLOG
 - 2026-11-28 15:03 | v201 | Published: next merged into main, label v201 (Wind, Update button / desktop app 1.3.0, Ledge Supersede, Comet mirrored torso)
 - 2026-11-28 17:12 | v202 | Desktop app 1.3.1: Electron 45, electron-builder 26, lockfile, Node 22.12 check in build-and-install.sh, nvm steps in desktop README
+- 2026-11-28 17:20 | next | build-and-install.sh: loads nvm itself (double-click shells skip ~/.bashrc) and waits for Enter on any error

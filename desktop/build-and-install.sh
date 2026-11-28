@@ -4,6 +4,18 @@
 set -e
 cd "$(dirname "$(readlink -f "$0")")"
 
+# Run by double-click, the window would close before an error could be read: on failure, wait for Enter.
+trap 'st=$?; if [ $st -ne 0 ] && [ -t 0 ]; then echo; echo "Stopped (error $st). Press Enter to close."; read -r _; fi' EXIT
+
+# A double-click or "Run as a Program" shell skips ~/.bashrc, so nvm's Node isn't on PATH: load nvm here.
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+  set +e   # nvm's own script isn't written for set -e
+  . "$NVM_DIR/nvm.sh"
+  nvm use --silent default >/dev/null 2>&1 || nvm use --silent 22 >/dev/null 2>&1
+  set -e
+fi
+
 say() { printf '\n== %s\n' "$1"; }
 need() { command -v "$1" >/dev/null 2>&1 || { echo "Missing '$1'. $2"; exit 1; }; }
 need node "Install Node.js 22 first with nvm (see desktop/README.md)"
