@@ -1,5 +1,18 @@
 [
   {
+    "v": "v205",
+    "d": "Nov 29, 2026",
+    "t": "Path Editor: ground height at the cursor",
+    "g": [
+      [
+        "Added",
+        [
+          "Path Editor: the cursor readout now shows the ground's Y under the cursor (what a stamp there would stand on) beside X and Z, when the editor is opened from the game."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v204",
     "d": "Nov 29, 2026",
     "t": "Additive terrain patches, wind fixes",

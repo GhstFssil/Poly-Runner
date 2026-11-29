@@ -1365,9 +1365,19 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       } else { setSel(drag.obj); var p = pos(S.objs[sel]); drag.dx = p.x - w[0]; drag.dz = p.z - w[1]; renderInsp(); draw(); }
     }
   });
+  var coordT = 0, coordW = null;
+  function coordShow(w, ask) {                                    // X and Z at the cursor, and the ground's Y there (asked of the game a moment after the mouse slows, not while dragging, since every new layout is rebuilt to measure it)
+    var t = 'X ' + Math.round(w[0]) + '   Z ' + Math.round(w[1]);
+    if (typeof HOST === 'undefined' || !HOST.__groundY) { $('coord').textContent = t; return; }
+    $('coord').textContent = t + '   Y ' + (ask ? '…' : '–'); coordW = w; clearTimeout(coordT);
+    if (ask) coordT = setTimeout(function () {
+      var v = HOST.__groundY($('json').value, coordW[0], coordW[1]);
+      $('coord').textContent = 'X ' + Math.round(coordW[0]) + '   Z ' + Math.round(coordW[1]) + '   Y ' + (v === null ? '?' : Math.round(v * 10) / 10);
+    }, 60);
+  }
   cv.addEventListener('pointermove', function (e) {
     var r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, w = s2w(px, py);
-    hover = [w[0], w[1]]; $('coord').textContent = 'X ' + Math.round(w[0]) + '   Z ' + Math.round(w[1]);
+    hover = [w[0], w[1]]; coordShow(w, !drag);
     if (drag) {
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
       if (drag.marquee) { marq.x1 = w[0]; marq.z1 = w[1]; draw(); return; }

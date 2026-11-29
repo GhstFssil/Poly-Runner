@@ -13,7 +13,6 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-28) Review how difficult it would be to have a 3D view for the path editor, with game-faithful object heights?
 - [ ] (Ricky, 2026-11-28) Shortcut for Select/Move on the path editor, and a sidebar with all of the shortcuts listed.
 - [ ] (Ricky, 2026-11-28) Ability to draw things other than paths (seg chains, ledges, wind etc.) **Decided (Ricky, 2026-11-28):** every strip with a length and bend; Draw already covers Seg Chain, Ledge, Gap, Mud, so this adds Platform and Wind.
-- [ ] (Ricky, 2026-11-28) Cursor coordinate readout in the path editor should show the Y value of the ground where the cursor is.
 
 ## Nightly sweep suggestions
 Questions and suggestions the sweep may not act on (possible bugs that might be intended, features, physics, tuning, looks, design) are appended below by the sweep itself, one line each, tagged with the night's branch; details are in that night's report in `sweep-reports/`. Ricky promotes or deletes them.
