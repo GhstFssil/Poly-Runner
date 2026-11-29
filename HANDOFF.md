@@ -4,7 +4,8 @@
 Work through the 2026-11-28 backlog groups, one area per session.
 
 ## Done
-- Camera and spawn, Comet, Menus (v203 CHANGELOG entry; label still v202 until publish).
+- Published v203 (2026-11-28): Camera and spawn, Comet, Menus, Wind, Dash Line.
+- Dash Line (ui/dash-line.js): dots turned to the ground normal (the gentler one-sided slope, so gap edges don't stand a dot up); where a bank rises into a wall the line moves onto the wall face (same steps as sbWallMove, gated by WALL_STEEP like sbWallEnter). Test `fu/dl2.py`.
 - Wind (sandbox.js + path-editor.html), all four items:
   - Streaks: pool 160, born in any wind piece within 100 units of her (`B.windP`, re-listed every 0.25 s), at any height in the box; full bright to 70, gone at 140; longer when far.
   - Up/Down -180..180 in game and Path Editor (no clamp at ±90; the math tips over naturally). Path Editor arrow points back past ±90.
@@ -20,8 +21,7 @@ Work through the 2026-11-28 backlog groups, one area per session.
 - Ricky: Draw for every strip with length and bend: adds Platform and Wind (`STRIPS` minus `DRAWABLE`).
 
 ## Next steps
-1. Remaining groups: Dash Line, Rig Editor, Path Editor.
-2. Publish `next` (v203) when Ricky says so.
+1. Remaining groups: Rig Editor, Path Editor.
 
 ## Gotchas
 - Entering any sandbox goes through Character Select: tests click `#pcLast` after `#dtBlank`/`#dtSandbox`.
