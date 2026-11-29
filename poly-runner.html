@@ -8616,7 +8616,7 @@ requestAnimationFrame(tick);
     if (B.windH) sbWindFx(dt);
     var pp = player.position, ex = pp.x - L3_X, ez = pp.z, i, c, sn, onTox = false;
     if (B.movers.length) {                                       // the platforms: new positions on the level clock, and whoever stands on one is carried
-      B.T += dt;
+      B.T += dt; var cv = null;                                  // cv: the velocity of the moving platform carrying her this frame
       B.movers.forEach(function (m) {
         var o = m.o, top = m.base + m.hgt + m.dy, riding = false, dhit0 = null;
         var px = ex - m.off[0], pz = ez - m.off[1];
@@ -8644,10 +8644,21 @@ requestAnimationFrame(tick);
         else if (o.move === 'vertical') m.dy = half * w;
         if (m.door) { if (riding) { var dh1 = sbMovInside(m, ex, ez); if (dh1) pp.y += dh1.hi - dhit0.hi; } sbDoorPose(m); }          // standing on the door's top: it carries her
         else {
-          if (riding) { pp.x += m.off[0] - ox; pp.z += m.off[1] - oz; if (m.dy !== oy) pp.y += m.dy - oy; ex = pp.x - L3_X; ez = pp.z; }
+          if (riding) { pp.x += m.off[0] - ox; pp.z += m.off[1] - oz; if (m.dy !== oy) pp.y += m.dy - oy; ex = pp.x - L3_X; ez = pp.z; if (o.move !== 'none' && dt > 0) cv = [(m.off[0] - ox) / dt, (m.dy - oy) / dt, (m.off[1] - oz) / dt]; }
           m.grp.position.set(m.off[0], m.dy, m.off[1]);
         }
       });
+      // Platform momentum: once she has stood on a moving platform, leaving it in the air (a jump, or running off its edge) adds its velocity to hers:
+      // across the ground as a true vector sum (like Wind), so her speed and heading change, and up or down into vy
+      if (cv && (grounded || B.carry)) B.carry = cv;
+      else if (!cv && B.carry) {
+        if (!grounded) {
+          var cvx = -Math.sin(heading) * speed + B.carry[0], cvz = -Math.cos(heading) * speed + B.carry[2], csp = Math.hypot(cvx, cvz);
+          if (csp > 1e-4) { var cnh = Math.atan2(-cvx, -cvz); if (fpOn) fpHead = cnh; heading = cnh; } speed = csp; if (fpOn) fpSpeed = Math.max(fpSpeed, csp);
+          vy += B.carry[1];
+        }
+        B.carry = null;
+      }
       B.movers.forEach(function (m) {                            // the slab is solid: she can go under it if she fits, can't go up through it, and is pushed out if she meets its side
         var hit = sbMovInside(m, ex, ez);
         if (!hit && m.door && B.prevOK) {                         // a door is only 2 thick: at speed she can be on one side last frame and the other side now without ever being inside it, so check the line between
@@ -10130,8 +10141,9 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v206', d: 'Nov 29, 2026', t: 'Star Throw keeps Comet\'s momentum; fix symbols showing as gibberish on newer systems', g: [
+  { v: 'v206', d: 'Nov 29, 2026', t: 'Platform momentum, Star Throw keeps Comet\'s momentum; fix symbols showing as gibberish on newer systems', g: [
     ['Changed', [
+      'Moving platforms: jumping or running off one keeps its momentum. Its speed is added to hers (up or down too, so a rising platform gives a higher jump), instead of being lost the moment she leaves it.',
       'Comet: charging a Star Throw no longer stops her dead. She keeps her momentum and coasts (W still does not drive her, but she can now Sidestep while she charges), and her grip rises so a slope cannot start her sliding or speed her up.'
     ]],
     ['Fixed', [

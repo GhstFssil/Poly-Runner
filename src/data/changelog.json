@@ -2,11 +2,12 @@
   {
     "v": "v206",
     "d": "Nov 29, 2026",
-    "t": "Star Throw keeps Comet's momentum; fix symbols showing as gibberish on newer systems",
+    "t": "Platform momentum, Star Throw keeps Comet's momentum; fix symbols showing as gibberish on newer systems",
     "g": [
       [
         "Changed",
         [
+          "Moving platforms: jumping or running off one keeps its momentum. Its speed is added to hers (up or down too, so a rising platform gives a higher jump), instead of being lost the moment she leaves it.",
           "Comet: charging a Star Throw no longer stops her dead. She keeps her momentum and coasts (W still does not drive her, but she can now Sidestep while she charges), and her grip rises so a slope cannot start her sliding or speed her up."
         ]
       ],
