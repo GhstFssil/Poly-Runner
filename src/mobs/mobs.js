@@ -9,7 +9,7 @@
     c.gz = !!gz;
     ['scale', 'headW', 'headH', 'headD', 'torsoW', 'torsoH', 'torsoD', 'armW', 'armL', 'legW', 'legD', 'legL'].forEach(function (q) { c[q] = Math.max(0.05, +c[q] || 0.05); });
     ['radius', 'top', 'acc', 'see', 'cool', 'k1', 'k2', 'k3', 'stomp', 'stride', 'bob', 'dmg', 'wing', 'flap', 'orbit', 'range', 'fire', 'bolt', 'bdmg'].forEach(function (q) { c[q] = Math.max(0, +c[q] || 0); });
-    c.hearts = Math.max(0.5, Math.round((+c.hearts || 1) * 2) / 2);   // to the nearest half heart c.dmg = Math.round(c.dmg);
+    c.hearts = Math.max(0.5, Math.round((+c.hearts || 1) * 2) / 2); c.dmg = Math.round(c.dmg);   // hearts to the nearest half heart
     return c;
   }
   window.__makeMinion = function (c, g) {                        // a minion's blocks, built into group g (feet at 0, facing -Z, at size 1: the caller scales it): returns its parts for posing. The Rig Editor's preview uses this too
