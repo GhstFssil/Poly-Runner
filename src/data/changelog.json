@@ -2,13 +2,14 @@
   {
     "v": "v205",
     "d": "Nov 29, 2026",
-    "t": "Path Editor: ground height at the cursor, shortcuts",
+    "t": "Path Editor: ground height at the cursor, shortcuts, Draw for Platform and Wind",
     "g": [
       [
         "Added",
         [
           "Path Editor: the cursor readout now shows the ground's Y under the cursor (what a stamp there would stand on) beside X and Z, when the editor is opened from the game.",
-          "Path Editor: S picks Select / Move, and a Shortcuts column at the far left lists every key and mouse shortcut, always in view."
+          "Path Editor: S picks Select / Move, and a Shortcuts column at the far left lists every key and mouse shortcut, always in view.",
+          "Path Editor: Draw now works with Platform and Wind too. Wind comes out as joined pieces; platforms as separate pieces laid end to end."
         ]
       ]
     ]
