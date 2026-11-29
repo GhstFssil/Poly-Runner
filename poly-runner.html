@@ -10132,7 +10132,7 @@ requestAnimationFrame(tick);
 var CHANGELOG = [
   { v: 'v206', d: 'Nov 29, 2026', t: 'Star Throw keeps Comet\'s momentum; fix symbols showing as gibberish on newer systems', g: [
     ['Changed', [
-      'Comet: charging a Star Throw no longer stops her dead. She keeps her momentum and coasts (still no running or Sidestep while she charges), and her grip rises so a slope cannot start her sliding or speed her up.'
+      'Comet: charging a Star Throw no longer stops her dead. She keeps her momentum and coasts (W still does not drive her, but she can now Sidestep while she charges), and her grip rises so a slope cannot start her sliding or speed her up.'
     ]],
     ['Fixed', [
       'Icons and symbols (locks, arrows, eyes) no longer turn into gibberish like ðŸ”’ on newer browsers and Linux releases: the game and the Path Editor now declare that they are UTF-8.'
@@ -12009,7 +12009,7 @@ function showScreen(name) {                                // the menu shows one
     updateMobs(sdt, now);
     if (level === 3) sbTargetHit(now);
     cometStars(sdt, now);
-    sidestepTick(fpOn || (starCharging && playing) ? 0 : sdt);
+    sidestepTick(fpOn ? 0 : sdt);
     updateStreaks(dt);
     updateChunks(player.position.x, player.position.z, 1);
     updateTrees(player.position.x, player.position.z);
