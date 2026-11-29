@@ -475,6 +475,7 @@
   // The hill is 48 spokes running down from the top, each climbing at its own wandering slope (neighbouring spokes are alike, so the steep and gentle bands sweep around the hill), blended smoothly between spokes
   var SH_H = 3000, SH_N = 48, SH_DR = 10, SH_NR = Math.ceil(GH_R / SH_DR) + 1, SH_MIN = 2, SH_MAX = 42, SH_TAB = null;   // summit height; spokes; table step along a spoke; the gentlest and steepest slope in degrees (a little more where the spokes blend)
   var SH_RAV_W = 60, SH_RAV_D = 60, SH_RAV_S = 700;               // a ravine's usual width and depth (each wanders about 30% either way), and the scale of the field whose level lines they follow (roughly how far apart they are)
+  var SH_ISL_X = -4700, SH_ISL_Z = -4700, SH_ISL_R = 600, SH_ISL_W = 100, SH_ISL_UP = 100, shIslS = 0;   // the island in a ring of ravines (Ricky, 2026-11-29): within SH_ISL_R of its centre the ravines are SH_ISL_W wide on average, and the ground inside the ring stands SH_ISL_UP higher
   var SH_TREES = 2 / 3;                                            // trees grow up to this fraction of the summit's height
   var shCut = 0;                                                   // how deep the ravine is at the last point read (0: not in one)
   function shTable() {
@@ -498,7 +499,18 @@
     }
     return SH_TAB;
   }
-  function shBase(x, z) {                                          // Sunset Hill's height without its ravines or small bumps (Sandbox coordinates)
+  function shBase(x, z) { return shBase0(x, z) + shIsland(x, z); }   // Sunset Hill's height without its ravines or small bumps (Sandbox coordinates), the raised island included
+  function shIslK(x, z) { var d = Math.hypot(x - SH_ISL_X, z - SH_ISL_Z); return d >= SH_ISL_R + 100 ? 0 : 1 - smooth01((d - SH_ISL_R) / 100); }   // how fully (x, z) is in the island's area: 1 within SH_ISL_R, easing to 0 over the next 100
+  function shRavHW(x, z, kI) { return SH_RAV_W / 2 * (1 + (SH_ISL_W / SH_RAV_W - 1) * kI) * (0.7 + 0.6 * vnoise(x / 400 + 5.1, z / 400, 66)); }   // a ravine's half width here (wandering about 30% either way)
+  function shIsland(x, z) {                                        // how much the island lifts (x, z): the ground on the island's side of the ring, rising up the ravine's inner wall (its floor stays put)
+    if (Math.abs(x - SH_ISL_X) > SH_ISL_R || Math.abs(z - SH_ISL_Z) > SH_ISL_R || Math.hypot(x - SH_ISL_X, z - SH_ISL_Z) > SH_ISL_R) return 0;
+    if (!shIslS) shIslS = shRf(SH_ISL_X, SH_ISL_Z) - 0.5 > 0 ? 1 : -1;
+    var n0 = (shRf(x, z) - 0.5) * shIslS; if (n0 <= 0) return 0;   // outside the ring (the field is on the other side of the ravines' level line)
+    if (n0 > 0.3) return SH_ISL_UP;
+    var e = 2, gl = Math.hypot(shRf(x + e, z) - 0.5 - n0 * shIslS, shRf(x, z + e) - 0.5 - n0 * shIslS) / e; if (gl < 1e-7) return SH_ISL_UP;
+    var hw = shRavHW(x, z, 1); return SH_ISL_UP * smooth01((n0 / gl - 0.4 * hw) / (0.6 * hw));
+  }
+  function shBase0(x, z) {
     var T = SH_TAB || shTable(), dx = x - GH_X, dz = z - GH_Z, r0 = Math.hypot(dx, dz);
     var r = r0 + 240 * (vnoise(x / 1900 + 3.3, z / 1900 - 7.7, 63) - 0.5) * smooth01(r0 / 1500);   // the contours wander, so the hill is not round
     if (r >= GH_R - SH_DR) return 0; if (r < 0) r = 0;
@@ -508,9 +520,9 @@
   }
   function shRf(x, z) { return 0.75 * vnoise(x / SH_RAV_S + 11.7, z / SH_RAV_S - 4.2, 64) + 0.25 * vnoise(x * 2.6 / SH_RAV_S - 6.6, z * 2.6 / SH_RAV_S + 2.9, 65); }
   function shRavine(x, z) {                                        // how deep a ravine cuts at (x, z): ravines run along the level lines of a slow random field, a steep-walled channel with a narrow floor
-    var n0 = shRf(x, z) - 0.5; if (n0 > 0.12 || n0 < -0.12) return 0;   // (the field cannot climb faster than this, so farther from the line than this there is no ravine)
+    var kI = shIslK(x, z), lim = 0.12 + 0.18 * kI, n0 = shRf(x, z) - 0.5; if (n0 > lim || n0 < -lim) return 0;   // (the field cannot climb faster than this, so farther from the line than this there is no ravine; the island's wider ravines reach farther)
     var e = 2, gx = shRf(x + e, z) - 0.5 - n0, gz = shRf(x, z + e) - 0.5 - n0, gl = Math.hypot(gx, gz) / e; if (gl < 1e-7) return 0;
-    var d = Math.abs(n0) / gl, hw = SH_RAV_W / 2 * (0.7 + 0.6 * vnoise(x / 400 + 5.1, z / 400, 66)); if (d >= hw) return 0;   // distance to the line, and this stretch's half width
+    var d = Math.abs(n0) / gl, hw = shRavHW(x, z, kI); if (d >= hw) return 0;   // distance to the line, and this stretch's half width
     var dep = SH_RAV_D * (0.7 + 0.6 * vnoise(x / 350 - 2.2, z / 350 + 8.4, 67));
     return dep * smooth01((hw - d) / (0.6 * hw)) * smooth01((Math.hypot(x, z) - 150) / 100);   // walls over the outer 60% of each side; none right at the start
   }
@@ -1534,7 +1546,7 @@
   window.__gh = function (x, z) { return groundH(x, z); };
   window.__gg = function (x, z) { groundGrad(x, z); return [ggx, ggz]; };
   window.__br = function () { return [breath, breathT]; };
-  window.__shDbg = function (x, z) { return [shBase(x, z), shRavine(x, z)]; };   // (tests: Sunset Hill's height without ravines, and the ravine's depth)
+  window.__shDbg = function (x, z) { return [shBase(x, z), shRavine(x, z), shIsland(x, z)]; };   // (tests: Sunset Hill's height without ravines, and the ravine's depth)
   window.__sbTick = function (dt) { sbTick(dt, performance.now()); };
   window.__wind = function (x, y, z) { var w = sbWindAt(x, y, z); return w ? { dx: w.dx, dy: w.dy, dz: w.dz, acc: w.acc, top: w.top } : null; };   // (tests: the wind at a world point, units/s)
   window.__windFx = function () { var F = SB && SB.windFx; if (!F) return null; var C = F.m.geometry.attributes.color.array, n = 0; for (var i = 0; i < C.length; i += 6) if (C[i] > 0.01) n++; return n; };   // (tests: streaks showing)

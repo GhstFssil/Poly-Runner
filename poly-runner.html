@@ -268,7 +268,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v204</div>
+    <div class="ver">v205</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -659,8 +659,16 @@ canvas:focus{outline:none}
 [hidden]{display:none!important}
 .pe-wrap{margin:0;position:absolute;inset:0;overflow:auto;background:var(--bg);color:var(--ink);font-family:var(--font-d);font-size:14px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
-.app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;max-width:1400px;margin:0 auto;align-items:start}
+.app{display:grid;grid-template-columns:190px 340px minmax(0,1fr);gap:16px;max-width:1610px;margin:0 auto;align-items:start}
+@media(max-width:1020px){.app{grid-template-columns:340px minmax(0,1fr)}.keys{grid-column:1/-1}}
 @media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}}
+.keys{position:sticky;top:16px;font-size:12px;padding:12px;max-height:calc(100vh - 32px);overflow:auto}
+.keys h2{font-size:13px;margin:0 0 4px;letter-spacing:.02em}
+.keys h3{font-size:11px;margin:8px 0 3px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.keys .k{color:var(--mute);line-height:1.3;margin:3px 0}
+.keys .k span{color:var(--ink);margin-right:2px}
+.keys kbd{font:11px var(--font-m);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.keys i{font-style:normal;font-size:11px;color:var(--ink)}
 h1{font-size:20px;margin:0 0 2px;letter-spacing:.02em}
 .sub{color:var(--mute);margin:0 0 14px;font-size:13px;line-height:1.4}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -705,6 +713,12 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
 </style>
 
 <div class="pe-wrap"><div class="pe-bar"><button id="peClose">← Back</button><b>Dev Mode · Path Editor</b><button id="peL1" class="small">Import Grass Canyon</button><button id="peL2" class="small">Import Oceana Crags</button><button id="peLive" class="small" title="Run the level beside the editor; your edits show up in it a moment after you stop">◉ Live preview</button><span id="peLiveMsg" class="stats"></span><input id="peName" type="text" maxlength="40" placeholder="Name this sandbox" style="width:170px"><button id="peSave" class="small">💾 Save</button><button id="pePlay" class="on">▶ Play in Sandbox</button></div><div class="app">
+  <div class="panel keys" id="keys">
+    <h2>Shortcuts</h2>
+    <h3>Keys</h3><div class="k"><span><kbd>S</kbd></span> Select / Move</div><div class="k"><span><kbd>Esc</kbd></span> Deselect · leave a Preset</div><div class="k"><span><kbd>Delete</kbd></span> Delete the selection</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>Z</kbd></span> Undo</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>C</kbd></span> Copy</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>X</kbd></span> Cut</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>V</kbd></span> Paste</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>D</kbd></span> Duplicate</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>A</kbd></span> Select all (shown, unlocked layers)</div>
+    <h3>Mouse</h3><div class="k"><span><kbd>Drag</kbd></span> Pan (on empty ground)</div><div class="k"><span><kbd>Wheel</kbd></span> Zoom</div><div class="k"><span><kbd>Click</kbd></span> Select · again: the next stamp stacked there</div><div class="k"><span><kbd>Drag</kbd> <i>stamp</i></span> Move it, or the selection</div><div class="k"><span><kbd>Shift</kbd> <i>drag</i></span> Box-select</div><div class="k"><span><kbd>Shift</kbd> <kbd>Alt</kbd> <i>drag</i></span> Box-select, adding</div><div class="k"><span><kbd>Alt</kbd> <i>click</i></span> Add or remove one stamp</div><div class="k"><span><kbd>Alt</kbd> <i>click</i> <i>eye</i></span> Show only that layer</div>
+    <div class="stats" style="margin-top:8px">Ctrl is ⌘ on a Mac. Backspace deletes too. For clicks, Ctrl/⌘ works like Alt.</div>
+  </div>
   <div class="panel" id="side">
     <div>
       <h1>Path Editor</h1>
@@ -731,7 +745,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
 
     <h2>Stamps</h2>
     <div class="tools" id="tools">
-      <button data-tool="select" class="on">Select / Move</button>
+      <button data-tool="select" class="on" title="Select / Move (S)">Select / Move</button>
       <button data-tool="tree">Tree</button>
       <button data-tool="minion">Minion</button>
       <button data-tool="bigminion">Big Minion</button>
@@ -767,7 +781,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     <div id="clusterOpts" class="piece" hidden></div>
     <div class="row"><button class="small" id="undo">Undo</button><button class="small" id="dup">Duplicate</button><button class="small" id="cpy">Copy</button><button class="small" id="pst">Paste</button><button class="small" id="pv">▶ Preview motion</button></div>
     <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35"><input type="checkbox" id="attach" checked style="margin-top:2px"><span>Attach to the path: stamps near it follow it when the path changes</span></label>
-    <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35"><input type="checkbox" id="drawOn" style="margin-top:2px"><span>Draw: with Seg Chain, Ledge, Gap or Mud chosen, drag on the map to draw a chain of joined pieces that follows your stroke (a click still places one). Turn it off to pan by dragging.</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35"><input type="checkbox" id="drawOn" style="margin-top:2px"><span>Draw: with Seg Chain, Ledge, Platform, Gap, Mud or Wind chosen, drag on the map to draw a chain of joined pieces that follows your stroke (platforms come out as separate pieces laid end to end; a click still places one). Turn it off to pan by dragging.</span></label>
     <div class="stats" id="counts"></div>
     <h2>Presets</h2>
     <div class="row"><input type="text" id="prName" placeholder="Name for the selection" maxlength="40" style="flex:1;min-width:0"><button class="small" id="prSave">Save Selection</button></div>
@@ -1017,8 +1031,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (!STRIPS[o.t] && o.s === undefined && o.x !== undefined && samples.length) { var nf = nearest(x, z); if (nf.d < 120) o.rot = Math.round(((o.rot || 0) + at(nf.s).th * 180 / Math.PI) * 10) / 10; }   // free near the path: it still faces along the path, as a snapped stamp would
     return o;
   }
+  var NEXT = {}, mkNoNext = false;                               // per kind, next-stamp choices that are about where it goes, not what it is: th (blank: along the path), follow, after + turn, px/pz (Place at X, Z). Draw ignores them (mkNoNext)
   function mk0(t, x, z) {
-    var o = { t: t, rot: 0 }, d = DEF[t]; if (d) for (var k in d) o[k] = d[k];
+    var o = { t: t, rot: 0 }, d = DEF[t]; if (d) for (var k in d) o[k] = Array.isArray(d[k]) ? d[k].slice() : d[k];
     if (o.noat === undefined && !STRIPS[t]) o.noat = true;                               // every stamp is free by default (Snap to the path is a choice)
     if (t === 'crag') o.seed = 1 + Math.floor(Math.random() * 2000000000);               // every crag patch stamped gets a layout of its own
     var U = function (k) { return DEFUSER[t + '.' + k]; };
@@ -1026,9 +1041,18 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (t === 'gap' && !U('w')) o.w = S.width + 6; if (t === 'goal' && !U('w')) o.w = Math.max(16, S.width + 7);
     if (STRIPS[t]) {
       var nn = nearest(x, z);
-      o.follow = false; o.x = x; o.z = z; o.th = nn.d < 200 ? at(nn.s).th * 180 / Math.PI : 0; if (o.bend === undefined) o.bend = 0; return o;     // a Bend set in the next-stamp panel (DEF) carries onto the stamp
+      o.follow = false; o.x = x; o.z = z; o.th = nn.d < 200 ? at(nn.s).th * 180 / Math.PI : 0; if (o.bend === undefined) o.bend = 0;     // a Bend set in the next-stamp panel (DEF) carries onto the stamp
+      return mkNext(o, x, z);
     }
-    place(o, x, z); return o;
+    place(o, x, z); return mkNext(o, x, z);
+  }
+  function mkNext(o, x, z) {                                     // what the next-stamp panel set about where it goes (Rotation, Shape, Starts From)
+    var N = NEXT[o.t]; if (!N || mkNoNext) return o;
+    if (N.after !== undefined && !byId(N.after)) delete N.after;   // the piece it was to start from is gone
+    if (N.after !== undefined) { o.after = N.after; o.turn = N.turn || 0; if (STRIPS[o.t]) { o.follow = false; delete o.x; delete o.z; o.th = 0; } return o; }
+    if (STRIPS[o.t] && N.follow === true && samples.length) { var nn = nearest(x, z); o.s = nn.s; o.u = o.t === 'mud' ? 0 : nn.u; o.follow = true; delete o.x; delete o.z; delete o.th; delete o.bend; return o; }
+    if (STRIPS[o.t] && N.th !== undefined) o.th = N.th;
+    return o;
   }
   function place2(o, x, z) { if (STRIPS[o.t]) { if (o.follow === false) { o.x = x; o.z = z; } else { var nn = nearest(x, z); o.s = nn.s; o.u = o.t === 'mud' ? 0 : nn.u; } } else place(o, x, z); }
   var nextId = 1, clock = null;
@@ -1405,6 +1429,8 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   $('pieces').addEventListener('toggle', function (e) { var d = e.target; if (d && d.dataset && d.dataset.path !== undefined) openPaths[+d.dataset.path] = d.open; }, true);
 
   // ---- the inspector for the selected stamp ----
+  function numB(k, label, v, ph) { return '<label class="f">' + label + '<input type="number" data-ok="' + k + '" value="' + (v === undefined ? '' : v) + '" placeholder="' + ph + '" step="1"></label>'; }   // a number that may be left blank
+  function thNext(o) { var N = NEXT[o.t] || {}; return numB('th', 'Rotation ° (0 = north, 90 = east)', N.th, 'along the path where placed'); }
   function num(k, label, min, max, step, v) { return '<label class="f">' + label + '<input type="number" data-ok="' + k + '" value="' + v + '" min="' + min + '" max="' + max + '" step="' + step + '"></label>'; }
   function layerSelect(cur, attr, label, mixed) { return '<label class="f">' + label + '<select ' + attr + '>' + (mixed ? '<option value="" selected>(mixed)</option>' : '') + S.layers.map(function (l) { return '<option value="' + l.id + '"' + (!mixed && l.id === cur ? ' selected' : '') + '>' + l.name.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>'; }).join('') + '</select></label>'; }
   function renderGroup(sl) {
@@ -1482,40 +1508,39 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function renderInsp() {
     var el = $('insp'), sl0 = selList(), o = S.objs[sel], ghost = ghostMode();
     if (tool === 'forest') { el.hidden = true; return; }
-    if (ghost) { if (!GH || GH.t !== tool) GH = mk0(tool, 0, 0); o = GH; delete o.s; delete o.u; delete o.x; delete o.z; }   // a stamp tool is chosen: this panel sets up the NEXT stamp
+    if (ghost) { if (!GH || GH.t !== tool) { mkNoNext = true; GH = mk0(tool, 0, 0); mkNoNext = false; var N0 = NEXT[tool] || {}; ['follow', 'after', 'turn', 'th'].forEach(function (q) { if (N0[q] !== undefined) GH[q] = N0[q]; }); if (N0.th === undefined) delete GH.th; if (GH.after !== undefined && !byId(GH.after)) { delete GH.after; delete N0.after; } } o = GH; delete o.s; delete o.u; delete o.x; delete o.z; }   // a stamp tool is chosen: this panel sets up the NEXT stamp
     else { if (sl0.length > 1) { renderGroup(sl0); return; } if (!o) { el.hidden = true; return; } }
     var p = ghost ? { x: 0, z: 0, th: 0 } : pos(o), h = '<div class="head"><span>' + (ghost ? 'Next ' + NAMES[o.t].toLowerCase() : NAMES[o.t]) + '</span>' + (ghost ? '' : '<span class="row" style="gap:4px"><button class="small" data-oact="del">Delete</button></span>') + '</div><div class="fields std">';
-    var joinedCave = !ghost && o.t === 'cave' && o.after !== undefined;
-    if (!ghost) h += layerSelect(lyrOf(o).id, 'data-ok="layer"', 'Layer', false);
+    var joinedCave = o.t === 'cave' && o.after !== undefined;
+    h += layerSelect(ghost ? S.activeLayer : lyrOf(o).id, 'data-ok="layer"', ghost ? 'Layer (new stamps go on it)' : 'Layer', false);
     if (o.t === 'patch') h += '<label class="f">Height With Others<select data-ok="hm"><option value="sup"' + (o.hm === 'add' ? '' : ' selected') + '>Supersede: Its Own Ground Replaces What Is There</option><option value="add"' + (o.hm === 'add' ? ' selected' : '') + '>Additive: An Overlay on What Is There (Y lifts it)</option></select></label>';
     if (o.t === 'ledge' || o.t === 'hill' || o.t === 'crag') h += '<label class="f">Height With Others<select data-ok="hm"><option value="add"' + (o.hm === 'ind' || o.hm === 'sup' ? '' : ' selected') + '>Additive: Stacks on What It Crosses</option><option value="ind"' + (o.hm === 'ind' ? ' selected' : '') + '>Independent: Its Own Height, Merges in</option>' + ('<option value="sup"' + (o.hm === 'sup' ? ' selected' : '') + '>Supersede: Cuts What It Touches Flat</option>') + '</select></label>';
-    if (joinedCave) h += '<label class="f">Starts From<select data-ok="after"><option value="">Its Own Mouth</option>' + S.objs.filter(function (q) { return q !== o && q.t === 'cave'; }).map(function (q) { return '<option value="' + q.id + '"' + (o.after === q.id ? ' selected' : '') + '>End of Cave #' + (S.objs.indexOf(q) + 1) + '</option>'; }).join('') + '</select></label>';
+    if (joinedCave || (ghost && o.t === 'cave')) h += '<label class="f">Starts From<select data-ok="after"><option value="">Its Own Mouth</option>' + S.objs.filter(function (q) { return q !== o && q.t === 'cave'; }).map(function (q) { return '<option value="' + q.id + '"' + (o.after === q.id ? ' selected' : '') + '>End of Cave #' + (S.objs.indexOf(q) + 1) + '</option>'; }).join('') + '</select></label>';
     var isFree = o.noat || (!ghost && o.s === undefined);
     if (!STRIPS[o.t] && !joinedCave) h += '<label class="f">Snap to the Path<select data-ok="noat"><option value="0"' + (isFree ? '' : ' selected') + '>Snaps: Follows the Path When It Changes</option><option value="1"' + (isFree ? ' selected' : '') + '>Free: Stays Where It Is</option></select></label>';
+    if (ghost) { var NX = NEXT[o.t] || {}; h += numB('X', 'X (for Place at X, Z)', NX.px, '') + numB('Z', 'Z (for Place at X, Z)', NX.pz, '') + '<div class="row" style="grid-column:1/-1"><button class="small" data-oact="placexz">Place at X, Z</button></div>'; }   // the next stamp goes where you click, or at a typed spot
     if (!ghost && !joinedCave && (!STRIPS[o.t] || o.follow === false)) h += num('X', 'X', -99999, 99999, 1, Math.round(p.x * 10) / 10) + num('Z', 'Z', -99999, 99999, 1, Math.round(p.z * 10) / 10) + (STRIPS[o.t] ? '' : num('rot', 'Rotation °', -360, 360, 5, o.rot || 0));
     if (o.t === 'tree') h += '<label class="f">Size<select data-ok="exs"><option value="rand"' + (o.ex ? '' : ' selected') + '>Random, Like the Level\'s Own Trees</option><option value="exact"' + (o.ex ? ' selected' : '') + '>Exactly These Sizes</option></select></label>' + (o.ex ? num('tH', 'Trunk Height', 1, 80, 0.5, o.tH) + num('tW', 'Trunk Width', 0.2, 12, 0.1, o.tW) + num('cH', 'Canopy Height', 1, 80, 0.5, o.cH) + num('cW', 'Canopy Width', 1, 40, 0.5, o.cW) : '');
     if (ghost && !STRIPS[o.t]) h += num('rot', 'Rotation °', -360, 360, 5, o.rot || 0);      // the next stamp can be turned before it is placed, like a placed one
-    if (!ghost && !joinedCave) h += yRow(o);
+    if (!joinedCave) h += yRow(o);
     if (o.t === 'seg' || o.t === 'segchain') h += '<label class="f">Size<select data-ok="big"><option value="0"' + (o.big ? '' : ' selected') + '>Regular</option><option value="1"' + (o.big ? ' selected' : '') + '>Big (5×, worth 10)</option></select></label>';
     if (o.t === 'seg') h += num('h', 'Height Above the Ground', -1, 500, 0.5, o.h || 0);
     if (o.t === 'segchain') h += num('h', 'Height Above the Ground (at the start)', -1, 500, 0.5, o.h || 0) + num('rise', 'Rise by the End of the Chain', -500, 500, 0.5, o.rise || 0) + num('arc', 'Vertical Arc (extra height in the middle)', -500, 500, 0.5, o.arc || 0);
     if (o.t === 'mud') {
-      if (!ghost) h += '<label class="f">Shape<select data-ok="follow"><option value="1"' + (o.follow === false ? '' : ' selected') + '>On the Path (as wide as the path)</option><option value="0"' + (o.follow === false ? ' selected' : '') + '>Anywhere, on Its Own Curve</option></select></label>';
-      if (o.follow === false) h += (ghost ? '' : num('th', 'Rotation ° (0 = north, 90 = east)', -360, 360, 1, Math.round(o.th * 10) / 10)) + num('bend', 'Bend ° (+ right, − left)', -720, 720, 1, Math.round(o.bend * 10) / 10) + num('w', 'Width', 1, 300, 1, mudW(o));   // the next mud takes its heading from where it is placed, so no Heading box
-      else h += num('s', 'Starts at (along path)', 0, Math.round(total), 1, Math.round(o.s * 10) / 10);
+      h += '<label class="f">Shape<select data-ok="follow"><option value="1"' + (o.follow === false ? '' : ' selected') + '>On the Path (as wide as the path)</option><option value="0"' + (o.follow === false ? ' selected' : '') + '>Anywhere, on Its Own Curve</option></select></label>';
+      if (o.follow === false) h += (ghost ? thNext(o) : num('th', 'Rotation ° (0 = north, 90 = east)', -360, 360, 1, Math.round(o.th * 10) / 10)) + num('bend', 'Bend ° (+ right, − left)', -720, 720, 1, Math.round(o.bend * 10) / 10) + num('w', 'Width', 1, 300, 1, mudW(o));   // the next mud takes its heading from where it is placed, so no Heading box
+      else if (!ghost) h += num('s', 'Starts at (along path)', 0, Math.round(total), 1, Math.round(o.s * 10) / 10);   // the next one starts where you click (or at Place at X, Z)
       h += num('len', 'Length', 1, 5000, 1, o.len) + num('slow', 'Slowdown %', 0, 95, 1, o.slow) + endsF(o);
     }
     else if (STRIPS[o.t]) {
       var canJoin = o.t === 'segchain' || o.t === 'ledge' || o.t === 'gap' || o.t === 'wind';
-      if (canJoin && !ghost) h += '<label class="f">Starts From<select data-ok="after"><option value="">Its Own Start</option>' + S.objs.filter(function (q) { return q !== o && q.t === o.t; }).map(function (q) { return '<option value="' + q.id + '"' + (o.after === q.id ? ' selected' : '') + '>End of ' + NAMES[q.t] + ' #' + (S.objs.indexOf(q) + 1) + '</option>'; }).join('') + '</select></label>';
+      if (canJoin) h += '<label class="f">Starts From<select data-ok="after"><option value="">Its Own Start</option>' + S.objs.filter(function (q) { return q !== o && q.t === o.t; }).map(function (q) { return '<option value="' + q.id + '"' + (o.after === q.id ? ' selected' : '') + '>End of ' + NAMES[q.t] + ' #' + (S.objs.indexOf(q) + 1) + '</option>'; }).join('') + '</select></label>';
       if (o.after !== undefined) h += num('turn', 'Turn at the Joint °', -180, 180, 1, o.turn || 0) + num('bend', 'Bend ° (+ right, − left)', -720, 720, 1, Math.round(o.bend * 10) / 10);
       else {
-        if (!ghost) {
         h += '<label class="f">Shape<select data-ok="follow"><option value="1"' + (o.follow === false ? '' : ' selected') + '>Follows the Path</option><option value="0"' + (o.follow === false ? ' selected' : '') + '>Its Own Curve</option></select></label>';
-        }
-        if (ghost) { if (o.follow === false) h += num('bend', 'Bend ° (+ right, − left)', -720, 720, 1, Math.round((o.bend || 0) * 10) / 10); }
+        if (ghost) { if (o.follow === false) h += thNext(o) + num('bend', 'Bend ° (+ right, − left)', -720, 720, 1, Math.round((o.bend || 0) * 10) / 10); }
         else if (o.follow === false) h += num('th', 'Rotation ° (0 = north, 90 = east)', -360, 360, 1, Math.round(o.th * 10) / 10) + num('bend', 'Bend ° (+ right, − left)', -720, 720, 1, Math.round(o.bend * 10) / 10);
-        else h += num('s', 'Starts at (along path)', 0, Math.round(total), 1, Math.round(o.s * 10) / 10) + num('u', 'Across (− left, + right)', -200, 200, 0.5, Math.round(o.u * 10) / 10);
+        else if (!ghost) h += num('s', 'Starts at (along path)', 0, Math.round(total), 1, Math.round(o.s * 10) / 10) + num('u', 'Across (− left, + right)', -200, 200, 0.5, Math.round(o.u * 10) / 10);
       }
       h += num('len', o.t === 'segchain' ? 'Chain Length' : 'Length', 1, 5000, 1, o.len);
       if (o.t === 'segchain') h += num('gap', 'Spacing', 1, 500, 1, o.gap);
@@ -1537,7 +1562,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       }
     }
     if (isOneCrag(o)) h += num('base', 'Base Radius', 1, 15, 0.1, o.base) + num('hgt', 'Peak Height', 0.3, 200, 0.1, o.hgt);
-    else if (o.t === 'crag') h += (ghost ? '' : '<div class="row"><button class="small" data-oact="split">Break Into Separate Crags</button></div>') + num('r', 'Patch Radius', 2, 2000, 1, o.r) + num('count', 'Total Number of Crags', 1, 500, 1, o.count) + num('base', 'Average Base Radius', 1, 15, 0.1, o.base) + num('baseV', 'Base Radius Variation (±)', 0, 14, 0.1, o.baseV) + num('hgt', 'Average Peak Height', 0.3, 200, 0.1, o.hgt) + num('hgtV', 'Peak Height Variation (±)', 0, 200, 0.1, o.hgtV) + num('gap', 'Average Space Between (edge to edge)', 0, 1000, 0.5, o.gap) + num('gapV', 'Spacing Variation (±)', 0, 1000, 0.5, o.gapV) + '<div class="row"><button class="small" data-oact="reroll">Re-Roll the Layout</button></div>';
+    else if (o.t === 'crag') h += (ghost ? '<div class="stats" style="grid-column:1/-1">Placed crags land as separate crags (what Break Into Separate Crags does).</div>' : '<div class="row"><button class="small" data-oact="split">Break Into Separate Crags</button></div>') + num('r', 'Patch Radius', 2, 2000, 1, o.r) + num('count', 'Total Number of Crags', 1, 500, 1, o.count) + num('base', 'Average Base Radius', 1, 15, 0.1, o.base) + num('baseV', 'Base Radius Variation (±)', 0, 14, 0.1, o.baseV) + num('hgt', 'Average Peak Height', 0.3, 200, 0.1, o.hgt) + num('hgtV', 'Peak Height Variation (±)', 0, 200, 0.1, o.hgtV) + num('gap', 'Average Space Between (edge to edge)', 0, 1000, 0.5, o.gap) + num('gapV', 'Spacing Variation (±)', 0, 1000, 0.5, o.gapV) + '<div class="row"><button class="small" data-oact="reroll">Re-Roll the Layout</button></div>';
     if (o.t === 'patch') {
       var psel = function (k, label, opts) { return '<label class="f">' + label + '<select data-ok="' + k + '">' + opts.map(function (m) { return '<option value="' + m[0] + '"' + (o[k] === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></label>'; };
       h += psel('ground', 'Terrain', [['grass', 'Bumpy Grass'], ['flat', 'Flat Grass'], ['ocean', 'Open Ocean'], ['toxic', 'Toxic Ground (hurts, like the Sink)']]) + psel('shape', 'Shape', [['ellipse', 'Ellipse'], ['rect', 'Rectangle']]) + num('w', 'Width (across)', 4, 20000, 1, o.w) + num('d', 'Length (along)', 4, 20000, 1, o.d) + psel('edge', 'Edge', [['soft', 'Soft (blends in)'], ['hard', 'Hard (abrupt)']]);
@@ -1566,7 +1591,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       var MODES = [['cycle', 'Opens and Shuts on a Cycle'], ['open', 'Always Open'], ['closed', 'Always Closed']];
       var dl = (o.links || []).filter(function (id) { return S.objs.some(function (q) { return q.id === id; }); });
       h += num('w', 'Width', 2, 100, 1, o.w) + num('hgt', 'Height', 1, 60, 0.5, o.hgt);
-      if (!ghost) {
+      {
         h += '<div class="stats" style="grid-column:1/-1"><b>Linked to</b> ' + (dl.length ? dl.map(function (id) { var q = S.objs.filter(function (z) { return z.id === id; })[0]; return '<button class="small" data-oact="unlink" data-lid="' + id + '" title="Unlink">' + NAMES[q.t] + ' #' + id + ' ✕</button>'; }).join(' ') : 'nothing') + '</div>';
         var cand = S.objs.filter(function (q) { return (q.t === 'minion' || q.t === 'bigminion' || q.t === 'gazer' || q.t === 'plate' || q.t === 'target') && dl.indexOf(q.id) < 0; });
         if (cand.length) h += '<label class="f">Link to…<select data-ok="addlink"><option value="">Choose…</option>' + cand.map(function (q) { var p2 = pos(q); return '<option value="' + q.id + '">' + NAMES[q.t] + ' #' + q.id + ' (X ' + Math.round(p2.x) + ', Z ' + Math.round(p2.z) + ')</option>'; }).join('') + '</select></label>';
@@ -1613,7 +1638,17 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     var k = t.dataset.ok; if (!k) return; if (!ghost) snap();
     if (k === 'ang' && !ghost && o.t === 'cave' && o.after !== undefined) o.angSet = true;     // typing an angle on a linked cave sets its own
     if (ghost) DEFUSER[o.t + '.' + k] = 1;
-    if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid) { o.links = (o.links || []).concat([lid]); if (!o.modeA) o.modeA = 'open'; } afterEdit(false); renderInsp(); return; }
+    if (ghost && (k === 'layer' || k === 'X' || k === 'Z' || k === 'th' || k === 'after' || k === 'follow')) {   // the next stamp: where it goes, kept apart from what it is (DEF)
+      var N = NEXT[o.t] || (NEXT[o.t] = {}), nv = t.value === '' ? undefined : parseFloat(t.value);
+      if (k === 'layer') { if (nv !== undefined) { S.activeLayer = nv; renderLayers(); } }
+      else if (k === 'X' || k === 'Z') { if (nv === undefined || !isFinite(nv)) delete N[k === 'X' ? 'px' : 'pz']; else N[k === 'X' ? 'px' : 'pz'] = nv; }
+      else if (k === 'th') { if (nv === undefined || !isFinite(nv)) delete N.th; else N.th = nv; }
+      else if (k === 'after') { if (nv === undefined) { delete N.after; delete N.turn; delete o.after; delete o.turn; } else { N.after = nv; N.turn = 0; o.after = nv; o.turn = 0; o.follow = false; delete N.follow; } }
+      else if (k === 'follow') { N.follow = t.value === '1'; o.follow = N.follow; }
+      renderInsp(); draw(); return;
+    }
+    if (ghost && k === 'turn') { var N2 = NEXT[o.t] || (NEXT[o.t] = {}); o.turn = N2.turn = parseFloat(t.value) || 0; renderInsp(); draw(); return; }
+    if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid) { o.links = (o.links || []).concat([lid]); if (!o.modeA) o.modeA = 'open'; } if (ghost) { if (!o.links) return; DEF[o.t] = DEF[o.t] || {}; DEF[o.t].links = o.links.slice(); DEF[o.t].modeA = o.modeA; renderInsp(); draw(); return; } afterEdit(false); renderInsp(); return; }
     if (k === 'X' || k === 'Z') { var p = pos(o), x = k === 'X' ? parseFloat(t.value) || 0 : p.x, z = k === 'Z' ? parseFloat(t.value) || 0 : p.z; place2(o, x, z); }
     else if (k === 'after') {
       if (t.value === '') { if (o.after !== undefined) { var b0 = base(o, 0); o.x = b0.x; o.z = b0.z; o.th = b0.th * 180 / Math.PI; delete o.after; o.turn = 0; o.follow = false; } }
@@ -1648,13 +1683,22 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (k === 'group') { var mate = S.objs.filter(function (q) { return q !== o && q.t === 'platform' && q.group === o.group; })[0]; if (mate) { o.period = mate.period; o.dist = mate.dist; o.move = mate.move; } }
       else if (k === 'period' || k === 'dist' || k === 'move') S.objs.forEach(function (q) { if (q.t === 'platform' && q.group === o.group) q[k] = o[k]; });
     }
-    if (ghost) { var dd = DEF[o.t] || (DEF[o.t] = {}); for (var gk in o) if (!/^(t|x|z|s|u|id|layer|follow|th|seed|after|turn)$/.test(gk)) dd[gk] = o[gk]; renderInsp(); draw(); return; }   // what is set here is what the next stamp starts with
+    if (ghost) { var dd = DEF[o.t] || (DEF[o.t] = {}); for (var gk in o) if (!/^(t|x|z|s|u|id|layer|follow|th|seed|after|turn)$/.test(gk)) dd[gk] = o[gk]; if (o.ya === undefined) delete dd.ya; renderInsp(); draw(); return; }   // what is set here is what the next stamp starts with
     afterEdit(false); renderInsp();
   });
   $('insp').addEventListener('click', function (e) { var b = e.target.closest('button[data-gact]'); if (!b) return; var a = b.dataset.gact; if (a === 'copy') copySel(); else if (a === 'dup') dupSel(); else if (a === 'del') deleteSel(); else if (a === 'split') splitOverlap(); });
   $('insp').addEventListener('change', function (e) { var t = e.target; if (t.dataset.gk !== 'layer' || t.value === '') return; var sl = selList(); if (sl.length < 2) return; snap(); sl.forEach(function (q) { q.layer = +t.value; }); afterEdit(false); renderInsp(); });
   $('insp').addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') { var o = S.objs[sel]; if (o) { o.text = e.target.value; DEF[o.t].text = o.text; afterEdit(false); } } });
-  $('insp').addEventListener('click', function (e) { var b = e.target.closest('button[data-oact]'); if (!b || sel < 0) return; var o = S.objs[sel], a = b.dataset.oact; snap();
+  $('insp').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-oact]'); if (!b) return;
+    if (ghostMode() && GH) {                                     // the next-stamp panel's buttons
+      var g = GH, a0 = b.dataset.oact, dg = DEF[g.t] || (DEF[g.t] = {}), N = NEXT[g.t] || {};
+      if (a0 === 'ground') { delete g.ya; delete dg.ya; }
+      else if (a0 === 'unlink') { var ul0 = parseInt(b.dataset.lid, 10); g.links = (g.links || []).filter(function (id) { return id !== ul0; }); dg.links = g.links.slice(); if (!g.links.length) { delete g.modeA; delete dg.modeA; } }
+      else if (a0 === 'placexz') { if (N.px === undefined || N.pz === undefined) { flashHint('Type an X and a Z first'); return; } snap(); stampTool(g.t, N.px, N.pz); afterEdit(false); renderInsp(); draw(); return; }
+      renderInsp(); draw(); return;
+    }
+    if (sel < 0) return; var o = S.objs[sel], a = b.dataset.oact; snap();
     if (a === 'ground') { delete o.ya; afterEdit(false); renderInsp(); return; }
     if (a === 'unlink') { var ul = parseInt(b.dataset.lid, 10); o.links = (o.links || []).filter(function (id) { return id !== ul; }); if (!o.links.length) delete o.modeA; afterEdit(false); renderInsp(); return; }
     if (a === 'split') { var parts2 = splitCrags(o), at2 = S.objs.indexOf(o); S.objs.splice(at2, 1); parts2.forEach(function (c) { S.objs.push(c); }); setSelList(parts2); afterEdit(false); renderInsp(); return; }
@@ -1924,7 +1968,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     S.objs.push(n0); setSel(S.objs.length - 1);
   }
   // Draw: a stroke becomes a chain of joined pieces (each an arc: Rotation from the last piece's end, Bend, Length), fitted so no stroke point strays more than DRAW_TOL from it
-  var DRAWABLE = { segchain: 1, ledge: 1, gap: 1, mud: 1 }, drawStroke = null, DRAW_TOL = 1.5, DRAW_MAXB = 120;
+  var DRAWABLE = { segchain: 1, ledge: 1, gap: 1, mud: 1, platform: 1, wind: 1 }, drawStroke = null, DRAW_TOL = 1.5, DRAW_MAXB = 120;
   function hOf(dx, dz) { return Math.atan2(dx, -dz); }                    // heading of a direction (0 = north, + = east), as shapeAt uses
   function wrapA(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
   function arcTo(x0, z0, h0, x1, z1) {                                    // the arc leaving (x0, z0) on heading h0 that ends at (x1, z1): its bend (radians) and length
@@ -1951,14 +1995,14 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }
     return out;
   }
-  function drawCommit(t, pts) {                                           // the stroke's pieces as joined stamps of kind t, selected; returns them
+  function drawCommit(t, pts) {                                           // the stroke's pieces as joined stamps of kind t, selected; returns them (platforms cannot be joined, so each lies end to end on its own)
     var sp = [pts[0]]; pts.forEach(function (q) { var l = sp[sp.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= Math.max(1, 3 / view.zoom)) sp.push(q); });   // evenly enough spaced (3 pixels, at least 1 unit)
     if (sp.length < 2) return [];
     var R1 = function (v) { return Math.round(v * 10) / 10; }, made = [], prev = null;
     drawFit(sp, Math.max(DRAW_TOL, 4 / view.zoom)).forEach(function (f) {
       if (f.L < 1) return;
-      var o = mk(t, f.x, f.z); o.len = R1(f.L); o.bend = R1(f.B * 180 / Math.PI);
-      if (prev) { delete o.x; delete o.z; o.after = prev.id; o.turn = R1(f.turn * 180 / Math.PI); o.th = 0; } else o.th = R1(f.th * 180 / Math.PI);
+      mkNoNext = true; var o = mk(t, f.x, f.z); mkNoNext = false; o.len = R1(f.L); o.bend = R1(f.B * 180 / Math.PI);
+      if (prev && t !== 'platform') { delete o.x; delete o.z; o.after = prev.id; o.turn = R1(f.turn * 180 / Math.PI); o.th = 0; } else o.th = R1(f.th * 180 / Math.PI);
       o.id = nextId++; S.objs.push(o); made.push(o); prev = o;
     });
     setSelList(made); return made;
@@ -2016,9 +2060,19 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       } else { setSel(drag.obj); var p = pos(S.objs[sel]); drag.dx = p.x - w[0]; drag.dz = p.z - w[1]; renderInsp(); draw(); }
     }
   });
+  var coordT = 0, coordW = null;
+  function coordShow(w, ask) {                                    // X and Z at the cursor, and the ground's Y there (asked of the game a moment after the mouse slows, not while dragging, since every new layout is rebuilt to measure it)
+    var t = 'X ' + Math.round(w[0]) + '   Z ' + Math.round(w[1]);
+    if (typeof HOST === 'undefined' || !HOST.__groundY) { $('coord').textContent = t; return; }
+    $('coord').textContent = t + '   Y ' + (ask ? '…' : '–'); coordW = w; clearTimeout(coordT);
+    if (ask) coordT = setTimeout(function () {
+      var v = HOST.__groundY($('json').value, coordW[0], coordW[1]);
+      $('coord').textContent = 'X ' + Math.round(coordW[0]) + '   Z ' + Math.round(coordW[1]) + '   Y ' + (v === null ? '?' : Math.round(v * 10) / 10);
+    }, 60);
+  }
   cv.addEventListener('pointermove', function (e) {
     var r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, w = s2w(px, py);
-    hover = [w[0], w[1]]; $('coord').textContent = 'X ' + Math.round(w[0]) + '   Z ' + Math.round(w[1]);
+    hover = [w[0], w[1]]; coordShow(w, !drag);
     if (drag) {
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
       if (drag.marquee) { marq.x1 = w[0]; marq.z1 = w[1]; draw(); return; }
@@ -2041,7 +2095,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       setSelList(found); renderInsp(); draw(); if (found.length > 1) flashHint(found.length + ' stamps selected'); return;
     }
     if (d && d.draw) { var st = drawStroke; drawStroke = null; if (d.moved && tool === 'pathdraw') { snap(); var np = drawPath(st); if (!np) hist.pop(); afterEdit(true); draw(); flashHint(np ? 'Drew ' + np + ' path piece' + (np > 1 ? 's' : '') : 'Stroke too short to draw'); return; }
-      if (d.moved) { snap(); var mm = drawCommit(tool, st); if (!mm.length) hist.pop(); afterEdit(false); renderInsp(); draw(); flashHint(mm.length ? 'Drew ' + mm.length + ' joined ' + NAMES[tool].toLowerCase() + ' piece' + (mm.length > 1 ? 's' : '') : 'Stroke too short to draw'); return; } draw(); }
+      if (d.moved) { snap(); var mm = drawCommit(tool, st); if (!mm.length) hist.pop(); afterEdit(false); renderInsp(); draw(); flashHint(mm.length ? 'Drew ' + mm.length + (tool === 'platform' ? ' ' : ' joined ') + NAMES[tool].toLowerCase() + ' piece' + (mm.length > 1 ? 's' : '') : 'Stroke too short to draw'); return; } draw(); }
     if (d && d.st) { if (d.moved) { afterEdit(true); draw(); } else flashHint('Drag a handle to move that point'); return; }
     if (d && tool === 'pathdraw' && !d.moved) { flashHint('Drag to draw a path: start at the end of one to extend it'); return; }
     if (!d || d.moved) return;
@@ -2075,6 +2129,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       else if (k === 'd' && selList().length) { e.preventDefault(); dupSel(); }
       else if (k === 'a') { e.preventDefault(); setSelList(S.objs.filter(objPick)); renderInsp(); draw(); }
     }
+    if (k === 's' && !mod && !e.altKey && !typing) { e.preventDefault(); if (tool === 'preset') { armed = -1; renderPresets(); } $('tools').querySelector('[data-tool=select]').click(); }   // S: Select / Move
     if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && selList().length) { e.preventDefault(); deleteSel(); }
     if (e.key === 'Escape' && !typing) { if (tool === 'preset') { armed = -1; $('tools').querySelector('[data-tool=select]').click(); renderPresets(); } setSel(-1); renderInsp(); draw(); }
   });
@@ -7637,6 +7692,7 @@ requestAnimationFrame(tick);
   // The hill is 48 spokes running down from the top, each climbing at its own wandering slope (neighbouring spokes are alike, so the steep and gentle bands sweep around the hill), blended smoothly between spokes
   var SH_H = 3000, SH_N = 48, SH_DR = 10, SH_NR = Math.ceil(GH_R / SH_DR) + 1, SH_MIN = 2, SH_MAX = 42, SH_TAB = null;   // summit height; spokes; table step along a spoke; the gentlest and steepest slope in degrees (a little more where the spokes blend)
   var SH_RAV_W = 60, SH_RAV_D = 60, SH_RAV_S = 700;               // a ravine's usual width and depth (each wanders about 30% either way), and the scale of the field whose level lines they follow (roughly how far apart they are)
+  var SH_ISL_X = -4700, SH_ISL_Z = -4700, SH_ISL_R = 600, SH_ISL_W = 100, SH_ISL_UP = 100, shIslS = 0;   // the island in a ring of ravines (Ricky, 2026-11-29): within SH_ISL_R of its centre the ravines are SH_ISL_W wide on average, and the ground inside the ring stands SH_ISL_UP higher
   var SH_TREES = 2 / 3;                                            // trees grow up to this fraction of the summit's height
   var shCut = 0;                                                   // how deep the ravine is at the last point read (0: not in one)
   function shTable() {
@@ -7660,7 +7716,18 @@ requestAnimationFrame(tick);
     }
     return SH_TAB;
   }
-  function shBase(x, z) {                                          // Sunset Hill's height without its ravines or small bumps (Sandbox coordinates)
+  function shBase(x, z) { return shBase0(x, z) + shIsland(x, z); }   // Sunset Hill's height without its ravines or small bumps (Sandbox coordinates), the raised island included
+  function shIslK(x, z) { var d = Math.hypot(x - SH_ISL_X, z - SH_ISL_Z); return d >= SH_ISL_R + 100 ? 0 : 1 - smooth01((d - SH_ISL_R) / 100); }   // how fully (x, z) is in the island's area: 1 within SH_ISL_R, easing to 0 over the next 100
+  function shRavHW(x, z, kI) { return SH_RAV_W / 2 * (1 + (SH_ISL_W / SH_RAV_W - 1) * kI) * (0.7 + 0.6 * vnoise(x / 400 + 5.1, z / 400, 66)); }   // a ravine's half width here (wandering about 30% either way)
+  function shIsland(x, z) {                                        // how much the island lifts (x, z): the ground on the island's side of the ring, rising up the ravine's inner wall (its floor stays put)
+    if (Math.abs(x - SH_ISL_X) > SH_ISL_R || Math.abs(z - SH_ISL_Z) > SH_ISL_R || Math.hypot(x - SH_ISL_X, z - SH_ISL_Z) > SH_ISL_R) return 0;
+    if (!shIslS) shIslS = shRf(SH_ISL_X, SH_ISL_Z) - 0.5 > 0 ? 1 : -1;
+    var n0 = (shRf(x, z) - 0.5) * shIslS; if (n0 <= 0) return 0;   // outside the ring (the field is on the other side of the ravines' level line)
+    if (n0 > 0.3) return SH_ISL_UP;
+    var e = 2, gl = Math.hypot(shRf(x + e, z) - 0.5 - n0 * shIslS, shRf(x, z + e) - 0.5 - n0 * shIslS) / e; if (gl < 1e-7) return SH_ISL_UP;
+    var hw = shRavHW(x, z, 1); return SH_ISL_UP * smooth01((n0 / gl - 0.4 * hw) / (0.6 * hw));
+  }
+  function shBase0(x, z) {
     var T = SH_TAB || shTable(), dx = x - GH_X, dz = z - GH_Z, r0 = Math.hypot(dx, dz);
     var r = r0 + 240 * (vnoise(x / 1900 + 3.3, z / 1900 - 7.7, 63) - 0.5) * smooth01(r0 / 1500);   // the contours wander, so the hill is not round
     if (r >= GH_R - SH_DR) return 0; if (r < 0) r = 0;
@@ -7670,9 +7737,9 @@ requestAnimationFrame(tick);
   }
   function shRf(x, z) { return 0.75 * vnoise(x / SH_RAV_S + 11.7, z / SH_RAV_S - 4.2, 64) + 0.25 * vnoise(x * 2.6 / SH_RAV_S - 6.6, z * 2.6 / SH_RAV_S + 2.9, 65); }
   function shRavine(x, z) {                                        // how deep a ravine cuts at (x, z): ravines run along the level lines of a slow random field, a steep-walled channel with a narrow floor
-    var n0 = shRf(x, z) - 0.5; if (n0 > 0.12 || n0 < -0.12) return 0;   // (the field cannot climb faster than this, so farther from the line than this there is no ravine)
+    var kI = shIslK(x, z), lim = 0.12 + 0.18 * kI, n0 = shRf(x, z) - 0.5; if (n0 > lim || n0 < -lim) return 0;   // (the field cannot climb faster than this, so farther from the line than this there is no ravine; the island's wider ravines reach farther)
     var e = 2, gx = shRf(x + e, z) - 0.5 - n0, gz = shRf(x, z + e) - 0.5 - n0, gl = Math.hypot(gx, gz) / e; if (gl < 1e-7) return 0;
-    var d = Math.abs(n0) / gl, hw = SH_RAV_W / 2 * (0.7 + 0.6 * vnoise(x / 400 + 5.1, z / 400, 66)); if (d >= hw) return 0;   // distance to the line, and this stretch's half width
+    var d = Math.abs(n0) / gl, hw = shRavHW(x, z, kI); if (d >= hw) return 0;   // distance to the line, and this stretch's half width
     var dep = SH_RAV_D * (0.7 + 0.6 * vnoise(x / 350 - 2.2, z / 350 + 8.4, 67));
     return dep * smooth01((hw - d) / (0.6 * hw)) * smooth01((Math.hypot(x, z) - 150) / 100);   // walls over the outer 60% of each side; none right at the start
   }
@@ -8696,7 +8763,7 @@ requestAnimationFrame(tick);
   window.__gh = function (x, z) { return groundH(x, z); };
   window.__gg = function (x, z) { groundGrad(x, z); return [ggx, ggz]; };
   window.__br = function () { return [breath, breathT]; };
-  window.__shDbg = function (x, z) { return [shBase(x, z), shRavine(x, z)]; };   // (tests: Sunset Hill's height without ravines, and the ravine's depth)
+  window.__shDbg = function (x, z) { return [shBase(x, z), shRavine(x, z), shIsland(x, z)]; };   // (tests: Sunset Hill's height without ravines, and the ravine's depth)
   window.__sbTick = function (dt) { sbTick(dt, performance.now()); };
   window.__wind = function (x, y, z) { var w = sbWindAt(x, y, z); return w ? { dx: w.dx, dy: w.dy, dz: w.dz, acc: w.acc, top: w.top } : null; };   // (tests: the wind at a world point, units/s)
   window.__windFx = function () { var F = SB && SB.windFx; if (!F) return null; var C = F.m.geometry.attributes.color.array, n = 0; for (var i = 0; i < C.length; i += 6) if (C[i] > 0.01) n++; return n; };   // (tests: streaks showing)
@@ -10062,6 +10129,17 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v205', d: 'Nov 29, 2026', t: 'Path Editor: ground height at the cursor, shortcuts, Draw for Platform and Wind, full next-stamp panel, Sunset Hill\'s island', g: [
+    ['Added', [
+      'Path Editor: the cursor readout now shows the ground\'s Y under the cursor (what a stamp there would stand on) beside X and Z, when the editor is opened from the game.',
+      'Path Editor: S picks Select / Move, and a Shortcuts column at the far left lists every key and mouse shortcut, always in view.',
+      'Path Editor: Draw now works with Platform and Wind too. Wind comes out as joined pieces; platforms as separate pieces laid end to end.',
+      'Path Editor: the next-stamp panel now has every option a placed stamp has: Layer, Y, Rotation, Shape (on the path or its own curve), Starts From with Turn at the Joint, a door\'s links, and a Place at X, Z button.'
+    ]],
+    ['Changed', [
+      'Sunset Hill: the island in the ring of ravines (around X -4700, Z -4700) stands 100 higher, and the ravines around it are wider, about 100 on average.'
+    ]]
+  ] },
   { v: 'v204', d: 'Nov 29, 2026', t: 'Additive terrain patches, wind fixes', g: [
     ['Added', [
       'Terrain Patch: a Height With Others choice. Supersede (as before) replaces the ground; Additive lays it over what is there, keeping the ground\'s shape: Toxic Ground makes it toxic (even over hills and crags on it), Bumpy Grass adds bumps, Flat Grass paints it grass, Open Ocean adds the sea. A Y lifts or sinks the whole overlay.'
@@ -11201,12 +11279,22 @@ var CHANGELOG = [
   function yInfo(j, ids) {                                       // for the Path Editor: each stamp's Y, measured from her feet at the start of the path (the layout is built aside; the level being played is not touched)
     var key = JSON.stringify(j), keepSB = SB, keepL = level, out = { y0: 0, ys: {} };
     try {
-      if (key !== yInfoKey || !yInfoB) { SB = null; yInfoB = sbBuild(j); yInfoKey = key; }
+      if (key !== yInfoKey || !yInfoB) { SB = null; yInfoB = sbBuild(j); yInfoKey = key; }   // the same build serves groundY below
       SB = yInfoB; level = 3; gcI = 1e9; gcJ = 1e9; out.y0 = yInfoB.y0;
       yInfoB.objs.forEach(function (o) { if (ids && ids.indexOf(o.id) < 0) return; try { var v = sbShowY(yInfoB, o); if (isFinite(v)) out.ys[o.id] = Math.round((v - yInfoB.y0) * 100) / 100; } catch (e) {} });
     } catch (e) { out.err = String(e && e.message || e); }
     SB = keepSB; level = keepL; gcI = 1e9; gcJ = 1e9;
     return out;
+  }
+  function groundY(js, x, z) {                                   // for the Path Editor's cursor readout: the ground's Y at editor point x, z (what a stamp there would stand on), measured like yInfo; js is the layout's JSON text
+    var keepSB = SB, keepL = level, v = null;
+    try {
+      if (js !== yInfoKey || !yInfoB) { SB = null; yInfoB = sbBuild(JSON.parse(js)); yInfoKey = js; }
+      SB = yInfoB; level = 3; gcI = 1e9; gcJ = 1e9;
+      var h = sbFoot(L3_X + x, z); if (isFinite(h)) v = Math.round((h - yInfoB.y0) * 100) / 100;
+    } catch (e) { v = null; }
+    SB = keepSB; level = keepL; gcI = 1e9; gcJ = 1e9;
+    return v;
   }
   function liveRebuild(j) {                                       // rebuild the layout under Molly and put her back exactly where she was
     if (!liveOn) return; var t0 = performance.now();
@@ -11239,6 +11327,7 @@ var CHANGELOG = [
       };
       peHost.__live = function (j) { liveRebuild(j); };
       peHost.__yInfo = function (j, ids) { return yInfo(j, ids); };
+      peHost.__groundY = function (js, x, z) { return groundY(js, x, z); };
       peHost.__import = function (n) { var j = n === 1 ? JSON.parse(JSON.stringify(OFFICIAL_L1)) : n === 2 ? JSON.parse(JSON.stringify(OFFICIAL_L2)) : null; if (j) peHost.__pe.load(j); };   // Grass Canyon: the official layout itself, every stamp included (not a rebuild of the old hand-made level)
       ['keydown', 'keyup', 'keypress'].forEach(function (t) {
         peHost.addEventListener(t, function (e) {

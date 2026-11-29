@@ -28,12 +28,22 @@
   function yInfo(j, ids) {                                       // for the Path Editor: each stamp's Y, measured from her feet at the start of the path (the layout is built aside; the level being played is not touched)
     var key = JSON.stringify(j), keepSB = SB, keepL = level, out = { y0: 0, ys: {} };
     try {
-      if (key !== yInfoKey || !yInfoB) { SB = null; yInfoB = sbBuild(j); yInfoKey = key; }
+      if (key !== yInfoKey || !yInfoB) { SB = null; yInfoB = sbBuild(j); yInfoKey = key; }   // the same build serves groundY below
       SB = yInfoB; level = 3; gcI = 1e9; gcJ = 1e9; out.y0 = yInfoB.y0;
       yInfoB.objs.forEach(function (o) { if (ids && ids.indexOf(o.id) < 0) return; try { var v = sbShowY(yInfoB, o); if (isFinite(v)) out.ys[o.id] = Math.round((v - yInfoB.y0) * 100) / 100; } catch (e) {} });
     } catch (e) { out.err = String(e && e.message || e); }
     SB = keepSB; level = keepL; gcI = 1e9; gcJ = 1e9;
     return out;
+  }
+  function groundY(js, x, z) {                                   // for the Path Editor's cursor readout: the ground's Y at editor point x, z (what a stamp there would stand on), measured like yInfo; js is the layout's JSON text
+    var keepSB = SB, keepL = level, v = null;
+    try {
+      if (js !== yInfoKey || !yInfoB) { SB = null; yInfoB = sbBuild(JSON.parse(js)); yInfoKey = js; }
+      SB = yInfoB; level = 3; gcI = 1e9; gcJ = 1e9;
+      var h = sbFoot(L3_X + x, z); if (isFinite(h)) v = Math.round((h - yInfoB.y0) * 100) / 100;
+    } catch (e) { v = null; }
+    SB = keepSB; level = keepL; gcI = 1e9; gcJ = 1e9;
+    return v;
   }
   function liveRebuild(j) {                                       // rebuild the layout under Molly and put her back exactly where she was
     if (!liveOn) return; var t0 = performance.now();
@@ -66,6 +76,7 @@
       };
       peHost.__live = function (j) { liveRebuild(j); };
       peHost.__yInfo = function (j, ids) { return yInfo(j, ids); };
+      peHost.__groundY = function (js, x, z) { return groundY(js, x, z); };
       peHost.__import = function (n) { var j = n === 1 ? JSON.parse(JSON.stringify(OFFICIAL_L1)) : n === 2 ? JSON.parse(JSON.stringify(OFFICIAL_L2)) : null; if (j) peHost.__pe.load(j); };   // Grass Canyon: the official layout itself, every stamp included (not a rebuild of the old hand-made level)
       ['keydown', 'keyup', 'keypress'].forEach(function (t) {
         peHost.addEventListener(t, function (e) {

@@ -1,5 +1,27 @@
 [
   {
+    "v": "v205",
+    "d": "Nov 29, 2026",
+    "t": "Path Editor: ground height at the cursor, shortcuts, Draw for Platform and Wind, full next-stamp panel, Sunset Hill's island",
+    "g": [
+      [
+        "Added",
+        [
+          "Path Editor: the cursor readout now shows the ground's Y under the cursor (what a stamp there would stand on) beside X and Z, when the editor is opened from the game.",
+          "Path Editor: S picks Select / Move, and a Shortcuts column at the far left lists every key and mouse shortcut, always in view.",
+          "Path Editor: Draw now works with Platform and Wind too. Wind comes out as joined pieces; platforms as separate pieces laid end to end.",
+          "Path Editor: the next-stamp panel now has every option a placed stamp has: Layer, Y, Rotation, Shape (on the path or its own curve), Starts From with Turn at the Joint, a door's links, and a Place at X, Z button."
+        ]
+      ],
+      [
+        "Changed",
+        [
+          "Sunset Hill: the island in the ring of ravines (around X -4700, Z -4700) stands 100 higher, and the ravines around it are wider, about 100 on average."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v204",
     "d": "Nov 29, 2026",
     "t": "Additive terrain patches, wind fixes",
