@@ -11,7 +11,6 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 ## Path Editor (path-editor.html, then tools/mk_pe_embed.py)
 - [ ] (Ricky, 2026-11-28) All objects should have exactly the same options before placing the stamp as they do when the stamp is selected. No exceptions. Nothing left out.
 - [ ] (Ricky, 2026-11-28) Review how difficult it would be to have a 3D view for the path editor, with game-faithful object heights?
-- [ ] (Ricky, 2026-11-28) Shortcut for Select/Move on the path editor, and a sidebar with all of the shortcuts listed.
 - [ ] (Ricky, 2026-11-28) Ability to draw things other than paths (seg chains, ledges, wind etc.) **Decided (Ricky, 2026-11-28):** every strip with a length and bend; Draw already covers Seg Chain, Ledge, Gap, Mud, so this adds Platform and Wind.
 
 ## Nightly sweep suggestions

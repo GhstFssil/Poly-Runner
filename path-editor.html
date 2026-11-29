@@ -17,8 +17,16 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-d);font-size:14px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
-.app{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;max-width:1400px;margin:0 auto;align-items:start}
+.app{display:grid;grid-template-columns:190px 340px minmax(0,1fr);gap:16px;max-width:1610px;margin:0 auto;align-items:start}
+@media(max-width:1020px){.app{grid-template-columns:340px minmax(0,1fr)}.keys{grid-column:1/-1}}
 @media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}}
+.keys{position:sticky;top:16px;font-size:12px;padding:12px;max-height:calc(100vh - 32px);overflow:auto}
+.keys h2{font-size:13px;margin:0 0 4px;letter-spacing:.02em}
+.keys h3{font-size:11px;margin:8px 0 3px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.keys .k{color:var(--mute);line-height:1.3;margin:3px 0}
+.keys .k span{color:var(--ink);margin-right:2px}
+.keys kbd{font:11px var(--font-m);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.keys i{font-style:normal;font-size:11px;color:var(--ink)}
 h1{font-size:20px;margin:0 0 2px;letter-spacing:.02em}
 .sub{color:var(--mute);margin:0 0 14px;font-size:13px;line-height:1.4}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -63,6 +71,12 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
 </style>
 
 <div class="app">
+  <div class="panel keys" id="keys">
+    <h2>Shortcuts</h2>
+    <h3>Keys</h3><div class="k"><span><kbd>S</kbd></span> Select / Move</div><div class="k"><span><kbd>Esc</kbd></span> Deselect · leave a Preset</div><div class="k"><span><kbd>Delete</kbd></span> Delete the selection</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>Z</kbd></span> Undo</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>C</kbd></span> Copy</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>X</kbd></span> Cut</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>V</kbd></span> Paste</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>D</kbd></span> Duplicate</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>A</kbd></span> Select all (shown, unlocked layers)</div>
+    <h3>Mouse</h3><div class="k"><span><kbd>Drag</kbd></span> Pan (on empty ground)</div><div class="k"><span><kbd>Wheel</kbd></span> Zoom</div><div class="k"><span><kbd>Click</kbd></span> Select · again: the next stamp stacked there</div><div class="k"><span><kbd>Drag</kbd> <i>stamp</i></span> Move it, or the selection</div><div class="k"><span><kbd>Shift</kbd> <i>drag</i></span> Box-select</div><div class="k"><span><kbd>Shift</kbd> <kbd>Alt</kbd> <i>drag</i></span> Box-select, adding</div><div class="k"><span><kbd>Alt</kbd> <i>click</i></span> Add or remove one stamp</div><div class="k"><span><kbd>Alt</kbd> <i>click</i> <i>eye</i></span> Show only that layer</div>
+    <div class="stats" style="margin-top:8px">Ctrl is ⌘ on a Mac. Backspace deletes too. For clicks, Ctrl/⌘ works like Alt.</div>
+  </div>
   <div class="panel" id="side">
     <div>
       <h1>Path Editor</h1>
@@ -89,7 +103,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
 
     <h2>Stamps</h2>
     <div class="tools" id="tools">
-      <button data-tool="select" class="on">Select / Move</button>
+      <button data-tool="select" class="on" title="Select / Move (S)">Select / Move</button>
       <button data-tool="tree">Tree</button>
       <button data-tool="minion">Minion</button>
       <button data-tool="bigminion">Big Minion</button>
@@ -1444,6 +1458,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       else if (k === 'd' && selList().length) { e.preventDefault(); dupSel(); }
       else if (k === 'a') { e.preventDefault(); setSelList(S.objs.filter(objPick)); renderInsp(); draw(); }
     }
+    if (k === 's' && !mod && !e.altKey && !typing) { e.preventDefault(); if (tool === 'preset') { armed = -1; renderPresets(); } $('tools').querySelector('[data-tool=select]').click(); }   // S: Select / Move
     if ((e.key === 'Delete' || e.key === 'Backspace') && !typing && selList().length) { e.preventDefault(); deleteSel(); }
     if (e.key === 'Escape' && !typing) { if (tool === 'preset') { armed = -1; $('tools').querySelector('[data-tool=select]').click(); renderPresets(); } setSel(-1); renderInsp(); draw(); }
   });

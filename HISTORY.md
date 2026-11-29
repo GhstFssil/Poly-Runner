@@ -130,3 +130,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 08:41 | next | Terrain Patch: Height With Others, Supersede (default) or Additive (heightMode additive: overlay keeps the ground shape, Y lifts it); test fu/patch1.py
 - 2026-11-29 08:44 | v204 | Published v204: wind true Y, Path Editor Tilt With the Ground fix, Additive terrain patches
 - 2026-11-29 08:50 | next | Path Editor: cursor readout shows the ground's Y (game hook __groundY, test tests/fu/gy1.py); CHANGELOG v205 entry
+- 2026-11-29 09:02 | next | Path Editor: S = Select / Move; always-visible Shortcuts column left of the side panel (test tests/fu/keys1.py)

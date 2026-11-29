@@ -5,6 +5,7 @@ v205 on `next`: Path Editor backlog items.
 
 ## Done
 - v205 (unpublished): cursor readout shows the ground's Y. Game hook `__groundY(json, x, z)` (path-editor-host.js) reuses yInfo's build and returns `sbFoot` minus y0; editor asks 60 ms after the mouse stops, not while dragging. Test `tests/fu/gy1.py`.
+- S = Select / Move; Shortcuts column (`#keys`) left of everything, sticky, capped to screen height. Keep its list in step with the keydown handler. Test `tests/fu/keys1.py`.
 - Published v204 (2026-11-29): wind true Y, Tilt With the Ground fix, Additive terrain patches.
 - Wind with a true Y (`yAbs`): it used to always sit on the ground (`sbWindAt` and the streaks used only `sbFoot`). Now `sbWindLift(W)` lifts every piece by `o.T - ground at the strip start`, so the bottom keeps the ground's shape, like a ledge.
 - Path Editor: Up/Down Measured From (`wtg`) was missing from the inspector's text-value list, so it was read as a number (0) and snapped back to Flat, and `tiltWithGround` was never saved. Added `wtg` to that list.
@@ -20,7 +21,7 @@ v205 on `next`: Path Editor backlog items.
 - Ricky: Tilt With the Ground is measured along the blow direction; off by default.
 
 ## Next steps
-1. Remaining groups: Path Editor (suggested order: Select/Move shortcut + sidebar, Draw for Platform and Wind), then Rig Editor.
+1. Ricky approved, in order: Draw for Platform and Wind; next-stamp panel = inspector options for every stamp (one shared builder); 3D view feasibility write-up (no code). Then Rig Editor.
 
 ## Gotchas
 - Entering any sandbox goes through Character Select: tests click `#pcLast` after `#dtBlank`/`#dtSandbox`.
