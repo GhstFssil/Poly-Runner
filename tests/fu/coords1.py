@@ -3,7 +3,7 @@ import sys
 sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 J={'width':9,'terrain':'level2','pieces':[{'t':'straight','len':200}],'objects':[{'type':'sign','id':3,'s':50,'u':0,'yAbs':12,'text':'x'}]}
 pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1500)
 pg.evaluate("()=>{document.getElementById('dvcoordsBtn').click()}")

@@ -101,17 +101,17 @@ function showScreen(name) {                                // the menu shows one
   on('bPE', function () { openPE(); });
   on('dtRig', openRig);
   on('dtPath', openPE);
-  on('dtSandbox', function () { var j = null; try { j = JSON.parse(localStorage.getItem('polyrunner-last-export')); } catch (e) {} startSandbox(j); });
-  on('dtBlank', function () { startSandbox(null); });
+  on('dtSandbox', function () { pickThen(function () { var j = null; try { j = JSON.parse(localStorage.getItem('polyrunner-last-export')); } catch (e) {} startSandbox(j); }, 'devt'); });   // sandboxes ask who runs them, like the levels (screens.js)
+  on('dtBlank', function () { pickThen(function () { startSandbox(null); }, 'devt'); });
   function readSaves() { try { return JSON.parse(localStorage.getItem('polyrunner-sandboxes') || '{}') || {}; } catch (e) { return {}; } }
   function fillSaves() {
     var box = document.getElementById('saveList'), all = readSaves(), names = Object.keys(all).sort(function (a, b) { return all[b].saved - all[a].saved; });
     box.innerHTML = '';
     if (!names.length) { var em = document.createElement('p'); em.textContent = 'Nothing saved yet. Name a layout in the Path Editor and press Save.'; box.appendChild(em); return; }
     names.forEach(function (nm) {
-      var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;align-items:stretch';
-      function mk(t, f, grow) { var b = document.createElement('button'); b.type = 'button'; b.className = 'go2'; b.textContent = t; b.style.cssText = 'margin-top:0;' + (grow ? 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis' : 'padding-left:10px;padding-right:10px'); b.onclick = f; row.appendChild(b); }
-      mk(nm, function () { var j = null; try { j = JSON.parse(all[nm].json); } catch (e) {} startSandbox(j); }, true);
+      var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:4px;align-items:stretch';
+      function mk(t, f, grow, tip) { var b = document.createElement('button'); b.type = 'button'; b.className = 'go2'; b.textContent = t; if (tip) b.title = tip; b.style.cssText = 'margin-top:0;' + (grow ? 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left' : 'flex:0 0 auto;width:auto;font-size:0.8rem;padding-left:7px;padding-right:7px'); b.onclick = f; row.appendChild(b); return b; }   // the title takes the row; Edit and ✕ only what they need
+      mk(nm, function () { pickThen(function () { var j = null; try { j = JSON.parse(all[nm].json); } catch (e) {} startSandbox(j); }, 'saves'); }, true, nm);
       mk('Edit', function () { openPE(); peHost.__pe.load(all[nm].json, nm); });
       mk('✕', function () { if (this.dataset.sure) { var a2 = readSaves(); delete a2[nm]; try { localStorage.setItem('polyrunner-sandboxes', JSON.stringify(a2)); } catch (e) {} fillSaves(); } else { this.dataset.sure = 1; this.textContent = 'Sure?'; } });
       box.appendChild(row);

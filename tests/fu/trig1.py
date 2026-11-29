@@ -3,7 +3,7 @@ import sys,json
 sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 J={'width':9,'pieces':[{'t':'straight','len':400}],'objects':[
  {'type':'plate','id':1,'x':0,'z':-40,'shape':'rect','width':8,'length':8,'look':'gray'},
  {'type':'door','id':2,'s':80,'u':0,'width':12,'height':10,'mode':'closed','links':[1],'after':{'mode':'open'},'speed':0.3},

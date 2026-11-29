@@ -7,7 +7,7 @@ C=lambda: pg.evaluate("__comet()")
 ok=True
 def chk(name, c, extra=''):
     global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(3000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(3000)
 pg.evaluate("__setChar('comet')"); pg.wait_for_timeout(2500)
 pg.evaluate("__setPower(60)"); pg.keyboard.press('Digit2'); pg.wait_for_timeout(300)
 chk('hover on', C()['hov'])

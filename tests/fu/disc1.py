@@ -18,7 +18,7 @@ with sync_playwright() as p:
         pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(L)); pg.wait_for_timeout(200)
         E.append(pg.evaluate("window.__pe.samples().map(q=>[+q.x.toFixed(3),+q.z.toFixed(3),+q.y.toFixed(3)])"))
     print('editor errors',errs); b.close()
-g=Rig(w=480,h=320,draw=False); pg=g.pg; pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+g=Rig(w=480,h=320,draw=False); pg=g.pg; pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 X=0
 for ci,c in enumerate(cases):
     L=lay(*c)

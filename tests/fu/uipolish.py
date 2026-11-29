@@ -11,7 +11,7 @@ chk('main splash', spl())
 pg.click('#bChars'); chk('characters splash', spl()); pg.click('#chBack')
 pg.click('#bDevT'); chk('dev mode (title) splash', spl())
 pg.click('#dtSaves'); chk('saves splash', spl()); pg.click('#svBack')
-pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 pg.evaluate("j=>__sbStart(j)",{'width':9,'pieces':[{'t':'straight','len':300}],'terrain':'ocean'}); pg.wait_for_timeout(1500)
 # pointer lock: headless Chrome grants it, so fake a refused lock (no lock element); a click must ask again
 pg.evaluate("Object.defineProperty(document,'pointerLockElement',{get:function(){return null},configurable:true}); window.__lk=0; var c=document.getElementById('view'); c.requestPointerLock=function(){window.__lk++;return Promise.reject(new Error('no'))}; 0")

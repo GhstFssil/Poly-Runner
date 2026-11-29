@@ -9,7 +9,7 @@ def caps(on):   # Caps Lock: each press flips Free Look (the game no longer read
 ok=True
 def chk(name, c, extra=''):
     global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(4000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(4000)
 s=S(); d0=camd(); chk('default zoom 8.5', abs(s['camZoom']-8.5)<0.01 and abs(d0-8.5)<0.2, (s['camZoom'],round(d0,2)))
 for i in range(30): pg.mouse.wheel(0,100)
 pg.wait_for_timeout(300); s=S(); chk('zoom out clamps at 20', abs(s['camZoom']-20)<0.01, s['camZoom'])
@@ -24,5 +24,9 @@ chk('free look: camera turned, she did not', s['freeLook'] and dyaw>0.5 and abs(
 caps(False); pg.wait_for_timeout(50); s=S(); chk('release starts swing back', s['lookBack'] and not s['freeLook'])
 pg.wait_for_timeout(1500); s=S(); dyaw=abs((s['yaw']-s['heading']+3.14159)%6.28318-3.14159); chk('camera back behind her', not s['lookBack'] and dyaw<0.03, round(dyaw,3))
 pg.keyboard.up('KeyW')
+caps(True); pg.wait_for_timeout(100); pg.evaluate("__respawn()"); pg.wait_for_timeout(50); s=S(); chk('respawn ends Free Look', not s['freeLook'] and not s['lookBack'] and abs(s['yaw']-s['heading'])<0.01, (s['freeLook'], s['lookBack']))
+caps(True); pg.wait_for_timeout(100); pg.evaluate("__resetLevel()"); pg.wait_for_timeout(50); s=S(); chk('level reset ends Free Look', not s['freeLook'] and not s['lookBack'])
+c=pg.evaluate("__spawnCol()"); chk('Molly spawn glow red', c[0]==0xff2a22, hex(c[0]))
+pg.evaluate("__setChar('comet')"); pg.wait_for_timeout(300); pg.evaluate("__respawn()"); pg.wait_for_timeout(50); c=pg.evaluate("__spawnCol()"); chk('Comet spawn glow blue', c[0]==0x2a7dff and c[1]>=0, (hex(c[0]), c[1]))
 errs=[e for e in g.errs if 'GL Driver' not in e and 'flatShading' not in e and 'ERR_FAILED' not in e]; chk('no errors', not errs, errs[:3])
 print('ALL PASS' if ok else 'SOME FAILED'); g.close()

@@ -102,6 +102,12 @@
   var CQ_UB = ['Spine', 'Head', 'ShoulderL', 'ElbowL', 'ShoulderR', 'ElbowR'], CQ_LEGS = ['HipL', 'KneeL', 'AnkleL', 'HipR', 'KneeR', 'AnkleR'], CQ_ALL = ['Hips', 'Spine', 'Head', 'ShoulderL', 'ElbowL', 'ShoulderR', 'ElbowR', 'HipL', 'KneeL', 'AnkleL', 'HipR', 'KneeR', 'AnkleR', 'Pony1', 'Pony2', 'Pony3'];
   function cqOver(bn, names, v, w, v2, s2) { names.forEach(function (n) { var b = bn.getObjectByName(n); if (!b || !cometRest[n]) return; var q = window.__cometQ(n, v); if (v2) q.slerp(window.__cometQ(n, v2), s2); b.quaternion.slerp(cometRest[n].clone().multiply(q), w); }); }   // this pose instead of the clip's, by w
   function cqAdd(bn, names, v, w) { names.forEach(function (n) { var b = bn.getObjectByName(n); if (!b) return; b.quaternion.multiply(new THREE.Quaternion().slerp(window.__cometQ(n, v), w)); }); }   // these changes on top of the clip's pose, by w
+  // The clip mixer (three.js r128) only writes a bone when the clip's value changed since the frame before: in steady flight the Jump clip is held still, so the
+  // bones keep what these poses added last frame and cqAdd would pile up (her Hips spun end over end). So: if a bone still holds what we left it, put back the clip's pose first
+  function cqBase(bn) { CQ_ALL.forEach(function (n) { var b = bn.getObjectByName(n); if (!b) return; var u = b.userData;
+    if (u.cqOut && b.quaternion.equals(u.cqOut)) b.quaternion.copy(u.cqBase); if (u.cqOutP && b.position.equals(u.cqOutP)) b.position.copy(u.cqBaseP);
+    u.cqBase = (u.cqBase || new THREE.Quaternion()).copy(b.quaternion); u.cqBaseP = (u.cqBaseP || new THREE.Vector3()).copy(b.position); }); }
+  function cqDone(bn) { CQ_ALL.forEach(function (n) { var b = bn.getObjectByName(n); if (!b) return; var u = b.userData; u.cqOut = (u.cqOut || new THREE.Quaternion()).copy(b.quaternion); u.cqOutP = (u.cqOutP || new THREE.Vector3()).copy(b.position); }); }
   function hexA(h, a) { var c = new THREE.Color(h); return 'rgba(' + Math.round(c.r * 255) + ',' + Math.round(c.g * 255) + ',' + Math.round(c.b * 255) + ',' + a + ')'; }
   function cometPose(dt) {                                       // her Hover, Fly and throw poses and the stars that go with them
     var com = isComet(), hv = com && hovOn, fl = hv && flyOn, now = performance.now();
@@ -109,9 +115,11 @@
     if (hovBlend > 0.001) body.position.y += (cometC('hov.height') + cometC('hov.bob') * Math.sin(now / 1000 * 2 * Math.PI / Math.max(0.1, cometC('hov.bobT')))) * hovBlend;   // she floats over whatever she would be standing on, bobbing gently
     var bn = com && mollyOn && mollyRoot && cometRest ? mollyRoot : null;
     if (bn) {
+      cqBase(bn);
       if (hovBlend > 0.001) { var hvv = cqVals('comet.ho.'); hvv.hp += cometC('hov.lean') * Math.min(1, Math.abs(speed) / Math.max(1, RUN_SPEED)); cqAdd(bn, CQ_ALL, hvv, hovBlend); var hb = bn.getObjectByName('Hips'); if (hb && cometRestPos) { hb.position.y += cometRestPos.y * hvv.hyf * hovBlend; hb.position.z += hvv.hz * hovBlend; } }
       if (flyBlend > 0.001) { cqOver(bn, CQ_UB, cqVals('comet.pf.'), flyBlend); cqAdd(bn, CQ_LEGS, cqVals('comet.fl.'), flyBlend); }
       if (thrPh) { var sw = thrPh === 1 ? 0 : thrPh === 2 ? smooth01(Math.min(1, thrT / Math.max(0.01, cometC('throw.swing')))) : 1; cqOver(bn, CQ_UB, cqVals('comet.pc.', thrMir), thrW, cqVals('comet.pt.', thrMir), sw); }
+      cqDone(bn);
     }
     if (!hovFx) { hovFx = { L: starMesh(1), R: starMesh(1), B: starMesh(1), a: 0 }; [hovFx.L, hovFx.R, hovFx.B].forEach(function (m) { m.visible = false; scene.add(m); }); heldStar = starMesh(1); heldStar.visible = false; scene.add(heldStar); }
     player.updateMatrixWorld(true);

@@ -5,7 +5,7 @@ from righ import *
 J={'width':9,'pieces':[{'t':'straight','len':400}],'objects':[]}
 def run(stats):
     g=Rig(w=480,h=320,draw=False,storage=({'runnerRig2':json.dumps(stats)} if stats else None)); pg=g.pg
-    pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+    pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
     pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1500)
     pg.evaluate("__put(0,0,-30)"); pg.wait_for_timeout(300)
     a=pg.evaluate("__state()"); pg.keyboard.press('KeyE'); pg.wait_for_timeout(400); b=pg.evaluate("__state()")

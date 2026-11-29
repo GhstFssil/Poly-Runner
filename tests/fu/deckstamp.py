@@ -4,7 +4,7 @@ sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 shots='shots' in sys.argv
 g=Rig(w=900,h=600,draw=shots) if shots else Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 J={'width':12,'terrain':'level2','pieces':[{'t':'straight','len':400}],'objects':[
   {'type':'ledge','id':1,'s':60,'u':0,'length':20,'width':6,'height':3,'ends':'square'},
   {'type':'hill','id':2,'s':140,'u':0,'radius':15,'height':4,'surface':'grass'},
