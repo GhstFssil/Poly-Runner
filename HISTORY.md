@@ -136,3 +136,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 09:14 | next | Docs: 3D view review recorded in BACKLOG (staged plan, decision pending)
 - 2026-11-29 09:34 | next | Sunset Hill: island at (-4700, -4700) raised 100, its ring of ravines widened to ~100 average (shIsland, shRavHW); test tests/fu/shisl1.py. Note: sunset1 fails before and after (max slope 80.4)
 - 2026-11-29 09:42 | v205 | Published: label v205
+- 2026-11-29 09:44 | next | Correction: sunset1's failure came from the island (its inner ravine walls read as 80 deg), not from before it; sunset1 now skips those walls

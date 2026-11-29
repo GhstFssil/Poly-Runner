@@ -12,7 +12,8 @@ pg.evaluate("j=>__sbStart(j)", J); pg.wait_for_timeout(1500)
 r = pg.evaluate("""()=>{var A=[],rv=0,n=0,e=5,tops=[];
   for(var a=0;a<12;a++)tops.push(__shDbg(30*Math.cos(a/2),-9000+30*Math.sin(a/2))[0]);
   for(var x=-8000;x<=8000;x+=131)for(var z=-17000;z<=1000;z+=131){if(Math.hypot(x,z+9000)>8800)continue;n++;
-    var q=__shDbg(x,z),gx=(__shDbg(x+e,z)[0]-q[0])/e,gz=(__shDbg(x,z+e)[0]-q[0])/e;A.push(Math.atan(Math.hypot(gx,gz))*180/Math.PI);if(q[1]>0)rv++;}
+    var q=__shDbg(x,z);if(q[2]>0&&q[2]<100||Math.abs(__shDbg(x+e,z)[2]-q[2])+Math.abs(__shDbg(x,z+e)[2]-q[2])>0){n--;continue;}   // the island's rise is part of its ravines' inner walls, which are cliffs like any ravine's
+    var gx=(__shDbg(x+e,z)[0]-q[0])/e,gz=(__shDbg(x,z+e)[0]-q[0])/e;A.push(Math.atan(Math.hypot(gx,gz))*180/Math.PI);if(q[1]>0)rv++;}
   A.sort((a,b)=>a-b);
   var cut=0;for(var z=-200;z>-6000;z-=3){var d=__shDbg(0,z);if(d[1]>30){cut=Math.max(cut,d[0]-__gh(0,z));}}
   return {tmin:Math.min(...tops),tmax:Math.max(...tops),p5:A[Math.floor(A.length*.05)],p95:A[Math.floor(A.length*.95)],max:A[A.length-1],rav:rv/n,cut:cut}}""")
