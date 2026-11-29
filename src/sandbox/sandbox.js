@@ -64,7 +64,7 @@
   }
   function sbBuild(j) {
     j = j || {};
-    var B = { winds: [], windH: null, discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
+    var B = { winds: [], windP: [], windH: null, discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
     var sm = B.samples, x = 0, z = 0, th = 0, s = 0, y0b = (j.terrain === 'level2' ? L2_Y : 0), y = y0b, STEP = 4;      // Oceana Crags' path runs at 40
     var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
     B.pathStart = []; B.pathEnd = [];
@@ -148,7 +148,7 @@
       if (r.type === 'ledge') { o.w = r.thickness || 4; o.hgt = r.height === undefined ? 5 : r.height; }
       if (r.type === 'platform') { o.w = r.width || 16; o.hgt = r.height === undefined ? 10 : r.height; o.move = r.move || 'none'; }
       if (r.type === 'gap') o.w = r.width || 15;
-      if (r.type === 'wind') { o.w = r.width || 16; o.hgt = r.height || 20; o.wdir = r.blowDir === 'fixed' ? 'fixed' : 'strip'; o.dh = r.blowAngle || 0; o.dv = Math.max(-90, Math.min(90, r.upAngle || 0)); o.acc = Math.max(0, r.strength === undefined ? 15 : r.strength); o.top = Math.max(0, r.topSpeed === undefined ? 30 : r.topSpeed); o.cyc = r.blows === 'cycle'; o.on = Math.max(0, r.onTime === undefined ? 3 : r.onTime); o.off = Math.max(0, r.offTime === undefined ? 3 : r.offTime); o.phase = r.phase || 0; }
+      if (r.type === 'wind') { o.w = r.width || 16; o.hgt = r.height || 20; o.wdir = r.blowDir === 'fixed' ? 'fixed' : 'strip'; o.dh = r.blowAngle || 0; o.dv = Math.max(-180, Math.min(180, r.upAngle || 0)); o.tg = !!r.tiltWithGround; o.acc = Math.max(0, r.strength === undefined ? 15 : r.strength); o.top = Math.max(0, r.topSpeed === undefined ? 30 : r.topSpeed); o.cyc = r.blows === 'cycle'; o.on = Math.max(0, r.onTime === undefined ? 3 : r.onTime); o.off = Math.max(0, r.offTime === undefined ? 3 : r.offTime); o.phase = r.phase || 0; }
       o.sq = (r.type === 'gap' || r.type === 'ledge' || r.type === 'mud') && r.ends === 'square';
       o.tox = (r.type === 'ledge' || r.type === 'platform') && !!r.toxic;   // a toxic top: it hurts to stand on, like a toxic patch
       if (r.type === 'mud') { o.len = r.length || 150; o.follow = r.s !== undefined; if (!o.follow) o.w = r.width || 12; }   // mud on the path follows it and is as wide as it; mud anywhere else has its own curve and width
@@ -211,7 +211,7 @@
       else if (o.t === 'wind') {                                   // Wind: a box along the strip, from the ground up to its height, that pushes whoever is inside (see sbWindAt). Filed as short boxes 1 unit apart, like a squared ledge
         if (!B.windH) B.windH = sbHash(12);
         var Wd = { o: o, half: o.w / 2, dv: o.dv * Math.PI / 180, acc: o.acc * TILE, top: o.top * TILE }; B.winds.push(Wd); B.maxW = Math.max(B.maxW || 0, o.w / 2 + 2);
-        n = Math.max(1, Math.ceil(o.len)); for (k = 0; k <= n; k++) { q = shapeAt(o, Math.min(o.len, k)); var wh = o.wdir === 'fixed' ? o.dh * Math.PI / 180 : q.th + o.dh * Math.PI / 180; sbAdd(B.windH, q.x, q.z, { x: q.x, z: q.z, th: q.th, half: Wd.half, hl: k === 0 || k === n ? 0.5 : 0.55, sq: true, W: Wd, dx: Math.sin(wh), dz: -Math.cos(wh), gy: undefined }); }
+        n = Math.max(1, Math.ceil(o.len)); for (k = 0; k <= n; k++) { q = shapeAt(o, Math.min(o.len, k)); var wh = o.wdir === 'fixed' ? o.dh * Math.PI / 180 : q.th + o.dh * Math.PI / 180; var wp = { x: q.x, z: q.z, th: q.th, half: Wd.half, hl: k === 0 || k === n ? 0.5 : 0.55, sq: true, W: Wd, dx: Math.sin(wh), dz: -Math.cos(wh), gy: undefined, gs: undefined }; sbAdd(B.windH, q.x, q.z, wp); B.windP.push(wp); }   // windP: every piece, for the streaks
       }
       else if (o.t === 'ramp') B.ramps.push({ T: T, y: o.y, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hl: o.len / 2, tn: Math.tan(o.ang * Math.PI / 180), boost: o.boost, rr: Math.hypot(o.w, o.len) / 2 + 1 });
       else if (o.t === 'hill' && o.sup) B.sups.push({ k: 'hill', x: p.x, z: p.z, R: o.r, h: o.h, rock: o.rock, T: T });   // a superseding hill: kept apart, see sbSupApply
@@ -961,19 +961,21 @@
     sbNear(B.windH, ex, wz, B.maxW, function (e) {
       if ((best && e.W.acc <= best.W.acc) || !sbIn(e, ex, wz, 0) || !sbWindOn(e.W.o, B.T || 0)) return;
       if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z);         // the ground under this piece (once)
+      if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
       if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) return;
       best = e;
     });
     if (!best) return null;
-    var c = Math.cos(best.W.dv); WIND.dx = best.dx * c; WIND.dz = best.dz * c; WIND.dy = Math.sin(best.W.dv); WIND.acc = best.W.acc; WIND.top = best.W.top;
+    var dv = best.W.dv + (best.W.o.tg ? best.gs : 0), c = Math.cos(dv); WIND.dx = best.dx * c; WIND.dz = best.dz * c; WIND.dy = Math.sin(dv); WIND.acc = best.W.acc; WIND.top = best.W.top;   // past +-90 it tips over the top: -135 is -45 blowing the other way
     return WIND;
   }
   function sbWindDv(w, vx, vy, vz, dt) {                         // how much speed the wind adds along its direction this frame: its push, but never past its top speed (along the wind)
     var along = vx * w.dx + vy * w.dy + vz * w.dz; return along >= w.top ? 0 : Math.min(w.acc * dt, w.top - along);
   }
-  // Wind's look: faint streaks drifting the way it blows, only near her (a pool of short additive lines, each born at a random spot in a wind
-  // within WFX_R of her and carried along until it leaves the wind or its life ends). A cycling wind's streaks stop while it rests
-  var WFX_N = 48, WFX_R = 32;
+  // Wind's look: faint streaks drifting the way it blows (a pool of short additive lines, each born at a random spot, at any height, in a wind piece
+  // within WFX_R of her and carried along until it leaves the wind or its life ends). Full bright to WFX_F, fading to nothing 40 past WFX_R; farther ones are
+  // longer so they still show. The pieces in reach are listed again every WFX_T seconds. A cycling wind's streaks stop while it rests
+  var WFX_N = 160, WFX_R = 100, WFX_F = 70, WFX_T = 0.25;
   function sbWindFx(dt) {
     var B = SB; if (!B || !B.windH) return;
     if (!B.windFx) {
@@ -982,15 +984,23 @@
       m.frustumCulled = false; scene.add(m); B.meshes.push(m); B.windFx = { m: m, s: [] };
       for (var i = 0; i < WFX_N; i++) B.windFx.s.push({ life: 0, age: 1, x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0, v: 0, L: 0 });
     }
-    var F = B.windFx, P = F.m.geometry.attributes.position.array, C = F.m.geometry.attributes.color.array, pp = player.position, tries = 6;
+    var F = B.windFx, P = F.m.geometry.attributes.position.array, C = F.m.geometry.attributes.color.array, pp = player.position, tries = 16;
+    F.t = (F.t || 0) - dt;
+    if (F.t <= 0) {                                                // the pieces whose box comes within WFX_R of her
+      F.t = WFX_T; F.near = []; var ex0 = pp.x - L3_X;
+      for (var i2 = 0; i2 < B.windP.length; i2++) { var e2 = B.windP[i2]; if (sbIn(e2, ex0, pp.z, WFX_R)) F.near.push(e2); }
+    }
+    if (!F.near.length) tries = 0;
     for (var k = 0; k < F.s.length; k++) {
       var t = F.s[k]; t.age += dt;
       if (t.age < t.life) { t.x += t.dx * t.v * dt; t.y += t.dy * t.v * dt; t.z += t.dz * t.v * dt; if (!sbWindAt(t.x, t.y, t.z)) t.age = t.life; }
       if (t.age >= t.life && tries > 0) {                          // a new streak somewhere near her, if that spot is in a wind
-        tries--; var a = Math.random() * 6.2832, r = Math.sqrt(Math.random()) * WFX_R, x = pp.x + Math.cos(a) * r, z = pp.z + Math.sin(a) * r, y = pp.y + Math.random() * 8 - 1, w = sbWindAt(x, y, z);
-        if (w) { t.x = x; t.y = y; t.z = z; t.dx = w.dx; t.dy = w.dy; t.dz = w.dz; t.v = Math.max(12, w.top * 0.6); t.L = 1.5 + Math.random() * 2.5; t.life = 0.6 + Math.random() * 0.8; t.age = 0; }
+        tries--; var e = F.near[Math.floor(Math.random() * F.near.length)], ca = Math.cos(e.th), sa = Math.sin(e.th), ac = (Math.random() * 2 - 1) * e.half, al = (Math.random() * 2 - 1) * e.hl;
+        if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z);
+        var x = L3_X + e.x + ac * ca + al * sa, z = e.z + ac * sa - al * ca, y = e.gy - 0.5 + Math.random() * (e.W.o.hgt + 0.5), w = sbWindAt(x, y, z);
+        if (w) { var dd = Math.hypot(x - pp.x, z - pp.z); t.x = x; t.y = y; t.z = z; t.dx = w.dx; t.dy = w.dy; t.dz = w.dz; t.v = Math.max(12, w.top * 0.6); t.L = (1.5 + Math.random() * 2.5) * (1 + dd / 40); t.life = 0.6 + Math.random() * 0.8; t.age = 0; }
       }
-      var o = k * 6, on = t.age < t.life, f = on ? Math.sin(Math.PI * t.age / t.life) * Math.max(0, 1 - Math.hypot(t.x - pp.x, t.z - pp.z) / WFX_R) * 0.8 : 0;   // fades in and out, and with distance from her
+      var o = k * 6, on = t.age < t.life, f = on ? Math.sin(Math.PI * t.age / t.life) * Math.min(1, Math.max(0, (WFX_R + 40 - Math.hypot(t.x - pp.x, t.z - pp.z)) / (WFX_R + 40 - WFX_F))) * 0.8 : 0;   // fades in and out, and with distance from her
       P[o] = t.x; P[o + 1] = t.y; P[o + 2] = t.z; P[o + 3] = t.x - t.dx * t.L; P[o + 4] = t.y - t.dy * t.L; P[o + 5] = t.z - t.dz * t.L;
       C[o] = C[o + 1] = C[o + 2] = f; C[o + 3] = C[o + 4] = C[o + 5] = 0;   // bright at its head, nothing at its tail
     }

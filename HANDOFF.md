@@ -1,30 +1,33 @@
 # Handoff (2026-11-28, night)
 
 ## Goal
-Plan the 20 backlog items Ricky added on 2026-11-28, grouped by game files (BACKLOG.md now has the groups).
+Work through the 2026-11-28 backlog groups, one area per session.
 
 ## Done
-- BACKLOG.md regrouped: Rig Editor, Menus, Camera and spawn, Comet, Wind, Dash Line, Path Editor.
-- Wind bug found (no code change): Ricky's sandbox winds hold `upAngle` -135; game clamps to -90 (straight down = no effect, no visible streaks); Path Editor loads it unclamped.
+- Camera and spawn, Comet, Menus (v203 CHANGELOG entry; label still v202 until publish).
+- Wind (sandbox.js + path-editor.html), all four items:
+  - Streaks: pool 160, born in any wind piece within 100 units of her (`B.windP`, re-listed every 0.25 s), at any height in the box; full bright to 70, gone at 140; longer when far.
+  - Up/Down -180..180 in game and Path Editor (no clamp at ±90; the math tips over naturally). Path Editor arrow points back past ±90.
+  - Tilt With the Ground: saved `tiltWithGround: true` (Path Editor `o.wtg` 'flat'/'ground'); each piece caches the ground slope along its blow direction (`e.gs`), added to Up/Down in `sbWindAt`.
+  - New test `tests/fu/wind2.py`; `fu/wind1.py` and the Path Editor tests pass.
 
 ## In progress
-- Camera and spawn, and Comet (star-charge lock, no Runner's Pose) done on `next` (v203 CHANGELOG entry; label still v202 until publish). Comet spin fixed: the r128 mixer skips writing a bone whose clip value is unchanged, so additive pose changes (cqAdd) piled up in steady flight; cqBase/cqDone in comet.js restore the clip pose first.
+- Nothing.
 
 ## Decisions
+- Ricky: Tilt With the Ground is measured along the blow direction; off by default.
 - Ricky: Rig Editor stretch = drag single corners to reshape freely.
-- Ricky: star charge locks Comet's speed at 0, turning to aim still allowed.
 - Ricky: Draw for every strip with length and bend: adds Platform and Wind (`STRIPS` minus `DRAWABLE`).
-- Proposed order: Camera and spawn, Comet, Menus, Wind, Dash Line, Rig Editor, Path Editor; one area per session.
 
 ## Next steps
-1. Wind: Up/Down range -180..180 (Ricky: -135 = -45 the opposite way), visibility fixes, then a Tilt With the Ground option.
-2. Menus done (pickThen(go, back) for sandboxes; tests click #pcLast after #dtBlank). Next group: Wind (sandbox.js + path-editor.html): Up/Down -180..180, visibility, then Tilt With the Ground.
+1. Remaining groups: Dash Line, Rig Editor, Path Editor.
+2. Publish `next` (v203) when Ricky says so.
 
 ## Gotchas
-- Entering any sandbox now goes through Character Select: tests must click `#pcLast` (or a `.pickChar`) after `#dtBlank`/`#dtSandbox`. The Path Editor's own Play still starts directly.
-- three.js r128 AnimationMixer writes a bone only when the mixed value changed since last frame: never add onto bones (`*=`, `+=`) without restoring the clip pose (see cqBase in comet.js).
-- Headless the game clock runs slow: wait on a state (e.g. `__rp()[1]`), not a fixed time.
-- `lh1.py` "(Faceplant over)" can flake under load (2.5 s skid wait); rerun before chasing it.
-- Shallow clone: `git -c push.negotiate=true push`; to merge main into next, fetch both with `--depth=50` first (else "unrelated histories").
-- Headless tests need `--use-angle=swiftshader --enable-unsafe-swiftshader`.
+- Entering any sandbox goes through Character Select: tests click `#pcLast` after `#dtBlank`/`#dtSandbox`.
+- three.js r128 AnimationMixer writes a bone only when the mixed value changed: never add onto bones without restoring the clip pose (cqBase in comet.js).
+- A `//` comment mid-line swallows the rest: `chk.py` catches it; put comments at line ends.
+- `pefuzz.py` reports 1 err here: a blocked font load (net::ERR_FAILED), not a bug.
+- Headless the game clock runs slow: wait on a state, not a fixed time. `lh1.py` "(Faceplant over)" can flake.
+- Shallow clone: `git -c push.negotiate=true push`; fetch main and next with `--depth=50` before merging.
 - Tests leave `shots/` behind; don't commit it.

@@ -8,12 +8,6 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-28) Option to minimize the body part controls.
 - [ ] (Ricky, 2026-11-28) Body parts only have one stretch point. I wanted a point at each facet corner. **Decided (Ricky, 2026-11-28):** drag single corners to reshape freely.
 
-## Wind (sandbox/sandbox.js)
-- [ ] (Ricky, 2026-11-28) Wind should be visible from farther away. At least 100 units outside the area.
-- [ ] (Ricky, 2026-11-28) Downward wind isn't visible.
-- [ ] (Ricky, 2026-11-28) Option for wind to follow the height of the ground. Note: the box already rises with the ground (one ground height per 1-unit piece); only the Up/Down tilt is measured from flat. **Decided (Ricky, 2026-11-28):** add a Tilt With the Ground option; do it after wind is visible so it can be judged.
-- [ ] (Ricky, 2026-11-28) Bug: I'm not seeing the effect of wind at all in a sandbox saved before the update. Found: its winds hold Up/Down -135°; the game clamps to -90 (straight down: no sideways push, nothing to push into the ground, streaks die at once), the Path Editor loads it unclamped. Same cause as "Downward wind isn't visible". **Decided (Ricky, 2026-11-28):** past ±90 tilts on over: -135 = -45 blowing the opposite way. Range becomes -180 to 180 in both the game and the Path Editor.
-
 ## Dash Line (ui/dash-line.js)
 - [ ] (Ricky, 2026-11-28) The dots on the ground when charging Dodecadash aren't very visible on non-flat surfaces. They should follow both the curve of a wall and the rotation of a slope/bank.
 
