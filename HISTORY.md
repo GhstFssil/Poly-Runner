@@ -116,3 +116,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-28 17:20 | next | build-and-install.sh: loads nvm itself (double-click shells skip ~/.bashrc) and waits for Enter on any error
 - 2026-11-28 17:22 | v202 | Desktop app 1.3.2 (install script loads nvm, waits on errors); game label kept at v202 per Ricky
 - 2026-11-28 17:33 | v202 | Desktop app 1.3.3: install window always waits for Enter; Downloads page offers the highest desktop zip on the release
+- 2026-11-28 18:51 | main (docs) | BACKLOG.md: sorted the 2026-11-28 items into groups by game files
