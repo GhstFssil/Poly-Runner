@@ -2,7 +2,7 @@
   {
     "v": "v203",
     "d": "Nov 28, 2026",
-    "t": "Comet fixes, sandboxes ask who runs them, wind you can see",
+    "t": "Comet fixes, sandboxes ask who runs them, wind you can see, Dash Line on walls",
     "g": [
       [
         "Changed",
@@ -16,7 +16,8 @@
           "Saved Sandboxes: Edit and ✕ take only the room they need, so more of each title shows.",
           "Wind streaks show from up to 100 units away and through the whole height of the wind, so downward wind shows too.",
           "Wind Up/Down runs from -180° to 180°: past ±90 it tips over the top (-135 is -45 blowing the other way). Sandboxes saved with such winds blow again.",
-          "New Wind option, Tilt With the Ground: Up/Down follows the slope of the ground the way it blows."
+          "New Wind option, Tilt With the Ground: Up/Down follows the slope of the ground the way it blows.",
+          "Dash Line: each dot lies flat on the ground under it, so the line shows on slopes and banks, and where a path banks up into a wall the line climbs onto the wall and runs along its face."
         ]
       ]
     ]

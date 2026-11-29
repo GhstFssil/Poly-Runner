@@ -101,7 +101,7 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | Runner's Pose | hold S standing still, then let go to launch | `RP_DROP` |
 | Barrier | Molly's key 2: a red shell nothing can hurt (a ball you roll in). Costs Power | `ballOn`, `barrier*`, `BARRIER_COST` |
 | Dodecadash | hold S inside the Barrier, then let go to launch | |
-| Dash Line | the dotted red line on the ground, 200 units straight ahead, shown while a Dodecadash charges (look only) | `dashLineTick` (ui/dash-line.js) |
+| Dash Line | the dotted red line on the ground, 200 units straight ahead, shown while a Dodecadash charges (look only); each dot lies flat on the surface under it, and where a path banks up into a wall the line runs on along the wall's face | `dashLineTick` (ui/dash-line.js) |
 | Style Boost | what a jump from the Style Boost zone of a ramp gives: it multiplies how fast Segs fill the Power Line for a while | `styleStacks`, `styleMult` |
 | Star Throw | Comet's Q or E: a thrown star, bigger the longer it is charged | `starPress`, `spawnStar`, `cometStars` |
 | Star | the thrown projectile | |
