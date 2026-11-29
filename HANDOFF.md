@@ -1,27 +1,26 @@
-# Handoff (2026-11-28, evening)
+# Handoff (2026-11-28, night)
 
 ## Goal
-Clear the npm warnings from the desktop app install: Node 18 too old, 18 vulnerabilities, Electron 33 out of support. Shipped as v202 (desktop app 1.3.3).
+Plan the 20 backlog items Ricky added on 2026-11-28, grouped by game files (BACKLOG.md now has the groups).
 
 ## Done
-- `desktop/package.json`: Electron ^45.5.0, electron-builder ^26.18.1, app 1.3.1; `package-lock.json` committed. Audit: 18 (1 critical, 13 high) down to 6 moderate, all in build tools.
-- `build-and-install.sh` stops with a message on Node older than 22.12; `desktop/README.md` has the nvm steps.
-- Tested here: release zips built with `tools/build_release.py`, `build-and-install.sh` run from the desktop zip, AppImage launched headless: game loads, `window.polyrunner` intact, Update says Up to date, real install of the live zip worked (16 files). `fu/upd1.py` passes.
-- CHANGELOG v202, label v202, ARCHITECTURE desktop line.
-- 1.3.2: `build-and-install.sh` loads nvm itself (double-click shells skip ~/.bashrc and saw apt's Node 18) and waits for Enter on errors. Game label kept at v202 (Ricky).
-- 1.3.3: install window always waits for Enter (Ricky prefers terminals that stay open). `pages.yml` offers the highest desktop zip, since releases keep old zips; this session cannot delete release files.
+- BACKLOG.md regrouped: Rig Editor, Menus, Camera and spawn, Comet, Wind, Dash Line, Path Editor.
+- Wind bug found (no code change): Ricky's sandbox winds hold `upAngle` -135; game clamps to -90 (straight down = no effect, no visible streaks); Path Editor loads it unclamped.
 
 ## In progress
-- Nothing.
+- Nothing. No game code changed.
 
 ## Decisions
-- Ricky: app version 1.3.1, push to main.
-- Mine: game label bumped to v202 per the shipping rule (desktop change triggers the release).
+- Ricky: Rig Editor stretch = drag single corners to reshape freely.
+- Ricky: star charge locks Comet's speed at 0, turning to aim still allowed.
+- Ricky: Draw for every strip with length and bend: adds Platform and Wind (`STRIPS` minus `DRAWABLE`).
+- Proposed order: Camera and spawn, Comet, Menus, Wind, Dash Line, Rig Editor, Path Editor; one area per session.
 
 ## Next steps
-1. Ricky: install Node 22 with nvm, then run `build-and-install.sh` from `polyrunner-desktop-1.3.3.zip` on the v202 release. He can delete the old 1.3.1 and 1.3.2 zips on v202 by hand (optional now).
+1. Ricky to answer: what wind Up/Down -135 should mean (honour past ±90?), and what "wind follows ground height" means (it already rises with the ground; tilt is from flat).
+2. Then start Camera and spawn + Comet on `next`.
 
 ## Gotchas
-- Headless tests need `--use-angle=swiftshader --enable-unsafe-swiftshader`, or WebGL fails and the menu never wires up.
-- electron-builder warns desktopName is unset (window grouping on Linux); harmless.
-- Shallow clone: `git -c push.negotiate=true push`. Tests leave `shots/` behind; don't commit it.
+- Shallow clone: `git -c push.negotiate=true push`; to merge main into next, fetch both with `--depth=50` first (else "unrelated histories").
+- Headless tests need `--use-angle=swiftshader --enable-unsafe-swiftshader`.
+- Tests leave `shots/` behind; don't commit it.
