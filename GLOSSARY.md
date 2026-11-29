@@ -78,6 +78,7 @@ Each is a stamp. The first column is the exact label, as the Path Editor shows i
 | Tip Area | `tip` | a hint box that types itself out when you enter it (`showHint`) |
 | Cave, Hill, Lake, Spawner | `cave`, `hill`, `lake`, `spawner` | |
 | Ledge, Platform, Gap | `ledge`, `platform`, `gap` | |
+| Platform momentum | `B.carry` | leaving a moving Platform in the air adds its velocity to hers (a vector sum, like Wind) |
 | Mud | `mud` | not "Mud stretch" |
 | Wind | `wind` | a strip with no collision, from the ground up to its height, that pushes Molly, Comet and every mob (idle ones too) the way it blows, never past its Top Speed along it. Direction: Along the Strip (turns with its bends) or Fixed (compass), plus Up/Down (-180 to 180°; past ±90 it tips over the top and blows back), measured from Flat or with Tilt With the Ground (adds the ground's slope the way it blows); Blows: All the Time or On a Cycle. Saved `width`, `height`, `blowDir` (`strip`/`fixed`), `blowAngle`, `upAngle`, `tiltWithGround` (true when on), `strength` (Zips/s), `topSpeed` (Zips), `blows: 'cycle'`, `onTime`, `offTime`, `phase` (frozen). Code `sbWindAt`, `sbWindDv`, `mobWind`; the streaks `sbWindFx` |
 | Crags, Terrain Patch | `crag`, `patch` | Crags, not "Crag patch" |

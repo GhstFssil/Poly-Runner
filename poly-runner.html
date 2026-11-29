@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Poly Runner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -268,7 +269,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v205</div>
+    <div class="ver">v206</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -4877,11 +4878,11 @@ var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.0
  [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|lash|wing|browW|browT|mouthW|nose)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^rings$/,1,8,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
  [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
  [/^barrier\.radius$/,.2,20],[/^barrier\.squeezeLen$/,.5,1e4],[/^barrier\.squeeze$/,-2,.95],[/^barrier\.stretch$/,-.95,10],[/^barrier\.glow$/,0,1],[/^barrier\.glowSize$/,.1,10],[/^barrier\.dash(Len|Gap)$/,.005,20],
- [/^stat\.top$/,1,1e4],[/^stat\.accelT$/,.5,1e4],[/^stat\.(brake|jumpH|wallGrip|fric)$/,0,1e4],[/^stat\.gripZ$/,.5,5e5],[/^stat\.grav$/,1,1e4],[/^stat\.fade(Wall|Slope)$/,0,1,1],[/^stat\.driftGrip$/,0,10],[/^stat\.fall$/,1,1e4],[/^stat\.slam(Acc|Max)$/,1,1e4],[/^mn\.\w+\.(scale|head[WHD]|torso[WHD]|arm[WL]|leg[WDL])$/,.05,100],[/^mn\.\w+\.hearts$/,1,99,1],[/^mn\.\w+\.dmg$/,0,99,1],[/^mn\.\w+\.(radius|top|acc|see|cool|k[123]|stomp|stride|bob)$/,0,1e4],[/^mn\.\w+\.(wing|flap|orbit|range|fire|bolt|bdmg)$/,0,1e4],[/^mn\.\w+\.(legSwing|armSwing|armRaise)$/,-180,180],[/^stat\.hearts$/,1,12,1],[/^stat\.colH$/,1.2,100],[/^stat\.colW$/,.2,100]];
+ [/^stat\.top$/,1,1e4],[/^stat\.accelT$/,.5,1e4],[/^stat\.(brake|jumpH|wallGrip|fric)$/,0,1e4],[/^stat\.gripZ$/,.5,5e5],[/^stat\.grav$/,1,1e4],[/^stat\.fade(Wall|Slope)$/,0,1,1],[/^stat\.driftGrip$/,0,10],[/^stat\.fall$/,1,1e4],[/^stat\.slam(Acc|Max)$/,1,1e4],[/^mn\.\w+\.(scale|head[WHD]|torso[WHD]|arm[WL]|leg[WDL])$/,.05,100],[/^mn\.\w+\.hearts$/,.5,99,.5],[/^mn\.\w+\.dmg$/,0,99,1],[/^mn\.\w+\.(radius|top|acc|see|cool|k[123]|stomp|stride|bob)$/,0,1e4],[/^mn\.\w+\.(wing|flap|orbit|range|fire|bolt|bdmg)$/,0,1e4],[/^mn\.\w+\.(legSwing|armSwing|armRaise)$/,-180,180],[/^stat\.hearts$/,1,12,1],[/^stat\.colH$/,1.2,100],[/^stat\.colW$/,.2,100]];
 function hold(key,v){
   if(typeof DEF[key]==='string')return typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:DEF[key];   /* a colour */
   if(typeof v!=='number'||!isFinite(v))return DEF[key];
-  for(var i=0;i<HOLDS.length;i++){var h=HOLDS[i];if(h[0].test(key)){if(h[3])v=Math.round(v);return v<h[1]?h[1]:v>h[2]?h[2]:v;}}
+  for(var i=0;i<HOLDS.length;i++){var h=HOLDS[i];if(h[0].test(key)){if(h[3])v=Math.round(v/h[3])*h[3];   /* h[3]: round to this step (1: whole numbers, .5: halves) */return v<h[1]?h[1]:v>h[2]?h[2]:v;}}
   return v<-1e4?-1e4:v>1e4?1e4:v;
 }
 /* the keys of a move stay in order: a key's time is held between the keys either side of it (as they are now, not as they were when its slider was drawn) */
@@ -6271,11 +6272,11 @@ function mobName(t){for(var i=0;i<MOB_KINDS.length;i++)if(MOB_KINDS[i][0]===t)re
 var minTab='min',minDirty=true,minGroup=null,minModel=null,minPhase=0;
 var MIN_LOOK=[['scale','Overall Size (× the blocks below)','x',.2,8,.05],['radius','Collision Radius (how close it gets to her)','units',.2,20,.05],['headW','Head Width','units',.1,3,.01],['headH','Head Height','units',.1,3,.01],['headD','Head Depth','units',.1,3,.01],['torsoW','Body Width','units',.1,3,.01],['torsoH','Body Height','units',.1,4,.01],['torsoD','Body Depth','units',.1,3,.01],['armW','Arm Thickness','units',.05,2,.01],['armL','Arm Length','units',.1,4,.01],['legW','Leg Width','units',.05,2,.01],['legD','Leg Depth','units',.05,2,.01],['legL','Leg Length','units',.1,4,.01]];
 var MIN_WALK=[['stride','Stride Rate (swings per unit it moves)','x',.05,4,.01],['legSwing','Leg Swing','°',0,90,.5],['armSwing','Arm Swing','°',0,90,.5],['armRaise','Arms Raised Forward While Chasing','°',-30,180,.5],['bob','Bob (lift at each step)','units',0,1.5,.01]];
-var MIN_STATS=[['top','Top Speed','Zips',1,60,.5],['acc','Acceleration','Zips/s²',.5,60,.5],['see','Sight Range (chases her within)','units',5,400,1],['hearts','Hearts','n',1,20,1],['dmg','Damage to Molly per Touch (hearts)','n',0,12,1],['cool','Time Before It Can Hurt Her Again','s',.1,5,.05],['k1','Barrier Speed for 1 Heart of Damage (0 = never)','Zips',0,200,1],['k2','Barrier Speed for 2 Hearts (0 = never)','Zips',0,200,1],['k3','Barrier Speed for 3 Hearts (0 = never)','Zips',0,200,1],['stomp','Bounce Off Its Head (a stomp on the top quarter)','Zips',0,60,.5]];
+var MIN_STATS=[['top','Top Speed','Zips',1,60,.5],['acc','Acceleration','Zips/s²',.5,60,.5],['see','Sight Range (chases her within)','units',5,400,1],['hearts','Hearts','n',.5,20,.5],['dmg','Damage to Molly per Touch (hearts)','n',0,12,1],['cool','Time Before It Can Hurt Her Again','s',.1,5,.05],['k1','Barrier Speed for 1 Heart of Damage (0 = never)','Zips',0,200,1],['k2','Barrier Speed for 2 Hearts (0 = never)','Zips',0,200,1],['k3','Barrier Speed for 3 Hearts (0 = never)','Zips',0,200,1],['stomp','Bounce Off Its Head (a stomp on the top quarter)','Zips',0,60,.5]];
 var MIN_COLS=[['cHead','Head'],['cBody','Body'],['cLimb','Arms and Legs'],['cEye','Eyes']];
 var GAZ_LOOK=[['scale','Overall Size (× the blocks below)','x',.2,8,.05],['radius','Collision Radius (how close it gets to her)','units',.2,20,.05],['headW','Head Width','units',.1,3,.01],['headH','Head Height','units',.1,3,.01],['headD','Head Depth','units',.1,3,.01],['wing','Wing Length','units',.2,6,.05],['legW','Leg Width','units',.05,2,.01],['legD','Leg Depth','units',.05,2,.01],['legL','Leg Length','units',.05,4,.01]];
 var GAZ_WALK=[['flap','Wing Beats a Second','n',.5,20,.1],['legSwing','Leg Swing','°',0,90,.5],['bob','Bob (lift and drop)','units',0,1.5,.01]];
-var GAZ_STATS=[['top','Top Speed','Zips',1,60,.5],['acc','Acceleration','Zips/s²',.5,60,.5],['see','Sight Range (chases her within)','units',5,400,1],['orbit','Chase: how far it buzzes round her head','units',1,60,.5],['range','Laser Range','units',2,200,1],['fire','Seconds Between Laser Shots','s',.2,20,.1],['bolt','Laser Speed','Zips',1,300,1],['bdmg','Laser Damage to Molly (hearts)','hearts',0,12,.5],['hearts','Hearts','n',1,20,1],['k1','Barrier Speed for 1 Heart of Damage (0 = never)','Zips',0,200,1],['k2','Barrier Speed for 2 Hearts (0 = never)','Zips',0,200,1],['k3','Barrier Speed for 3 Hearts (0 = never)','Zips',0,200,1],['stomp','Bounce Off Its Head (a stomp on the top quarter)','Zips',0,60,.5]];
+var GAZ_STATS=[['top','Top Speed','Zips',1,60,.5],['acc','Acceleration','Zips/s²',.5,60,.5],['see','Sight Range (chases her within)','units',5,400,1],['orbit','Chase: how far it buzzes round her head','units',1,60,.5],['range','Laser Range','units',2,200,1],['fire','Seconds Between Laser Shots','s',.2,20,.1],['bolt','Laser Speed','Zips',1,300,1],['bdmg','Laser Damage to Molly (hearts)','hearts',0,12,.5],['hearts','Hearts','n',.5,20,.5],['k1','Barrier Speed for 1 Heart of Damage (0 = never)','Zips',0,200,1],['k2','Barrier Speed for 2 Hearts (0 = never)','Zips',0,200,1],['k3','Barrier Speed for 3 Hearts (0 = never)','Zips',0,200,1],['stomp','Bounce Off Its Head (a stomp on the top quarter)','Zips',0,60,.5]];
 var GAZ_COLS=[['cHead','Head'],['cLimb','Legs'],['cWing','Wings'],['cEye','Eye (the colored ring round the pupil)']];
 function minCfgP(t){var c={};for(var k in MNE){var v=P['mn.'+t+'.'+k];c[k]=v===undefined?DEF['mn.'+t+'.'+k]:v;}c.gz=t==='gaz';return c;}
 function renderMinions(){
@@ -8615,7 +8616,7 @@ requestAnimationFrame(tick);
     if (B.windH) sbWindFx(dt);
     var pp = player.position, ex = pp.x - L3_X, ez = pp.z, i, c, sn, onTox = false;
     if (B.movers.length) {                                       // the platforms: new positions on the level clock, and whoever stands on one is carried
-      B.T += dt;
+      B.T += dt; var cv = null;                                  // cv: the velocity of the moving platform carrying her this frame
       B.movers.forEach(function (m) {
         var o = m.o, top = m.base + m.hgt + m.dy, riding = false, dhit0 = null;
         var px = ex - m.off[0], pz = ez - m.off[1];
@@ -8643,10 +8644,21 @@ requestAnimationFrame(tick);
         else if (o.move === 'vertical') m.dy = half * w;
         if (m.door) { if (riding) { var dh1 = sbMovInside(m, ex, ez); if (dh1) pp.y += dh1.hi - dhit0.hi; } sbDoorPose(m); }          // standing on the door's top: it carries her
         else {
-          if (riding) { pp.x += m.off[0] - ox; pp.z += m.off[1] - oz; if (m.dy !== oy) pp.y += m.dy - oy; ex = pp.x - L3_X; ez = pp.z; }
+          if (riding) { pp.x += m.off[0] - ox; pp.z += m.off[1] - oz; if (m.dy !== oy) pp.y += m.dy - oy; ex = pp.x - L3_X; ez = pp.z; if (o.move !== 'none' && dt > 0) cv = [(m.off[0] - ox) / dt, (m.dy - oy) / dt, (m.off[1] - oz) / dt]; }
           m.grp.position.set(m.off[0], m.dy, m.off[1]);
         }
       });
+      // Platform momentum: once she has stood on a moving platform, leaving it in the air (a jump, or running off its edge) adds its velocity to hers:
+      // across the ground as a true vector sum (like Wind), so her speed and heading change, and up or down into vy
+      if (cv && (grounded || B.carry)) B.carry = cv;
+      else if (!cv && B.carry) {
+        if (!grounded) {
+          var cvx = -Math.sin(heading) * speed + B.carry[0], cvz = -Math.cos(heading) * speed + B.carry[2], csp = Math.hypot(cvx, cvz);
+          if (csp > 1e-4) { var cnh = Math.atan2(-cvx, -cvz); if (fpOn) fpHead = cnh; heading = cnh; } speed = csp; if (fpOn) fpSpeed = Math.max(fpSpeed, csp);
+          vy += B.carry[1];
+        }
+        B.carry = null;
+      }
       B.movers.forEach(function (m) {                            // the slab is solid: she can go under it if she fits, can't go up through it, and is pushed out if she meets its side
         var hit = sbMovInside(m, ex, ez);
         if (!hit && m.door && B.prevOK) {                         // a door is only 2 thick: at speed she can be on one side last frame and the other side now without ever being inside it, so check the line between
@@ -10129,6 +10141,16 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v206', d: 'Nov 29, 2026', t: 'Platform momentum, half-heart mobs, Star Throw keeps Comet\'s momentum; fix symbols showing as gibberish on newer systems', g: [
+    ['Changed', [
+      'Mobs page: Hearts now go in half-heart steps (least 0.5): a typed value rounds to the nearest half instead of the nearest whole heart, and the game keeps the half.',
+      'Moving platforms: jumping or running off one keeps its momentum. Its speed is added to hers (up or down too, so a rising platform gives a higher jump), instead of being lost the moment she leaves it.',
+      'Comet: charging a Star Throw no longer stops her dead. She keeps her momentum and coasts (W still does not drive her, but she can now Sidestep while she charges), and her grip rises so a slope cannot start her sliding or speed her up.'
+    ]],
+    ['Fixed', [
+      'Icons and symbols (locks, arrows, eyes) no longer turn into gibberish like ðŸ”’ on newer browsers and Linux releases: the game and the Path Editor now declare that they are UTF-8.'
+    ]]
+  ] },
   { v: 'v205', d: 'Nov 29, 2026', t: 'Path Editor: ground height at the cursor, shortcuts, Draw for Platform and Wind, full next-stamp panel, Sunset Hill\'s island', g: [
     ['Added', [
       'Path Editor: the cursor readout now shows the ground\'s Y under the cursor (what a stamp there would stand on) beside X and Z, when the editor is opened from the game.',
@@ -10809,7 +10831,7 @@ var CHANGELOG = [
     c.gz = !!gz;
     ['scale', 'headW', 'headH', 'headD', 'torsoW', 'torsoH', 'torsoD', 'armW', 'armL', 'legW', 'legD', 'legL'].forEach(function (q) { c[q] = Math.max(0.05, +c[q] || 0.05); });
     ['radius', 'top', 'acc', 'see', 'cool', 'k1', 'k2', 'k3', 'stomp', 'stride', 'bob', 'dmg', 'wing', 'flap', 'orbit', 'range', 'fire', 'bolt', 'bdmg'].forEach(function (q) { c[q] = Math.max(0, +c[q] || 0); });
-    c.hearts = Math.max(1, Math.round(+c.hearts || 1)); c.dmg = Math.round(c.dmg);
+    c.hearts = Math.max(0.5, Math.round((+c.hearts || 1) * 2) / 2); c.dmg = Math.round(c.dmg);   // hearts to the nearest half heart
     return c;
   }
   window.__makeMinion = function (c, g) {                        // a minion's blocks, built into group g (feet at 0, facing -Z, at size 1: the caller scales it): returns its parts for posing. The Rig Editor's preview uses this too
@@ -11721,7 +11743,7 @@ function showScreen(name) {                                // the menu shows one
         perpD = slDx * -Math.cos(heading) + slDz * Math.sin(heading);
         if (slDeg > 0.5) { plOn = true; plTh = Math.min(slDeg, 80) * Math.PI / 180; plHu = Math.atan2(-slDx, -slDz); var pa0 = toPl(wrapA(heading - plHu)); sl = Math.cos(pa0); perpD = -Math.sin(pa0); }   // measured along the surface
         pull = slA * sl;
-        sliding = !keys.w && !keys.s && slA > FRIC * (ballOn ? 0.5 : 1);   // only where gravity beats friction
+        sliding = !keys.w && !keys.s && !starCharging && slA > FRIC * (ballOn ? 0.5 : 1);   // only where gravity beats friction (charging a Star Throw, friction always holds)
       }
     }
     // Dodecadash: standing still in the Barrier, hold S and it spins up in place. Let go and she shoots off at 20 Zips for every second held (120 at most).
@@ -11754,7 +11776,8 @@ function showScreen(name) {                                // the menu shows one
     // Speed along her heading: her drive + gravity along the surface - friction. Her drive only works up to her top speed; whenever she is not driving
     // (coasting, braking, or already past her top speed) friction acts instead. Two rules sit on top: running uphill never drops her below 30 Zips, and the mud ramp.
     var fricN = FRIC * (ballOn ? 0.5 : 1);                   // half in the Barrier, like its acceleration
-    if (keys.w && !mudStall) {
+    var chg = starCharging && playing;                       // Comet charging a Star Throw: she does not drive, and her grip rises to at least the slope's pull, so she keeps her momentum but a slope cannot start her or speed her up
+    if (keys.w && !mudStall && !chg) {
       var s0 = speed;
       speed += pull * sdt;                                   // gravity along the surface, up or down
       if (speed < RUN_SPEED) speed = Math.min(RUN_SPEED, speed + acc * sdt);   // her drive, up to her top speed
@@ -11764,13 +11787,14 @@ function showScreen(name) {                                // the menu shows one
       var fric = keys.s ? fricN * BRAKE_MULT : fricN;
       if (ballOn && playing && !grounded && keys.s) fric = 0;   // S in the air drives the Barrier down, it does not brake it
       if (mudStall) fric = sl < 0 ? fricN * BRAKE_MULT : 0;     // the mud grabs her going up; once she faces down it lets her slide
+      if (chg && grounded) fric = Math.max(fric, pull);
       speed = Math.max(0, speed + (pull - fric) * sdt);
     }
     if (grounded && slA > 0 && !keys.s && playing && !fpOn) {   // the fall line drags her heading round toward downhill, whether she runs or stands. Running across a slope (along a banked path, say) the pull is stronger still, so it takes real steering to hold a line and from about 55 degrees it cannot be held
       var aP = perpD * slA;   // the part of the slope's pull across her heading (units/s^2): a pure vector sum, no multipliers
       var dpsi;
       if (speed >= 8) { var vP = aP * sdt; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
-      else if (slA > fricN || mudStall) dpsi = Math.max(-MAX_TURN * sdt, Math.min(MAX_TURN * sdt, aP / Math.max(speed, 8) * sdt));   // at a crawl or standing a true sum would swing her round at once
+      else if ((slA > fricN && !chg) || mudStall) dpsi = Math.max(-MAX_TURN * sdt, Math.min(MAX_TURN * sdt, aP / Math.max(speed, 8) * sdt));   // at a crawl or standing a true sum would swing her round at once
       else dpsi = 0;                                           // standing on a slope friction can hold: it does not turn her
       if (plOn) heading = plHu + fromPl(toPl(wrapA(heading - plHu)) + dpsi); else heading += dpsi;
     }
@@ -11787,7 +11811,6 @@ function showScreen(name) {                                // the menu shows one
         }
       }
     }
-    if (starCharging && playing) speed = 0;                  // Comet charging a Star Throw: held in place (no drive, slope or wind); she still turns to aim, and rises or falls as before
     if (fpOn) {                                              // sliding along on her face: slowed at 25 Zips a second, no steering, until she stops
       fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); speed = Math.min(speed, fpSpeed); heading = fpHead;
       if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; speed = 0; }
@@ -11999,7 +12022,7 @@ function showScreen(name) {                                // the menu shows one
     updateMobs(sdt, now);
     if (level === 3) sbTargetHit(now);
     cometStars(sdt, now);
-    sidestepTick(fpOn || (starCharging && playing) ? 0 : sdt);
+    sidestepTick(fpOn ? 0 : sdt);
     updateStreaks(dt);
     updateChunks(player.position.x, player.position.z, 1);
     updateTrees(player.position.x, player.position.z);

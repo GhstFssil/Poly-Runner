@@ -1398,7 +1398,7 @@
     if (B.windH) sbWindFx(dt);
     var pp = player.position, ex = pp.x - L3_X, ez = pp.z, i, c, sn, onTox = false;
     if (B.movers.length) {                                       // the platforms: new positions on the level clock, and whoever stands on one is carried
-      B.T += dt;
+      B.T += dt; var cv = null;                                  // cv: the velocity of the moving platform carrying her this frame
       B.movers.forEach(function (m) {
         var o = m.o, top = m.base + m.hgt + m.dy, riding = false, dhit0 = null;
         var px = ex - m.off[0], pz = ez - m.off[1];
@@ -1426,10 +1426,21 @@
         else if (o.move === 'vertical') m.dy = half * w;
         if (m.door) { if (riding) { var dh1 = sbMovInside(m, ex, ez); if (dh1) pp.y += dh1.hi - dhit0.hi; } sbDoorPose(m); }          // standing on the door's top: it carries her
         else {
-          if (riding) { pp.x += m.off[0] - ox; pp.z += m.off[1] - oz; if (m.dy !== oy) pp.y += m.dy - oy; ex = pp.x - L3_X; ez = pp.z; }
+          if (riding) { pp.x += m.off[0] - ox; pp.z += m.off[1] - oz; if (m.dy !== oy) pp.y += m.dy - oy; ex = pp.x - L3_X; ez = pp.z; if (o.move !== 'none' && dt > 0) cv = [(m.off[0] - ox) / dt, (m.dy - oy) / dt, (m.off[1] - oz) / dt]; }
           m.grp.position.set(m.off[0], m.dy, m.off[1]);
         }
       });
+      // Platform momentum: once she has stood on a moving platform, leaving it in the air (a jump, or running off its edge) adds its velocity to hers:
+      // across the ground as a true vector sum (like Wind), so her speed and heading change, and up or down into vy
+      if (cv && (grounded || B.carry)) B.carry = cv;
+      else if (!cv && B.carry) {
+        if (!grounded) {
+          var cvx = -Math.sin(heading) * speed + B.carry[0], cvz = -Math.cos(heading) * speed + B.carry[2], csp = Math.hypot(cvx, cvz);
+          if (csp > 1e-4) { var cnh = Math.atan2(-cvx, -cvz); if (fpOn) fpHead = cnh; heading = cnh; } speed = csp; if (fpOn) fpSpeed = Math.max(fpSpeed, csp);
+          vy += B.carry[1];
+        }
+        B.carry = null;
+      }
       B.movers.forEach(function (m) {                            // the slab is solid: she can go under it if she fits, can't go up through it, and is pushed out if she meets its side
         var hit = sbMovInside(m, ex, ez);
         if (!hit && m.door && B.prevOK) {                         // a door is only 2 thick: at speed she can be on one side last frame and the other side now without ever being inside it, so check the line between

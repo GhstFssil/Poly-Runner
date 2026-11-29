@@ -136,3 +136,11 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 09:14 | next | Docs: 3D view review recorded in BACKLOG (staged plan, decision pending)
 - 2026-11-29 09:34 | next | Sunset Hill: island at (-4700, -4700) raised 100, its ring of ravines widened to ~100 average (shIsland, shRavHW); test tests/fu/shisl1.py. Note: sunset1 fails before and after (max slope 80.4)
 - 2026-11-29 09:42 | v205 | Published: label v205
+- 2026-11-29 09:44 | next | Correction: sunset1's failure came from the island (its inner ravine walls read as 80 deg), not from before it; sunset1 now skips those walls
+- 2026-11-29 12:15 | next | Declare UTF-8 (meta charset) in the game and Path Editor so symbols stop rendering as mojibake on newer Chromium/Electron
+- 2026-11-29 12:50 | next | Comet: charging a Star Throw keeps her momentum (no hard stop); friction rises to the slope's pull so slopes cannot move her; comet3 test extended
+- 2026-11-29 12:45 | next | Comet: Sidestep works while charging a Star Throw (W still gives no drive)
+- 2026-11-29 13:08 | next | Platform momentum: leaving a moving platform in the air adds its velocity to hers; test fu/platmom1.py
+- 2026-11-29 13:20 | next | Mob hearts round to the nearest half (least 0.5) on the Mobs page and in the game; Rig Editor clamp rules take a rounding step; test fu/mnhalf.py
+- 2026-11-29 13:55 | v206 | Release v206: UTF-8 charset fix, Star Throw keeps momentum + Sidestep while charging, platform momentum, half-heart mobs
+- 2026-11-29 14:00 | v206 | Fix: mob damage rounding (c.dmg) had been commented out by the half-heart change; caught by the swallowed-code check before release

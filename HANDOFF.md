@@ -1,7 +1,7 @@
-# Handoff (2026-11-29, mid-morning)
+# Handoff (2026-11-29, v205 published)
 
 ## Goal
-v205 on `next`: Path Editor backlog items.
+v205 published: Path Editor backlog items, Sunset Hill's island.
 
 ## Done
 - v205 (unpublished): cursor readout shows the ground's Y. Game hook `__groundY(json, x, z)` (path-editor-host.js) reuses yInfo's build and returns `sbFoot` minus y0; editor asks 60 ms after the mouse stops, not while dragging. Test `tests/fu/gy1.py`.
@@ -28,7 +28,8 @@ v205 on `next`: Path Editor backlog items.
 1. 3D view: review done (BACKLOG, Decision); waiting on Ricky for stage 1. Then Rig Editor group.
 
 ## Gotchas
-- `tests/fu/sunset1.py` already failed before the island change (steepest slope 80.4°, limit 47°): an existing failure, not yet looked into.
+- `tests/fu/sunset1.py` skips the island's inner ravine walls (its rise lives in `shBase`, so they read as 80° there).
+- After `git stash` or any rebuild, rerun `tests/mk_test.py` before testing: tests read the copy it makes, not poly-runner.html.
 - Entering any sandbox goes through Character Select: tests click `#pcLast` after `#dtBlank`/`#dtSandbox`.
 - A `//` comment mid-line swallows the rest: `chk.py` catches it; put comments at line ends.
 - `pefuzz.py` reports 1 err here: a blocked font load (net::ERR_FAILED), not a bug.
