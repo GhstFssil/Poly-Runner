@@ -2,7 +2,7 @@
   {
     "v": "v203",
     "d": "Nov 28, 2026",
-    "t": "Free Look resets on spawn, Comet tweaks",
+    "t": "Comet fixes, sandboxes ask who runs them",
     "g": [
       [
         "Changed",
@@ -11,7 +11,9 @@
           "Comet's spawn glow is blue (Molly's stays red).",
           "Comet: charging a Star Throw holds her in place (speed 0, no Sidestep); she can still turn to aim.",
           "Comet no longer has Runner's Pose (holding S standing still does nothing for her).",
-          "Fixed: Comet no longer spins end over end after a few seconds of steady flight."
+          "Fixed: Comet no longer spins end over end after a few seconds of steady flight.",
+          "Sandboxes (Blank, Sandbox and every saved one) ask who runs them, like the levels. Back returns to the screen you came from.",
+          "Saved Sandboxes: Edit and ✕ take only the room they need, so more of each title shows."
         ]
       ]
     ]

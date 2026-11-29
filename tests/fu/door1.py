@@ -3,7 +3,7 @@ import sys,json,math
 sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 def door(extra):
     d={'type':'door','id':9,'s':40,'u':0,'width':12,'height':10}; d.update(extra)
     return {'width':9,'pieces':[{'t':'straight','len':300}],'objects':[d]}

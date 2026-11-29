@@ -26,7 +26,7 @@ with sync_playwright() as p:
     b.close()
 from righ import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 J={'width':40,'pieces':[{'t':'straight','len':600}],'terrain':'','objects':[
  {'type':'gazer','id':11,'x':20,'z':-100,'mode':'chase','height':6},
  {'type':'gazer','id':12,'x':-20,'z':-100,'mode':'idle','height':9},

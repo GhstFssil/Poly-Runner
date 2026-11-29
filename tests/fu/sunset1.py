@@ -6,7 +6,7 @@ sys.path.insert(0, '/home/claude/poly-runner/tests')
 from righ import *
 html = sys.argv[1] if len(sys.argv) > 1 else 'aud.html'
 g = Rig(w=480, h=320, draw=False, html=html); pg = g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 J = {'width': 9, 'terrain': 'sunset', 'pieces': [{'t': 'straight', 'len': 6000}], 'objects': []}
 pg.evaluate("j=>__sbStart(j)", J); pg.wait_for_timeout(1500)
 r = pg.evaluate("""()=>{var A=[],rv=0,n=0,e=5,tops=[];

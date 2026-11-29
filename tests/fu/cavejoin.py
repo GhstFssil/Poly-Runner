@@ -4,7 +4,7 @@ sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 html=sys.argv[1] if len(sys.argv)>1 else 'aud.html'
 g=Rig(w=480,h=320,draw=False,html=html); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 cases=[([30,0,-35],(8,8),15),([30,0,-20],(8,8),15),([30,10,-35],(8,8),15),([30,10,-20],(8,8),15),([30,25,-35],(8,8),15),([30,10,-10],(10,8),30)]   # each stalled at the second joint every time before the fix
 def once(angs,h1,h2,zips):
   objs=[{'type':'cave','id':1,'s':60,'u':0,'rot':0,'shape':'rect','width':10,'height':8,'angle':angs[0],'depth':40},

@@ -4,7 +4,7 @@ sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 html=sys.argv[1] if len(sys.argv)>1 else 'aud.html'
 g=Rig(w=480,h=320,draw=False,html=html); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 worst=0
 for ang in [10,20,35,60,-20,-35]:
   objs=[{'type':'cave','id':1,'s':60,'u':0,'rot':0,'shape':'rect','width':10,'height':8,'angle':ang if ang>0 else 45,'depth':80}]

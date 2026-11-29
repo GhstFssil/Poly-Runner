@@ -5,7 +5,7 @@ from righ import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
 X=0
 J={'width':20,'terrain':'level2','pieces':[{'t':'straight','len':1200}],'objects':[]}
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2500)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2500)
 pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(2000)
 res=[]
 for x,z in [(1672,-1000),(1700,-900),(1620,-1150),(1672,-1300),(1550,-800),(0,-300)]:

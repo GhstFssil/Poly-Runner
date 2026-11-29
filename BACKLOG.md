@@ -8,10 +8,6 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-28) Option to minimize the body part controls.
 - [ ] (Ricky, 2026-11-28) Body parts only have one stretch point. I wanted a point at each facet corner. **Decided (Ricky, 2026-11-28):** drag single corners to reshape freely.
 
-## Menus (ui/menu-wiring.js, ui/screens.js, ui/page-body.html)
-- [ ] (Ricky, 2026-11-28) Entering sandbox levels should prompt for which character to play, same as main levels.
-- [ ] (Ricky, 2026-11-28) On the saved sandboxes menu, squish the edit and delete buttons far to the right so more of the level title is visible.
-
 ## Wind (sandbox/sandbox.js)
 - [ ] (Ricky, 2026-11-28) Wind should be visible from farther away. At least 100 units outside the area.
 - [ ] (Ricky, 2026-11-28) Downward wind isn't visible.

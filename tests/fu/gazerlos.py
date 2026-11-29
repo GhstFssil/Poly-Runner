@@ -3,7 +3,7 @@ import sys
 sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 def start(objs):
     pg.evaluate("j=>__sbStart(j)",{'width':40,'pieces':[{'t':'straight','len':400}],'terrain':'','objects':objs}); pg.wait_for_timeout(1500)
 GZ={'type':'gazer','id':11,'x':0,'z':-100,'mode':'idle','height':6}

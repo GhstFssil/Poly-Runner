@@ -10036,13 +10036,15 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v203', d: 'Nov 28, 2026', t: 'Free Look resets on spawn, Comet tweaks', g: [
+  { v: 'v203', d: 'Nov 28, 2026', t: 'Comet fixes, sandboxes ask who runs them', g: [
     ['Changed', [
       'Free Look turns off whenever she spawns, respawns or the level resets, so the camera always starts behind her.',
       'Comet\'s spawn glow is blue (Molly\'s stays red).',
       'Comet: charging a Star Throw holds her in place (speed 0, no Sidestep); she can still turn to aim.',
       'Comet no longer has Runner\'s Pose (holding S standing still does nothing for her).',
-      'Fixed: Comet no longer spins end over end after a few seconds of steady flight.'
+      'Fixed: Comet no longer spins end over end after a few seconds of steady flight.',
+      'Sandboxes (Blank, Sandbox and every saved one) ask who runs them, like the levels. Back returns to the screen you came from.',
+      'Saved Sandboxes: Edit and ✕ take only the room they need, so more of each title shows.'
     ]]
   ] },
   { v: 'v202', d: 'Nov 28, 2026', t: 'Desktop app 1.3.3', g: [
@@ -11287,17 +11289,17 @@ function showScreen(name) {                                // the menu shows one
   on('bPE', function () { openPE(); });
   on('dtRig', openRig);
   on('dtPath', openPE);
-  on('dtSandbox', function () { var j = null; try { j = JSON.parse(localStorage.getItem('polyrunner-last-export')); } catch (e) {} startSandbox(j); });
-  on('dtBlank', function () { startSandbox(null); });
+  on('dtSandbox', function () { pickThen(function () { var j = null; try { j = JSON.parse(localStorage.getItem('polyrunner-last-export')); } catch (e) {} startSandbox(j); }, 'devt'); });   // sandboxes ask who runs them, like the levels (screens.js)
+  on('dtBlank', function () { pickThen(function () { startSandbox(null); }, 'devt'); });
   function readSaves() { try { return JSON.parse(localStorage.getItem('polyrunner-sandboxes') || '{}') || {}; } catch (e) { return {}; } }
   function fillSaves() {
     var box = document.getElementById('saveList'), all = readSaves(), names = Object.keys(all).sort(function (a, b) { return all[b].saved - all[a].saved; });
     box.innerHTML = '';
     if (!names.length) { var em = document.createElement('p'); em.textContent = 'Nothing saved yet. Name a layout in the Path Editor and press Save.'; box.appendChild(em); return; }
     names.forEach(function (nm) {
-      var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;align-items:stretch';
-      function mk(t, f, grow) { var b = document.createElement('button'); b.type = 'button'; b.className = 'go2'; b.textContent = t; b.style.cssText = 'margin-top:0;' + (grow ? 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis' : 'padding-left:10px;padding-right:10px'); b.onclick = f; row.appendChild(b); }
-      mk(nm, function () { var j = null; try { j = JSON.parse(all[nm].json); } catch (e) {} startSandbox(j); }, true);
+      var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:4px;align-items:stretch';
+      function mk(t, f, grow, tip) { var b = document.createElement('button'); b.type = 'button'; b.className = 'go2'; b.textContent = t; if (tip) b.title = tip; b.style.cssText = 'margin-top:0;' + (grow ? 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left' : 'flex:0 0 auto;width:auto;font-size:0.8rem;padding-left:7px;padding-right:7px'); b.onclick = f; row.appendChild(b); return b; }   // the title takes the row; Edit and ✕ only what they need
+      mk(nm, function () { pickThen(function () { var j = null; try { j = JSON.parse(all[nm].json); } catch (e) {} startSandbox(j); }, 'saves'); }, true, nm);
       mk('Edit', function () { openPE(); peHost.__pe.load(all[nm].json, nm); });
       mk('✕', function () { if (this.dataset.sure) { var a2 = readSaves(); delete a2[nm]; try { localStorage.setItem('polyrunner-sandboxes', JSON.stringify(a2)); } catch (e) {} fillSaves(); } else { this.dataset.sure = 1; this.textContent = 'Sure?'; } });
       box.appendChild(row);
@@ -11306,10 +11308,11 @@ function showScreen(name) {                                // the menu shows one
   on('dtSaves', function () { fillSaves(); showScreen('saves'); });
   on('svBack', function () { showScreen('devt'); });
   on('bLevelsBack', function () { showScreen('main'); });
-  var pickGo = null;                                            // Character Select: after a level is chosen, who runs it (the last pick is ready on the first button)
-  function pickThen(go) { pickGo = go; showScreen('pickchar'); var f = document.querySelector('#pickCards .pickChar[data-last]'); if (f) f.focus(); }
+  var pickGo = null, pickBack = 'levels';                                            // Character Select: after a level is chosen, who runs it (the last pick is ready on the first button)
+  function pickThen(go, back) { pickGo = go; pickBack = back || 'levels'; showScreen('pickchar');   // back: the screen Back returns to
+  var f = document.querySelector('#pickCards .pickChar[data-last]'); if (f) f.focus(); }
   window.__pickChar = function (ch) { var go = pickGo; pickGo = null; setChar(ch); if (go) go(); };
-  on('pcBack', function () { pickGo = null; showScreen('levels'); });
+  on('pcBack', function () { pickGo = null; showScreen(pickBack); });
   on('bLevel1', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L1))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                      // Grass Canyon, Act 1: the layout built in the Path Editor, played on the Sandbox's engine                      // Grass Canyon, Act 1
   on('bLevel2', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L2))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                  // Oceana Crags, Act 1
   on('bResume', function () { begin(); });

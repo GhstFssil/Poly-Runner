@@ -9,7 +9,7 @@ def caps(on):   # Caps Lock: each press flips Free Look (the game no longer read
 ok=True
 def chk(name, c, extra=''):
     global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(4000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(4000)
 s=S(); d0=camd(); chk('default zoom 8.5', abs(s['camZoom']-8.5)<0.01 and abs(d0-8.5)<0.2, (s['camZoom'],round(d0,2)))
 for i in range(30): pg.mouse.wheel(0,100)
 pg.wait_for_timeout(300); s=S(); chk('zoom out clamps at 20', abs(s['camZoom']-20)<0.01, s['camZoom'])

@@ -18,9 +18,10 @@ Plan the 20 backlog items Ricky added on 2026-11-28, grouped by game files (BACK
 
 ## Next steps
 1. Wind: Up/Down range -180..180 (Ricky: -135 = -45 the opposite way), visibility fixes, then a Tilt With the Ground option.
-2. Next group: Menus (menu-wiring.js, page-body.html): sandbox character prompt, Saved Sandboxes button layout.
+2. Menus done (pickThen(go, back) for sandboxes; tests click #pcLast after #dtBlank). Next group: Wind (sandbox.js + path-editor.html): Up/Down -180..180, visibility, then Tilt With the Ground.
 
 ## Gotchas
+- Entering any sandbox now goes through Character Select: tests must click `#pcLast` (or a `.pickChar`) after `#dtBlank`/`#dtSandbox`. The Path Editor's own Play still starts directly.
 - three.js r128 AnimationMixer writes a bone only when the mixed value changed since last frame: never add onto bones (`*=`, `+=`) without restoring the clip pose (see cqBase in comet.js).
 - Headless the game clock runs slow: wait on a state (e.g. `__rp()[1]`), not a fixed time.
 - `lh1.py` "(Faceplant over)" can flake under load (2.5 s skid wait); rerun before chasing it.

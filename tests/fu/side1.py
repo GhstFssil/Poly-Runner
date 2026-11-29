@@ -8,11 +8,16 @@ def btn(b, down): pg.evaluate("([b,d])=>(d?document:window).dispatchEvent(new Mo
 ok=True
 def chk(name, c, extra=''):
     global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(4000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(4000)
 chk('model has Step clips', 'Step_L' in pg.evaluate("__molly().clips") and 'Step_R' in pg.evaluate("__molly().clips"))
 def side(b, ms):
-    a=S(); btn(b,True); pg.wait_for_timeout(ms); w=W(); m=S(); btn(b,False); pg.wait_for_timeout(200); m2=S(); pg.wait_for_timeout(400); e=S()
-    h=a['heading']; rx,rz=math.cos(h),-math.sin(h); along=(m['x']-a['x'])*rx+(m['z']-a['z'])*rz; fwd=(m['x']-a['x'])*-math.sin(h)+(m['z']-a['z'])*-math.cos(h)
+    a=S(); h=a['heading']; rx,rz=math.cos(h),-math.sin(h); btn(b,True); pg.wait_for_timeout(ms)   # then up to 5 s more for a slow game clock: it must get 6 units, as at full speed
+    for i in range(25):
+        m=S(); along=(m['x']-a['x'])*rx+(m['z']-a['z'])*rz
+        if abs(along)>=6.5: break
+        pg.wait_for_timeout(200)
+    w=W(); m=S(); btn(b,False); pg.wait_for_timeout(200); m2=S(); pg.wait_for_timeout(400); e=S()
+    along=(m['x']-a['x'])*rx+(m['z']-a['z'])*rz; fwd=(m['x']-a['x'])*-math.sin(h)+(m['z']-a['z'])*-math.cos(h)
     return along, fwd, w, math.hypot(e['x']-m2['x'],e['z']-m2['z'])
 al,fw,w,after=side(0,1000); chk('left button: walks to her left, not forward', al<-6 and abs(fw)<0.5, (round(al,2),round(fw,2)))
 chk('left: Step_L clip shows', w['L']>0.8, w); chk('stops when let go', after<0.05, round(after,2))

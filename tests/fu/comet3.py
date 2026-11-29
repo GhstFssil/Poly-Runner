@@ -8,7 +8,7 @@ def chk(name, c, extra=''):
 S=lambda: pg.evaluate("__state()")
 J={'width':9,'pieces':[{'t':'straight','len':600}],'objects':[]}
 pg.evaluate("__setChar('comet')"); pg.wait_for_timeout(1000)
-pg.evaluate("document.getElementById('chBack').click()"); pg.evaluate("document.getElementById('bDevT').click()"); pg.evaluate("document.getElementById('dtBlank').click()"); pg.wait_for_timeout(2000)
+pg.evaluate("document.getElementById('chBack').click()"); pg.evaluate("document.getElementById('bDevT').click()"); pg.evaluate("document.getElementById('dtBlank').click(); document.getElementById('pcLast').click()"); pg.wait_for_timeout(2000)
 pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(2500)
 def put(): pg.evaluate("()=>{__put(0,__gH(0,-50),-50);__hd(0);__spd(0)}"); pg.wait_for_timeout(300)
 put(); pg.keyboard.down('KeyS'); pg.wait_for_timeout(12000); r=pg.evaluate("__rp()"); pg.keyboard.up('KeyS'); pg.wait_for_timeout(200)

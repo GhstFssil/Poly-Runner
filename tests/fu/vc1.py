@@ -17,7 +17,7 @@ with sync_playwright() as p:
         pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(sm))); pg.wait_for_timeout(200)
         E[sm]=pg.evaluate("window.__pe.samples().map(q=>[+q.s.toFixed(3),+q.y.toFixed(4)])")
     b.close()
-g=Rig(w=480,h=320,draw=False); pg=g.pg; pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+g=Rig(w=480,h=320,draw=False); pg=g.pg; pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 G={}
 for sm in (0,1):
     pg.evaluate("j=>__sbStart(j)",lay(sm)); pg.wait_for_timeout(1200)

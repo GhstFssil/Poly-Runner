@@ -8,7 +8,7 @@ random.seed(7)
 objs=[{'type':'toxic','id':100+i,'x':random.uniform(-600,600),'z':random.uniform(-200,1400),'width':random.uniform(4,30),'length':random.uniform(4,30),'rot':random.uniform(0,360)} for i in range(400)]
 objs.append({'type':'toxic','id':7,'x':-900,'z':300,'width':10,'length':40,'rot':45})   # a lone rotated patch, away from the rest
 J={'width':9,'pieces':[{'t':'straight','len':1600}],'objects':objs}
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2500)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2500)
 pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(2000)
 ms=pg.evaluate("""()=>{var t0=performance.now(),s=0;for(var i=0;i<40000;i++)s+=__gH(0+((i*37)%1200)-600,((i*53)%1600)-200);return performance.now()-t0;}""")
 print('40000 ground lookups ms', round(ms,1))

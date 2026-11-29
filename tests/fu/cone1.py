@@ -4,7 +4,7 @@ sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 html=sys.argv[1] if len(sys.argv)>1 else 'aud.html'
 g=Rig(w=480,h=320,draw=False,html=html); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 bad=0
 for r,h,mode in [(10,-20,'drop'),(6,-15,'drop'),(4,-10,'drop'),(6,-15,'run')]:
   J={'width':9,'pieces':[{'t':'straight','len':300}],'objects':[{'type':'hill','id':1,'x':0,'z':-150,'radius':r,'height':h,'surface':'grass'}]}

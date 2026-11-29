@@ -3,7 +3,7 @@ import sys; sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 g=Rig(w=640,h=420,draw=False); pg=g.pg
 C=lambda: pg.evaluate("__comet()")
-pg.evaluate("document.getElementById('bDevT').click()"); pg.evaluate("document.getElementById('dtBlank').click()"); pg.wait_for_timeout(2500)
+pg.evaluate("document.getElementById('bDevT').click()"); pg.evaluate("document.getElementById('dtBlank').click(); document.getElementById('pcLast').click()"); pg.wait_for_timeout(2500)
 c=C(); print('Molly: seg colour',c['segCol'],'line',repr(c['line']))
 pg.evaluate("__setChar('comet')"); pg.wait_for_timeout(1500); c=C(); print('Comet: seg colour',c['segCol'],'line',c['line'])
 pg.evaluate("()=>{__put(0,__gH(0,-10),-10);__hd(0);__spd(0);__setPower(50)}"); pg.wait_for_timeout(500)

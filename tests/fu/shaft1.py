@@ -3,7 +3,7 @@ import sys,math
 sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 bad=0
 for srot,turn in [(0,0),(90,0),(45,30)]:
   J={'width':9,'pieces':[{'t':'straight','len':300}],'objects':[
