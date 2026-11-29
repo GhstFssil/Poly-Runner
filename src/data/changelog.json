@@ -1,5 +1,19 @@
 [
   {
+    "v": "v204",
+    "d": "Nov 29, 2026",
+    "t": "Wind fixes",
+    "g": [
+      [
+        "Fixed",
+        [
+          "Wind with a Y set in the editor now starts at that height (keeping the ground's shape) instead of always sitting on the ground.",
+          "Path editor: a wind's Up/Down Measured From can be set to Tilt With the Ground again (it kept snapping back to Flat)."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v203",
     "d": "Nov 28, 2026",
     "t": "Comet fixes, sandboxes ask who runs them, wind you can see, Dash Line on walls",

@@ -986,7 +986,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }
     else if (k === 'idle') { o.idle = t.value === '1'; DEF[o.t] = DEF[o.t] || {}; DEF[o.t].idle = o.idle; }
     else if (k === 'big') { o.big = t.value === '1'; DEF[o.t].big = o.big; }
-    else if (k === 'text' || k === 'shape' || k === 'move' || k === 'kind' || k === 'style' || k === 'rock' || k === 'ground' || k === 'edge' || k === 'ends' || k === 'gm' || k === 'wdir' || k === 'wcyc') { o[k] = t.value; DEF[o.t][k] = t.value; }
+    else if (k === 'text' || k === 'shape' || k === 'move' || k === 'kind' || k === 'style' || k === 'rock' || k === 'ground' || k === 'edge' || k === 'ends' || k === 'gm' || k === 'wdir' || k === 'wcyc' || k === 'wtg') { o[k] = t.value; DEF[o.t][k] = t.value; }
     else if (k === 'tox') { o.tox = t.value === '1'; DEF[o.t].tox = o.tox; }
     else if (k === 'whl' || k === 'post') { o[k] = t.value === '1'; DEF[o.t][k] = o[k]; }
     else if (k === 'look') { o.look = t.value; DEF[o.t].look = t.value; }

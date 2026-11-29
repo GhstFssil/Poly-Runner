@@ -1,33 +1,28 @@
-# Handoff (2026-11-28, night)
+# Handoff (2026-11-29, morning)
 
 ## Goal
-Work through the 2026-11-28 backlog groups, one area per session.
+Fix two wind bugs Ricky found in a level (on `next`, for v204).
 
 ## Done
-- Published v203 (2026-11-28): Camera and spawn, Comet, Menus, Wind, Dash Line.
-- Dash Line (ui/dash-line.js): dots turned to the ground normal (the gentler one-sided slope, so gap edges don't stand a dot up); where a bank rises into a wall the line moves onto the wall face (same steps as sbWallMove, gated by WALL_STEEP like sbWallEnter). Test `fu/dl2.py`.
-- Wind (sandbox.js + path-editor.html), all four items:
-  - Streaks: pool 160, born in any wind piece within 100 units of her (`B.windP`, re-listed every 0.25 s), at any height in the box; full bright to 70, gone at 140; longer when far.
-  - Up/Down -180..180 in game and Path Editor (no clamp at ±90; the math tips over naturally). Path Editor arrow points back past ±90.
-  - Tilt With the Ground: saved `tiltWithGround: true` (Path Editor `o.wtg` 'flat'/'ground'); each piece caches the ground slope along its blow direction (`e.gs`), added to Up/Down in `sbWindAt`.
-  - New test `tests/fu/wind2.py`; `fu/wind1.py` and the Path Editor tests pass.
+- Wind with a true Y (`yAbs`): it used to always sit on the ground (`sbWindAt` and the streaks used only `sbFoot`). Now `sbWindLift(W)` lifts every piece by `o.T - ground at the strip start`, so the bottom keeps the ground's shape, like a ledge.
+- Path Editor: Up/Down Measured From (`wtg`) was missing from the inspector's text-value list, so it was read as a number (0) and snapped back to Flat, and `tiltWithGround` was never saved. Added `wtg` to that list.
+- CHANGELOG v204 entry (label still v203 until publish). New test `tests/fu/wind3.py`; wind1/wind2, peobj, pesave, ends1 pass.
 
 ## In progress
 - Nothing.
 
 ## Decisions
+- Raised wind follows the ground lifted (ledge rule), not flat at its Y. Chosen by Claude since Ricky didn't pick; flat would be a one-line change in `sbWindLift`.
 - Ricky: Tilt With the Ground is measured along the blow direction; off by default.
-- Ricky: Rig Editor stretch = drag single corners to reshape freely.
-- Ricky: Draw for every strip with length and bend: adds Platform and Wind (`STRIPS` minus `DRAWABLE`).
 
 ## Next steps
-1. Remaining groups: Rig Editor, Path Editor.
+1. Ricky to check the wind in his level; publish v204 when asked.
+2. Remaining groups: Rig Editor, Path Editor.
 
 ## Gotchas
 - Entering any sandbox goes through Character Select: tests click `#pcLast` after `#dtBlank`/`#dtSandbox`.
-- three.js r128 AnimationMixer writes a bone only when the mixed value changed: never add onto bones without restoring the clip pose (cqBase in comet.js).
 - A `//` comment mid-line swallows the rest: `chk.py` catches it; put comments at line ends.
 - `pefuzz.py` reports 1 err here: a blocked font load (net::ERR_FAILED), not a bug.
-- Headless the game clock runs slow: wait on a state, not a fixed time. `lh1.py` "(Faceplant over)" can flake.
+- Headless the game clock runs slow: wait on a state, not a fixed time.
 - Shallow clone: `git -c push.negotiate=true push`; fetch main and next with `--depth=50` before merging.
 - Tests leave `shots/` behind; don't commit it.

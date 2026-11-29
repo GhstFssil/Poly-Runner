@@ -1637,7 +1637,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }
     else if (k === 'idle') { o.idle = t.value === '1'; DEF[o.t] = DEF[o.t] || {}; DEF[o.t].idle = o.idle; }
     else if (k === 'big') { o.big = t.value === '1'; DEF[o.t].big = o.big; }
-    else if (k === 'text' || k === 'shape' || k === 'move' || k === 'kind' || k === 'style' || k === 'rock' || k === 'ground' || k === 'edge' || k === 'ends' || k === 'gm' || k === 'wdir' || k === 'wcyc') { o[k] = t.value; DEF[o.t][k] = t.value; }
+    else if (k === 'text' || k === 'shape' || k === 'move' || k === 'kind' || k === 'style' || k === 'rock' || k === 'ground' || k === 'edge' || k === 'ends' || k === 'gm' || k === 'wdir' || k === 'wcyc' || k === 'wtg') { o[k] = t.value; DEF[o.t][k] = t.value; }
     else if (k === 'tox') { o.tox = t.value === '1'; DEF[o.t].tox = o.tox; }
     else if (k === 'whl' || k === 'post') { o[k] = t.value === '1'; DEF[o.t][k] = o[k]; }
     else if (k === 'look') { o.look = t.value; DEF[o.t].look = t.value; }
@@ -7369,7 +7369,7 @@ requestAnimationFrame(tick);
         var dfx = Math.sin(p.th), dfz = -Math.cos(p.th), drr = o.w / 2 + 2 * o.hgt + 8;
         B.movers.push({ o: o, door: true, depth: 2, cx: p.x, cz: p.z, pts: [[p.x - dfx, p.z - dfz, p.th], [p.x + dfx, p.z + dfz, p.th]], half: o.w / 2, hgt: o.hgt, thick: o.hgt + 8, base: 0, off: [0, 0], dy: 0, sx: 0, sz: 0, k: o.cfgB.mode === 'open' ? 1 : 0, tx: 0, tz: 0, side: 0, th0: p.th, cfg: o.cfgB, minx: p.x - drr, maxx: p.x + drr, minz: p.z - drr, maxz: p.z + drr });
       }
-      else if (o.t === 'wind') {                                   // Wind: a box along the strip, from the ground up to its height, that pushes whoever is inside (see sbWindAt). Filed as short boxes 1 unit apart, like a squared ledge
+      else if (o.t === 'wind') {                                   // Wind: a box along the strip, from the ground (or its true Y, see sbWindLift) up to its height, that pushes whoever is inside (see sbWindAt). Filed as short boxes 1 unit apart, like a squared ledge
         if (!B.windH) B.windH = sbHash(12);
         var Wd = { o: o, half: o.w / 2, dv: o.dv * Math.PI / 180, acc: o.acc * TILE, top: o.top * TILE }; B.winds.push(Wd); B.maxW = Math.max(B.maxW || 0, o.w / 2 + 2);
         n = Math.max(1, Math.ceil(o.len)); for (k = 0; k <= n; k++) { q = shapeAt(o, Math.min(o.len, k)); var wh = o.wdir === 'fixed' ? o.dh * Math.PI / 180 : q.th + o.dh * Math.PI / 180; var wp = { x: q.x, z: q.z, th: q.th, half: Wd.half, hl: k === 0 || k === n ? 0.5 : 0.55, sq: true, W: Wd, dx: Math.sin(wh), dz: -Math.cos(wh), gy: undefined, gs: undefined }; sbAdd(B.windH, q.x, q.z, wp); B.windP.push(wp); }   // windP: every piece, for the streaks
@@ -8116,12 +8116,16 @@ requestAnimationFrame(tick);
   // top speed (units/s) of the strongest wind there, or sbWindAt returns null. A cycling wind blows for its On seconds, then rests for its Off seconds (sbWindOn)
   var WIND = { dx: 0, dy: 0, dz: 0, acc: 0, top: 0 };
   function sbWindOn(o, t) { if (!o.cyc) return true; var P = Math.max(0.1, o.on + o.off), u = (((t + o.phase) % P) + P) % P; return u < o.on; }
+  function sbWindLift(W) {                                       // a wind with a true Y: its bottom keeps the ground's shape, lifted so it is at that Y where the strip starts (like a ledge); otherwise 0 (on the ground)
+    if (W.lift === undefined) { var o = W.o; W.lift = o.T !== undefined && o.ax !== undefined ? o.T - sbFoot(o.ax + L3_X, o.az) : 0; }
+    return W.lift;
+  }
   function sbWindAt(wx, wy, wz) {
     var B = SB; if (!B || !B.windH) return null;
     var ex = wx - L3_X, best = null;
     sbNear(B.windH, ex, wz, B.maxW, function (e) {
       if ((best && e.W.acc <= best.W.acc) || !sbIn(e, ex, wz, 0) || !sbWindOn(e.W.o, B.T || 0)) return;
-      if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z);         // the ground under this piece (once)
+      if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
       if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
       if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) return;
       best = e;
@@ -8157,7 +8161,7 @@ requestAnimationFrame(tick);
       if (t.age < t.life) { t.x += t.dx * t.v * dt; t.y += t.dy * t.v * dt; t.z += t.dz * t.v * dt; if (!sbWindAt(t.x, t.y, t.z)) t.age = t.life; }
       if (t.age >= t.life && tries > 0) {                          // a new streak somewhere near her, if that spot is in a wind
         tries--; var e = F.near[Math.floor(Math.random() * F.near.length)], ca = Math.cos(e.th), sa = Math.sin(e.th), ac = (Math.random() * 2 - 1) * e.half, al = (Math.random() * 2 - 1) * e.hl;
-        if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z);
+        if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);
         var x = L3_X + e.x + ac * ca + al * sa, z = e.z + ac * sa - al * ca, y = e.gy - 0.5 + Math.random() * (e.W.o.hgt + 0.5), w = sbWindAt(x, y, z);
         if (w) { var dd = Math.hypot(x - pp.x, z - pp.z); t.x = x; t.y = y; t.z = z; t.dx = w.dx; t.dy = w.dy; t.dz = w.dz; t.v = Math.max(12, w.top * 0.6); t.L = (1.5 + Math.random() * 2.5) * (1 + dd / 40); t.life = 0.6 + Math.random() * 0.8; t.age = 0; }
       }
@@ -10048,6 +10052,12 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v204', d: 'Nov 29, 2026', t: 'Wind fixes', g: [
+    ['Fixed', [
+      'Wind with a Y set in the editor now starts at that height (keeping the ground\'s shape) instead of always sitting on the ground.',
+      'Path editor: a wind\'s Up/Down Measured From can be set to Tilt With the Ground again (it kept snapping back to Flat).'
+    ]]
+  ] },
   { v: 'v203', d: 'Nov 28, 2026', t: 'Comet fixes, sandboxes ask who runs them, wind you can see, Dash Line on walls', g: [
     ['Changed', [
       'Free Look turns off whenever she spawns, respawns or the level resets, so the camera always starts behind her.',
