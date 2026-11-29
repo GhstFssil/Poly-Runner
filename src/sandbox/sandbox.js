@@ -156,7 +156,7 @@
       if (STRIPT[r.type] && !o.follow) { o.th = r.rot !== undefined ? r.rot : r.heading || 0;  /* old saves say heading */ o.bend = r.bend || 0; }
       if (typeof r.after === 'number' && r.type !== 'door') { o.after = r.after; o.turn = r.turn || 0; o.follow = false; o.bend = r.bend || 0; }   // starts from the end of another piece (a door's "after" is its mode once what it is linked to is beaten, not this)
       if (r.type === 'crag') { o.r = r.radius || 60; o.count = r.count || 25; o.seed = r.seed || ((r.id || 0) * 7919 + 13); if (r.heightVar !== undefined) { o.base = r.baseRadius || 5.5; o.baseV = r.baseRadiusVar || 0; o.hgt = r.height || 4; o.hgtV = r.heightVar || 0; o.gap = r.spacing || 0; o.gapV = r.spacingVar || 0; } else { o.base = 5.5; o.baseV = 2; o.hgt = 0.675 * (r.height || 6); o.hgtV = 0.325 * (r.height || 6); o.gap = 0; o.gapV = 0; } }
-      if (r.type === 'patch') { o.shape = r.shape || 'ellipse'; o.w = r.width || 200; o.d = r.length || 150; o.ground = r.ground || 'grass'; o.hard = r.edge === 'hard'; o.soft = r.soften === undefined ? 30 : r.soften; }
+      if (r.type === 'patch') { o.shape = r.shape || 'ellipse'; o.w = r.width || 200; o.d = r.length || 150; o.ground = r.ground || 'grass'; o.hard = r.edge === 'hard'; o.soft = r.soften === undefined ? 30 : r.soften; o.add = r.heightMode === 'additive'; }
       if (r.type === 'spawner') { o.r = r.radius || 40; o.every = r.every || 3; o.max = r.max || 6; }
       if (r.type === 'goal') { o.kind = r.kind || 'regular'; o.style = r.style || 'banner'; o.w = r.width || 16; }
       if (r.type === 'hill') { o.r = r.radius || 80; o.h = r.height || 20; o.rock = r.surface || 'rock'; }
@@ -236,7 +236,7 @@
       }
       else if (o.t === 'crag' && o.sup) { var cS = { k: 'crag', x: p.x, z: p.z, R: 0, T: T, cones: [] }; cragLayout(o).forEach(function (c) { var cxp = p.x + c.x, czp = p.z + c.z; cS.cones.push({ x: cxp, z: czp, rad: c.rad, h: c.h }); cS.R = Math.max(cS.R, Math.hypot(c.x, c.z) + c.rad); }); B.sups.push(cS); }   // superseding Crags: their rocks are kept apart, see sbSupApply
       else if (o.t === 'crag') { cragLayout(o).forEach(function (c) { var cxp = p.x + c.x, czp = p.z + c.z; sbAdd(coneH, cxp, czp, { x: cxp, z: czp, rad: c.rad, h: c.h, ind: !!o.ind, T: T }); }); }
-      else if (o.t === 'patch') B.patches.push({ T: T, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hd: o.d / 2, shape: o.shape, ground: o.ground, hard: o.hard, soft: Math.max(0.5, o.soft), rr: Math.hypot(o.w, o.d) / 2 + o.soft });
+      else if (o.t === 'patch') B.patches.push({ T: T, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hd: o.d / 2, shape: o.shape, ground: o.ground, hard: o.hard, soft: Math.max(0.5, o.soft), rr: Math.hypot(o.w, o.d) / 2 + o.soft, add: !!o.add, lift: 0 });
       else if (o.t === 'spawner') B.spawners.push({ x: p.x, z: p.z, r: o.r, every: o.every, max: o.max, t: 0, T: T });
       else if (o.t === 'tip') B.tips.push({ T: T, x: p.x, z: p.z, th: p.th, shape: o.shape, r: o.r, hw: o.w / 2, hd: o.d / 2, text: o.text, y: o.y || 0, up: o.up || 0, dn: o.dn || 0 });
       else if (o.t === 'goal') B.goals.push({ T: T, y: o.y, x: p.x, z: p.z, th: p.th, w: o.w, kind: o.kind, style: o.style });
@@ -276,6 +276,8 @@
       B.sups.push({ k: 'ledge', o: o, pts: lp, half: lh, x0: o.ax, z0: o.az, minx: mnx - lh - SUP_SL, maxx: mxx + lh + SUP_SL, minz: mnz - lh - SUP_SL, maxz: mxz + lh + SUP_SL });
       B.supReady = false;
     });
+    var pA = B.patches.filter(function (pa) { return pa.add && pa.T !== undefined; });
+    if (pA.length) { var keepSBp = SB; SB = B; try { pA.forEach(function (pa) { pa.lift = 0; pa.lift = pa.T - level3H(L3_X + pa.x, pa.z); }); } finally { SB = keepSBp; } }   // an Additive terrain patch with a true Y: the ground under it is lifted by its Y minus the ground at its centre (measured first, so ledges with a Y stand on it)
     var lT = B.objs.filter(function (o) { return o.t === 'ledge' && o.T !== undefined; });
     if (lT.length) { var keepSB = SB; SB = B; try { lT.forEach(function (o) { var q0 = shapeAt(o, 0); if (o.dk) { sbNoBump = true; try { o.hgt = o.T - sbDeckTop(L3_X + q0.x, q0.z, null); } finally { sbNoBump = false; } } else o.hgt = o.T - level3H(L3_X + q0.x, q0.z); }); } finally { SB = keepSB; } }   // a ledge with a true Y: its top is at it where the ledge starts (and keeps the ground's shape along it)
     return B;
@@ -605,12 +607,18 @@
       else if (best <= HW && y < py - 0.3) { y = py; wL2 = 1; wSt = 0; wPl = 0; wMud = 0; }        // the path over low ground is a slab, as in the real level
     }
     else if (best < HW + 14) { y = py * (1 - smooth01((best - HW) / 14)); if (best <= HW) wL2 = 1; }
-    for (i = 0; i < B.patches.length; i++) {                         // terrain patches: their own ground over the level's, with a hard or a soft edge
+    var tAdd = false;
+    for (i = 0; i < B.patches.length; i++) {                         // terrain patches: their own ground over the level's (Supersede), or added onto it (Additive), with a hard or a soft edge
       var pa = B.patches[i]; if (Math.abs(pa.x - ex) > pa.rr || Math.abs(pa.z - z) > pa.rr) continue;
       var pc = Math.cos(-pa.th), ps = Math.sin(-pa.th), pdx = ex - pa.x, pdz = z - pa.z, plx = pdx * pc - pdz * ps, plz = pdx * ps + pdz * pc, pdist;
       if (pa.shape === 'rect') pdist = Math.min(pa.hw - Math.abs(plx), pa.hd - Math.abs(plz)); else pdist = (1 - Math.hypot(plx / pa.hw, plz / pa.hd)) * Math.min(pa.hw, pa.hd);
       var pk = pa.hard ? (pdist >= 0 ? 1 : 0) : smooth01((pdist + pa.soft / 2) / pa.soft); if (pk <= 0) continue;
       var pyy, dkG = B.terrain === 'level2', onP = best <= HW && !dkG, pyP = dkG ? py - DECK_CUT : py;   // (on Oceana the path is a deck of its own: a patch's ground eases to just under it, and is not painted as path)
+      if (pa.add) {                                                 // Additive: the ground keeps its shape, lifted by the patch's Y (0 without one); Bumpy Grass adds its bumps (not on the path), Flat and Bumpy Grass paint it grass, Toxic paints it toxic (kept over hills and crags, see tAdd), Open Ocean adds only its sea
+        y += (pa.lift + (pa.ground === 'grass' ? terrainFlat(ex, z) * (best < HW + 14 && !dkG ? smooth01((best - HW) / 14) : 1) : 0)) * pk;
+        if (pk >= 0.5) { if (pa.ground === 'toxic') { if (!onP) tAdd = true; } else if (pa.ground !== 'ocean') { wSt = 0; wPl = 0; wMud = 0; wF = 0; wL2 = onP ? 1 : 0; } }
+        continue;
+      }
       if (pa.ground === 'ocean') { pyy = L2_VOID; if (best < HW + 2 && !dkG) pyy = L2_VOID + (py - L2_VOID) * (1 - smooth01((best - HW) / 2)); }
       else if (pa.ground === 'flat') pyy = best < HW + 14 ? pyP * (1 - smooth01((best - HW) / 14)) : 0;
       else { var pgb = terrainFlat(ex, z); pyy = best < HW + 14 ? pgb + (pyP - pgb) * (1 - smooth01((best - HW) / 14)) : pgb; }
@@ -625,6 +633,7 @@
     for (i = 0; i < B.hillsT.length; i++) { var hT = B.hillsT[i]; d = Math.hypot(ex - hT.x, z - hT.z); if (d < hT.r) { var hkT = 1 - smooth01((d / hT.r - 0.85) / 0.15); y += (hT.T + hT.h * (1 - smooth01(d / hT.r)) - y) * hkT; wL2 = 0; if (hT.rock === 'rock' && d < hT.r * 0.75) wSt = 1; } }   // a hill with a true Y: built up from that height, not from the ground
     sbNear(B.coneH, ex, z, 16, function (c) { if (c.T === undefined) return; var dd = Math.hypot(c.x - ex, c.z - z); if (dd < c.rad) { var cs = c.T + c.h * (1 - dd / c.rad); if (cs > y) { y = cs; wL2 = 0; if (c.h * (1 - dd / c.rad) > 0.5) wSt = 1; } } });   // a crag with a true Y: its rocks rise from that height
     for (i = 0; i < B.lakes.length; i++) { var lk = B.lakes[i]; d = Math.hypot(ex - lk.x, z - lk.z); if (d < lk.r) { y -= lk.depth * (1 - smooth01((d - lk.r * 0.7) / (lk.r * 0.3))); if (d < lk.r * 0.9) { wSt = 1; wL2 = 0; } } }
+    if (tAdd) wL2 = 3;                                               // an Additive toxic patch stays toxic over the hills and crags on it
     if (B.sups.length && !sbSupOff) { y = sbSupApply(B, ex, z, y); if (sbSupHit > 0) { var sK = 1 - sbSupHit; l3A *= sK; if (l3P > -Infinity) l3P *= sK; if (l3N < Infinity) l3N *= sK; l3S0 *= sK; } }   // superseding stamps win over everything above (cornerY's stacked parts shrink with them)
     if (B.slabH) { var scut = sbSlabCut(ex, z, y); if (scut < y) { y = scut; wSt = 1; wL2 = 0; wPl = 0; wMud = 0; } }   // a floating slab spans a drop: any higher ground in its way is cut down to just under it
     if (!B.noCave && B.caves.length) { var Lp = sbLedge(x, z), cy0 = sbCaveCarve(ex, z, y + Lp) - Lp; if (cy0 < y) { y = cy0; wSt = 1; wL2 = 0; wPl = 0; wMud = 0; } }

@@ -1,17 +1,19 @@
 # Handoff (2026-11-29, morning)
 
 ## Goal
-Fix two wind bugs Ricky found in a level (on `next`, for v204).
+v204 on `next`: two wind fixes, then Additive terrain patches (Ricky's request).
 
 ## Done
 - Wind with a true Y (`yAbs`): it used to always sit on the ground (`sbWindAt` and the streaks used only `sbFoot`). Now `sbWindLift(W)` lifts every piece by `o.T - ground at the strip start`, so the bottom keeps the ground's shape, like a ledge.
 - Path Editor: Up/Down Measured From (`wtg`) was missing from the inspector's text-value list, so it was read as a number (0) and snapped back to Flat, and `tiltWithGround` was never saved. Added `wtg` to that list.
+- Terrain Patch Height With Others (sandbox.js patch loop + path-editor.html inspector/save/load): Supersede (default, unsaved) or Additive (`heightMode: 'additive'`). Additive: y += lift (Y minus ground at centre, measured at build before ledge Ys) + Bumpy Grass bumps; Flat/Bumpy paint grass, Toxic sets `tAdd` (reapplied as wL2 = 3 after hills/crags/lakes), Ocean only adds the sea. Test `tests/fu/patch1.py`; sup1, ends1, toxter1, y1, peobj, pesave, y3 pass.
 - CHANGELOG v204 entry (label still v203 until publish). New test `tests/fu/wind3.py`; wind1/wind2, peobj, pesave, ends1 pass.
 
 ## In progress
 - Nothing.
 
 ## Decisions
+- Ricky: Additive patches for all four grounds, Open Ocean included ("just for fun"); a Y lifts the whole overlay, defaulting to the ground's own height.
 - Raised wind follows the ground lifted (ledge rule), not flat at its Y. Chosen by Claude since Ricky didn't pick; flat would be a one-line change in `sbWindLift`.
 - Ricky: Tilt With the Ground is measured along the blow direction; off by default.
 

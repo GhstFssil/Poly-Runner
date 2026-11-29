@@ -2,8 +2,14 @@
   {
     "v": "v204",
     "d": "Nov 29, 2026",
-    "t": "Wind fixes",
+    "t": "Additive terrain patches, wind fixes",
     "g": [
+      [
+        "Added",
+        [
+          "Terrain Patch: a Height With Others choice. Supersede (as before) replaces the ground; Additive lays it over what is there, keeping the ground's shape: Toxic Ground makes it toxic (even over hills and crags on it), Bumpy Grass adds bumps, Flat Grass paints it grass, Open Ocean adds the sea. A Y lifts or sinks the whole overlay."
+        ]
+      ],
       [
         "Fixed",
         [
