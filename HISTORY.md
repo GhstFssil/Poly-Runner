@@ -132,3 +132,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 08:50 | next | Path Editor: cursor readout shows the ground's Y (game hook __groundY, test tests/fu/gy1.py); CHANGELOG v205 entry
 - 2026-11-29 09:02 | next | Path Editor: S = Select / Move; always-visible Shortcuts column left of the side panel (test tests/fu/keys1.py)
 - 2026-11-29 09:03 | next | Path Editor: Draw works for Platform (unjoined, end to end) and Wind (joined); test tests/fu/draw3.py
+- 2026-11-29 09:14 | next | Path Editor: next-stamp panel has every inspector option (Layer, Y, Rotation, Shape, Starts From, door links, Place at X, Z); test tests/fu/ghost1.py
