@@ -14,7 +14,7 @@
     for (var gi = 0; gi < glowMats.length; gi++) glowMats[gi].emissive.setRGB(v, v * 0.12, v * 0.1);
   }
   var spawn = { x: 0, z: 0, cp: 0, yaw: 0 }, started = false;   // cp: 0 the start, 1 or 2 a checkpoint
-  // Spawn effect: about a second. Her silhouette glows up as red light, then fades as she materialises.
+  // Spawn effect: about a second. Her silhouette glows up as light (red for Molly, blue for Comet), then fades as she materialises.
   var SPAWN_FX = 1.0, spawnT = -1, spawnMats = [], spawnOver = [], spawnRed = new THREE.MeshBasicMaterial({ color: 0xff2a22, transparent: true, opacity: 0, depthWrite: false, skinning: true });
   function endSpawnFx() {
     for (var i = 0; i < spawnMats.length; i++) { spawnMats[i].m.transparent = spawnMats[i].t; spawnMats[i].m.opacity = spawnMats[i].o; }
@@ -23,6 +23,7 @@
   }
   function startSpawnFx() {
     endSpawnFx();
+    spawnRed.color.setHex(isComet() ? 0x2a7dff : 0xff2a22);          // Comet's glow is blue
     var seen = [];
     player.traverse(function (o) {
       if (!o.isMesh || o.userData.spawnOverlay) return;
@@ -56,7 +57,7 @@
     face = face || 0;
     spawn.x = sx; spawn.z = sz; spawn.cp = cpNo; spawn.yaw = face;
     timeLeft = (cpNo > 0 && cpTime[cpNo] !== undefined) ? cpTime[cpNo] : TIME_LIMIT; shownSec = -1; showTime();   // from a checkpoint the clock goes back to what it read when she reached it
-    setBall(false, true); fpOn = false;
+    setBall(false, true); fpOn = false; freeLook = false; lookBack = false;   // every spawn and reset ends Free Look: the camera starts behind her
     wallOn = false; speed = 0; heading = face; yaw = face; pitch = 0.35; vy = 0; sgx = 0; sgz = 0; grounded = true; turnRate = 0; leanZ = 0; jumpBuf = 0;
     player.position.set(sx, sbFoot(sx, sz), sz);                 // the ground there whatever her old height (her feet would hide a deck above them)
     player.rotation.y = face;

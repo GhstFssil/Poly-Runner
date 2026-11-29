@@ -1,5 +1,19 @@
 [
   {
+    "v": "v203",
+    "d": "Nov 28, 2026",
+    "t": "Free Look resets on spawn, Comet's blue spawn glow",
+    "g": [
+      [
+        "Changed",
+        [
+          "Free Look turns off whenever she spawns, respawns or the level resets, so the camera always starts behind her.",
+          "Comet's spawn glow is blue (Molly's stays red)."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v202",
     "d": "Nov 28, 2026",
     "t": "Desktop app 1.3.3",

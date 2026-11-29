@@ -12,10 +12,6 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-28) Entering sandbox levels should prompt for which character to play, same as main levels.
 - [ ] (Ricky, 2026-11-28) On the saved sandboxes menu, squish the edit and delete buttons far to the right so more of the level title is visible.
 
-## Camera and spawn (core/input.js, core/spawn.js)
-- [ ] (Ricky, 2026-11-28) Free Look should reset whenever the character spawns or the level is reset.
-- [ ] (Ricky, 2026-11-28) Comet's spawn glow should be blue instead of red.
-
 ## Comet (characters/comet.js, core/loop.js)
 - [ ] (Ricky, 2026-11-28) Bug: Comet starts rotating when flying very high or far (at least on Oceana Crags)
 - [ ] (Ricky, 2026-11-28) Charging a star should lock Comet in place like Runner's Pose does. **Decided (Ricky, 2026-11-28):** speed locked at 0, she can still turn to aim.
