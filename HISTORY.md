@@ -141,3 +141,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 12:50 | next | Comet: charging a Star Throw keeps her momentum (no hard stop); friction rises to the slope's pull so slopes cannot move her; comet3 test extended
 - 2026-11-29 12:45 | next | Comet: Sidestep works while charging a Star Throw (W still gives no drive)
 - 2026-11-29 13:08 | next | Platform momentum: leaving a moving platform in the air adds its velocity to hers; test fu/platmom1.py
+- 2026-11-29 13:20 | next | Mob hearts round to the nearest half (least 0.5) on the Mobs page and in the game; Rig Editor clamp rules take a rounding step; test fu/mnhalf.py
