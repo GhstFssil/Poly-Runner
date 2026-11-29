@@ -17,8 +17,8 @@ Plan the 20 backlog items Ricky added on 2026-11-28, grouped by game files (BACK
 - Proposed order: Camera and spawn, Comet, Menus, Wind, Dash Line, Rig Editor, Path Editor; one area per session.
 
 ## Next steps
-1. Ricky to answer: what wind Up/Down -135 should mean (honour past ±90?), and what "wind follows ground height" means (it already rises with the ground; tilt is from flat).
-2. Then start Camera and spawn + Comet on `next`.
+1. Wind: Up/Down range -180..180 (Ricky: -135 = -45 the opposite way), visibility fixes, then a Tilt With the Ground option.
+2. Start Camera and spawn + Comet on `next`.
 
 ## Gotchas
 - Shallow clone: `git -c push.negotiate=true push`; to merge main into next, fetch both with `--depth=50` first (else "unrelated histories").
