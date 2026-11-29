@@ -135,3 +135,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 09:14 | next | Path Editor: next-stamp panel has every inspector option (Layer, Y, Rotation, Shape, Starts From, door links, Place at X, Z); test tests/fu/ghost1.py
 - 2026-11-29 09:14 | next | Docs: 3D view review recorded in BACKLOG (staged plan, decision pending)
 - 2026-11-29 09:34 | next | Sunset Hill: island at (-4700, -4700) raised 100, its ring of ravines widened to ~100 average (shIsland, shRavHW); test tests/fu/shisl1.py. Note: sunset1 fails before and after (max slope 80.4)
+- 2026-11-29 09:42 | v205 | Published: label v205
