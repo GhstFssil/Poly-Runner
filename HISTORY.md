@@ -142,3 +142,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 12:45 | next | Comet: Sidestep works while charging a Star Throw (W still gives no drive)
 - 2026-11-29 13:08 | next | Platform momentum: leaving a moving platform in the air adds its velocity to hers; test fu/platmom1.py
 - 2026-11-29 13:20 | next | Mob hearts round to the nearest half (least 0.5) on the Mobs page and in the game; Rig Editor clamp rules take a rounding step; test fu/mnhalf.py
+- 2026-11-29 13:55 | v206 | Release v206: UTF-8 charset fix, Star Throw keeps momentum + Sidestep while charging, platform momentum, half-heart mobs
