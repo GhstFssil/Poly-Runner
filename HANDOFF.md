@@ -4,6 +4,7 @@
 v204 on `next`: two wind fixes, then Additive terrain patches (Ricky's request).
 
 ## Done
+- Published v204 (2026-11-29): wind true Y, Tilt With the Ground fix, Additive terrain patches.
 - Wind with a true Y (`yAbs`): it used to always sit on the ground (`sbWindAt` and the streaks used only `sbFoot`). Now `sbWindLift(W)` lifts every piece by `o.T - ground at the strip start`, so the bottom keeps the ground's shape, like a ledge.
 - Path Editor: Up/Down Measured From (`wtg`) was missing from the inspector's text-value list, so it was read as a number (0) and snapped back to Flat, and `tiltWithGround` was never saved. Added `wtg` to that list.
 - Terrain Patch Height With Others (sandbox.js patch loop + path-editor.html inspector/save/load): Supersede (default, unsaved) or Additive (`heightMode: 'additive'`). Additive: y += lift (Y minus ground at centre, measured at build before ledge Ys) + Bumpy Grass bumps; Flat/Bumpy paint grass, Toxic sets `tAdd` (reapplied as wL2 = 3 after hills/crags/lakes), Ocean only adds the sea. Test `tests/fu/patch1.py`; sup1, ends1, toxter1, y1, peobj, pesave, y3 pass.
@@ -18,8 +19,7 @@ v204 on `next`: two wind fixes, then Additive terrain patches (Ricky's request).
 - Ricky: Tilt With the Ground is measured along the blow direction; off by default.
 
 ## Next steps
-1. Ricky to check the wind in his level; publish v204 when asked.
-2. Remaining groups: Rig Editor, Path Editor.
+1. Remaining groups: Path Editor (suggested order: ground Y readout, Select/Move shortcut + sidebar, Draw for Platform and Wind), then Rig Editor.
 
 ## Gotchas
 - Entering any sandbox goes through Character Select: tests click `#pcLast` after `#dtBlank`/`#dtSandbox`.
