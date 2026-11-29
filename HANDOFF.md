@@ -23,7 +23,7 @@ v205 on `next`: Path Editor backlog items.
 - Ricky: Tilt With the Ground is measured along the blow direction; off by default.
 
 ## Next steps
-1. Ricky approved, in order: 3D view feasibility write-up (no code). Then Rig Editor.
+1. 3D view: review done (BACKLOG, Decision); waiting on Ricky for stage 1. Then Rig Editor group.
 
 ## Gotchas
 - Entering any sandbox goes through Character Select: tests click `#pcLast` after `#dtBlank`/`#dtSandbox`.
