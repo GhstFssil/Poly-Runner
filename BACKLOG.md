@@ -3,7 +3,6 @@ Open work only, in focused groups. Ricky decides priority and version numbers (s
 Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to reproduce`. The sweeps tag theirs `(nightly/<name>)`. Older entries below have no who or date.
 
 ## Unsorted
-- [ ] (Ricky, 2026-11-29) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 - [ ] (Ricky, 2026-11-29) Draw tool could be used to draw the borders of terrain patches.
 - [ ] (Ricky, 2026-11-29) Bug, path editor: Clicking well outside the borders of certain stamps sometimes selects them. This is especially bad with the width edges of wind.
 - [ ] (Ricky, 2026-11-29) Just for style, trees that are touching toxic terrain should have black trunks and darkish-lavender-colored leaves.
@@ -21,6 +20,10 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 
 ## Path Editor (path-editor.html, then tools/mk_pe_embed.py)
 - [ ] (Ricky, 2026-11-28) 3D view for the Path Editor. **Decision** (reviewed by Claude 2026-11-29): staged plan, (1) view-only 3D pane: Live preview's split screen with a free orbit camera, chunks streamed round the camera (`updateChunks(px, pz)` already takes a centre), fog pushed out, selected stamp highlighted, follows the 2D selection; (2) click a stamp in 3D to select it; (3) maybe drag on the ground in 3D. Uses the game's own build, so heights are exact; in the game only (not standalone). Go ahead with stage 1?
+
+## Backburner
+Parked by Ricky. Not part of backlog reviews: skip this section and never bring these up unless Ricky does first.
+- [ ] (Ricky, 2026-11-29) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Nightly sweep suggestions
 Questions and suggestions the sweep may not act on (possible bugs that might be intended, features, physics, tuning, looks, design) are appended below by the sweep itself, one line each, tagged with the night's branch; details are in that night's report in `sweep-reports/`. Ricky promotes or deletes them.

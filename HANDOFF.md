@@ -13,7 +13,6 @@ v206 released (2026-11-29). Nothing in progress.
 - Star Throw: no drive while charging (Ricky), Sidestep allowed (Ricky).
 - Platform momentum is steerable in the air like any other momentum.
 
-- Pathfinder: planned and put on the backburner (Ricky, 2026-11-29). Plan in `PATHFINDER-PLAN.md`, entry in BACKLOG.md.
 
 ## Next steps
 - None queued. Open question: should mob damage to Molly also go in halves?
