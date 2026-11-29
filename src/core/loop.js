@@ -75,7 +75,7 @@
     if (ballOn && playing) { setPower(segCount - (dashNow ? BARRIER_DRAIN * 4 : BARRIER_DRAIN) * sdt); if (segCount <= 0) setBall(false); }   // the Barrier eats 1% of the Power Line each second and drops when it runs dry
     // Runner's Pose: hold S while standing still and she crouches, for as long as she likes. After 3 seconds she flashes a soft red
     // to say she is ready; the moment S is let go she takes off at 50 Zips. Letting go before the flash does nothing.
-    var rpOn = playing && grounded && !ballOn && speed < 0.5 && keys.s && !keys.w;
+    var rpOn = playing && grounded && !ballOn && !isComet() && speed < 0.5 && keys.s && !keys.w;   // Molly only
     if (rpOn) { rpHold += sdt; if (rpHold >= RP_TIME) { if (!rpReady) { rpReady = true; rpFlash = 0; } rpFlash += sdt; } }
     else {
       if (rpReady && playing && grounded && !ballOn && !keys.w && !keys.s) speed = RP_SPEED;
@@ -123,6 +123,7 @@
         }
       }
     }
+    if (starCharging && playing) speed = 0;                  // Comet charging a Star Throw: held in place (no drive, slope or wind); she still turns to aim, and rises or falls as before
     if (fpOn) {                                              // sliding along on her face: slowed at 25 Zips a second, no steering, until she stops
       fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); speed = Math.min(speed, fpSpeed); heading = fpHead;
       if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; speed = 0; }
@@ -334,7 +335,7 @@
     updateMobs(sdt, now);
     if (level === 3) sbTargetHit(now);
     cometStars(sdt, now);
-    sidestepTick(fpOn ? 0 : sdt);
+    sidestepTick(fpOn || (starCharging && playing) ? 0 : sdt);
     updateStreaks(dt);
     updateChunks(player.position.x, player.position.z, 1);
     updateTrees(player.position.x, player.position.z);

@@ -13,9 +13,7 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-28) On the saved sandboxes menu, squish the edit and delete buttons far to the right so more of the level title is visible.
 
 ## Comet (characters/comet.js, core/loop.js)
-- [ ] (Ricky, 2026-11-28) Bug: Comet starts rotating when flying very high or far (at least on Oceana Crags)
-- [ ] (Ricky, 2026-11-28) Charging a star should lock Comet in place like Runner's Pose does. **Decided (Ricky, 2026-11-28):** speed locked at 0, she can still turn to aim.
-- [ ] (Ricky, 2026-11-28) Remove runner's pose for Comet.
+- [ ] (Ricky, 2026-11-28) Bug: Comet starts rotating when flying very high or far (at least on Oceana Crags) Not reproduced 2026-11-28: flying with W held at (0,300,0), (2500,200,-2500), (-4000,600,3000), (6000,900,-6000) on Oceana Crags left heading, camera and model angles unchanged. **Needs from Ricky:** what turns (her body or the camera), what keys/moves at the time, and roughly where.
 
 ## Wind (sandbox/sandbox.js)
 - [ ] (Ricky, 2026-11-28) Wind should be visible from farther away. At least 100 units outside the area.

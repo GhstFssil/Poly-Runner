@@ -10028,10 +10028,12 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v203', d: 'Nov 28, 2026', t: 'Free Look resets on spawn, Comet\'s blue spawn glow', g: [
+  { v: 'v203', d: 'Nov 28, 2026', t: 'Free Look resets on spawn, Comet tweaks', g: [
     ['Changed', [
       'Free Look turns off whenever she spawns, respawns or the level resets, so the camera always starts behind her.',
-      'Comet\'s spawn glow is blue (Molly\'s stays red).'
+      'Comet\'s spawn glow is blue (Molly\'s stays red).',
+      'Comet: charging a Star Throw holds her in place (speed 0, no Sidestep); she can still turn to aim.',
+      'Comet no longer has Runner\'s Pose (holding S standing still does nothing for her).'
     ]]
   ] },
   { v: 'v202', d: 'Nov 28, 2026', t: 'Desktop app 1.3.3', g: [
@@ -11554,7 +11556,7 @@ function showScreen(name) {                                // the menu shows one
     if (ballOn && playing) { setPower(segCount - (dashNow ? BARRIER_DRAIN * 4 : BARRIER_DRAIN) * sdt); if (segCount <= 0) setBall(false); }   // the Barrier eats 1% of the Power Line each second and drops when it runs dry
     // Runner's Pose: hold S while standing still and she crouches, for as long as she likes. After 3 seconds she flashes a soft red
     // to say she is ready; the moment S is let go she takes off at 50 Zips. Letting go before the flash does nothing.
-    var rpOn = playing && grounded && !ballOn && speed < 0.5 && keys.s && !keys.w;
+    var rpOn = playing && grounded && !ballOn && !isComet() && speed < 0.5 && keys.s && !keys.w;   // Molly only
     if (rpOn) { rpHold += sdt; if (rpHold >= RP_TIME) { if (!rpReady) { rpReady = true; rpFlash = 0; } rpFlash += sdt; } }
     else {
       if (rpReady && playing && grounded && !ballOn && !keys.w && !keys.s) speed = RP_SPEED;
@@ -11602,6 +11604,7 @@ function showScreen(name) {                                // the menu shows one
         }
       }
     }
+    if (starCharging && playing) speed = 0;                  // Comet charging a Star Throw: held in place (no drive, slope or wind); she still turns to aim, and rises or falls as before
     if (fpOn) {                                              // sliding along on her face: slowed at 25 Zips a second, no steering, until she stops
       fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); speed = Math.min(speed, fpSpeed); heading = fpHead;
       if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; speed = 0; }
@@ -11813,7 +11816,7 @@ function showScreen(name) {                                // the menu shows one
     updateMobs(sdt, now);
     if (level === 3) sbTargetHit(now);
     cometStars(sdt, now);
-    sidestepTick(fpOn ? 0 : sdt);
+    sidestepTick(fpOn || (starCharging && playing) ? 0 : sdt);
     updateStreaks(dt);
     updateChunks(player.position.x, player.position.z, 1);
     updateTrees(player.position.x, player.position.z);

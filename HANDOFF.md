@@ -8,7 +8,7 @@ Plan the 20 backlog items Ricky added on 2026-11-28, grouped by game files (BACK
 - Wind bug found (no code change): Ricky's sandbox winds hold `upAngle` -135; game clamps to -90 (straight down = no effect, no visible streaks); Path Editor loads it unclamped.
 
 ## In progress
-- Camera and spawn done on `next` (v203 CHANGELOG entry; label still v202 until publish).
+- Camera and spawn, and Comet (star-charge lock, no Runner's Pose) done on `next` (v203 CHANGELOG entry; label still v202 until publish). Comet rotation bug not reproduced; waiting on Ricky's details.
 
 ## Decisions
 - Ricky: Rig Editor stretch = drag single corners to reshape freely.
@@ -18,9 +18,10 @@ Plan the 20 backlog items Ricky added on 2026-11-28, grouped by game files (BACK
 
 ## Next steps
 1. Wind: Up/Down range -180..180 (Ricky: -135 = -45 the opposite way), visibility fixes, then a Tilt With the Ground option.
-2. Next group: Comet (comet.js, loop.js): remove Runner's Pose, star-charge speed lock, rotation bug far/high.
+2. Next group: Menus (menu-wiring.js, page-body.html): sandbox character prompt, Saved Sandboxes button layout.
 
 ## Gotchas
+- Headless the game clock runs slow: wait on a state (e.g. `__rp()[1]`), not a fixed time.
 - `lh1.py` "(Faceplant over)" can flake under load (2.5 s skid wait); rerun before chasing it.
 - Shallow clone: `git -c push.negotiate=true push`; to merge main into next, fetch both with `--depth=50` first (else "unrelated histories").
 - Headless tests need `--use-angle=swiftshader --enable-unsafe-swiftshader`.
