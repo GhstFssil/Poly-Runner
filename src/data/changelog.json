@@ -1,5 +1,18 @@
 [
   {
+    "v": "v206",
+    "d": "Nov 29, 2026",
+    "t": "Fix: symbols showing as gibberish on newer systems",
+    "g": [
+      [
+        "Fixed",
+        [
+          "Icons and symbols (locks, arrows, eyes) no longer turn into gibberish like \u00f0\u0178\u201d\u2019 on newer browsers and Linux releases: the game and the Path Editor now declare that they are UTF-8."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v205",
     "d": "Nov 29, 2026",
     "t": "Path Editor: ground height at the cursor, shortcuts, Draw for Platform and Wind, full next-stamp panel, Sunset Hill's island",

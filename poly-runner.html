@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Poly Runner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10129,6 +10130,11 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v206', d: 'Nov 29, 2026', t: 'Fix: symbols showing as gibberish on newer systems', g: [
+    ['Fixed', [
+      'Icons and symbols (locks, arrows, eyes) no longer turn into gibberish like ðŸ”’ on newer browsers and Linux releases: the game and the Path Editor now declare that they are UTF-8.'
+    ]]
+  ] },
   { v: 'v205', d: 'Nov 29, 2026', t: 'Path Editor: ground height at the cursor, shortcuts, Draw for Platform and Wind, full next-stamp panel, Sunset Hill\'s island', g: [
     ['Added', [
       'Path Editor: the cursor readout now shows the ground\'s Y under the cursor (what a stamp there would stand on) beside X and Z, when the editor is opened from the game.',
