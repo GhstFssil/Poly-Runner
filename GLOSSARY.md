@@ -118,6 +118,8 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | hearts | health, shown as hearts; damage can take half a heart | `#hearts`, `#hp` |
 | respawn | coming back at the last Checkpoint; Plates, targets and minions reset | |
 | Invulnerable | a Dev Mode switch: minions can't hurt or push her | |
+| Pathfinder | a planned Dev Mode tool that plays a level as fast as her stats allow, to set rank times and find unintended shortcuts; not built yet | `PATHFINDER-PLAN.md` |
+| ghost run (**proposed**) | a recorded run's inputs, replayed tick by tick; Phase 0 of the Pathfinder | not built yet |
 
 ## Mobs
 | Term | Meaning | Code / notes |

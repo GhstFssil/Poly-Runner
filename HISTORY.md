@@ -145,3 +145,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 13:55 | v206 | Release v206: UTF-8 charset fix, Star Throw keeps momentum + Sidestep while charging, platform momentum, half-heart mobs
 - 2026-11-29 14:00 | v206 | Fix: mob damage rounding (c.dmg) had been commented out by the half-heart change; caught by the swallowed-code check before release
 - 2026-11-29 14:05 | main (docs) | HANDOFF.md updated for v206
+- 2026-11-29 14:28 | main (docs) | Pathfinder plan sketched and backburnered: PATHFINDER-PLAN.md, BACKLOG entry, GLOSSARY terms (Pathfinder, ghost run proposed), ARCHITECTURE Docs list, HANDOFF

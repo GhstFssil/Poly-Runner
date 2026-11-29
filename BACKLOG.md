@@ -3,6 +3,7 @@ Open work only, in focused groups. Ricky decides priority and version numbers (s
 Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to reproduce`. The sweeps tag theirs `(nightly/<name>)`. Older entries below have no who or date.
 
 ## Unsorted
+- [ ] (Ricky, 2026-11-29) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 - [ ] (Ricky, 2026-11-29) Draw tool could be used to draw the borders of terrain patches.
 - [ ] (Ricky, 2026-11-29) Bug, path editor: Clicking well outside the borders of certain stamps sometimes selects them. This is especially bad with the width edges of wind.
 - [ ] (Ricky, 2026-11-29) Just for style, trees that are touching toxic terrain should have black trunks and darkish-lavender-colored leaves.

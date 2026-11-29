@@ -66,5 +66,6 @@
 - `HANDOFF.md`: current state; overwritten each time.
 - `BACKLOG.md`: open bugs and ideas (the nightly sweeps append their suggestions here).
 - `HISTORY.md`: append-only record of every change since 2026-11-20; not read unless Ricky asks. The nightly sweeps add their own line each night.
+- `PATHFINDER-PLAN.md`: the plan for the Pathfinder (Dev Mode auto-play at a level's fastest); on the backburner.
 - `SWEEP-BUGS.md`, `SWEEP-EDGES.md`, `SWEEP-PERF.md`, `sweep-reports/`: the nightly sweeps (see Files).
 - `audit-notes.md`: frozen long log (see Files). `desktop/README.md`: the desktop app.
