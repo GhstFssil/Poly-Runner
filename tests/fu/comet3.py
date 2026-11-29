@@ -1,4 +1,4 @@
-# Comet: no Runner's Pose (Molly keeps it); charging a Star Throw holds her speed at 0 (W, Sidestep) while she still turns to aim
+# Comet: no Runner's Pose (Molly keeps it); charging a Star Throw holds her speed at 0 (W, Sidestep) while she still turns to aim; steady flight does not spin her Hips
 import sys; sys.path.insert(0,'/home/claude/poly-runner/tests')
 from righ import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
@@ -20,7 +20,11 @@ h0=s['heading']; pg.evaluate("document.dispatchEvent(new MouseEvent('mousemove',
 s=S(); chk('charging: she still turns to aim', abs(s['heading']-h0)>0.3 and s['speed']<0.01, (round(s['heading']-h0,2), round(s['speed'],3)))
 x0,z0=s['x'],s['z']; pg.mouse.down(button='right'); pg.wait_for_timeout(500); pg.mouse.up(button='right'); s=S()
 chk('charging: no Sidestep', abs(s['x']-x0)+abs(s['z']-z0)<0.05, round(abs(s['x']-x0)+abs(s['z']-z0),3))
-pg.keyboard.up('KeyE'); pg.wait_for_timeout(1500); s=S(); pg.keyboard.up('KeyW')
+pg.keyboard.up('KeyE')
+for i in range(40):
+    pg.wait_for_timeout(300); s=S()
+    if s['speed']>5: break
+pg.keyboard.up('KeyW')
 chk('after the throw W runs again', s['speed']>5, round(s['speed']/2,1))
 pg.evaluate("__setChar('molly')"); pg.wait_for_timeout(3000); put(); pg.wait_for_timeout(500)
 pg.keyboard.down('KeyS')
@@ -29,5 +33,16 @@ for i in range(120):
     pg.wait_for_timeout(500)
 r=pg.evaluate("__rp()"); pg.keyboard.up('KeyS'); pg.wait_for_timeout(300)
 chk('Molly keeps Runner\'s Pose', r[1] and S()['speed']>40, (r, round(S()['speed']/2,1)))
+pg.evaluate("__setChar('comet')"); pg.wait_for_timeout(3000)
+# steady flight: the Jump clip is held still, so the mixer stops writing her bones; Comet's Hover lean must not pile up (it used to spin her Hips end over end)
+HP="""()=>new Promise(res=>{var t=__T(),hb=t.player.getObjectByName('Hips'),out=[],n=0;function f(){var e=new t.THREE.Euler().setFromQuaternion(hb.quaternion,'XYZ');out.push([e.x,hb.position.y]);if(++n<8)requestAnimationFrame(f);else res(out)}requestAnimationFrame(f)})"""
+put(); pg.evaluate("__setPower(100)"); pg.keyboard.press('Digit2'); pg.wait_for_timeout(300); pg.keyboard.down('KeyW'); pg.wait_for_timeout(500); pg.keyboard.down('Space')
+seen=[]
+for i in range(14):
+    pg.wait_for_timeout(700); pg.evaluate("__setPower(100)"); seen+=pg.evaluate(HP)
+pg.keyboard.up('Space'); pg.keyboard.up('KeyW'); c=pg.evaluate("__comet()")
+xs=[q[0] for q in seen[-40:]]; ys=[q[1] for q in seen[-40:]]
+chk('steady flight: Hips lean holds (no spin)', max(xs)-min(xs)<0.1 and max(abs(x) for x in xs)<0.8, (round(min(xs),2), round(max(xs),2)))
+chk('steady flight: Hips height holds', max(ys)-min(ys)<0.05, (round(min(ys),3), round(max(ys),3)))
 errs=[e for e in g.errs if 'GL Driver' not in e and 'flatShading' not in e and 'ERR_FAILED' not in e]; chk('no errors', not errs, errs[:3])
 print('ALL PASS' if ok else 'SOME FAILED'); g.close()

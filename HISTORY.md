@@ -121,3 +121,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-28 19:05 | main (docs) | BACKLOG.md: Ricky's wind decisions (Up/Down past ±90, Tilt With the Ground)
 - 2026-11-28 19:14 | next | Free Look ends on every spawn and level reset; Comet's spawn glow blue; cam1.py covers both (hooks __respawn, __resetLevel, __spawnCol)
 - 2026-11-28 19:32 | next | Comet: Star Throw charge holds speed 0 and blocks Sidestep (turning still aims); no Runner's Pose for Comet; tests/fu/comet3.py (hook __rp); rotation bug not reproduced
+- 2026-11-28 20:00 | next | Fixed Comet spinning in steady flight: Hover lean piled up on the Hips bone when the mixer skipped unchanged frames (cqBase/cqDone in comet.js); comet3.py checks it

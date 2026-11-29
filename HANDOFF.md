@@ -8,7 +8,7 @@ Plan the 20 backlog items Ricky added on 2026-11-28, grouped by game files (BACK
 - Wind bug found (no code change): Ricky's sandbox winds hold `upAngle` -135; game clamps to -90 (straight down = no effect, no visible streaks); Path Editor loads it unclamped.
 
 ## In progress
-- Camera and spawn, and Comet (star-charge lock, no Runner's Pose) done on `next` (v203 CHANGELOG entry; label still v202 until publish). Comet rotation bug not reproduced; waiting on Ricky's details.
+- Camera and spawn, and Comet (star-charge lock, no Runner's Pose) done on `next` (v203 CHANGELOG entry; label still v202 until publish). Comet spin fixed: the r128 mixer skips writing a bone whose clip value is unchanged, so additive pose changes (cqAdd) piled up in steady flight; cqBase/cqDone in comet.js restore the clip pose first.
 
 ## Decisions
 - Ricky: Rig Editor stretch = drag single corners to reshape freely.
@@ -21,6 +21,7 @@ Plan the 20 backlog items Ricky added on 2026-11-28, grouped by game files (BACK
 2. Next group: Menus (menu-wiring.js, page-body.html): sandbox character prompt, Saved Sandboxes button layout.
 
 ## Gotchas
+- three.js r128 AnimationMixer writes a bone only when the mixed value changed since last frame: never add onto bones (`*=`, `+=`) without restoring the clip pose (see cqBase in comet.js).
 - Headless the game clock runs slow: wait on a state (e.g. `__rp()[1]`), not a fixed time.
 - `lh1.py` "(Faceplant over)" can flake under load (2.5 s skid wait); rerun before chasing it.
 - Shallow clone: `git -c push.negotiate=true push`; to merge main into next, fetch both with `--depth=50` first (else "unrelated histories").

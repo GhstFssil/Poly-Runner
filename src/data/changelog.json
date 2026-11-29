@@ -10,7 +10,8 @@
           "Free Look turns off whenever she spawns, respawns or the level resets, so the camera always starts behind her.",
           "Comet's spawn glow is blue (Molly's stays red).",
           "Comet: charging a Star Throw holds her in place (speed 0, no Sidestep); she can still turn to aim.",
-          "Comet no longer has Runner's Pose (holding S standing still does nothing for her)."
+          "Comet no longer has Runner's Pose (holding S standing still does nothing for her).",
+          "Fixed: Comet no longer spins end over end after a few seconds of steady flight."
         ]
       ]
     ]
