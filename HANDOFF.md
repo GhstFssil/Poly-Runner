@@ -14,6 +14,8 @@ v205 on `next`: Path Editor backlog items.
 - Terrain Patch Height With Others (sandbox.js patch loop + path-editor.html inspector/save/load): Supersede (default, unsaved) or Additive (`heightMode: 'additive'`). Additive: y += lift (Y minus ground at centre, measured at build before ledge Ys) + Bumpy Grass bumps; Flat/Bumpy paint grass, Toxic sets `tAdd` (reapplied as wL2 = 3 after hills/crags/lakes), Ocean only adds the sea. Test `tests/fu/patch1.py`; sup1, ends1, toxter1, y1, peobj, pesave, y3 pass.
 - CHANGELOG v204 entry (label still v203 until publish). New test `tests/fu/wind3.py`; wind1/wind2, peobj, pesave, ends1 pass.
 
+- Sunset Hill's island (centre -4700, -4700): ring ravines ~100 wide (`shIslK`, `shRavHW`), island +100 via `shIsland` in `shBase` (floors unchanged). `__shDbg` returns the lift third. Test `tests/fu/shisl1.py`.
+
 ## In progress
 - Nothing.
 
@@ -26,6 +28,7 @@ v205 on `next`: Path Editor backlog items.
 1. 3D view: review done (BACKLOG, Decision); waiting on Ricky for stage 1. Then Rig Editor group.
 
 ## Gotchas
+- `tests/fu/sunset1.py` already failed before the island change (steepest slope 80.4°, limit 47°): an existing failure, not yet looked into.
 - Entering any sandbox goes through Character Select: tests click `#pcLast` after `#dtBlank`/`#dtSandbox`.
 - A `//` comment mid-line swallows the rest: `chk.py` catches it; put comments at line ends.
 - `pefuzz.py` reports 1 err here: a blocked font load (net::ERR_FAILED), not a bug.
