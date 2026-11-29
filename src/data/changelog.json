@@ -2,8 +2,14 @@
   {
     "v": "v206",
     "d": "Nov 29, 2026",
-    "t": "Fix: symbols showing as gibberish on newer systems",
+    "t": "Star Throw keeps Comet's momentum; fix symbols showing as gibberish on newer systems",
     "g": [
+      [
+        "Changed",
+        [
+          "Comet: charging a Star Throw no longer stops her dead. She keeps her momentum and coasts (still no running or Sidestep while she charges), and her grip rises so a slope cannot start her sliding or speed her up."
+        ]
+      ],
       [
         "Fixed",
         [

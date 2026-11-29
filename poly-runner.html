@@ -10130,7 +10130,10 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v206', d: 'Nov 29, 2026', t: 'Fix: symbols showing as gibberish on newer systems', g: [
+  { v: 'v206', d: 'Nov 29, 2026', t: 'Star Throw keeps Comet\'s momentum; fix symbols showing as gibberish on newer systems', g: [
+    ['Changed', [
+      'Comet: charging a Star Throw no longer stops her dead. She keeps her momentum and coasts (still no running or Sidestep while she charges), and her grip rises so a slope cannot start her sliding or speed her up.'
+    ]],
     ['Fixed', [
       'Icons and symbols (locks, arrows, eyes) no longer turn into gibberish like ðŸ”’ on newer browsers and Linux releases: the game and the Path Editor now declare that they are UTF-8.'
     ]]
@@ -11727,7 +11730,7 @@ function showScreen(name) {                                // the menu shows one
         perpD = slDx * -Math.cos(heading) + slDz * Math.sin(heading);
         if (slDeg > 0.5) { plOn = true; plTh = Math.min(slDeg, 80) * Math.PI / 180; plHu = Math.atan2(-slDx, -slDz); var pa0 = toPl(wrapA(heading - plHu)); sl = Math.cos(pa0); perpD = -Math.sin(pa0); }   // measured along the surface
         pull = slA * sl;
-        sliding = !keys.w && !keys.s && slA > FRIC * (ballOn ? 0.5 : 1);   // only where gravity beats friction
+        sliding = !keys.w && !keys.s && !starCharging && slA > FRIC * (ballOn ? 0.5 : 1);   // only where gravity beats friction (charging a Star Throw, friction always holds)
       }
     }
     // Dodecadash: standing still in the Barrier, hold S and it spins up in place. Let go and she shoots off at 20 Zips for every second held (120 at most).
@@ -11760,7 +11763,8 @@ function showScreen(name) {                                // the menu shows one
     // Speed along her heading: her drive + gravity along the surface - friction. Her drive only works up to her top speed; whenever she is not driving
     // (coasting, braking, or already past her top speed) friction acts instead. Two rules sit on top: running uphill never drops her below 30 Zips, and the mud ramp.
     var fricN = FRIC * (ballOn ? 0.5 : 1);                   // half in the Barrier, like its acceleration
-    if (keys.w && !mudStall) {
+    var chg = starCharging && playing;                       // Comet charging a Star Throw: she does not drive, and her grip rises to at least the slope's pull, so she keeps her momentum but a slope cannot start her or speed her up
+    if (keys.w && !mudStall && !chg) {
       var s0 = speed;
       speed += pull * sdt;                                   // gravity along the surface, up or down
       if (speed < RUN_SPEED) speed = Math.min(RUN_SPEED, speed + acc * sdt);   // her drive, up to her top speed
@@ -11770,13 +11774,14 @@ function showScreen(name) {                                // the menu shows one
       var fric = keys.s ? fricN * BRAKE_MULT : fricN;
       if (ballOn && playing && !grounded && keys.s) fric = 0;   // S in the air drives the Barrier down, it does not brake it
       if (mudStall) fric = sl < 0 ? fricN * BRAKE_MULT : 0;     // the mud grabs her going up; once she faces down it lets her slide
+      if (chg && grounded) fric = Math.max(fric, pull);
       speed = Math.max(0, speed + (pull - fric) * sdt);
     }
     if (grounded && slA > 0 && !keys.s && playing && !fpOn) {   // the fall line drags her heading round toward downhill, whether she runs or stands. Running across a slope (along a banked path, say) the pull is stronger still, so it takes real steering to hold a line and from about 55 degrees it cannot be held
       var aP = perpD * slA;   // the part of the slope's pull across her heading (units/s^2): a pure vector sum, no multipliers
       var dpsi;
       if (speed >= 8) { var vP = aP * sdt; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
-      else if (slA > fricN || mudStall) dpsi = Math.max(-MAX_TURN * sdt, Math.min(MAX_TURN * sdt, aP / Math.max(speed, 8) * sdt));   // at a crawl or standing a true sum would swing her round at once
+      else if ((slA > fricN && !chg) || mudStall) dpsi = Math.max(-MAX_TURN * sdt, Math.min(MAX_TURN * sdt, aP / Math.max(speed, 8) * sdt));   // at a crawl or standing a true sum would swing her round at once
       else dpsi = 0;                                           // standing on a slope friction can hold: it does not turn her
       if (plOn) heading = plHu + fromPl(toPl(wrapA(heading - plHu)) + dpsi); else heading += dpsi;
     }
@@ -11793,7 +11798,6 @@ function showScreen(name) {                                // the menu shows one
         }
       }
     }
-    if (starCharging && playing) speed = 0;                  // Comet charging a Star Throw: held in place (no drive, slope or wind); she still turns to aim, and rises or falls as before
     if (fpOn) {                                              // sliding along on her face: slowed at 25 Zips a second, no steering, until she stops
       fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); speed = Math.min(speed, fpSpeed); heading = fpHead;
       if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; speed = 0; }
