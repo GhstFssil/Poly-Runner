@@ -125,3 +125,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-28 20:19 | next | Sandboxes (Blank, Sandbox, saved) go through Character Select with Back to where you came from (pickThen back arg); Saved Sandboxes Edit/✕ shrink to fit; 40 tests click #pcLast after #dtBlank; side1.py waits on distance (slow-clock flake); new tests/fu/menu_sb.py
 - 2026-11-28 21:54 | next | Wind: streaks show from 100 units away and through the full height (downward wind shows); Up/Down -180..180 in game and Path Editor (past ±90 tips over); new Tilt With the Ground option (tiltWithGround); test fu/wind2.py
 - 2026-11-28 22:01 | next | Dash Line: dots lie flat on the surface under them (slopes, banks); on a path banked up into a wall the line climbs onto the wall's face; test fu/dl2.py
+- 2026-11-28 22:01 | v203 | Published: Camera and spawn, Comet, Menus, Wind and Dash Line work (next merged into main, label v202 -> v203)
