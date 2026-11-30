@@ -173,3 +173,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 23:27 | next | Brass's Rig Editor page (stage 4): Punch (each hand's own poses), Pyrarmor (standing/running changes, armor piece shapes, colour), Wall Climb (Climb Pose + mirror cycle, Pull-Up Pose) animations; all her stats in Brass's Moves; game uses them; test fu/brassrig1.py
 - 2026-11-29 23:47 | next | Oceana Crags Act 2 ground (stage 5): crags2 (endless Crags 1 shelf + spikes, jagged shore at Z ~100 with inlets, sea), deckGround helper, Path Editor option; Brass's birthday (Feb 10) on her card; test fu/crags2.py
 - 2026-11-29 23:48 | v210 | published: Brass (stages 1-4), Oceana Crags Act 2 ground (stage 5), Brass's birthday
+- 2026-11-30 11:35 | main | BACKLOG: Backburner item for a test suite clean-up (flaky/stale tests)
