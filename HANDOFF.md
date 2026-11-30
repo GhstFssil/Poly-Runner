@@ -22,6 +22,7 @@ Brass (third runner) and Oceana Crags Act 2 (Level 4, her level), planned with R
 - Stage 4: Rig Editor Brass page: animations Punch (`bPunch`; each hand its own Charging / Strike poses: E `brass.pc/ps`, Q `brass.qc/qs`, Q's defaults = E's mirrored; Copy-mirrored button), Pyrarmor (`bArmor`; `brass.ai/ar` laid over idle / run by speed 0 to `pyr.top`; armor pieces `brass.arm.{fa,cf,sh}.{s,l,y,o,t}` + `pyr.size` + `cArmor`, shown on the preview via the game's `__brassArmor`), Wall Climb (`bClimb`; `brass.cl` and its mirror alternate at `climb.cyc` x speed fraction; `brass.cu` over the pull-up). Brass's Moves box: all Punch / Pyrarmor / climb stats. Game: `brassPose(dt)` does all of it; armor rebuilds when its stats change (`__brassArmorSig`). Test `fu/brassrig1.py`; hook `__brassBone(n)`.
 
 - Stage 5: ground `crags2` "Oceana Crags Act 2's Generated Terrain" (`level2.js`: `crags2H`, `c2Lat`, `c2ShoreZ`; shelf `MT_BASE` + `mtSpikes`, shore avg Z `C2_SHORE` 100, inlets per `C2_CELL` 240 (65%), 30-100 wide, 40-110 deep; sea plane `C2_SEA` follows her X in `sbTick`). `deckGround(t)` (sandbox.js) = level2 or crags2: decks, ramps, sea, path height L2_Y. Not toxic. Path Editor lists it (Act 1's renamed "Oceana Crags Act 1's"). Test `fu/crags2.py`.
+- v210 published 2026-11-29.
 - Brass's birthday: February 10 (Ricky: in honor of v210), on her Characters page card.
 
 ## Next steps
