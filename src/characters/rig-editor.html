@@ -22,7 +22,7 @@ var P=JSON.parse(JSON.stringify(DEF));
 /* A typed or pasted value can go past its slider, but not to where the build breaks (a part with no length, a loop with no time, a million sides): each stat is held to the nearest value that still works. [pattern, least, most, whole numbers only] */
 var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
  [/\.u[12]w[lr]$/,.5,360],[/\.u[12]w[se]$/,.002,5],[/\.u[12]d$/,-100,100],[/\.u[12]p$/,-1,2],[/\.u[12]k[lrse]$/,-4,4],[/^Foot\.flat$/,0,.98],[/\.band[AL]$|^Shin\.pad$|^Foot\.(heel|sole|ankleH)$/,0,400],
- [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|lash|wing|browW|browT|mouthW|nose)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^rings$/,1,8,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
+ [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^rings$/,1,8,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
  [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
  [/^barrier\.radius$/,.2,20],[/^barrier\.squeezeLen$/,.5,1e4],[/^barrier\.squeeze$/,-2,.95],[/^barrier\.stretch$/,-.95,10],[/^barrier\.glow$/,0,1],[/^barrier\.glowSize$/,.1,10],[/^barrier\.dash(Len|Gap)$/,.005,20],
  [/^stat\.top$/,1,1e4],[/^stat\.accelT$/,.5,1e4],[/^stat\.(brake|jumpH|wallGrip|fric)$/,0,1e4],[/^stat\.gripZ$/,.5,5e5],[/^stat\.grav$/,1,1e4],[/^stat\.fade(Wall|Slope)$/,0,1,1],[/^stat\.driftGrip$/,0,10],[/^stat\.fall$/,1,1e4],[/^stat\.slam(Acc|Max)$/,1,1e4],[/^mn\.\w+\.(scale|head[WHD]|torso[WHD]|arm[WL]|leg[WDL])$/,.05,100],[/^mn\.\w+\.hearts$/,.5,99,.5],[/^mn\.\w+\.dmg$/,0,99,1],[/^mn\.\w+\.(radius|top|acc|see|cool|k[123]|stomp|stride|bob)$/,0,1e4],[/^mn\.\w+\.(wing|flap|orbit|range|fire|bolt|bdmg)$/,0,1e4],[/^mn\.\w+\.(legSwing|armSwing|armRaise)$/,-180,180],[/^stat\.hearts$/,1,12,1],[/^stat\.colH$/,1.2,100],[/^stat\.colW$/,.2,100]];
@@ -206,12 +206,12 @@ function faceSheet(){
     c.save();c.scale(sd,1);c.translate(P['face.eyeX'],P['face.eyeY']);c.rotate(P['face.eyeTilt']*Math.PI/180);
     c.beginPath();c.moveTo(I[0],I[1]);c.bezierCurveTo(U1[0],U1[1],U2[0],U2[1],O[0],O[1]);c.bezierCurveTo(L1[0],L1[1],L2[0],L2[1],I[0],I[1]);c.closePath();
     c.fillStyle='#f3e0d3';c.fill();c.save();c.clip();
-    var ry=q('face.iris')*b*1.05,rx=ry*.72,iy=.05*b;   /* the iris: a dark rim, the colour, a lighter lower half, the pupil and a catch light */
+    var ry=q('face.iris')*b*1.05,rx=ry*.72,ix=P['face.irisX'],iy=.05*b+P['face.irisY'];   /* the iris: a dark rim, the colour, a lighter lower half, the pupil and a catch light; Iris Spacing moves it outward */
     function ell(x,y,ex,ey,f){if(ex<=0||ey<=0)return;c.beginPath();c.ellipse(x,y,ex,ey,0,0,2*Math.PI);c.fillStyle=f;c.fill();}
-    ell(0,iy,rx,ry,tone(P.cEye,-.55));ell(0,iy,rx*.84,ry*.88,tone(P.cEye,-.15));ell(0,iy-.3*ry,rx*.62,ry*.5,tone(P.cEye,.18));
-    ell(0,iy+.08*ry,rx*.34,ry*.62,'#0c0e1c');
+    ell(ix,iy,rx,ry,tone(P.cEye,-.55));ell(ix,iy,rx*.84,ry*.88,tone(P.cEye,-.15));ell(ix,iy-.3*ry,rx*.62,ry*.5,tone(P.cEye,.18));
+    ell(ix,iy+.08*ry,rx*q('face.pupilW'),ry*q('face.pupilH'),'#0c0e1c');   /* the pupil: Pupil Width / Height x the iris's */
     c.fillStyle='rgba(120,70,70,.42)';c.fillRect(-2*a,.42*b,4*a,2*b);   /* the shadow of the upper lid across the top of the eye */
-    ell(.3*rx,iy+.38*ry,rx*.16,ry*.22,'#ffffff');
+    ell(ix+.3*rx,iy+.38*ry,rx*.16,ry*.22,'#ffffff');
     c.restore();
     c.beginPath();c.moveTo(O[0],O[1]);c.bezierCurveTo(L1[0],L1[1],L2[0],L2[1],I[0],I[1]);c.lineWidth=.1;c.strokeStyle='#c08a80';c.stroke();   /* the lower lid */
     var lw=q('face.lash'),wg=q('face.wing'),N=16,top=[],bot=[],i;   /* the lash line: along the upper lid, thickening outward, then a wing up and out past the outer corner */
@@ -228,10 +228,12 @@ function faceSheet(){
     if(bw>0&&bt>0)poly(up.concat(dn.reverse()),P.cBrow);
     c.restore();
   });
-  /* the mouth: a dark line, its corners raised by Smile, over a soft lower lip */
+  /* the mouth: a dark line, its corners raised by Smile, over a soft lower lip. Each corner also has its own raise and out (her left is +x);
+     the curve's control point keeps the middle of the line at How High the Mouth Sits */
   var mw=q('face.mouthW')/2,my=P['face.mouthY'],sm=P['face.smile'];
-  if(mw>0){c.beginPath();c.moveTo(-mw,my+sm);c.quadraticCurveTo(0,my-sm,mw,my+sm);c.quadraticCurveTo(0,my-sm-.9,-mw,my+sm);c.fillStyle='rgba(214,110,96,.45)';c.fill();
-    c.beginPath();c.moveTo(-mw,my+sm);c.quadraticCurveTo(0,my-sm,mw,my+sm);c.lineWidth=.22;c.strokeStyle='#4e1a1c';c.stroke();}
+  var Lc=[Math.max(0,mw+P['face.cornerOutL']),my+sm+P['face.cornerUpL']],Rc=[-Math.max(0,mw+P['face.cornerOutR']),my+sm+P['face.cornerUpR']],cx=(Lc[0]+Rc[0])/2,cy=2*my-(Lc[1]+Rc[1])/2;
+  if(Lc[0]-Rc[0]>0){c.beginPath();c.moveTo(Rc[0],Rc[1]);c.quadraticCurveTo(cx,cy,Lc[0],Lc[1]);c.quadraticCurveTo(cx,cy-.9,Rc[0],Rc[1]);c.fillStyle='rgba(214,110,96,.45)';c.fill();
+    c.beginPath();c.moveTo(Rc[0],Rc[1]);c.quadraticCurveTo(cx,cy,Lc[0],Lc[1]);c.lineWidth=.22;c.strokeStyle='#4e1a1c';c.stroke();}
   return cv;
 }
 function headFeatures(Pt){
@@ -246,8 +248,9 @@ function headFeatures(Pt){
     sphere(Pt,[er.cb+s*(er.rb+.003),.105*sy,-.005*sz+er.cc],[.012*sx,.022*sy,.016*sx],'skin',2,4);
   });
   if(!P['face.on'])fq([[-.016*sx,.050*sy],[.016*sx,.048*sy],[.022*sx,.058*sy],[.016*sx,.054*sy]],'mouth');
-  var nz=zAt('Head',0,.084*sy,-.004),ns=P['face.on']?P['face.nose']:1;   /* the nose: a little pyramid, its point down and out (colour 'nose', so the drawn face is laid over the skin under it, not over it) */
-  if(ns>0)spike(Pt,[[-.009*sx*ns,.084*sy,nz],[.009*sx*ns,.084*sy,nz],[0,.084*sy+.01*sy*ns,nz+.002]],[0,.084*sy+.008*sy*ns,nz+.02*sz*ns],'nose');
+  var fo=P['face.on'],ns=fo?P['face.nose']:1,nw=ns*(fo?P['face.noseW']:1),nl=ns*(fo?P['face.noseL']:1),nd=ns*(fo?P['face.noseD']:1),ny=(.084+(fo?P['face.noseY']/100:0))*sy,nz=zAt('Head',0,ny,-.004);
+  /* the nose: a little pyramid, its point down and out (colour 'nose', so the drawn face is laid over the skin under it, not over it); Nose Width / Length / Depth scale it on top of Nose Size */
+  if(nw>0&&nl>0&&nd>0)spike(Pt,[[-.009*sx*nw,ny,nz],[.009*sx*nw,ny,nz],[0,ny+.01*sy*nl,nz+.002*nd]],[0,ny+.008*sy*nl,nz+.02*sz*nd],'nose');
   var hv=P.hairVol,cen=[0,.10,-.008],rd=[.108*hv,.15*hv,.115*hv],lat=7,lon=12,hs=ringAt('Head',.43,1);
   function mp(p){return [p[0]*sx+hs.cb,p[1]*sy,p[2]*sz+hs.cc];}
   function hp(a,b){return [cen[0]+rd[0]*Math.sin(a)*Math.cos(b),cen[1]+rd[1]*Math.cos(a),cen[2]+rd[2]*Math.sin(a)*Math.sin(b)];}

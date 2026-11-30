@@ -9,8 +9,11 @@ Rig Editor backlog plus three animation items (Ricky, 2026-11-29), v208 shipped 
 - Step 2: Comet Hover speeds (`comet.ho` / `h2` / `h3` at `comet.hov.zip0/1/2`, `hovTier`, `hovVals`) and star turn speeds (`comet.hov.spinA0-2` / `spinB0-2`, `comet.fly.spinA/B`); `cometUpgrade` fills them from older settings; `hov.lean`, `hov.spinS` retired (kept for the upgrade). Shipped `comet-settings.json` carries the new stats. Test `fu/hovtier1.py`.
 - Sunset Hill: Player start removed from `sunset-hill.json`, so she spawns at the origin. `fu/lv3.py` checks it.
 
+## Done (next, for v209)
+- Step 3: face controls `face.irisX/irisY/pupilW/pupilH/noseW/noseL/noseD/noseY/cornerUpL/R/cornerOutL/R` (defaults = old look; canvas +x = her left). Test `fu/face2.py`; `__rigdbg` exposes `faceSheet`.
+
 ## Next steps
-- Steps 3 to 5.
+- Step 4 (hair volume weld), step 5.
 
 ## Gotchas
 - A `//` comment added mid-line in an object literal swallowed the keys after it; the build's swallowed-code check did NOT catch it (Fly's stats went undefined, flyBlend NaN). Put new keys on their own line.

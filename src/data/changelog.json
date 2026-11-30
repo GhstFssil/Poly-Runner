@@ -1,5 +1,18 @@
 [
   {
+    "v": "v209",
+    "d": "Nov 29, 2026",
+    "t": "Rig Editor: more face controls",
+    "g": [
+      [
+        "Added",
+        [
+          "Rig Editor, Face: Iris Spacing and Iris Height move the irises inside the eyes; Pupil Width and Height size the pupils; Nose Width, Length and Depth reshape the nose, and How High the Nose Sits moves it; each mouth corner (her left and her right) has its own Raise and Out."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v208",
     "d": "Nov 29, 2026",
     "t": "Rig Editor: fold away a part's controls; Drift arm swing; Comet's Hover at three speeds",

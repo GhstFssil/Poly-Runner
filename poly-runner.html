@@ -4776,7 +4776,9 @@ var GLOBAL={scale:1,pelvisDrop:10,shoulderX:20,shoulderY:31,hipX:6.5,shoulderOve
   sides:8,rings:2,ringGap:.8,jit:.18,irr:0,irrC:0,fmt:2,
   cSuit:'#d9232b',cHair:'#e0202a',cSkin:'#f2a978',cBlk:'#2a1f22',cWht:'#f4f1ee',cEye:'#2f8fd0',cBrow:'#3b1d1e',
   'face.on':1,'face.eyeX':4.1,'face.eyeY':10.9,'face.eyeW':4.7,'face.eyeH':3.4,'face.eyeTilt':6,'face.iris':1,'face.lash':.65,'face.wing':1.4,
-  'face.browY':14.3,'face.browW':4.8,'face.browT':.9,'face.browTilt':18,'face.browArch':.45,'face.mouthY':5,'face.mouthW':3.6,'face.smile':.3,'face.nose':1};
+  'face.browY':14.3,'face.browW':4.8,'face.browT':.9,'face.browTilt':18,'face.browArch':.45,'face.mouthY':5,'face.mouthW':3.6,'face.smile':.3,'face.nose':1,
+  'face.irisX':0,'face.irisY':0,'face.pupilW':.34,'face.pupilH':.62,'face.noseW':1,'face.noseL':1,'face.noseD':1,'face.noseY':0,
+  'face.cornerUpL':0,'face.cornerUpR':0,'face.cornerOutL':0,'face.cornerOutR':0};
 /* ---- keyframed moves. Angles in degrees. Missing values carry over from the previous key.
    hyf hips height (1 = standing), hz hips forward (m), hp body pitch (+ leans forward), sp spine, hd head,
    aLp/aRp arm raise (+ forward and up), aLr/aRr arm out to the side, aLe/aRe elbow bend,
@@ -4869,9 +4871,13 @@ var GROUPS=[
  ['Skeleton and Joints',[['scale','Overall Scale (her size in the game too, after Save to game)','x',.8,1.25,.01],['pelvisDrop','Pelvis Below Hip Joint','cm',0,30,.5],['shoulderX','Shoulder Joint X','cm',8,40,.5],['shoulderY','Shoulder Joint Height on Torso','cm',15,42,.5],['hipX','Hip Joint X','cm',4,16,.5],['shoulderOver','Shoulder Overlap Into Torso','cm',-3,5,.5],['armSpread','Arm Spread','deg',0,40,1]]],
  ['Face (eyes, brows and mouth are drawn on, the nose is built)',[['face.on','Drawn Face (off: the old flat eyes and mouth)','tog'],['face.eyeX','Eye Spacing (centre from the middle)','cm',1,7,.05],['face.eyeY','How High the Eyes Sit','cm',6,17,.05],
    ['face.eyeW','Eye Width','cm',1,6,.05],['face.eyeH','Eye Height (how open)','cm',.6,5,.05],['face.eyeTilt','Eye Tilt (+ = outer corners up)','deg',-30,30,1],['face.iris','Iris Size (x the eye\'s height)','x',.3,1.5,.01],
+   ['face.irisX','Iris Spacing (+ = toward the outer corners)','cm',-1.5,1.5,.01],['face.irisY','Iris Height in the Eye','cm',-1.5,1.5,.01],['face.pupilW','Pupil Width (x the iris)','x',.05,.9,.01],['face.pupilH','Pupil Height (x the iris)','x',.05,.95,.01],
    ['face.lash','Lash Line Thickness','cm',0,1.5,.01],['face.wing','Lash Wing Length','cm',0,3,.05],
    ['face.browY','How High the Brows Sit','cm',9,18,.05],['face.browW','Brow Length','cm',1,7,.05],['face.browT','Brow Thickness','cm',.1,1.5,.01],['face.browTilt','Brow Slant (+ = inner ends lower, a determined look)','deg',-40,40,1],['face.browArch','Brow Arch','cm',-1,2,.01],
-   ['face.mouthY','How High the Mouth Sits','cm',1,9,.05],['face.mouthW','Mouth Width','cm',1,8,.05],['face.smile','Smile (+ = corners up)','cm',-1.5,1.5,.01],['face.nose','Nose Size','x',0,2.5,.01]]],
+   ['face.mouthY','How High the Mouth Sits','cm',1,9,.05],['face.mouthW','Mouth Width','cm',1,8,.05],['face.smile','Smile (+ = corners up)','cm',-1.5,1.5,.01],
+   ['face.cornerUpL','Left Mouth Corner Raise (her left)','cm',-1.5,1.5,.01],['face.cornerUpR','Right Mouth Corner Raise (her right)','cm',-1.5,1.5,.01],
+   ['face.cornerOutL','Left Mouth Corner Out (her left)','cm',-2,2,.01],['face.cornerOutR','Right Mouth Corner Out (her right)','cm',-2,2,.01],
+   ['face.nose','Nose Size','x',0,2.5,.01],['face.noseW','Nose Width (x Nose Size)','x',.3,2.5,.01],['face.noseL','Nose Length (x Nose Size)','x',.3,2.5,.01],['face.noseD','Nose Depth, How Far It Sticks Out (x Nose Size)','x',0,2.5,.01],['face.noseY','How High the Nose Sits (+ = up)','cm',-3,3,.05]]],
  ['Ponytail Pose',[['ponyOn','Ponytail (off: no ponytail is built)','tog'],['ponyAng','Rise Angle','deg',70,150,1],['ponyCurl','Droop per Bend','deg',0,90,1]]],
  ['Faceting',[['sides','Sides per Ring','n',5,20,1],['rings','Rings per Side of the Max','n',1,4,1],['ringGap','Thinnest Strip of Facets (rings closer than this are merged)','cm',0,3,.05],['jit','Shading Variation','x',0,.5,.01],['irr','Irregularity of the Ring Sides','x',0,1,.01],['irrC','Contour Shift (up/down along the form)','x',0,1.5,.01]]],
 
@@ -4902,7 +4908,7 @@ var P=JSON.parse(JSON.stringify(DEF));
 /* A typed or pasted value can go past its slider, but not to where the build breaks (a part with no length, a loop with no time, a million sides): each stat is held to the nearest value that still works. [pattern, least, most, whole numbers only] */
 var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
  [/\.u[12]w[lr]$/,.5,360],[/\.u[12]w[se]$/,.002,5],[/\.u[12]d$/,-100,100],[/\.u[12]p$/,-1,2],[/\.u[12]k[lrse]$/,-4,4],[/^Foot\.flat$/,0,.98],[/\.band[AL]$|^Shin\.pad$|^Foot\.(heel|sole|ankleH)$/,0,400],
- [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|lash|wing|browW|browT|mouthW|nose)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^rings$/,1,8,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
+ [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^rings$/,1,8,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
  [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
  [/^barrier\.radius$/,.2,20],[/^barrier\.squeezeLen$/,.5,1e4],[/^barrier\.squeeze$/,-2,.95],[/^barrier\.stretch$/,-.95,10],[/^barrier\.glow$/,0,1],[/^barrier\.glowSize$/,.1,10],[/^barrier\.dash(Len|Gap)$/,.005,20],
  [/^stat\.top$/,1,1e4],[/^stat\.accelT$/,.5,1e4],[/^stat\.(brake|jumpH|wallGrip|fric)$/,0,1e4],[/^stat\.gripZ$/,.5,5e5],[/^stat\.grav$/,1,1e4],[/^stat\.fade(Wall|Slope)$/,0,1,1],[/^stat\.driftGrip$/,0,10],[/^stat\.fall$/,1,1e4],[/^stat\.slam(Acc|Max)$/,1,1e4],[/^mn\.\w+\.(scale|head[WHD]|torso[WHD]|arm[WL]|leg[WDL])$/,.05,100],[/^mn\.\w+\.hearts$/,.5,99,.5],[/^mn\.\w+\.dmg$/,0,99,1],[/^mn\.\w+\.(radius|top|acc|see|cool|k[123]|stomp|stride|bob)$/,0,1e4],[/^mn\.\w+\.(wing|flap|orbit|range|fire|bolt|bdmg)$/,0,1e4],[/^mn\.\w+\.(legSwing|armSwing|armRaise)$/,-180,180],[/^stat\.hearts$/,1,12,1],[/^stat\.colH$/,1.2,100],[/^stat\.colW$/,.2,100]];
@@ -5086,12 +5092,12 @@ function faceSheet(){
     c.save();c.scale(sd,1);c.translate(P['face.eyeX'],P['face.eyeY']);c.rotate(P['face.eyeTilt']*Math.PI/180);
     c.beginPath();c.moveTo(I[0],I[1]);c.bezierCurveTo(U1[0],U1[1],U2[0],U2[1],O[0],O[1]);c.bezierCurveTo(L1[0],L1[1],L2[0],L2[1],I[0],I[1]);c.closePath();
     c.fillStyle='#f3e0d3';c.fill();c.save();c.clip();
-    var ry=q('face.iris')*b*1.05,rx=ry*.72,iy=.05*b;   /* the iris: a dark rim, the colour, a lighter lower half, the pupil and a catch light */
+    var ry=q('face.iris')*b*1.05,rx=ry*.72,ix=P['face.irisX'],iy=.05*b+P['face.irisY'];   /* the iris: a dark rim, the colour, a lighter lower half, the pupil and a catch light; Iris Spacing moves it outward */
     function ell(x,y,ex,ey,f){if(ex<=0||ey<=0)return;c.beginPath();c.ellipse(x,y,ex,ey,0,0,2*Math.PI);c.fillStyle=f;c.fill();}
-    ell(0,iy,rx,ry,tone(P.cEye,-.55));ell(0,iy,rx*.84,ry*.88,tone(P.cEye,-.15));ell(0,iy-.3*ry,rx*.62,ry*.5,tone(P.cEye,.18));
-    ell(0,iy+.08*ry,rx*.34,ry*.62,'#0c0e1c');
+    ell(ix,iy,rx,ry,tone(P.cEye,-.55));ell(ix,iy,rx*.84,ry*.88,tone(P.cEye,-.15));ell(ix,iy-.3*ry,rx*.62,ry*.5,tone(P.cEye,.18));
+    ell(ix,iy+.08*ry,rx*q('face.pupilW'),ry*q('face.pupilH'),'#0c0e1c');   /* the pupil: Pupil Width / Height x the iris's */
     c.fillStyle='rgba(120,70,70,.42)';c.fillRect(-2*a,.42*b,4*a,2*b);   /* the shadow of the upper lid across the top of the eye */
-    ell(.3*rx,iy+.38*ry,rx*.16,ry*.22,'#ffffff');
+    ell(ix+.3*rx,iy+.38*ry,rx*.16,ry*.22,'#ffffff');
     c.restore();
     c.beginPath();c.moveTo(O[0],O[1]);c.bezierCurveTo(L1[0],L1[1],L2[0],L2[1],I[0],I[1]);c.lineWidth=.1;c.strokeStyle='#c08a80';c.stroke();   /* the lower lid */
     var lw=q('face.lash'),wg=q('face.wing'),N=16,top=[],bot=[],i;   /* the lash line: along the upper lid, thickening outward, then a wing up and out past the outer corner */
@@ -5108,10 +5114,12 @@ function faceSheet(){
     if(bw>0&&bt>0)poly(up.concat(dn.reverse()),P.cBrow);
     c.restore();
   });
-  /* the mouth: a dark line, its corners raised by Smile, over a soft lower lip */
+  /* the mouth: a dark line, its corners raised by Smile, over a soft lower lip. Each corner also has its own raise and out (her left is +x);
+     the curve's control point keeps the middle of the line at How High the Mouth Sits */
   var mw=q('face.mouthW')/2,my=P['face.mouthY'],sm=P['face.smile'];
-  if(mw>0){c.beginPath();c.moveTo(-mw,my+sm);c.quadraticCurveTo(0,my-sm,mw,my+sm);c.quadraticCurveTo(0,my-sm-.9,-mw,my+sm);c.fillStyle='rgba(214,110,96,.45)';c.fill();
-    c.beginPath();c.moveTo(-mw,my+sm);c.quadraticCurveTo(0,my-sm,mw,my+sm);c.lineWidth=.22;c.strokeStyle='#4e1a1c';c.stroke();}
+  var Lc=[Math.max(0,mw+P['face.cornerOutL']),my+sm+P['face.cornerUpL']],Rc=[-Math.max(0,mw+P['face.cornerOutR']),my+sm+P['face.cornerUpR']],cx=(Lc[0]+Rc[0])/2,cy=2*my-(Lc[1]+Rc[1])/2;
+  if(Lc[0]-Rc[0]>0){c.beginPath();c.moveTo(Rc[0],Rc[1]);c.quadraticCurveTo(cx,cy,Lc[0],Lc[1]);c.quadraticCurveTo(cx,cy-.9,Rc[0],Rc[1]);c.fillStyle='rgba(214,110,96,.45)';c.fill();
+    c.beginPath();c.moveTo(Rc[0],Rc[1]);c.quadraticCurveTo(cx,cy,Lc[0],Lc[1]);c.lineWidth=.22;c.strokeStyle='#4e1a1c';c.stroke();}
   return cv;
 }
 function headFeatures(Pt){
@@ -5126,8 +5134,9 @@ function headFeatures(Pt){
     sphere(Pt,[er.cb+s*(er.rb+.003),.105*sy,-.005*sz+er.cc],[.012*sx,.022*sy,.016*sx],'skin',2,4);
   });
   if(!P['face.on'])fq([[-.016*sx,.050*sy],[.016*sx,.048*sy],[.022*sx,.058*sy],[.016*sx,.054*sy]],'mouth');
-  var nz=zAt('Head',0,.084*sy,-.004),ns=P['face.on']?P['face.nose']:1;   /* the nose: a little pyramid, its point down and out (colour 'nose', so the drawn face is laid over the skin under it, not over it) */
-  if(ns>0)spike(Pt,[[-.009*sx*ns,.084*sy,nz],[.009*sx*ns,.084*sy,nz],[0,.084*sy+.01*sy*ns,nz+.002]],[0,.084*sy+.008*sy*ns,nz+.02*sz*ns],'nose');
+  var fo=P['face.on'],ns=fo?P['face.nose']:1,nw=ns*(fo?P['face.noseW']:1),nl=ns*(fo?P['face.noseL']:1),nd=ns*(fo?P['face.noseD']:1),ny=(.084+(fo?P['face.noseY']/100:0))*sy,nz=zAt('Head',0,ny,-.004);
+  /* the nose: a little pyramid, its point down and out (colour 'nose', so the drawn face is laid over the skin under it, not over it); Nose Width / Length / Depth scale it on top of Nose Size */
+  if(nw>0&&nl>0&&nd>0)spike(Pt,[[-.009*sx*nw,ny,nz],[.009*sx*nw,ny,nz],[0,ny+.01*sy*nl,nz+.002*nd]],[0,ny+.008*sy*nl,nz+.02*sz*nd],'nose');
   var hv=P.hairVol,cen=[0,.10,-.008],rd=[.108*hv,.15*hv,.115*hv],lat=7,lon=12,hs=ringAt('Head',.43,1);
   function mp(p){return [p[0]*sx+hs.cb,p[1]*sy,p[2]*sz+hs.cc];}
   function hp(a,b){return [cen[0]+rd[0]*Math.sin(a)*Math.cos(b),cen[1]+rd[1]*Math.cos(a),cen[2]+rd[2]*Math.sin(a)*Math.sin(b)];}
@@ -10250,6 +10259,11 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v209', d: 'Nov 29, 2026', t: 'Rig Editor: more face controls', g: [
+    ['Added', [
+      'Rig Editor, Face: Iris Spacing and Iris Height move the irises inside the eyes; Pupil Width and Height size the pupils; Nose Width, Length and Depth reshape the nose, and How High the Nose Sits moves it; each mouth corner (her left and her right) has its own Raise and Out.'
+    ]]
+  ] },
   { v: 'v208', d: 'Nov 29, 2026', t: 'Rig Editor: fold away a part\'s controls; Drift arm swing; Comet\'s Hover at three speeds', g: [
     ['Added', [
       'Rig Editor: a body part\'s controls are in groups that fold away (click a group\'s name), with Collapse All and Open All beside the part\'s name. Which groups are open is remembered.',
