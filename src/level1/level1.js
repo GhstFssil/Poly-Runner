@@ -114,7 +114,7 @@
     if (level === 3 && SB) {
       if (SB.movers.length) { var mt = sbMoverTop(x, z, sbMovPy(x, z)); if (mt > h) h = mt; }
       if (SB.slabH) { var sst = sbSlabTop(x, z, sbMovPy(x, z)); if (sst > h) h = sst; }   // a floating slab of path
-      if (SB.terrain === 'level2') { var dkt = sbDeckTop(x, z, sbMovPy(x, z)); if (dkt > h) h = dkt; }   // Oceana: the path's own deck, unless the ground stands higher than it here
+      if (deckGround(SB.terrain)) { var dkt = sbDeckTop(x, z, sbMovPy(x, z)); if (dkt > h) h = dkt; }   // Oceana: the path's own deck, unless the ground stands higher than it here
       if (SB.caveZone && player.position.x - x < 8 && x - player.position.x < 8 && player.position.z - z < 8 && z - player.position.z < 8) {   // inside a tunnel (or its mouth) her ground is the tunnel's floor
         var cq = sbCaveQ(SB.caveZone, x, z), py = player.position.y; if (cq && py < cq.rf + 0.2 && py >= cq.fl - 4) return cq.fl;
       }
@@ -149,7 +149,7 @@
     ggPath = true;
     if (level === 3 && SB && SB.terrain === 'level2' && sbLane(x, z)) { ggx = lnGX; ggz = lnGZ; return; }
     if (level === 3 && SB && SB.movers.length && sbMoverTop(x, z, sbMovPy(x, z)) > groundH0(x, z)) { ggx = 0; ggz = 0; return; }
-    if (level === 3 && SB && SB.terrain === 'level2') { var dpy = sbMovPy(x, z), dk0 = sbDeckTop(x, z, dpy);   // on one of Oceana's path decks: the deck's own slope, from points on it
+    if (level === 3 && SB && deckGround(SB.terrain)) { var dpy = sbMovPy(x, z), dk0 = sbDeckTop(x, z, dpy);   // on one of Oceana's path decks: the deck's own slope, from points on it
       if (dk0 > groundH0(x, z)) { var dd = 0.4, da1 = sbDeckTop(x + dd, z, dpy), da2 = sbDeckTop(x - dd, z, dpy), db1 = sbDeckTop(x, z + dd, dpy), db2 = sbDeckTop(x, z - dd, dpy);
         ggx = da1 > -1e8 && da2 > -1e8 ? (da1 - da2) / (2 * dd) : da1 > -1e8 ? (da1 - dk0) / dd : da2 > -1e8 ? (dk0 - da2) / dd : 0; ggz = db1 > -1e8 && db2 > -1e8 ? (db1 - db2) / (2 * dd) : db1 > -1e8 ? (db1 - dk0) / dd : db2 > -1e8 ? (dk0 - db2) / dd : 0; return; } }
     if (level === 3 && SB && SB.slabH) { var spy = sbMovPy(x, z), st0 = sbSlabTop(x, z, spy);

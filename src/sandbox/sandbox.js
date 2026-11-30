@@ -38,8 +38,10 @@
     else { o.ang = p.ang || 0; o.len = Math.max(0, p.len === undefined ? 200 : p.len); }
     return o;
   }
+  function deckGround(t) { return t === 'level2' || t === 'crags2'; }   // Oceana Crags' grounds (Act 1's 'level2', Act 2's 'crags2'): the path is a deck of its own over the rock, at L2_Y, with the sea at WATER_Y
   function sbTerrBase(kind, ex, z, top) {                        // top: the surface a path rides on, which over water is the water's surface rather than the ground far below it                             // the level's own ground at a point, before any path is laid over it (a path that follows the ground, or a slab being compared with it, starts from this)
     if (kind === 'level2') { var h2 = oldWorldH(L2_X + ex, z + L2_SBZ); return top ? Math.max(h2, WATER_Y) : h2; }
+    if (kind === 'crags2') { var h4 = crags2H(ex, z); return top ? Math.max(h4, WATER_Y) : h4; }
     if (kind === 'level1') return oldWorldH(ex, z);
     if (kind === 'grass') return terrainFlat(ex, z);
     if (kind === 'crags') return Math.min(300, mtSpikes(ex, z));
@@ -65,7 +67,7 @@
   function sbBuild(j) {
     j = j || {};
     var B = { winds: [], windP: [], windH: null, discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
-    var sm = B.samples, x = 0, z = 0, th = 0, s = 0, y0b = (j.terrain === 'level2' ? L2_Y : 0), y = y0b, STEP = 4;      // Oceana Crags' path runs at 40
+    var sm = B.samples, x = 0, z = 0, th = 0, s = 0, y0b = (deckGround(j.terrain) ? L2_Y : 0), y = y0b, STEP = 4;      // Oceana Crags' path runs at 40
     var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
     B.pathStart = []; B.pathEnd = [];
     PATHS.forEach(function (pth, pk) {                             // each path is its own chain; its distances along it count from pk * 100000, so a stamp's "along" says which path it is on
@@ -83,7 +85,7 @@
       }
       rl0 = rl; w0 = wd; w1 = p.w > 0 ? p.w : wd; y0 = y;
       var vj = { i0: sm.length - 1, len: p.len, g: p.len > 0 ? p.dy / p.len : 0, sm: !!p.sm, smL: p.smL, gf: !!gf, cont: pi > 0 && Math.hypot(x - px0, z - pz0) < 0.5 && Math.abs(y - py0) < 0.01 };
-      function put(i2, n2, yy) { var tb2 = 0, dkG = j.terrain === 'level2'; if (p.fl && !dkG) tb2 = sbTerrBase(j.terrain, x, z); if (gf) yy = sbTerrBase(j.terrain, x, z, true) + p.dy; y = yy; sm.push({ fr: p.fl && !dkG ? p.fl : 0, tb: tb2, x: x, z: z, th: th, s: s, y: y, roll: rl0 + (rl1 - rl0) * smooth01(i2 / n2), w: wstep ? w1 : w0 + (w1 - w0) * smooth01(i2 / n2), fl: p.fl && !dkG && y - p.fl > tb2 ? p.fl : 0, dk: dkG && p.fl > 0 ? p.fl : 0, pv: pov, tx: p.tx }); }   // (on Oceana the path is a deck of its own everywhere, and a slab thickness is simply how deep that deck is: dk)
+      function put(i2, n2, yy) { var tb2 = 0, dkG = deckGround(j.terrain); if (p.fl && !dkG) tb2 = sbTerrBase(j.terrain, x, z); if (gf) yy = sbTerrBase(j.terrain, x, z, true) + p.dy; y = yy; sm.push({ fr: p.fl && !dkG ? p.fl : 0, tb: tb2, x: x, z: z, th: th, s: s, y: y, roll: rl0 + (rl1 - rl0) * smooth01(i2 / n2), w: wstep ? w1 : w0 + (w1 - w0) * smooth01(i2 / n2), fl: p.fl && !dkG && y - p.fl > tb2 ? p.fl : 0, dk: dkG && p.fl > 0 ? p.fl : 0, pv: pov, tx: p.tx }); }   // (on Oceana the path is a deck of its own everywhere, and a slab thickness is simply how deep that deck is: dk)
       if (p.disc) {                                               // a circular deck: she comes in at its rim; its centre is its radius straight ahead; the next segment leaves from the rim where the deck's heading points (the same heading as the way in: straight across)
         var Rd = p.R, hh = p.hd !== undefined && p.hd !== null ? p.hd * Math.PI / 180 : th, dcx = x + Math.sin(th) * Rd, dcz = z - Math.cos(th) * Rd;
         var D = { cx: dcx, cz: dcz, R: Rd, hh: hh, tanC: Math.tan(Math.max(-89, Math.min(89, p.cs)) * Math.PI / 180), tanB: Math.tan(Math.max(-89, Math.min(89, p.bk)) * Math.PI / 180), base: 0, ov: pov, tx: p.tx || 0, dk: p.fl || 0, idx: B.discs.length };
@@ -256,7 +258,7 @@
     });
     B.toxH = toxH;
     B.hillsT = B.hills.filter(function (h) { return h.T !== undefined; }); B.dLedgeH = null; B.dHills = [];
-    if (B.terrain === 'level2') {                                  // Oceana: a ledge that starts on a path deck, or a hill centred on one, stands on the deck (raising its top, see sbDeckTop) instead of on the ground hidden under it
+    if (deckGround(B.terrain)) {                                  // Oceana: a ledge that starts on a path deck, or a hill centred on one, stands on the deck (raising its top, see sbDeckTop) instead of on the ground hidden under it
       var keepSB1 = SB, keepLH = B.ledgeH, keepHl = B.hills, keepHT = B.hillsT; SB = B;
       try {
         B.ledgeH = sbHash(ledgeH.c); B.hills = []; B.hillsT = [];
@@ -575,7 +577,7 @@
         }
       }
     }
-    l3Bk = B.terrain === 'level2' ? 0 : bkq || 0;                  // a steeply banked stretch is within reach of this point: its ground needs a finer grid than the usual cell (not on Oceana, where a banked path is an exact deck and the ground is left alone)
+    l3Bk = deckGround(B.terrain) ? 0 : bkq || 0;                  // a steeply banked stretch is within reach of this point: its ground needs a finer grid than the usual cell (not on Oceana, where a banked path is an exact deck and the ground is left alone)
     HW = hwq;
     for (i = 0; i < B.discs.length; i++) {                           // a circular deck: where its rim is nearer than the path's edge, it is the path here (its centre and radius stand in for the nearest path point and half width, so the ground eases to it the same way)
       var Dk = B.discs[i], ddx = ex - Dk.cx, ddz = z - Dk.cz, ddd = Math.hypot(ddx, ddz); if (ddd > Dk.R + 30 || ddd - Dk.R >= best - HW) continue;
@@ -607,8 +609,8 @@
     else if (B.terrain === 'ocean') {                                 // Oceana Crags' open sea and nothing else: no ground at all, the path is a causeway over it. She falls through the water to the bottom of the world
       y = L2_VOID; if (best < HW + 2) { y = L2_VOID + (py - L2_VOID) * (1 - smooth01((best - HW) / 2)); if (best <= HW) wL2 = 1; }
     }
-    else if (B.terrain === 'level2') {                                // Oceana Crags' own generated ground (it sets the colour flags too). The path here is a deck of its own, not part of the ground
-      y = oldWorldH(L2_X + ex, z + L2_SBZ);
+    else if (deckGround(B.terrain)) {                                // Oceana Crags' own generated ground, Act 1's or Act 2's (it sets the colour flags too). The path here is a deck of its own, not part of the ground
+      if (B.terrain === 'crags2') { y = crags2H(ex, z); wSt = 0; wPl = 0; wMud = 0; wF = 0; wL2 = 2; } else y = oldWorldH(L2_X + ex, z + L2_SBZ);
       if (bp && best < 1e8) {
         if (pov && y > py - DECK_CUT) { var pkc = 1 - smooth01((best - HW - DECK_EDGE) / 14); if (pkc > 0) { y += (py - DECK_CUT - y) * pkc; wL2 = 0; wSt = 1; wPl = 0; wMud = 0; } }   // this piece supersedes the terrain: rock standing higher than the deck is cut down to just under it, a little wider than the deck, easing back up to the terrain over 14 units. Lower ground is never touched
       }
@@ -625,7 +627,7 @@
       var pc = Math.cos(-pa.th), ps = Math.sin(-pa.th), pdx = ex - pa.x, pdz = z - pa.z, plx = pdx * pc - pdz * ps, plz = pdx * ps + pdz * pc, pdist;
       if (pa.shape === 'rect') pdist = Math.min(pa.hw - Math.abs(plx), pa.hd - Math.abs(plz)); else pdist = (1 - Math.hypot(plx / pa.hw, plz / pa.hd)) * Math.min(pa.hw, pa.hd);
       var pk = pa.hard ? (pdist >= 0 ? 1 : 0) : smooth01((pdist + pa.soft / 2) / pa.soft); if (pk <= 0) continue;
-      var pyy, dkG = B.terrain === 'level2', onP = best <= HW && !dkG, pyP = dkG ? py - DECK_CUT : py;   // (on Oceana the path is a deck of its own: a patch's ground eases to just under it, and is not painted as path)
+      var pyy, dkG = deckGround(B.terrain), onP = best <= HW && !dkG, pyP = dkG ? py - DECK_CUT : py;   // (on Oceana the path is a deck of its own: a patch's ground eases to just under it, and is not painted as path)
       if (pa.add) {                                                 // Additive: the ground keeps its shape, lifted by the patch's Y (0 without one); Bumpy Grass adds its bumps (not on the path), Flat and Bumpy Grass paint it grass, Toxic paints it toxic (kept over hills and crags, see tAdd), Open Ocean adds only its sea
         y += (pa.lift + (pa.ground === 'grass' ? terrainFlat(ex, z) * (best < HW + 14 && !dkG ? smooth01((best - HW) / 14) : 1) : 0)) * pk;
         if (pk >= 0.5) { if (pa.ground === 'toxic') { if (!onP) tAdd = true; } else if (pa.ground !== 'ocean') { wSt = 0; wPl = 0; wMud = 0; wF = 0; wL2 = onP ? 1 : 0; } }
@@ -649,7 +651,7 @@
     if (B.sups.length && !sbSupOff) { y = sbSupApply(B, ex, z, y); if (sbSupHit > 0) { var sK = 1 - sbSupHit; l3A *= sK; if (l3P > -Infinity) l3P *= sK; if (l3N < Infinity) l3N *= sK; l3S0 *= sK; } }   // superseding stamps win over everything above (cornerY's stacked parts shrink with them)
     if (B.slabH) { var scut = sbSlabCut(ex, z, y); if (scut < y) { y = scut; wSt = 1; wL2 = 0; wPl = 0; wMud = 0; } }   // a floating slab spans a drop: any higher ground in its way is cut down to just under it
     if (!B.noCave && B.caves.length) { var Lp = sbLedge(x, z), cy0 = sbCaveCarve(ex, z, y + Lp) - Lp; if (cy0 < y) { y = cy0; wSt = 1; wL2 = 0; wPl = 0; wMud = 0; } }
-    for (i = 0; i < (sbNoRamps || B.terrain === 'level2' ? 0 : B.ramps.length); i++) {   // (on Oceana a ramp is a wedge of its own on the path's deck: see sbDeckTop)
+    for (i = 0; i < (sbNoRamps || deckGround(B.terrain) ? 0 : B.ramps.length); i++) {   // (on Oceana a ramp is a wedge of its own on the path's deck: see sbDeckTop)
       var rp = B.ramps[i]; if (Math.abs(rp.x - ex) > rp.rr || Math.abs(rp.z - z) > rp.rr) continue;
       var dx = ex - rp.x, dz = z - rp.z, lf = dx * Math.sin(rp.th) - dz * Math.cos(rp.th), lx = dx * Math.cos(rp.th) + dz * Math.sin(rp.th);
       if (Math.abs(lx) <= rp.hw && lf >= -rp.hl && lf <= rp.hl) { y = (rp.base === undefined ? y : rp.base) + rp.tn * (lf + rp.hl) + rp.y; wL2 = 1; }   // a flat plane rising from the height she stands on at its foot (the path, a slab of path, or the ground there), the same for the ground mesh and for her feet
@@ -736,7 +738,7 @@
     return y;
   }
   function sbDeckTop(x, z, py) {                                 // Oceana: the top of whichever path deck is under (x, z) that she is on or above (py = her feet; null: any), or a very low number. A deck is the path itself: as wide as its segment, tilted to its bank, ending square where the path ends, and missing wherever a gap cuts it
-    var B = SB; if (!B || B.terrain !== 'level2') return -1e9;
+    var B = SB; if (!B || !deckGround(B.terrain)) return -1e9;
     var ex = x - L3_X, top = -1e9, sm0 = B.samples, ing = false, ri, sq = -1e9, cE = 1e9, cY = -1e9;
     if (!sbNoRamps) for (ri = 0; ri < B.ramps.length; ri++) {       // a ramp: an exact wedge standing on the deck (on Oceana it is not part of the ground either). Solid from every side: it counts whatever her height
       var rp = B.ramps[ri]; if (rp.base === undefined || Math.abs(rp.x - ex) > rp.rr || Math.abs(rp.z - z) > rp.rr) continue;
@@ -942,7 +944,7 @@
     sbRampMeshes();
   }
   function sbRampMeshes() {                                      // Oceana: each ramp drawn as the exact wedge she stands on (elsewhere a ramp is part of the ground and its mesh)
-    var B = SB; if (!B || B.terrain !== 'level2' || !B.ramps.length) return;
+    var B = SB; if (!B || !deckGround(B.terrain) || !B.ramps.length) return;
     var P = [], C = [], col = new THREE.Color(), tc = 0;
     function tri(a, b, c, k) { var j1 = rand01(tc, 17, 93), j2 = rand01(tc, 5, 94); tc++; col.setHSL(0.085 + (j1 - 0.5) * 0.012, 0.19 + (j1 - 0.5) * 0.05, (0.50 + (j1 - 0.5) * 0.07 + (j2 - 0.5) * 0.03) * k); [a, b, c].forEach(function (v) { P.push(v[0], v[1], v[2]); C.push(col.r, col.g, col.b); }); }
     B.ramps.forEach(function (rp) {
@@ -1263,7 +1265,7 @@
       B.waterY = -10;
       var sea0 = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), waterMat); sea0.rotation.x = -Math.PI / 2; sea0.position.set(L3_X, B.waterY, 0); scene.add(sea0); B.meshes.push(sea0);
     }
-    if (B.terrain !== 'ocean' && B.terrain !== 'level2' && B.patches.some(function (q) { return q.ground === 'ocean'; })) {   // an ocean patch has the same sea over it
+    if (B.terrain !== 'ocean' && !deckGround(B.terrain) && B.patches.some(function (q) { return q.ground === 'ocean'; })) {   // an ocean patch has the same sea over it
       B.waterY = -10;
       var sea1 = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), waterMat); sea1.rotation.x = -Math.PI / 2; sea1.position.set(L3_X, B.waterY, 0); scene.add(sea1); B.meshes.push(sea1);
     }
@@ -1272,7 +1274,11 @@
       var sea = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000), waterMat); sea.rotation.x = -Math.PI / 2;
       sea.position.set(L3_X + (L2_BOX[0] + L2_BOX[1]) / 2 - L2_X, WATER_Y, (L2_BOX[2] + L2_BOX[3]) / 2 - L2_SBZ); scene.add(sea); B.meshes.push(sea);
     }
-    if (B.terrain === 'level2') {                                // Oceana Crags: the path is a deck of its own. Every stretch of it that is not a wall and not cut by a gap is drawn here exactly as she stands on it: at the path's own height, tilted to its bank, as wide as the segment, as deep as its slab thickness (2 where it has none). The ground under it is left alone (a superseding piece only has taller rock cut down to just under it), so wherever the ground stands higher than the deck it simply shows through, and that is where the terrain wins
+    if (B.terrain === 'crags2') {                                // Oceana Crags Act 2's sea, south of its shore: it follows her east and west (sbTick), as the rock goes on for ever
+      B.waterY = WATER_Y;
+      var sea4 = new THREE.Mesh(new THREE.PlaneGeometry(C2_SEA, C2_SEA), waterMat); sea4.rotation.x = -Math.PI / 2; sea4.position.set(L3_X, WATER_Y, C2_SHORE); scene.add(sea4); B.meshes.push(sea4); B.sea4 = sea4;
+    }
+    if (deckGround(B.terrain)) {                                // Oceana Crags (both Acts): the path is a deck of its own. Every stretch of it that is not a wall and not cut by a gap is drawn here exactly as she stands on it: at the path's own height, tilted to its bank, as wide as the segment, as deep as its slab thickness (2 where it has none). The ground under it is left alone (a superseding piece only has taller rock cut down to just under it), so wherever the ground stands higher than the deck it simply shows through, and that is where the terrain wins
       (function () {
         var sm2 = B.samples, D2R = Math.PI / 180, Pp = [], Cc = [], col2 = new THREE.Color(), tc2 = 0, segs = [], i2, k2, c2;
         function gapAt(x, z, grow) { var g = false; sbNear(B.gapH, x, z, B.maxG + grow, function (e) { if (!g && sbIn(e, x, z, grow)) g = true; }); return g; }
@@ -1397,6 +1403,7 @@
     var B = SB; if (!B || !playing) return;
     if (B.windH) sbWindFx(dt);
     var pp = player.position, ex = pp.x - L3_X, ez = pp.z, i, c, sn, onTox = false;
+    if (B.sea4) B.sea4.position.x = Math.round(pp.x / 500) * 500;   // Oceana Crags Act 2's sea goes east and west with her (in steps, so it never seems to slide)
     if (B.movers.length) {                                       // the platforms: new positions on the level clock, and whoever stands on one is carried
       B.T += dt; var cv = null;                                  // cv: the velocity of the moving platform carrying her this frame
       B.movers.forEach(function (m) {
@@ -1569,6 +1576,7 @@
       for (j = 0; j < nz; j++) for (i = 0; i < nx; i++) {
         ex = x0 + (i + 0.5) * cell; ez = z0 + (j + 0.5) * cell;
         if (kind === 'sunset') { var shb = shBase(ex, ez), shc = shRavine(ex, ez); y = shb + terrainFlat(ex, ez) - shc; lg = 0; kk = shc > 3 ? 1 : shb > SH_H * SH_TREES ? 2 : 0; }   // Sunset Hill: rock in the ravines, paler grass above the treeline
+        else if (kind === 'crags2') { y = crags2H(ex, ez); kk = 5; lg = 0; if (y < WATER_Y) kk |= 32; }   // Oceana Crags Act 2: all rock, the sea past its shore
         else if (kind === 'level2') { y = oldWorldH(L2_X + ex, ez + L2_SBZ); kk = wL2 === 3 ? 6 : wL2 === 2 ? 5 : wL2 ? 4 : 0; lg = oldLedgeH(L2_X + ex, ez + L2_SBZ); if (y < WATER_Y) kk |= 32; }
         else { y = oldWorldH(ex, ez); kk = wL2 === 3 ? 6 : wSt ? 1 : wPl ? 2 : wMud ? 3 : 0; lg = oldLedgeH(ex, ez); }
         if (lg > 0.4 || lg < -0.4) kk |= 16;

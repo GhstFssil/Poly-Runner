@@ -69,7 +69,7 @@
     if (!B) return y < groundH0(x, z);
     var h = groundH0(x, z);
     if (B.slabH) { var st = sbSlabTop(x, z, y); if (st > h) h = st; }
-    if (B.terrain === 'level2') { var dk = sbDeckTop(x, z, y); if (dk > h) h = dk; }
+    if (deckGround(B.terrain)) { var dk = sbDeckTop(x, z, y); if (dk > h) h = dk; }
     if (B.caveZone) { var cq = sbCaveQ(B.caveZone, x, z); if (cq && y >= cq.fl - 0.2 && y <= cq.rf + 0.2) h = cq.fl; }   // inside a tunnel the air between its floor and roof is open
     if (B.shafts.length) { var shf = sbShaftIn(x, z, 0); if (shf) h = shf.floor; }
     if (y < h) return true;

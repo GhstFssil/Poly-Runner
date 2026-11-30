@@ -3,7 +3,7 @@
 ## Goal
 Brass (third runner) and Oceana Crags Act 2 (Level 4, her level), planned with Ricky 2026-11-29. Stages: 1 Brass the character, 2 Punch, 3 Pyrarmor (+ wall climb), 4 Rig Editor pages for her poses, 5 Oceana Crags Act 2 ground. Work on `next`; ask before publishing.
 
-## Done (on next, unpublished: v210)
+## Done (v210)
 - Stage 1: `CHAR = 'brass'` (`CHARS`, `isBrass`, `isMolly`), `brassRig`, `brassGlb`, `BRASS_DEF` (`brass.cTheme` #ffc21a: Power Line, Segs, charge bar, spawn glow), shipped `brass-settings.json` (Molly's copy: scale 2, yellow, rough mullet = short front/sides + back locks with Ringlet Turns 0.25 so they hang; top 70 Zips, accelT 12) and `brass.glb` (bake_models.py bakes all three). Character Select / Characters page show three cards. No Strafe / Runner's Pose / Barrier / Dodecadash / Dash Line. Camera height and boom scale with Overall scale above 1 (game and Rig Editor preview). Rig Editor Brass page (`defOf`, `DEFB`, Brass's Moves box with her colour; Barrier, Runner's Pose and Sidestep modes hidden). Test `fu/brass1.py`; `fu/pick1.py` updated for three cards.
 
 ## Decisions (Ricky, 2026-11-29)
@@ -21,11 +21,15 @@ Brass (third runner) and Oceana Crags Act 2 (Level 4, her level), planned with R
 
 - Stage 4: Rig Editor Brass page: animations Punch (`bPunch`; each hand its own Charging / Strike poses: E `brass.pc/ps`, Q `brass.qc/qs`, Q's defaults = E's mirrored; Copy-mirrored button), Pyrarmor (`bArmor`; `brass.ai/ar` laid over idle / run by speed 0 to `pyr.top`; armor pieces `brass.arm.{fa,cf,sh}.{s,l,y,o,t}` + `pyr.size` + `cArmor`, shown on the preview via the game's `__brassArmor`), Wall Climb (`bClimb`; `brass.cl` and its mirror alternate at `climb.cyc` x speed fraction; `brass.cu` over the pull-up). Brass's Moves box: all Punch / Pyrarmor / climb stats. Game: `brassPose(dt)` does all of it; armor rebuilds when its stats change (`__brassArmorSig`). Test `fu/brassrig1.py`; hook `__brassBone(n)`.
 
+- Stage 5: ground `crags2` "Oceana Crags Act 2's Generated Terrain" (`level2.js`: `crags2H`, `c2Lat`, `c2ShoreZ`; shelf `MT_BASE` + `mtSpikes`, shore avg Z `C2_SHORE` 100, inlets per `C2_CELL` 240 (65%), 30-100 wide, 40-110 deep; sea plane `C2_SEA` follows her X in `sbTick`). `deckGround(t)` (sandbox.js) = level2 or crags2: decks, ramps, sea, path height L2_Y. Not toxic. Path Editor lists it (Act 1's renamed "Oceana Crags Act 1's"). Test `fu/crags2.py`.
+- Brass's birthday: February 10 (Ricky: in honor of v210), on her Characters page card.
+
 ## Next steps
-- Stage 5: Oceana Crags Act 2 ground.
+- Ricky: build Oceana Crags Act 2 (Level 4) on the `crags2` ground in the Path Editor; then make it official (`OFFICIAL_L4`, not added yet).
 
 ## Gotchas
 - A `//` comment added mid-line in an object literal swallowed the keys after it; the build's swallowed-code check did NOT catch it. Put new keys on their own line.
+- `fu/deckstamp.py`'s run-over-the-hill check is timing-flaky (fails on next before stage 5 too).
 - `fu/climb1.py` is flaky (fails different checks run to run, also before stage 4).
 - `fu/comet3.py` is flaky on main too; `fu/comet1.py`'s Fly line sometimes says False (passes on rerun); `fu/cam1.py` failed once on "camera back behind her" and passed on rerun.
 - Hair locks follow the head's surface; only ringlets (Ringlet Turns > 0) hang down past the widest line. Brass's mullet relies on that.

@@ -66,7 +66,7 @@
       var sr = peHost.attachShadow({ mode: 'open' }); sr.appendChild(document.getElementById('pe-tpl').content.cloneNode(true));
       peHost.__close = function () { liveStop(); peHost.hidden = true; };
       peHost.__play = function (j) { liveStop(true); peHost.hidden = true; startSandbox(j); };
-      peHost.__terrain = terrainProbe; peHost.__terrBase = function (kind, x, z) { return sbTerrBase(kind, x, z, true) - (kind === 'level2' ? L2_Y : 0); };
+      peHost.__terrain = terrainProbe; peHost.__terrBase = function (kind, x, z) { return sbTerrBase(kind, x, z, true) - (deckGround(kind) ? L2_Y : 0); };
       peHost.__liveToggle = function (on, j) {
         if (!on) { liveStop(); return; }
         liveOn = true; if (document.pointerLockElement) document.exitPointerLock();
