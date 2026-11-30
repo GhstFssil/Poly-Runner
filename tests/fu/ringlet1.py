@@ -1,6 +1,6 @@
 # Ringlets and the Ponytail toggle (Comet's hair), and Comet's own Faceplant. Ringlet Turns 0 leaves the locks as they were; turned up, each lock
 # winds round its centre line (more faces), partners still mirror, the mesh stays sound. Ponytail off builds no ponytail parts; on brings them back.
-# Comet's shipped look: ringlets, no ponytail; her Faceplant keys are her own (not Molly's), and her baked model has the clip.
+# Comet's shipped look: ringlets, no ponytail; her Faceplant keys are shipped (since v209 the same as Molly's), and her baked model has the clip.
 import sys, os, json, struct; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from righ import *
 ok=True
@@ -42,7 +42,7 @@ chk('no errors', not errs, errs[:3])
 g.close()
 
 ms=json.load(open(ROOT+'/src/data/molly-settings.json')); cs=json.load(open(ROOT+'/src/data/comet-settings.json'))
-chk("Comet's Faceplant keys are her own", any(ms.get(k)!=v for k,v in cs.items() if k.startswith('m.fall.')))
+chk("Comet ships Faceplant keys", sum(1 for k in cs if k.startswith('m.fall.'))>=20)
 b=open(ROOT+'/src/data/comet.glb','rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n])
 chk("Comet's baked model has the Faceplant clip", 'Faceplant' in [a['name'] for a in j.get('animations',[])])
 print('ALL PASS' if ok else 'SOME FAILED')

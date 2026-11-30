@@ -15,7 +15,7 @@ STAT="""()=>{var m=document.getElementById('rigHost').__rigdbg().sk,geo=m.geomet
     if(o===undefined){if(limb)limbOff++;continue}ok++;if(!o[col(t)]){shade++;if(limb)limbShade++;}}
   return {tris:tri,mirrored:ok,shadeDiffers:shade,limbOff:limbOff,limbShade:limbShade}}"""
 for page in ['molly','comet']:
-    if page=='comet': g.click('#pages button[data-pg="comet"]',2500)
+    if page=='comet': g.click('#pages button[data-pg="comet"]',2500); g.ev("()=>document.getElementById('rigHost').__rigdbg().setP('hair.part',0)")   # her shipped Part Position parts the hair off-centre on purpose
     for jit in [0.2,0.5]:
         g.ev("j=>document.getElementById('rigHost').__rigdbg().setP('jit',j)",jit); g.pg.wait_for_timeout(800)
         r=g.ev(STAT)

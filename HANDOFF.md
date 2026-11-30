@@ -9,9 +9,12 @@ Rig Editor backlog plus three animation items (Ricky, 2026-11-29), v208 shipped 
 - Step 2: Comet Hover speeds (`comet.ho` / `h2` / `h3` at `comet.hov.zip0/1/2`, `hovTier`, `hovVals`) and star turn speeds (`comet.hov.spinA0-2` / `spinB0-2`, `comet.fly.spinA/B`); `cometUpgrade` fills them from older settings; `hov.lean`, `hov.spinS` retired (kept for the upgrade). Shipped `comet-settings.json` carries the new stats. Test `fu/hovtier1.py`.
 - Sunset Hill: Player start removed from `sunset-hill.json`, so she spawns at the origin. `fu/lv3.py` checks it.
 
-## Done (next, for v209)
+## Done (v209)
 - Step 3: face controls `face.irisX/irisY/pupilW/pupilH/noseW/noseL/noseD/noseY/cornerUpL/R/cornerOutL/R` (defaults = old look; canvas +x = her left). Test `fu/face2.py`; `__rigdbg` exposes `faceSheet`.
 - Step 4: hair cap welded (`headFeatures`): patches picked at volume 1, edge points stay at volume 1, full Hair Volume `HAIR_RAMP` (2) grid steps in; locks no longer move with Hair Volume (Ricky OK'd; lock positions to get freer controls later). Test `fu/hairvol1.py`.
+
+- Shipped settings: Ricky's Rig Editor export (2026-11-29) is now `molly-settings.json` (with `mn.*`) and `comet-settings.json`; models re-baked. Ricky chose: Drift Arm Swing 0 for both, Comet shares Molly's Faceplant. Tests that pinned old shipped values now read the shipped files (driftgrip, driftarm1, hovtier1, ringlet1; mirror1 sets Comet's Part Position 0).
+- v209 published.
 
 ## Next steps
 - Step 5: corner stretch points.
