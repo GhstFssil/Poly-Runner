@@ -150,3 +150,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 18:03 | next | Sunset Hill, Act 1 made official Level 3 (OFFICIAL_L3, Level Select row + Map, Path Editor import), test fu/lv3.py
 - 2026-11-29 18:12 | next | Invulnerable (Dev Mode) also blocks fall, collision and toxic damage and drowning; test fu/invuln2.py
 - 2026-11-29 18:14 | next | Tip Areas: Lingers For field (JSON linger, seconds, default 6) in the Path Editor, used by the game; test fu/tiplinger1.py
+- 2026-11-29 18:17 | next | Toxic Trees (black trunks, dark lavender leaves on toxic ground); trees left out where a platform stands under or cuts through them; test fu/trees2.py

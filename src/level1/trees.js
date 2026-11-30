@@ -20,8 +20,10 @@
     new THREE.ConeGeometry(2.9, 6.4, 7).translate(0, 12.0 + 3.2, 0),
     new THREE.ConeGeometry(2.1, 5.8, 7).translate(0, 16.6 + 2.9, 0)
   ];
+  var TOX_SET = SHADES;              // one more set: Toxic Trees (trunk touching toxic ground), black trunks and dark lavender leaves
+  TRUNK_COLORS.push(0x16131a); LEAF_COLORS.push([0x54426a, 0x604c78, 0x6c5686]);
   var treeSets = [];
-  for (var sh = 0; sh < SHADES; sh++) {
+  for (var sh = 0; sh <= TOX_SET; sh++) {
     var meshes = [new THREE.InstancedMesh(trunkGeo, treeMaterial(TRUNK_COLORS[sh]), MAX_TREES)];
     for (var li = 0; li < 3; li++) meshes.push(new THREE.InstancedMesh(leafGeos[li], treeMaterial(LEAF_COLORS[sh][li]), MAX_TREES));
     meshes.forEach(function (m) { m.castShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); });
@@ -32,12 +34,40 @@
   var tm4 = new THREE.Matrix4(), tq = new THREE.Quaternion(), tpv = new THREE.Vector3(), tsv = new THREE.Vector3();
   var tUp = new THREE.Vector3(0, 1, 0);
   var CP2_X = -3400, CP2_Z = -7500;     // where Grass Canyon's old second checkpoint stood, on the plateau's narrow west end: the terrain's mounds keep clear of it
+  // A tree is left out if a platform would stand under it or cut through it (any part of its slab, over its whole travel, within the crown's reach and between the trunk's foot and the crown's top); doors don't count
+  function treeBlocked(x, z, gy, top, r) {                   // x, z: Sandbox coordinates
+    var ms = SB.movers, i, k, m, o, vr, reach, lim, hi, lo;
+    for (i = 0; i < ms.length; i++) {
+      m = ms[i]; if (m.door || x < m.minx - r || x > m.maxx + r || z < m.minz - r || z > m.maxz + r) continue;
+      o = m.o; vr = o.move === 'vertical' ? o.dist / 2 : 0; hi = m.base + m.hgt + vr; lo = m.base + m.hgt - m.thick - vr;
+      if (hi < gy - 1.5 || lo > top) continue;
+      reach = (o.move === 'side' || o.move === 'forward') ? o.dist / 2 : 0; lim = m.half + r + reach;
+      for (k = 0; k < m.pts.length; k++) { var dx = x - m.pts[k][0], dz = z - m.pts[k][1]; if (dx * dx + dz * dz <= lim * lim) return true; }
+    }
+    return false;
+  }
+  // A Toxic Tree: toxic ground (a toxic terrain patch, or a Toxic Patch stamp at its foot's height) under any part of its trunk
+  function treeTox(x, z, gy, r) {                            // x, z: Sandbox coordinates
+    var P = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]], i, k;
+    var near = SB.terrain === 'level2' || SB.patches.some(function (pa) { return pa.ground === 'toxic' && Math.abs(x - pa.x) < Math.max(pa.hw, pa.hd) + (pa.soft || 0) + r && Math.abs(z - pa.z) < Math.max(pa.hw, pa.hd) + (pa.soft || 0) + r; });   // (only sample the ground where it could be toxic)
+    if (near) for (i = 0; i < P.length; i++) { worldH0(L3_X + x + P[i][0], z + P[i][1]); if (wL2 === 3) return true; }
+    for (i = 0; i < P.length; i++) {
+      var ex = x + P[i][0], ez = z + P[i][1], tcd = sbToxAt(SB, ex, ez) || [];
+      for (k = 0; k < tcd.length; k++) {
+        var t = tcd[k], dx = ex - t.x, dz = ez - t.z, lx = dx * t.cn - dz * t.sn, lz = dx * t.sn + dz * t.cn, ty = t.T !== undefined ? t.T : gy + (t.y || 0);
+        if (Math.abs(lx) <= t.hw && Math.abs(lz) <= t.hd && Math.abs(ty - gy) < 3) return true;
+      }
+    }
+    return false;
+  }
+  var stInfo = [], stSB = null;                              // per stamped tree, for this layout: 0 not worked out yet, 1 a tree, 2 a Toxic Tree, -1 left out
   // Rebuilt whenever she has moved 60 units since the last time, covering everything the fog lets her see plus a margin.
   function updateTrees(px, pz) {
     if (Math.abs(pz - builtAtZ) < 60 && Math.abs(px - builtAtX) < 60) return;
     builtAtZ = pz; builtAtX = px;
     {                                                         // exactly the trees the layout stamped
-      var cn = [0, 0, 0]; treeX.length = 0; treeZ.length = 0; treeR.length = 0; treeTop.length = 0;
+      var cn = [0, 0, 0, 0]; treeX.length = 0; treeZ.length = 0; treeR.length = 0; treeTop.length = 0;
+      if (SB && stSB !== SB) { stSB = SB; stInfo = []; }
       if (SB) SB.trees.forEach(function (t, ti) {
         var wx = L3_X + t[0], wz = t[1];
         if (Math.abs(wx - px) > VIEW_AHEAD + 120 || Math.abs(wz - pz) > VIEW_AHEAD + 120) return;
@@ -45,6 +75,11 @@
         if (cn[sh] >= MAX_TREES) return;
         if (dm) { sc = 1; tkx = dm.tW / 1.6; tky = dm.tH / 15.5; ckx = dm.cW / 7.4; cky = dm.cH / 14.9; }       // a tree with sizes of its own: trunk and crown set separately (the crown rides on the trunk's top)
         if (t[4] !== undefined) gy = t[5] ? gy + t[4] - sbFoot(L3_X + t[5][0], t[5][1]) : t[4]; else gy += t[2] || 0;   // a true Y: at it (a forest's trees: its Y is at the forest's centre, and they keep the ground's shape)
+        var info = stInfo[ti];
+        if (!info) { info = stInfo[ti] = treeBlocked(t[0], wz, gy, gy + sc * (7.5 * tky + 14.9 * cky), 3.7 * sc * ckx) ? -1 : treeTox(t[0], wz, gy, 0.8 * sc * tkx + 0.2) ? 2 : 1; }
+        if (info < 0) return;
+        if (info === 2) sh = TOX_SET;
+        if (cn[sh] >= MAX_TREES) return;
         tq.setFromAxisAngle(tUp, rand01(ti, 8, 32) * 6.2832);
         var slot = cn[sh]++;
         tpv.set(wx, gy, wz); tsv.set(sc * tkx, sc * tky, sc * tkx); tm4.compose(tpv, tq, tsv); treeSets[sh][0].setMatrixAt(slot, tm4);
@@ -52,7 +87,7 @@
         treeX.push(wx); treeZ.push(wz); treeR.push(0.8 * sc * tkx); treeTop.push(gy + sc * (7.5 * tky + 14.9 * cky));
       });
       if (SB && SB.terrain === 'sunset') shTrees(px, pz, cn);      // Sunset Hill grows its own trees as well
-      for (var cb = 0; cb < SHADES; cb++) treeSets[cb].forEach(function (m) { m.count = cn[cb]; m.instanceMatrix.needsUpdate = true; });
+      for (var cb = 0; cb < treeSets.length; cb++) treeSets[cb].forEach(function (m) { m.count = cn[cb]; m.instanceMatrix.needsUpdate = true; });
     }
   }
   updateTrees(0, 0);
@@ -65,9 +100,11 @@
     if (hb > line || (hb > line - 150 && rand01(i, j, 76) < (hb - line + 150) / 150)) return 0;   // the last 150 units below the treeline thin out
     if (shRavine(x, z) > 0 || SB.lakes.some(function (k) { return Math.hypot(x - k.x, z - k.z) < k.r + 3; })) return 0;
     worldH0(L3_X + x, z); if (l3Ed < 6) return 0;                  // clear of every path by 6 units
-    return [x, z, sbFoot(L3_X + x, z), Math.floor(rand01(i, j, 77) * SHADES), 0.9 + 0.5 * rand01(i, j, 78), rand01(i, j, 79) * 6.2832];
+    var gy = sbFoot(L3_X + x, z), sc = 0.9 + 0.5 * rand01(i, j, 78);
+    if (treeBlocked(x, z, gy, gy + sc * 22.4, 3.7 * sc)) return 0;     // nothing under or through a platform
+    return [x, z, gy, treeTox(x, z, gy, 0.8 * sc + 0.2) ? TOX_SET : Math.floor(rand01(i, j, 77) * SHADES), sc, rand01(i, j, 79) * 6.2832];
   }
-  window.__treeDbg = function (px, pz) { builtAtZ = 1e9; var t0 = performance.now(); updateTrees(px, pz); return [treeX.length, performance.now() - t0]; };   // (tests: rebuild the trees around a point; how many are built and how long it took)
+  window.__treeDbg = function (px, pz) { builtAtZ = 1e9; var t0 = performance.now(); updateTrees(px, pz); return [treeX.length, performance.now() - t0, treeSets.map(function (m) { return m[0].count; }), treeX.slice(), treeZ.slice()]; };   // (tests: rebuild the trees around a point; how many are built, how long it took, how many in each set (the last is Toxic Trees), where they are)
   function shTrees(px, pz, cn) {
     if (shtSB !== SB || shtCache.size > 80000) { shtSB = SB; shtCache.clear(); }
     var R = VIEW_AHEAD + 120, i0 = Math.floor((px - L3_X - R) / SHT_C), i1 = Math.floor((px - L3_X + R) / SHT_C), j0 = Math.floor((pz - R) / SHT_C), j1 = Math.floor((pz + R) / SHT_C);
