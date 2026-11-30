@@ -1,24 +1,26 @@
 # Handoff
 
 ## Goal
-v206 released (2026-11-29). Nothing in progress.
+v207 released (2026-11-29). Nothing in progress.
 
-## Done (v206)
-- UTF-8: `<meta charset="utf-8">` added to `src/ui/page-head.html` and `path-editor.html`. Newer Chromium/Electron (Ubuntu 26) read the undeclared pages as Windows-1252, which garbled every emoji and symbol.
-- Comet, Star Throw charge: no hard stop. She coasts with her momentum, W gives no drive, Sidestep works, and friction rises to at least the slope's pull so a slope can't start her or speed her up (`chg` in `src/core/loop.js`). Test: `tests/fu/comet3.py`.
-- Platform momentum (`B.carry` in `sbTick`, `src/sandbox/sandbox.js`): leaving a moving platform in the air adds its velocity to hers, as a vector sum like Wind, plus its vertical speed into vy. It only applies after she has stood on the platform. Doors excluded. Test: `tests/fu/platmom1.py`.
-- Mob hearts round to the nearest half (least 0.5), both in the game (`src/mobs/mobs.js`) and on the Mobs page. A Rig Editor clamp rule's 4th field is now a rounding step (1: whole numbers, .5: halves). Mob damage is still whole hearts. Test: `tests/fu/mnhalf.py`.
+## Done (v207)
+- Sunset Hill, Act 1 is official Level 3 (`OFFICIAL_L3`, `src/data/sunset-hill.json`; Level Select row + Map; Path Editor Import Sunset Hill). Test `fu/lv3.py`.
+- Invulnerable (`invulnMode`) blocks all harm: mobs, falls, collisions, toxic ground, drowning. Test `fu/invuln2.py`.
+- Tip Areas: Lingers For (JSON `linger`, seconds, default 6). Test `fu/tiplinger1.py`.
+- Toxic Trees (`TOX_SET`, `treeTox`); no trees on or through platforms (`treeBlocked`), in `src/level1/trees.js`. Test `fu/trees2.py`.
+- Path Editor strip picking (`hit`): inside the outline only. Test `fu/pehit1.py`.
+- Spawners: Spawns (JSON `mob`: minion / bigminion / gazer); they no longer reuse placed mobs. Pools: 60 minions, 8 Big Minions, 8 Roost Gazers, shared with placed ones. Test `fu/spawnmob1.py`.
+- Comet: Fly from a Hover jump starts at the top (`FLY_APEX` 0.5 u/s), `src/characters/comet.js`. Test `fu/flyapex1.py`.
 
 ## Decisions
-- Star Throw: no drive while charging (Ricky), Sidestep allowed (Ricky).
-- Platform momentum is steerable in the air like any other momentum.
-
+- Fly: starts when her upward speed is basically 0 (Ricky).
 
 ## Next steps
 - None queued. Open question: should mob damage to Molly also go in halves?
 
 ## Gotchas
-- Read `tests/chk.py` output in full. Its swallowed-code check caught a `//` comment placed mid-line that had disabled `c.dmg` rounding (fixed before release).
-- `__hd()` only reads her heading. Set it with `__st({heading})`.
-- Testing a slope from a standstill: face her downhill. Facing straight uphill the fall line has nothing to turn her by, so she stays put.
-- Sandbox `roll` builds up along a piece. For a steady grade, use `dy`.
+- Game internals aren't globals in tests: use `__dbg()`; `__treeDbg(x, z)` also returns per-set counts (last = Toxic Trees) and positions.
+- Hidden Path Editor layers still build in the game.
+- Toxic Trees: the first build of an area inside a big toxic patch is ~3x slower (one-time, cached).
+- `pefuzz.py` reports `errs 1`; it did before v207 too.
+- Slow test frame rate (~10 fps): falls take ~8 s of wall time; rAF recorders get few frames.

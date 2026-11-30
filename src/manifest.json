@@ -67,6 +67,11 @@
       "before": "  var OFFICIAL_L2 = ",
       "after": ";   // Oceana Crags, Act 1: the official layout built in the Path Editor\n"
     },
+    {
+      "file": "data/sunset-hill.json",
+      "before": "  var OFFICIAL_L3 = ",
+      "after": ";   // Sunset Hill, Act 1: the official layout built in the Path Editor\n"
+    },
     "core/spawn.js",
     "level1/goal.js",
     "mobs/mobs.js",

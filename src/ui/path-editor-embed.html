@@ -61,7 +61,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
 .legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:12px}
 </style>
 
-<div class="pe-wrap"><div class="pe-bar"><button id="peClose">← Back</button><b>Dev Mode · Path Editor</b><button id="peL1" class="small">Import Grass Canyon</button><button id="peL2" class="small">Import Oceana Crags</button><button id="peLive" class="small" title="Run the level beside the editor; your edits show up in it a moment after you stop">◉ Live preview</button><span id="peLiveMsg" class="stats"></span><input id="peName" type="text" maxlength="40" placeholder="Name this sandbox" style="width:170px"><button id="peSave" class="small">💾 Save</button><button id="pePlay" class="on">▶ Play in Sandbox</button></div><div class="app">
+<div class="pe-wrap"><div class="pe-bar"><button id="peClose">← Back</button><b>Dev Mode · Path Editor</b><button id="peL1" class="small">Import Grass Canyon</button><button id="peL2" class="small">Import Oceana Crags</button><button id="peL3" class="small">Import Sunset Hill</button><button id="peLive" class="small" title="Run the level beside the editor; your edits show up in it a moment after you stop">◉ Live preview</button><span id="peLiveMsg" class="stats"></span><input id="peName" type="text" maxlength="40" placeholder="Name this sandbox" style="width:170px"><button id="peSave" class="small">💾 Save</button><button id="pePlay" class="on">▶ Play in Sandbox</button></div><div class="app">
   <div class="panel keys" id="keys">
     <h2>Shortcuts</h2>
     <h3>Keys</h3><div class="k"><span><kbd>S</kbd></span> Select / Move</div><div class="k"><span><kbd>Esc</kbd></span> Deselect · leave a Preset</div><div class="k"><span><kbd>Delete</kbd></span> Delete the selection</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>Z</kbd></span> Undo</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>C</kbd></span> Copy</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>X</kbd></span> Cut</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>V</kbd></span> Paste</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>D</kbd></span> Duplicate</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>A</kbd></span> Select all (shown, unlocked layers)</div>
@@ -169,7 +169,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var $ = function (id) { return SR.getElementById(id); };
   var cv = $('cv'), ctx = cv.getContext('2d');
   var KEY = 'polyrunner-path-editor-v2';
-  var DEF = { tree: { tH: 15.5, tW: 1.6, cH: 14.9, cW: 7.4, ex: false }, forest: { shape: 'circle', r: 60, w: 120, d: 80, count: 20, gap: 4, gapV: 2, tH: 15.5, tHV: 3, tW: 1.6, tWV: 0.3, cH: 14.9, cHV: 3, cW: 7.4, cWV: 1.5 }, cave: { shape: 'rect', w: 8, h: 8, roll: 0, ang: 20, len: 60, bend: 0, slope: 0, carve: 0 }, bigminion: {}, gazer: { gm: 'chase', hgt: 6, move: 'side', dist: 40, period: 4, phase: 0 }, toxic: { w: 12, d: 12 }, ramp: { len: 45, w: 9, ang: 30, boost: 15 }, door: { w: 12, hgt: 10, mode: 'cycle', open: 3, shut: 3, phase: 0, speed: 0.5, slide: 'down', sTx: 0, sTz: 0, oTx: 0, oTz: 0 }, checkpoint: { w: 16 }, seg: { big: false, h: 0 }, ledge: { len: 80, w: 4, hgt: 5, bend: 0, ends: 'round', tox: false }, platform: { len: 40, w: 16, hgt: 10, thick: 2, bend: 0, move: 'none', dist: 40, period: 4, tox: false }, gap: { len: 30, bend: 0, ends: 'round' }, mud: { len: 150, slow: 50, ends: 'round', w: 12 }, wind: { len: 60, w: 16, hgt: 20, wdir: 'strip', dh: 0, dv: 0, acc: 15, top: 30, wcyc: 'always', wtg: 'flat', on: 3, off: 3, phase: 0 }, crag: { r: 60, count: 25, base: 5.5, baseV: 2, hgt: 4, hgtV: 2, gap: 6, gapV: 3 }, patch: { shape: 'ellipse', w: 200, d: 150, ground: 'grass', edge: 'soft', soft: 30 }, spawner: { r: 40, every: 3, max: 6 }, hill: { r: 80, h: 20, rock: 'rock' }, lake: { r: 100, depth: 12 }, goal: { kind: 'regular', style: 'banner', w: 16 }, segchain: { big: false, len: 120, gap: 12, h: 0, rise: 0, arc: 0 }, tip: { shape: 'circle', r: 40, w: 80, d: 60, text: 'A tip!' }, sign: { text: 'Caution!' }, start: {}, plate: { shape: 'rect', w: 8, d: 8, r: 4, look: 'gray', whl: false }, target: { size: 6, post: true, h: 7, tilt: 0, spin: 0, hb: 1, k: 20, sd: 0, sp: 4, vd: 0, vp: 4, phase: 0 } };
+  var DEF = { tree: { tH: 15.5, tW: 1.6, cH: 14.9, cW: 7.4, ex: false }, forest: { shape: 'circle', r: 60, w: 120, d: 80, count: 20, gap: 4, gapV: 2, tH: 15.5, tHV: 3, tW: 1.6, tWV: 0.3, cH: 14.9, cHV: 3, cW: 7.4, cWV: 1.5 }, cave: { shape: 'rect', w: 8, h: 8, roll: 0, ang: 20, len: 60, bend: 0, slope: 0, carve: 0 }, bigminion: {}, gazer: { gm: 'chase', hgt: 6, move: 'side', dist: 40, period: 4, phase: 0 }, toxic: { w: 12, d: 12 }, ramp: { len: 45, w: 9, ang: 30, boost: 15 }, door: { w: 12, hgt: 10, mode: 'cycle', open: 3, shut: 3, phase: 0, speed: 0.5, slide: 'down', sTx: 0, sTz: 0, oTx: 0, oTz: 0 }, checkpoint: { w: 16 }, seg: { big: false, h: 0 }, ledge: { len: 80, w: 4, hgt: 5, bend: 0, ends: 'round', tox: false }, platform: { len: 40, w: 16, hgt: 10, thick: 2, bend: 0, move: 'none', dist: 40, period: 4, tox: false }, gap: { len: 30, bend: 0, ends: 'round' }, mud: { len: 150, slow: 50, ends: 'round', w: 12 }, wind: { len: 60, w: 16, hgt: 20, wdir: 'strip', dh: 0, dv: 0, acc: 15, top: 30, wcyc: 'always', wtg: 'flat', on: 3, off: 3, phase: 0 }, crag: { r: 60, count: 25, base: 5.5, baseV: 2, hgt: 4, hgtV: 2, gap: 6, gapV: 3 }, patch: { shape: 'ellipse', w: 200, d: 150, ground: 'grass', edge: 'soft', soft: 30 }, spawner: { r: 40, every: 3, max: 6, mob: 'minion' }, hill: { r: 80, h: 20, rock: 'rock' }, lake: { r: 100, depth: 12 }, goal: { kind: 'regular', style: 'banner', w: 16 }, segchain: { big: false, len: 120, gap: 12, h: 0, rise: 0, arc: 0 }, tip: { shape: 'circle', r: 40, w: 80, d: 60, text: 'A tip!', ln: 6 }, sign: { text: 'Caution!' }, start: {}, plate: { shape: 'rect', w: 8, d: 8, r: 4, look: 'gray', whl: false }, target: { size: 6, post: true, h: 7, tilt: 0, spin: 0, hb: 1, k: 20, sd: 0, sp: 4, vd: 0, vp: 4, phase: 0 } };
   var S = { more: [], width: 9, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }, { len: 1005.3, ang: 90, r: 640, dy: 0, ov: 1 }, { len: 400, ang: 0, r: 640, dy: 20, ov: 1 }, { len: 502.65, ang: -45, r: 640, dy: 0, ov: 1 }, { len: 300, ang: 0, r: 640, dy: 0, ov: 1 }], objs: [] };
   var GH = null, DEFUSER = {};                                  // GH: the not-yet-placed stamp whose settings the panel shows while a stamp tool is chosen
   function ghostMode() { return tool !== 'select' && tool !== 'erase' && tool !== 'preset' && tool !== 'forest' && !NOSTAMP[tool]; }
@@ -443,7 +443,16 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     return null;
   }
   function hit(o, wx, wz) {
-    if (STRIPS[o.t]) { var cp = o.t === 'segchain' ? chainPts(o) : stripPts(o, Math.max(4, 6 / view.zoom)), rr = o.t === 'segchain' ? Math.max(5, 9 / view.zoom) : Math.max((o.t === 'mud' ? mudW(o) : o.w) / 2, 5 / view.zoom) + 3 / view.zoom; for (var q = 0; q < cp.length; q++) if (Math.hypot(cp[q][0] - wx, cp[q][1] - wz) < rr) return true; return false; }
+    if (o.t === 'segchain') { var cc = chainPts(o), cr = Math.max(5, 9 / view.zoom); for (var q = 0; q < cc.length; q++) if (Math.hypot(cc[q][0] - wx, cc[q][1] - wz) < cr) return true; return false; }
+    if (STRIPS[o.t]) {                                         // a strip: inside its outline (across: half its width, along: between its two ends), plus a few pixels; never the round reach of its width past the ends
+      var cp = stripPts(o, Math.max(2, 4 / view.zoom)), n = cp.length - 1, seg = (o.len || 0) / Math.max(1, n), hw = Math.max((o.t === 'mud' ? mudW(o) : o.w) / 2, 5 / view.zoom) + 3 / view.zoom, ep = 3 / view.zoom;
+      for (var k = 0; k <= n; k++) {
+        var ddx = wx - cp[k][0], ddz = wz - cp[k][1], fx = Math.sin(cp[k][2]), fz = -Math.cos(cp[k][2]), al = ddx * fx + ddz * fz, la = ddx * fz - ddz * fx;   // along (forward) and across, in this sample's own frame
+        if (Math.abs(la) > hw) continue;
+        if (al <= seg / 2 + 0.01 && al >= -seg / 2 - 0.01 && (k > 0 || al >= -ep) && (k < n || al <= ep)) return true;
+      }
+      return false;
+    }
     var p = pos(o), dx = wx - p.x, dz = wz - p.z, c = Math.cos(-p.th), s = Math.sin(-p.th), lx = dx * c - dz * s, lz = dx * s + dz * c, h = halves(o), pad = 4 / view.zoom;
     if (!h) return Math.hypot(dx, dz) < Math.max(7, 13 / view.zoom);
     if (circR(o)) return Math.hypot(dx, dz) < circR(o) + pad;
@@ -930,7 +939,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (MOB_KINDS.indexOf(o.t) >= 0) h += '<label class="f">Behavior<select data-ok="idle"><option value="0"' + (o.idle ? '' : ' selected') + '>Chases Molly</option><option value="1"' + (o.idle ? ' selected' : '') + '>Idle (stands still, turns to face her)</option></select></label>';
     if (o.t === 'hill') h += num('r', 'Radius', 2, 2000, 1, o.r) + num('h', 'Height', 1, 500, 0.5, o.h) + '<label class="f">Surface<select data-ok="rock"><option value="rock"' + (o.rock === 'rock' ? ' selected' : '') + '>Bare Rock</option><option value="grass"' + (o.rock === 'grass' ? ' selected' : '') + '>Grass</option></select></label>';
     if (o.t === 'lake') h += num('r', 'Radius', 2, 2000, 1, o.r) + num('depth', 'Depth', 1, 200, 0.5, o.depth) + num('wl', 'Water Level Adjust (+ raises it)', -500, 500, 0.5, o.wl || 0);
-    if (o.t === 'spawner') h += num('r', 'Radius', 2, 1000, 1, o.r) + num('every', 'Every (seconds)', 0.2, 120, 0.2, o.every) + num('max', 'Most Alive at Once', 1, 100, 1, o.max);
+    if (o.t === 'spawner') h += '<label class="f">Spawns<select data-ok="mob">' + [['minion', 'Minions'], ['bigminion', 'Big Minions'], ['gazer', 'Roost Gazers']].map(function (q) { return '<option value="' + q[0] + '"' + ((o.mob || 'minion') === q[0] ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select></label>' + num('r', 'Radius', 2, 1000, 1, o.r) + num('every', 'Every (seconds)', 0.2, 120, 0.2, o.every) + num('max', 'Most Alive at Once', 1, 100, 1, o.max);
     if (o.t === 'goal') {
       var sel2 = function (k, label, opts) { return '<label class="f">' + label + '<select data-ok="' + k + '">' + opts.map(function (m) { return '<option value="' + m[0] + '"' + (o[k] === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></label>'; };
       h += sel2('kind', 'Goal Type', [['regular', 'Regular Goal'], ['bonus', 'Bonus Goal']]) + sel2('style', 'Look', [['banner', 'Banner'], ['ring', 'Ring']]) + num('w', 'Width', 4, 200, 1, o.w);
@@ -972,7 +981,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (o.t === 'tip') {
       h += '<label class="f">Shape<select data-ok="shape"><option value="circle"' + (o.shape === 'circle' ? ' selected' : '') + '>Circle</option><option value="rect"' + (o.shape === 'rect' ? ' selected' : '') + '>Rectangle</option></select></label>';
       h += o.shape === 'circle' ? num('r', 'Radius', 2, 1000, 1, o.r) : num('w', 'Width (across)', 2, 2000, 1, o.w) + num('d', 'Length (along)', 2, 2000, 1, o.d);
-      h += num('up', 'Activates Up to This Far Above It (0 = no limit)', 0, 5000, 1, o.up || 0) + num('dn', 'Activates Up to This Far Below It (0 = no limit)', 0, 5000, 1, o.dn || 0);
+      h += num('up', 'Activates Up to This Far Above It (0 = no limit)', 0, 5000, 1, o.up || 0) + num('dn', 'Activates Up to This Far Below It (0 = no limit)', 0, 5000, 1, o.dn || 0) + num('ln', 'Lingers For (seconds)', 1, 120, 0.5, o.ln || 6);
     }
     h += '</div>';
     if (o.t === 'segchain' || o.t === 'ledge' || o.t === 'gap' || o.t === 'wind' || o.t === 'cave') h += '<div class="row"><button class="small" data-oact="next">' + (o.t === 'cave' ? 'Add a Tunnel From This One\'s End' : 'Add Next Piece (joined)') + '</button></div>';
@@ -1022,7 +1031,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }
     else if (k === 'idle') { o.idle = t.value === '1'; DEF[o.t] = DEF[o.t] || {}; DEF[o.t].idle = o.idle; }
     else if (k === 'big') { o.big = t.value === '1'; DEF[o.t].big = o.big; }
-    else if (k === 'text' || k === 'shape' || k === 'move' || k === 'kind' || k === 'style' || k === 'rock' || k === 'ground' || k === 'edge' || k === 'ends' || k === 'gm' || k === 'wdir' || k === 'wcyc' || k === 'wtg') { o[k] = t.value; DEF[o.t][k] = t.value; }
+    else if (k === 'text' || k === 'shape' || k === 'move' || k === 'kind' || k === 'style' || k === 'rock' || k === 'ground' || k === 'edge' || k === 'ends' || k === 'gm' || k === 'wdir' || k === 'wcyc' || k === 'wtg' || k === 'mob') { o[k] = t.value; DEF[o.t][k] = t.value; }
     else if (k === 'tox') { o.tox = t.value === '1'; DEF[o.t].tox = o.tox; }
     else if (k === 'whl' || k === 'post') { o[k] = t.value === '1'; DEF[o.t][k] = o[k]; }
     else if (k === 'look') { o.look = t.value; DEF[o.t].look = t.value; }
@@ -1089,7 +1098,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (o.t === 'mud') { r.slowdown = o.slow; if (o.follow === false) r.width = mudW(o); }
       if (o.t === 'crag') { r.radius = o.r; r.count = o.count; r.baseRadius = o.base; r.baseRadiusVar = o.baseV; r.height = o.hgt; r.heightVar = o.hgtV; r.spacing = o.gap; r.spacingVar = o.gapV; r.seed = o.seed; }
       if (o.t === 'patch') { r.shape = o.shape; r.width = o.w; r.length = o.d; r.ground = o.ground; r.edge = o.edge; if (o.edge !== 'hard') r.soften = o.soft; }
-      if (o.t === 'spawner') { r.radius = o.r; r.every = o.every; r.max = o.max; }
+      if (o.t === 'spawner') { r.radius = o.r; r.every = o.every; r.max = o.max; if (o.mob && o.mob !== 'minion') r.mob = o.mob; }
       if (MOB_KINDS.indexOf(o.t) >= 0 && o.idle) r.idle = true;
       if (o.t === 'gazer') { r.mode = o.gm || 'chase'; r.height = o.hgt; if (o.gm === 'cycle') { r.move = o.move; r.travel = o.dist; r.period = o.period; r.phase = o.phase || 0; } }
       if (o.t === 'cave') { r.shape = o.shape; r.width = o.w; r.height = o.h; r.roll = o.roll; r.angle = o.ang; r.depth = o.len; r.curvature = o.bend; r.slope = o.slope; if (o.carve) r.carve = o.carve; if (o.angSet && o.after !== undefined) r.angleSet = true; }
@@ -1098,7 +1107,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (o.t === 'goal') { r.kind = o.kind; r.style = o.style; r.width = o.w; }
       if (o.t === 'seg') { r.big = !!o.big; if (o.h) r.height = o.h; }
       if (o.t === 'segchain') { r.big = !!o.big; if (o.h) r.height = o.h; if (o.rise) r.rise = o.rise; if (o.arc) r.arc = o.arc; r.length = o.len; r.spacing = o.gap; r.count = chainPts(o).length; if (o.follow === false) { r.follow = false; r.rot = R(o.th); r.bend = R(o.bend); } }
-      if (o.t === 'tip') { r.shape = o.shape; if (o.shape === 'circle') r.radius = o.r; else { r.width = o.w; r.length = o.d; } r.text = o.text; if (o.up) r.above = o.up; if (o.dn) r.below = o.dn; }
+      if (o.t === 'tip') { r.shape = o.shape; if (o.shape === 'circle') r.radius = o.r; else { r.width = o.w; r.length = o.d; } r.text = o.text; if (o.up) r.above = o.up; if (o.dn) r.below = o.dn; if (o.ln && o.ln !== 6) r.linger = o.ln; }
       if (o.after !== undefined && o.t !== 'door') { delete r.x; delete r.z; delete r.s; delete r.u; if (STRIPS[o.t]) delete r.rot; r.after = o.after; r.turn = o.turn || 0; }
       return r; }) }, null, 1);
     save(); terEnsure(); terNote(); draw(); if (SR.activeElement && SR.activeElement.closest && !SR.activeElement.closest('#insp')) renderInsp();
@@ -1288,11 +1297,11 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (r.type === 'cave') { o.shape = r.shape || 'rect'; o.w = r.width || 8; o.h = r.height || 8; o.roll = r.roll || 0; o.ang = r.angle === undefined ? 20 : r.angle; o.len = r.depth || 60; o.bend = r.curvature || 0; o.slope = r.slope || 0; o.carve = r.carve || 0; o.angSet = !!r.angleSet; }
         if (r.type === 'hill') { o.r = r.radius || 80; o.h = r.height || 20; o.rock = r.surface || 'rock'; }
         if (r.type === 'lake') { o.r = r.radius || 100; o.depth = r.depth || 12; o.wl = r.waterAdjust || 0; }
-        if (r.type === 'spawner') { o.r = r.radius || 40; o.every = r.every || 3; o.max = r.max || 6; }
+        if (r.type === 'spawner') { o.r = r.radius || 40; o.every = r.every || 3; o.max = r.max || 6; o.mob = r.mob === 'bigminion' || r.mob === 'gazer' ? r.mob : 'minion'; }
         if (r.type === 'goal') { o.kind = r.kind || 'regular'; o.style = r.style || 'banner'; o.w = r.width || 16; }
         if (r.type === 'seg') { o.big = !!r.big; o.h = r.height || 0; }
         if (r.type === 'segchain') { o.big = !!r.big; o.h = r.height || 0; o.rise = r.rise || 0; o.arc = r.arc || 0; o.len = r.length || 120; o.gap = r.spacing || 12; if (r.follow === false) { o.follow = false; o.th = r.rot !== undefined ? r.rot : r.heading || 0; o.bend = r.bend || 0; } }
-        if (r.type === 'tip') { o.shape = r.shape || 'circle'; o.r = r.radius || 40; o.w = r.width || 80; o.d = r.length || 60; o.text = r.text || ''; o.up = r.above || 0; o.dn = r.below || 0; }
+        if (r.type === 'tip') { o.shape = r.shape || 'circle'; o.r = r.radius || 40; o.w = r.width || 80; o.d = r.length || 60; o.text = r.text || ''; o.up = r.above || 0; o.dn = r.below || 0; o.ln = +r.linger || 6; }
         return o; }) };
       S.objs.forEach(function (o) {                              // a file whose joined pieces loop round (A starts from B, B from A) would crash the editor on every redraw: the piece that closes the loop stands on its own instead
         var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < 100) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
@@ -1695,5 +1704,6 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   $('pePlay').onclick = function () { var j = null; try { j = JSON.parse($('json').value); } catch (e) {} if (HOST.__play) HOST.__play(j); };
   $('peL1').onclick = function () { if (HOST.__import) HOST.__import(1); };
   $('peL2').onclick = function () { if (HOST.__import) HOST.__import(2); };
+  $('peL3').onclick = function () { if (HOST.__import) HOST.__import(3); };
 };</script>
 <!--PE-END-->

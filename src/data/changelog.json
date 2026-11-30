@@ -1,5 +1,36 @@
 [
   {
+    "v": "v207",
+    "d": "Nov 29, 2026",
+    "t": "New level: Sunset Hill, Act 1; Toxic Trees; any mob from Spawners; Comet flies from the top of her jump",
+    "g": [
+      [
+        "Added",
+        [
+          "Sunset Hill, Act 1 is now the third level on Level Select, with its own Map. The Path Editor can import it too (Import Sunset Hill).",
+          "Toxic Trees: trees growing on toxic ground have black trunks and dark lavender leaves.",
+          "Path Editor: Tip Areas have a Lingers For field (seconds, 6 by default) for how long the tip stays on screen.",
+          "Path Editor: Spawners have a Spawns choice: Minions, Big Minions or Roost Gazers."
+        ]
+      ],
+      [
+        "Changed",
+        [
+          "Trees no longer grow on top of platforms, and a tree that a platform would cut through (anywhere along its travel) isn't grown at all.",
+          "Dev Mode: Invulnerable now stops all harm: falls, crashes, toxic ground and drowning, as well as mobs.",
+          "Comet: holding space through a jump in Hover now waits for the top of the jump before Fly starts, instead of starting on takeoff.",
+          "Spawners no longer bring back mobs you placed yourself after they're beaten."
+        ]
+      ],
+      [
+        "Fixed",
+        [
+          "Path Editor: clicking well past the ends of a wide Wind (or ledge, platform, gap or mud strip) no longer selects it."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v206",
     "d": "Nov 29, 2026",
     "t": "Platform momentum, half-heart mobs, Star Throw keeps Comet's momentum; fix symbols showing as gibberish on newer systems",
@@ -15,7 +46,7 @@
       [
         "Fixed",
         [
-          "Icons and symbols (locks, arrows, eyes) no longer turn into gibberish like \u00f0\u0178\u201d\u2019 on newer browsers and Linux releases: the game and the Path Editor now declare that they are UTF-8."
+          "Icons and symbols (locks, arrows, eyes) no longer turn into gibberish like ðŸ”’ on newer browsers and Linux releases: the game and the Path Editor now declare that they are UTF-8."
         ]
       ]
     ]

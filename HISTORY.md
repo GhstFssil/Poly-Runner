@@ -147,3 +147,12 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 14:05 | main (docs) | HANDOFF.md updated for v206
 - 2026-11-29 14:28 | main (docs) | Pathfinder plan sketched and backburnered: PATHFINDER-PLAN.md, BACKLOG entry, GLOSSARY terms (Pathfinder, ghost run proposed), ARCHITECTURE Docs list, HANDOFF
 - 2026-11-29 14:31 | main (docs) | BACKLOG: new Backburner section (skipped in reviews, not raised unless Ricky does); Pathfinder entry moved there; HANDOFF line removed
+- 2026-11-29 18:03 | next | Sunset Hill, Act 1 made official Level 3 (OFFICIAL_L3, Level Select row + Map, Path Editor import), test fu/lv3.py
+- 2026-11-29 18:12 | next | Invulnerable (Dev Mode) also blocks fall, collision and toxic damage and drowning; test fu/invuln2.py
+- 2026-11-29 18:14 | next | Tip Areas: Lingers For field (JSON linger, seconds, default 6) in the Path Editor, used by the game; test fu/tiplinger1.py
+- 2026-11-29 18:17 | next | Toxic Trees (black trunks, dark lavender leaves on toxic ground); trees left out where a platform stands under or cuts through them; test fu/trees2.py
+- 2026-11-29 18:28 | next | Path Editor: strip stamps (Wind, ledges, platforms, gaps, mud) picked only inside their outline, not past their ends by half their width; test fu/pehit1.py
+- 2026-11-29 18:29 | next | CHANGELOG v207 entry filled out; four done items removed from BACKLOG.md
+- 2026-11-29 18:35 | next | Spawners: Spawns field (minion / bigminion / gazer); spawners no longer reuse placed mobs; test fu/spawnmob1.py
+- 2026-11-29 18:40 | next | Comet: holding space from a Hover jump, Fly waits for the top of the jump (FLY_APEX 0.5 u/s); test fu/flyapex1.py
+- 2026-11-29 18:41 | v207 | Released v207: label bumped, CHANGELOG entry completed, backlog items done removed

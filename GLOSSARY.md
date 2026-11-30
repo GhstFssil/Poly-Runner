@@ -44,12 +44,12 @@ One source of truth for the game's words. Use these terms, spelled this way, in 
 ## Levels and the world
 | Term | Meaning | Code / notes |
 |---|---|---|
-| level | a place you play. Level 1 Grass Canyon, Level 2 Oceana Crags, Level 3 the Sandbox | |
+| level | a place you play. Level 1 Grass Canyon, Level 2 Oceana Crags, Level 3 Sunset Hill (all Act 1). In code, `level` is 3 for any loaded layout, official or Sandbox | |
 | Act | a part of a level; Level Select lists "Grass Canyon, Act 1". Only Act 1 exists | |
 | Level Select | the screen that lists the levels, with View Map beside each | |
 | Map | the WORLD MAP overview of a level, opened by View Map | `scr-map` |
-| Sandbox | the level built from a Path Editor layout; Level 3, and the engine Levels 1 and 2 now play on | `sbBuild`, `sb*`, `sbHash`, `sbNear` |
-| layout | a Path Editor document: the path, the stamps and the terrain, saved as JSON. Never "map" or "level file" | `OFFICIAL_L1` (Grass Canyon), `OFFICIAL_L2` (Oceana Crags) |
+| Sandbox | a level built from a Path Editor layout that is not an official level (Dev Mode, saved sandboxes), and the engine every official level plays on | `sbBuild`, `sb*`, `sbHash`, `sbNear` |
+| layout | a Path Editor document: the path, the stamps and the terrain, saved as JSON. Never "map" or "level file" | `OFFICIAL_L1` (Grass Canyon), `OFFICIAL_L2` (Oceana Crags), `OFFICIAL_L3` (Sunset Hill) |
 | path | the line of straights and arcs a layout is built around | `B.samples` |
 | segment | one straight or arc of a path (not a Seg) | |
 | Ground | a layout's terrain, picked in the Path Editor's Ground list: Flat Patchy Grass, Grass Canyon's / Oceana Crags' Generated Terrain, Bumpy Grass, Open Ocean, Crags, Giant Hill, Sunset Hill | `terrain`: '', `level1`, `level2`, `grass`, `ocean`, `crags`, `giant`, `sunset` |
@@ -57,6 +57,7 @@ One source of truth for the game's words. Use these terms, spelled this way, in 
 | Ravine | a winding steep-walled channel carved through Sunset Hill's ground; it cuts through a path rather than being bridged (a floating piece can span it) | `shRavine`, `shCut` |
 | the Island (Sunset Hill) | the ground inside the ring of Ravines centred at X -4700, Z -4700: those Ravines are about 100 wide on average (others 60), and the ground inside stands 100 higher, its Ravine floors unchanged | `shIsland`, `SH_ISL_*` |
 | Treeline | the height on Sunset Hill above which its own trees stop growing | `SH_TREES`, `shTrees` |
+| Toxic Tree | a tree whose trunk touches toxic ground (a toxic terrain patch or a Toxic Patch stamp): black trunk, dark lavender leaves. Trees standing on or cut by a platform (over its whole travel) are left out | `TOX_SET`, `treeTox`, `treeBlocked` |
 | Valley, The Sink | names in the old hand-coded terrain code only: Level 1's original terrain, and the poisoned low ground in Oceana Crags. Not for players | code comments |
 | Dev Mode | the menu screen (title page and pause) with the Path Editor, Rig Editor, Sandbox buttons, Saved Sandboxes, the Change Log, and in-game tools (Fill Power Line, Invulnerable) | `bDevT`, `bDev` |
 | Saved Sandboxes | layouts kept in the browser | `polyrunner-sandboxes` |
@@ -75,8 +76,8 @@ Each is a stamp. The first column is the exact label, as the Path Editor shows i
 | Door, Pressure Plate, Target | `door`, `plate`, `target` | a Door opens once every linked minion is beaten, the plate is pressed and the target is broken (`sbDoorLinked`) |
 | Checkpoint, Goal | `checkpoint`, `goal` | |
 | Player Start | `start` | |
-| Tip Area | `tip` | a hint box that types itself out when you enter it (`showHint`) |
-| Cave, Hill, Lake, Spawner | `cave`, `hill`, `lake`, `spawner` | |
+| Tip Area | `tip` | a hint box that types itself out when you enter it (`showHint`); Lingers For (JSON `linger`, seconds, default 6) is how long it stays |
+| Cave, Hill, Lake, Spawner | `cave`, `hill`, `lake`, `spawner` | a Spawner's Spawns (JSON `mob`: `minion` default, `bigminion`, `gazer`) picks what it makes; it never reuses a placed mob |
 | Ledge, Platform, Gap | `ledge`, `platform`, `gap` | |
 | Platform momentum | `B.carry` | leaving a moving Platform in the air adds its velocity to hers (a vector sum, like Wind) |
 | Mud | `mud` | not "Mud stretch" |
@@ -107,7 +108,7 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | Style Boost | what a jump from the Style Boost zone of a ramp gives: it multiplies how fast Segs fill the Power Line for a while | `styleStacks`, `styleMult` |
 | Star Throw | Comet's Q or E: a thrown star, bigger the longer it is charged | `starPress`, `spawnStar`, `cometStars` |
 | Star | the thrown projectile | |
-| Hover, Fly | Comet's key 2 (Hover); hold Space while hovering (Fly) | `hovOn`, `flyOn` |
+| Hover, Fly | Comet's key 2 (Hover); hold Space while hovering in the air (Fly; from a jump it starts at the top, once her climb is under 0.5 u/s) | `hovOn`, `flyOn`, `FLY_APEX` |
 | Seg | the red collectible (blue for Comet). Each one fills the Power Line and adds to the SEGS counter | `SEGS`, `SEGBY` |
 | Big Seg | a Seg worth ten on the SEGS counter | |
 | SEGS counter | how many Segs this run, ever up. Not the Power Line | `SEGS_MAX`, `#segs` |
@@ -117,7 +118,7 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | speedometer | the HUD readout of speed, in Zips | |
 | hearts | health, shown as hearts; damage can take half a heart | `#hearts`, `#hp` |
 | respawn | coming back at the last Checkpoint; Plates, targets and minions reset | |
-| Invulnerable | a Dev Mode switch: minions can't hurt or push her | |
+| Invulnerable | a Dev Mode switch: nothing can hurt her (mobs, falls, collisions, toxic ground), she can't drown, and mobs can't push her | `invulnMode` |
 | Pathfinder | a planned Dev Mode tool that plays a level as fast as her stats allow, to set rank times and find unintended shortcuts; not built yet | `PATHFINDER-PLAN.md` |
 | ghost run (**proposed**) | a recorded run's inputs, replayed tick by tick; Phase 0 of the Pathfinder | not built yet |
 
