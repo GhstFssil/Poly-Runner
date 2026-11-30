@@ -12,7 +12,7 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-28) Body parts only have one stretch point. I wanted a point at each facet corner. **Decided (Ricky, 2026-11-28):** drag single corners to reshape freely.
 
 ## Path Editor (path-editor.html, then tools/mk_pe_embed.py)
-- [ ] (Ricky, 2026-11-28) 3D view for the Path Editor. **Decision** (reviewed by Claude 2026-11-29): staged plan, (1) view-only 3D pane: Live preview's split screen with a free orbit camera, chunks streamed round the camera (`updateChunks(px, pz)` already takes a centre), fog pushed out, selected stamp highlighted, follows the 2D selection; (2) click a stamp in 3D to select it; (3) maybe drag on the ground in 3D. Uses the game's own build, so heights are exact; in the game only (not standalone). Go ahead with stage 1?
+- [ ] (Ricky, 2026-11-28) 3D view for the Path Editor. **Decided (Ricky, 2026-11-30):** 3D View replaces Live preview: a free camera (Molly out of it; the game is paused and builds the world round the camera), Space locks the cursor for mouse look (and again frees it for the editor), WASD flies, Q up, E down, a small crosshair, the selection highlighted and F to fly to it; layout left to right: 3D | Shortcuts | Inspector | 2D map. Stage 1 in progress on `next`; later: (2) click a stamp in 3D to select it, (3) maybe drag on the ground in 3D.
 
 ## Backburner
 Parked by Ricky. Not part of backlog reviews: skip this section and never bring these up unless Ricky does first.

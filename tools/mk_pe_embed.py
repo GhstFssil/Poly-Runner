@@ -11,7 +11,7 @@ head=""":host([hidden]){display:none!important}
 canvas:focus{outline:none}
 """
 body=src[src.index('</style>')+8:src.index('<script>')]
-body=body.replace('<div class="app">','<div class="pe-wrap"><div class="pe-bar"><button id="peClose">← Back</button><b>Dev Mode · Path Editor</b><button id="peL1" class="small">Import Grass Canyon</button><button id="peL2" class="small">Import Oceana Crags</button><button id="peL3" class="small">Import Sunset Hill</button><button id="peLive" class="small" title="Run the level beside the editor; your edits show up in it a moment after you stop">◉ Live preview</button><span id="peLiveMsg" class="stats"></span><input id="peName" type="text" maxlength="40" placeholder="Name this sandbox" style="width:170px"><button id="peSave" class="small">💾 Save</button><button id="pePlay" class="on">▶ Play in Sandbox</button></div><div class="app">',1)
+body=body.replace('<div class="app">','<div class="pe-wrap"><div class="pe-bar"><button id="peClose">← Back</button><b>Dev Mode · Path Editor</b><button id="peL1" class="small">Import Grass Canyon</button><button id="peL2" class="small">Import Oceana Crags</button><button id="peL3" class="small">Import Sunset Hill</button><button id="pe3D" class="small" title="See the layout in 3D beside the editor with a free camera; your edits show up in it a moment after you stop">◉ 3D View</button><span id="pe3DMsg" class="stats"></span><input id="peName" type="text" maxlength="40" placeholder="Name this sandbox" style="width:170px"><button id="peSave" class="small">💾 Save</button><button id="pePlay" class="on">▶ Play in Sandbox</button></div><div class="app">',1)
 body=body.rstrip()+'\n</div>'
 js=re.search(r'<script>\s*\(function \(\) \{(.*)\}\)\(\);\s*</script>',src,re.S).group(1)
 js=js.replace("var $ = function (id) { return document.getElementById(id); };","var $ = function (id) { return SR.getElementById(id); };")
@@ -21,7 +21,7 @@ assert "window.addEventListener('keydown'" in js
 js=js.replace("window.addEventListener('keydown'","HOST.addEventListener('keydown'")
 js+="""
   cv.tabIndex = 0; cv.addEventListener('pointerdown', function () { cv.focus(); });
-  HOST.__pe = { pick: function (i) { setSel(i); renderInsp(); }, mapImage: mapImage, size: size, setName: function (n) { $('peName').value = n || ''; }, load: function (j, n) { if (n !== undefined) $('peName').value = n; $('json').value = typeof j === 'string' ? j : JSON.stringify(j); $('load').click(); }, json: function () { return $('json').value; } };
+  HOST.__pe = { pick: function (i) { setSel(i); renderInsp(); }, mapImage: mapImage, size: size, setName: function (n) { $('peName').value = n || ''; }, load: function (j, n) { if (n !== undefined) $('peName').value = n; $('json').value = typeof j === 'string' ? j : JSON.stringify(j); $('load').click(); }, json: function () { return $('json').value; }, selIds: function () { var l = sel >= 0 ? [S.objs[sel]] : msel; return l.filter(Boolean).map(function (o) { return o.id; }); } };
   $('peSave').onclick = function () {
     var nm = ($('peName').value || '').trim(); if (!nm) { $('peName').focus(); $('peName').placeholder = 'Type a name first'; return; }
     var all = {}; try { all = JSON.parse(localStorage.getItem('polyrunner-sandboxes') || '{}') || {}; } catch (e) {}
@@ -29,9 +29,9 @@ js+="""
     try { localStorage.setItem('polyrunner-sandboxes', JSON.stringify(all)); $('peSave').textContent = '✓ Saved'; } catch (e) { $('peSave').textContent = 'Save failed'; }
     setTimeout(function () { $('peSave').textContent = '💾 Save'; }, 1500);
   };
-  $('peLive').onclick = function () { var on = !HOST.__liveOn; HOST.__liveOn = on; this.classList.toggle('on', on); $('peLiveMsg').textContent = ''; var j = null; try { j = JSON.parse($('json').value); } catch (e) {} if (HOST.__liveToggle) HOST.__liveToggle(on, j); };
-  HOST.__liveMsg = function (t) { $('peLiveMsg').textContent = t; };
-  HOST.__liveReset = function () { HOST.__liveOn = false; $('peLive').classList.remove('on'); $('peLiveMsg').textContent = ''; };
+  $('pe3D').onclick = function () { var on = !HOST.__v3On; HOST.__v3On = on; this.classList.toggle('on', on); SR.querySelector('.app').classList.toggle('v3', on); $('pe3DMsg').textContent = ''; var j = null; try { j = JSON.parse($('json').value); } catch (e) {} if (HOST.__v3Toggle) HOST.__v3Toggle(on, j); };
+  HOST.__v3Msg = function (t) { $('pe3DMsg').textContent = t; };
+  HOST.__v3Reset = function () { HOST.__v3On = false; $('pe3D').classList.remove('on'); SR.querySelector('.app').classList.remove('v3'); $('pe3DMsg').textContent = ''; };
   $('peClose').onclick = function () { if (HOST.__close) HOST.__close(); };
   $('pePlay').onclick = function () { var j = null; try { j = JSON.parse($('json').value); } catch (e) {} if (HOST.__play) HOST.__play(j); };
   $('peL1').onclick = function () { if (HOST.__import) HOST.__import(1); };

@@ -29,6 +29,7 @@
     requestAnimationFrame(frame);
     var dt = Math.min((now - last) / 1000, 0.05);
     last = now; curNow = now;
+    if (v3On) { v3Frame(dt, now); return; }                       // the Path Editor's 3D View: the game stands still and a free camera looks round
 
     // Speed climbs linearly while W is held and falls linearly at the same rate when released.
     // Holding S (without W) brakes twice as fast. Everything pauses with the game.

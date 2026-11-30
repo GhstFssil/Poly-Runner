@@ -1,5 +1,18 @@
 [
   {
+    "v": "v211",
+    "d": "Nov 30, 2026",
+    "t": "Path Editor: a 3D View",
+    "g": [
+      [
+        "Changed",
+        [
+          "Path Editor: Live preview is now the 3D View. The layout shows in 3D beside the editor with a free camera instead of Molly. Space locks the mouse to look round (and frees it again for the editor); W, A, S and D fly, Q goes up, E goes down, the wheel sets the speed. A crosshair marks the middle. The selected stamps are ringed in yellow, seen through the ground, and F flies to them. Edits show up a moment after you stop. The Shortcuts and the inspector sit between the 3D View and the map, with the inspector at the top of its column."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v210",
     "d": "Nov 29, 2026",
     "t": "Brass joins: a third runner, with a Punch and Pyrarmor",
