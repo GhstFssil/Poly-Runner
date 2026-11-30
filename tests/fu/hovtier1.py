@@ -2,6 +2,7 @@
 # the upgrade of older settings (one pose plus a lean, one star speed), and the Rig Editor's Hover speed picker
 import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from righ import *
+CS=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),'src','data','comet-settings.json')))
 g=Rig(w=1100,h=800,draw=False); pg=g.pg
 ok=True
 def chk(name, c, extra=''):
@@ -29,7 +30,7 @@ def rates():
     pg.evaluate("__spd(0)"); a=C()['fx']; t0=pg.evaluate("performance.now()"); pg.wait_for_timeout(1500); b=C()['fx']; t1=pg.evaluate("performance.now()")
     return [(b[0]-a[0])/(2*math.pi), (b[1]-a[1])/(2*math.pi)]
 r=rates()
-chk('defaults: the back star turns at 0.7 of the ankle stars', r[0]>0 and abs(r[1]/r[0]-.7)<.05, r)
+chk('defaults: the back star turns at the shipped share of the ankle stars (spinB0 / spinA0)', r[0]>0 and abs(r[1]/r[0]-CS['comet.hov.spinB0']/CS['comet.hov.spinA0'])<.05, r)
 pg.evaluate("()=>{localStorage.setItem('cometRig',JSON.stringify({'comet.hov.spinA0':0,'comet.hov.spinB0':2}));__setChar('molly');__setChar('comet')}"); pg.wait_for_timeout(2500)
 pg.evaluate("__setPower(60)")
 if not C()['hov']: pg.keyboard.press('Digit2'); pg.wait_for_timeout(400)
@@ -58,7 +59,7 @@ g.click('#hovTiers button[data-t="1"]',600); g.typed('comet.hov.zip1',25,400)
 chk('the speed is editable and the button follows', g.P('comet.hov.zip1')==25 and g.ev("()=>%s.querySelector('#hovTiers button[data-t=\"1\"]').textContent"%R)=='25 Zips')
 g.click('#modes2 button[data-m="cFly"]',600)
 chk('Fly has its own star speeds', g.ev("()=>!!%s.querySelector('#s_comet_fly_spinA')&&!!%s.querySelector('#s_comet_fly_spinB')"%(R,R)))
-chk('defaults from the game', g.P('comet.h2.hp')==3 and g.P('comet.h3.hp')==6 and abs(g.P('comet.hov.spinB0')-1.05)<1e-9, (g.P('comet.h2.hp'),g.P('comet.h3.hp')))
+chk('defaults from the game', g.P('comet.h2.hp')==CS['comet.h2.hp'] and g.P('comet.h3.hp')==CS['comet.h3.hp'] and abs(g.P('comet.hov.spinB0')-CS['comet.hov.spinB0'])<1e-9, (g.P('comet.h2.hp'),g.P('comet.h3.hp')))
 chk('no page errors', not [e for e in g.errs if not e.startswith('C:')], g.errs[:3])
 g.close()
 print('ALL PASS' if ok else 'SOME FAILED')

@@ -1,5 +1,31 @@
 [
   {
+    "v": "v209",
+    "d": "Nov 29, 2026",
+    "t": "New default looks and moves for Molly and Comet; more face controls; Hair Volume keeps the hair on her head",
+    "g": [
+      [
+        "Changed",
+        [
+          "Molly and Comet: new default settings from the Rig Editor. Both lean further into a Drift, and their arms stay still while drifting. Molly grips the ground a little more while drifting.",
+          "Comet: a little smaller, with new hair (a side part, longer at the front and sides) and a new Hover pose at each speed. Hover costs less Power to start but drains it faster, and she hovers lower. Her stars spin faster. Star Throw reaches further and recharges in half the time. Her Faceplant is now the same as Molly's."
+        ]
+      ],
+      [
+        "Added",
+        [
+          "Rig Editor, Face: Iris Spacing and Iris Height move the irises inside the eyes; Pupil Width and Height size the pupils; Nose Width, Length and Depth reshape the nose, and How High the Nose Sits moves it; each mouth corner (her left and her right) has its own Raise and Out."
+        ]
+      ],
+      [
+        "Fixed",
+        [
+          "Rig Editor: Hair Volume no longer lifts the hair off her head. The edge of the hair stays on her head and the crown swells instead; her hair locks stay where they are."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v208",
     "d": "Nov 29, 2026",
     "t": "Rig Editor: fold away a part's controls; Drift arm swing; Comet's Hover at three speeds",

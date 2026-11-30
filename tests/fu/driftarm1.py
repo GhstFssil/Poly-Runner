@@ -1,6 +1,8 @@
 # Rig Editor drift: Arm Swing (dA.swingL / dA.swingR) scales each arm's run swing; 0 holds that arm still, the other keeps swinging; drifting right mirrors it
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from righ import *
+import json
+SHIP=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),'src','data','molly-settings.json')))
 g=Rig(w=1100,h=800,draw=False); g.open()
 ok=True
 def chk(name, c, extra=''):
@@ -9,7 +11,8 @@ D="document.getElementById('rigHost').__rigdbg()"
 def spread(mode, bone):   # how far a bone's rotation moves over a cycle (radians)
     return g.ev("""([m,b])=>{var d=%s,qs=[];for(var i=0;i<12;i++){var o=d.poseFor(m,i/12*2*Math.PI);qs.push(o[b].q.clone());}
       var mx=0;qs.forEach(function(a){qs.forEach(function(c){mx=Math.max(mx,a.angleTo(c));});});return mx;}"""%D, [mode,bone])
-chk('defaults are 1 (her run)', g.P('dA.swingL')==1 and g.P('dA.swingR')==1)
+chk('defaults are the shipped ones (built-in 1, her run)', g.P('dA.swingL')==SHIP.get('dA.swingL',1) and g.P('dA.swingR')==SHIP.get('dA.swingR',1))
+g.ev("()=>{var d=%s;d.setP('dA.swingL',1);d.setP('dA.swingR',1);}"%D); g.pg.wait_for_timeout(600)
 L0=spread('drift','ShoulderL'); R0=spread('drift','ShoulderR')
 chk('at 1 both arms swing', L0>0.2 and R0>0.2, (L0,R0))
 g.click('#modes2 button[data-m="drift"]',600)
