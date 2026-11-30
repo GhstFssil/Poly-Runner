@@ -75,7 +75,7 @@ Each is a stamp. The first column is the exact label, as the Path Editor shows i
 | Door, Pressure Plate, Target | `door`, `plate`, `target` | a Door opens once every linked minion is beaten, the plate is pressed and the target is broken (`sbDoorLinked`) |
 | Checkpoint, Goal | `checkpoint`, `goal` | |
 | Player Start | `start` | |
-| Tip Area | `tip` | a hint box that types itself out when you enter it (`showHint`) |
+| Tip Area | `tip` | a hint box that types itself out when you enter it (`showHint`); Lingers For (JSON `linger`, seconds, default 6) is how long it stays |
 | Cave, Hill, Lake, Spawner | `cave`, `hill`, `lake`, `spawner` | |
 | Ledge, Platform, Gap | `ledge`, `platform`, `gap` | |
 | Platform momentum | `B.carry` | leaving a moving Platform in the air adds its velocity to hers (a vector sum, like Wind) |

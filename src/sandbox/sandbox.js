@@ -175,7 +175,7 @@
         o.links = (r.links || []).slice(); o.modeA = o.links.length ? (r.after ? dmode(r.after.mode) : 'open') : null;   // a linked door: once everything it is linked to is beaten, only its mode changes; it opens and shuts the same way as before
       }
       if (r.type === 'platform') { o.dist = r.travel || 40; o.period = r.period || 4; o.phase = r.phase || 0; o.thick = r.thick === undefined ? 2 : r.thick; }
-      if (r.type === 'tip') { o.shape = r.shape || 'circle'; o.r = r.radius || 40; o.w = r.width || 80; o.d = r.length || 60; o.text = r.text || ''; o.up = r.above || 0; o.dn = r.below || 0; }
+      if (r.type === 'tip') { o.shape = r.shape || 'circle'; o.r = r.radius || 40; o.w = r.width || 80; o.d = r.length || 60; o.text = r.text || ''; o.up = r.above || 0; o.dn = r.below || 0; o.ln = +r.linger > 0 ? +r.linger : 6; }
       if (r.type === 'plate') { o.shape = r.shape === 'circle' ? 'circle' : 'rect'; o.r = Math.max(0.5, r.radius || 4); o.w = Math.max(0.5, r.width || 8); o.d = Math.max(0.5, r.length || 8); o.look = r.look === 'none' || r.look === 'brown' || r.look === 'halo' ? r.look : 'gray'; o.whl = !!r.onlyWhileStanding; }   // a pressure plate: pressed when she stands on it
       if (r.type === 'target') { o.size = Math.max(0.5, r.size || 6); o.post = r.post !== false; o.h = r.height === undefined ? 7 : r.height; o.tilt = r.tilt || 0; o.spin = r.spin || 0; o.hb = r.hitbox > 0 ? r.hitbox : 1; o.k = r.breakSpeed === undefined ? 20 : Math.max(0, r.breakSpeed); o.sd = r.sideTravel || 0; o.sp = Math.max(0.1, r.sidePeriod || 4); o.vd = r.upTravel || 0; o.vp = Math.max(0.1, r.upPeriod || 4); o.phase = r.phase || 0; }   // a target: a wooden disc with one heart, broken by the Barrier at speed
       if (o.id !== undefined) byId[o.id] = o;
@@ -238,7 +238,7 @@
       else if (o.t === 'crag') { cragLayout(o).forEach(function (c) { var cxp = p.x + c.x, czp = p.z + c.z; sbAdd(coneH, cxp, czp, { x: cxp, z: czp, rad: c.rad, h: c.h, ind: !!o.ind, T: T }); }); }
       else if (o.t === 'patch') B.patches.push({ T: T, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hd: o.d / 2, shape: o.shape, ground: o.ground, hard: o.hard, soft: Math.max(0.5, o.soft), rr: Math.hypot(o.w, o.d) / 2 + o.soft, add: !!o.add, lift: 0 });
       else if (o.t === 'spawner') B.spawners.push({ x: p.x, z: p.z, r: o.r, every: o.every, max: o.max, t: 0, T: T });
-      else if (o.t === 'tip') B.tips.push({ T: T, x: p.x, z: p.z, th: p.th, shape: o.shape, r: o.r, hw: o.w / 2, hd: o.d / 2, text: o.text, y: o.y || 0, up: o.up || 0, dn: o.dn || 0 });
+      else if (o.t === 'tip') B.tips.push({ T: T, x: p.x, z: p.z, th: p.th, shape: o.shape, r: o.r, hw: o.w / 2, hd: o.d / 2, text: o.text, y: o.y || 0, up: o.up || 0, dn: o.dn || 0, ln: o.ln || 6 });
       else if (o.t === 'goal') B.goals.push({ T: T, y: o.y, x: p.x, z: p.z, th: p.th, w: o.w, kind: o.kind, style: o.style });
     });
     B.cps.sort(function (a, b) { return (a.num || 1e6) - (b.num || 1e6) || a.ord - b.ord; }); B.cps.forEach(function (c, ci) { c.n = ci + 1; });
@@ -1488,7 +1488,7 @@
       if (tp.shape === 'circle') inside = Math.hypot(ex - tp.x, ez - tp.z) < tp.r;
       else { c = Math.cos(-tp.th); sn = Math.sin(-tp.th); var ux = ex - tp.x, uz = ez - tp.z; inside = Math.abs(ux * c - uz * sn) < tp.hw && Math.abs(ux * sn + uz * c) < tp.hd; }
       if (inside && (tp.up || tp.dn)) { var dyT = pp.y - (tp.T !== undefined ? tp.T : sbFoot(L3_X + tp.x, tp.z) + tp.y); if ((tp.up && dyT > tp.up) || (tp.dn && dyT < -tp.dn)) inside = false; }   // too far above or below it: not yet
-      if (inside) { B.tipDone[i] = true; if (tp.text) showHint(tp.text, 6000, now, true); }
+      if (inside) { B.tipDone[i] = true; if (tp.text) showHint(tp.text, tp.ln * 1000, now, true); }   // a tip lingers for its own time (Lingers For, seconds; 6 by default)
     }
     if (B.prevOK) {
       for (i = 0; i < B.goals.length; i++) {
