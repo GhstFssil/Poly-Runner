@@ -173,4 +173,9 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 23:27 | next | Brass's Rig Editor page (stage 4): Punch (each hand's own poses), Pyrarmor (standing/running changes, armor piece shapes, colour), Wall Climb (Climb Pose + mirror cycle, Pull-Up Pose) animations; all her stats in Brass's Moves; game uses them; test fu/brassrig1.py
 - 2026-11-29 23:47 | next | Oceana Crags Act 2 ground (stage 5): crags2 (endless Crags 1 shelf + spikes, jagged shore at Z ~100 with inlets, sea), deckGround helper, Path Editor option; Brass's birthday (Feb 10) on her card; test fu/crags2.py
 - 2026-11-29 23:48 | v210 | published: Brass (stages 1-4), Oceana Crags Act 2 ground (stage 5), Brass's birthday
+- 2026-11-30 09:37 | next | Path Editor: 3D View replaces Live preview (free camera, Molly hidden, Space mouse lock, WASD/Q/E fly, crosshair, selection rings + F, layout 3D | Shortcuts | Inspector | map); test fu/v3view1.py
 - 2026-11-30 11:35 | main | BACKLOG: Backburner item for a test suite clean-up (flaky/stale tests)
+- 2026-11-30 11:35 | next | BACKLOG: 3D View stage 1 marked done
+- 2026-11-30 12:26 | next | Path Editor 3D View stage 2: click / crosshair click selects a stamp (Shift adds or removes), Delete and Ctrl+Z reach the editor after a pick; drag bars set the 3D | Shortcuts | inspector | map widths (polyrunner-pe-cols); test fu/v3pick1.py
+- 2026-11-30 13:41 | next | Path Editor 3D View stage 3: G carries the selection (see-through map copy on the crosshair line, Shift+wheel distance, right-click onto the ground, Esc cancels, one undo step) and a camera readout (X Y Z, facing); test fu/v3carry1.py
+- 2026-11-30 14:08 | v211 | Published: Path Editor 3D View (view, click to select, column handles, G carry, camera readout); label v210 -> v211
