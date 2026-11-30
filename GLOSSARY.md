@@ -77,7 +77,7 @@ Each is a stamp. The first column is the exact label, as the Path Editor shows i
 | Checkpoint, Goal | `checkpoint`, `goal` | |
 | Player Start | `start` | |
 | Tip Area | `tip` | a hint box that types itself out when you enter it (`showHint`); Lingers For (JSON `linger`, seconds, default 6) is how long it stays |
-| Cave, Hill, Lake, Spawner | `cave`, `hill`, `lake`, `spawner` | |
+| Cave, Hill, Lake, Spawner | `cave`, `hill`, `lake`, `spawner` | a Spawner's Spawns (JSON `mob`: `minion` default, `bigminion`, `gazer`) picks what it makes; it never reuses a placed mob |
 | Ledge, Platform, Gap | `ledge`, `platform`, `gap` | |
 | Platform momentum | `B.carry` | leaving a moving Platform in the air adds its velocity to hers (a vector sum, like Wind) |
 | Mud | `mud` | not "Mud stretch" |

@@ -157,7 +157,7 @@
       if (typeof r.after === 'number' && r.type !== 'door') { o.after = r.after; o.turn = r.turn || 0; o.follow = false; o.bend = r.bend || 0; }   // starts from the end of another piece (a door's "after" is its mode once what it is linked to is beaten, not this)
       if (r.type === 'crag') { o.r = r.radius || 60; o.count = r.count || 25; o.seed = r.seed || ((r.id || 0) * 7919 + 13); if (r.heightVar !== undefined) { o.base = r.baseRadius || 5.5; o.baseV = r.baseRadiusVar || 0; o.hgt = r.height || 4; o.hgtV = r.heightVar || 0; o.gap = r.spacing || 0; o.gapV = r.spacingVar || 0; } else { o.base = 5.5; o.baseV = 2; o.hgt = 0.675 * (r.height || 6); o.hgtV = 0.325 * (r.height || 6); o.gap = 0; o.gapV = 0; } }
       if (r.type === 'patch') { o.shape = r.shape || 'ellipse'; o.w = r.width || 200; o.d = r.length || 150; o.ground = r.ground || 'grass'; o.hard = r.edge === 'hard'; o.soft = r.soften === undefined ? 30 : r.soften; o.add = r.heightMode === 'additive'; }
-      if (r.type === 'spawner') { o.r = r.radius || 40; o.every = r.every || 3; o.max = r.max || 6; }
+      if (r.type === 'spawner') { o.r = r.radius || 40; o.every = r.every || 3; o.max = r.max || 6; o.mob = r.mob === 'bigminion' || r.mob === 'gazer' ? r.mob : 'minion'; }
       if (r.type === 'goal') { o.kind = r.kind || 'regular'; o.style = r.style || 'banner'; o.w = r.width || 16; }
       if (r.type === 'hill') { o.r = r.radius || 80; o.h = r.height || 20; o.rock = r.surface || 'rock'; }
       if (r.type === 'lake') { o.r = r.radius || 100; o.depth = r.depth || 12; o.wl = r.waterAdjust || 0; }
@@ -237,7 +237,7 @@
       else if (o.t === 'crag' && o.sup) { var cS = { k: 'crag', x: p.x, z: p.z, R: 0, T: T, cones: [] }; cragLayout(o).forEach(function (c) { var cxp = p.x + c.x, czp = p.z + c.z; cS.cones.push({ x: cxp, z: czp, rad: c.rad, h: c.h }); cS.R = Math.max(cS.R, Math.hypot(c.x, c.z) + c.rad); }); B.sups.push(cS); }   // superseding Crags: their rocks are kept apart, see sbSupApply
       else if (o.t === 'crag') { cragLayout(o).forEach(function (c) { var cxp = p.x + c.x, czp = p.z + c.z; sbAdd(coneH, cxp, czp, { x: cxp, z: czp, rad: c.rad, h: c.h, ind: !!o.ind, T: T }); }); }
       else if (o.t === 'patch') B.patches.push({ T: T, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hd: o.d / 2, shape: o.shape, ground: o.ground, hard: o.hard, soft: Math.max(0.5, o.soft), rr: Math.hypot(o.w, o.d) / 2 + o.soft, add: !!o.add, lift: 0 });
-      else if (o.t === 'spawner') B.spawners.push({ x: p.x, z: p.z, r: o.r, every: o.every, max: o.max, t: 0, T: T });
+      else if (o.t === 'spawner') B.spawners.push({ x: p.x, z: p.z, r: o.r, every: o.every, max: o.max, mob: o.mob || 'minion', t: 0, T: T });
       else if (o.t === 'tip') B.tips.push({ T: T, x: p.x, z: p.z, th: p.th, shape: o.shape, r: o.r, hw: o.w / 2, hd: o.d / 2, text: o.text, y: o.y || 0, up: o.up || 0, dn: o.dn || 0, ln: o.ln || 6 });
       else if (o.t === 'goal') B.goals.push({ T: T, y: o.y, x: p.x, z: p.z, th: p.th, w: o.w, kind: o.kind, style: o.style });
     });
@@ -1525,17 +1525,19 @@
     B.inCave = inC;
     B.px = ex; B.pz = ez; B.py = pp.y; B.prevOK = true;
     if (B.spawners.length) {
-      var pool = MOBS.filter(function (e) { return e.sbp && !e.big && !e.gz; });
+      var pools = { minion: MOBS.filter(function (e) { return e.sbp && !e.big && !e.gz; }), bigminion: MOBS.filter(function (e) { return e.sbp && e.big; }), gazer: MOBS.filter(function (e) { return e.sbp && e.gz; }) };
       B.spawners.forEach(function (s) {
         if (Math.hypot(ex - s.x, ez - s.z) > s.r + 300) return;
         s.t += dt; if (s.t < s.every) return; s.t = 0;
         var alive = 0, slot = null;
-        pool.forEach(function (e) { if (e.sbOwner === s && e.act && !e.dead) alive++; if (!slot && (!e.act || (e.dead && now - e.deadAt > 3200))) slot = e; });
+        pools[s.mob].forEach(function (e) { if (e.sbOwner === s && e.act && !e.dead) alive++; if (!slot && (!e.act || (e.dead && e.sbOwner && now - e.deadAt > 3200))) slot = e; });   // a free slot, or one a spawner made that has been dead a while (never a placed mob: a door may be linked to it)
         if (alive >= s.max || !slot) return;
         for (var tr = 0; tr < 20; tr++) {
           var a = Math.random() * 6.2832, r = Math.sqrt(Math.random()) * s.r, wx = L3_X + s.x + Math.cos(a) * r, wz = s.z + Math.sin(a) * r;
           if (Math.hypot(wx - pp.x, wz - pp.z) < 25 || groundH(wx, wz) < -50) continue;
-          reviveMob(slot, wx, wz); if (s.T !== undefined) { sbPyOv = s.T + 0.5; slot.fy = groundH(wx, wz); sbPyOv = undefined; if (slot.fy < s.T - 0.5) slot.fy = s.T; slot.g.position.y = slot.fy; } slot.sbOwner = s; return;
+          reviveMob(slot, wx, wz); if (s.T !== undefined) { sbPyOv = s.T + 0.5; slot.fy = groundH(wx, wz); sbPyOv = undefined; if (slot.fy < s.T - 0.5) slot.fy = s.T; slot.g.position.y = slot.fy; } slot.sbOwner = s; slot.sbId = undefined;
+          if (slot.gz) { slot.gm = 'chase'; slot.hgt = 6; slot.gmove = 'side'; slot.gdist = 40; slot.gper = 4; slot.gphase = 0; slot.gth = 0; slot.gt = 0; slot.ay = undefined; slot.nextShot = 0; slot.orb = Math.random() * 6.2832; }   // a spawned Roost Gazer chases, at the usual height
+          return;
         }
       });
     }
