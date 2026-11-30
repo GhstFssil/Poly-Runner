@@ -148,3 +148,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 14:28 | main (docs) | Pathfinder plan sketched and backburnered: PATHFINDER-PLAN.md, BACKLOG entry, GLOSSARY terms (Pathfinder, ghost run proposed), ARCHITECTURE Docs list, HANDOFF
 - 2026-11-29 14:31 | main (docs) | BACKLOG: new Backburner section (skipped in reviews, not raised unless Ricky does); Pathfinder entry moved there; HANDOFF line removed
 - 2026-11-29 18:03 | next | Sunset Hill, Act 1 made official Level 3 (OFFICIAL_L3, Level Select row + Map, Path Editor import), test fu/lv3.py
+- 2026-11-29 18:12 | next | Invulnerable (Dev Mode) also blocks fall, collision and toxic damage and drowning; test fu/invuln2.py

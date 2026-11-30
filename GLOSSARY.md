@@ -117,7 +117,7 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | speedometer | the HUD readout of speed, in Zips | |
 | hearts | health, shown as hearts; damage can take half a heart | `#hearts`, `#hp` |
 | respawn | coming back at the last Checkpoint; Plates, targets and minions reset | |
-| Invulnerable | a Dev Mode switch: minions can't hurt or push her | |
+| Invulnerable | a Dev Mode switch: nothing can hurt her (mobs, falls, collisions, toxic ground), she can't drown, and mobs can't push her | `invulnMode` |
 | Pathfinder | a planned Dev Mode tool that plays a level as fast as her stats allow, to set rank times and find unintended shortcuts; not built yet | `PATHFINDER-PLAN.md` |
 | ghost run (**proposed**) | a recorded run's inputs, replayed tick by tick; Phase 0 of the Pathfinder | not built yet |
 

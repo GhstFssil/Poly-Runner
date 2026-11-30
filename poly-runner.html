@@ -8037,7 +8037,7 @@ requestAnimationFrame(tick);
     var endOn = Math.abs(along) > hn, into = speed * (endOn ? Math.abs(along) : hn);
     if (endOn) speed = 0;                                         // running straight at the foot of the wall along the path: it stops her dead
     else { heading = Math.atan2(-sg * w.fx, -sg * w.fz); speed *= Math.abs(along); yaw += Math.max(-0.8, Math.min(0.8, wrapA(heading - h0))); }   // coming at it from the side: she glances off along it
-    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + 1000; if (into >= 50 * TILE && !ballOn && hp > 0) { hp -= 1; drawHearts(); flashHurt(); } else shake(0.28); }
+    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + 1000; if (into >= 50 * TILE && !ballOn && !invulnMode && hp > 0) { hp -= 1; drawHearts(); flashHurt(); } else shake(0.28); }
   }
   function sbWallEnter(now) {
     var pp0 = player.position, qx = wallQX, qy = wallQY, qz = wallQZ; wallQX = pp0.x; wallQY = pp0.y; wallQZ = pp0.z;
@@ -8686,8 +8686,8 @@ requestAnimationFrame(tick);
       var tlh = sbLedge(pp.x, pp.z);
       if (ledTox && Math.abs(tlh) > 0.4) { var tgl = groundH(pp.x, pp.z); if (pp.y < tgl + 2.2 && pp.y > tgl - 3) onTox = true; }
     }
-    if (onTox && hp > 0 && !ballOn && !hovOn && now >= toxUntil) { toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
-    if (hp > 0 && !ballOn && !hovOn && now >= toxUntil) {
+    if (onTox && hp > 0 && !ballOn && !hovOn && !invulnMode && now >= toxUntil) { toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
+    if (hp > 0 && !ballOn && !hovOn && !invulnMode && now >= toxUntil) {
       var tcd = sbToxAt(B, ex, ez) || [];
       for (i = 0; i < tcd.length; i++) {
         var t = tcd[i]; if (Math.abs(t.x - ex) > t.rr || Math.abs(t.z - ez) > t.rr) continue;
@@ -8699,7 +8699,7 @@ requestAnimationFrame(tick);
         }
       }
     }
-    if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && now >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
+    if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && !invulnMode && now >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
       var tgy = level3H(pp.x, pp.z);
       if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
     }
@@ -9531,7 +9531,7 @@ requestAnimationFrame(tick);
     hpEl.classList.add('hurt'); hurtEl.classList.add('on');
   }
   function landFall(h) {
-    if (ballOn || hovOn) return;                                // the Barrier (or Comet's Hover) takes the landing                                        // she has just touched down after falling h units from her highest point
+    if (ballOn || hovOn || invulnMode) return;                  // the Barrier (or Comet's Hover, or Dev Mode's Invulnerable) takes the landing                                        // she has just touched down after falling h units from her highest point
     var dmg = h >= 135 ? 3 : h >= 90 ? 2 : h >= 45 ? 1 : 0;
     if (dmg === 0 || hp <= 0) return;
     hp = Math.max(0, hp - dmg); drawHearts(); flashHurt();
@@ -11014,7 +11014,7 @@ var CHANGELOG = [
     });
   }
   function enFlash(e, k) { if (e.flashK === k) return; e.flashK = k; for (var i = 0; i < e.mats.length; i++) e.mats[i].emissive.setRGB(0.95 * k, 0.05 * k, 0.03 * k); }
-  var invulnMode = false;   // Dev Mode > Invulnerable: mobs can neither hurt nor push her (she can still hurt them and bounce off a head)
+  var invulnMode = false;   // Dev Mode > Invulnerable: nothing can hurt her (mobs, falls, collisions, toxic ground) and she can't drown; mobs can't push her (she can still hurt them and bounce off a head)
   var BIG_REST = 1500;      // ms after a Big Minion has been damaged before it can hurt her again
   function pushOutOf(ex, ez, dist) {                      // puts her dist from (ex, ez), flat, away from it. On a wall the part of the move across the wall's face is dropped (it would carry her up or down the wall)
     var pp = player.position, bx = pp.x - ex, bz = pp.z - ez, bd = Math.hypot(bx, bz);
@@ -11926,7 +11926,7 @@ function showScreen(name) {                                // the menu shows one
             bumpUntil = now + 1000;                          // a full second before another collision can cost her anything. In between she is only pushed clear, never turned, so she cannot circle a trunk
             var wasFast = speed * -bdn >= 50 * TILE;           // a heart goes only if the part of her speed driving straight into the surface is 50 Zips or more, so a glancing blow is safe
             speed = headOn ? 0 : Math.max(0, speed - 30 * TILE);
-            if (wasFast && !ballOn && hp > 0) { hp -= 1; drawHearts(); flashHurt(); } else shake(0.28);
+            if (wasFast && !ballOn && !invulnMode && hp > 0) { hp -= 1; drawHearts(); flashHurt(); } else shake(0.28);
             stepLen = speed * cfac * hdt;
             if (speed <= 0.01) blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
@@ -11977,7 +11977,7 @@ function showScreen(name) {                                // the menu shows one
         if (sub && SB.caveCov) { var cqb = sbCaveQuery(pp.x, pp.z); if (cqb && pp.y < cqb.rf + 0.2 && pp.y >= cqb.fl - 4) sub = false; }   // inside a cave the surface is not over her head
       }
     }
-    var drowned = breathTick(dt, sub);
+    var drowned = breathTick(dt, sub && !invulnMode);         // Dev Mode's Invulnerable: she never runs out of breath
     if (drowned) { outOfHearts('Out of breath.'); }
     else if (hp <= 0 || pp.y < bottomY) outOfHearts();
 

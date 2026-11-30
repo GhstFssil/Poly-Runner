@@ -184,7 +184,7 @@
     });
   }
   function enFlash(e, k) { if (e.flashK === k) return; e.flashK = k; for (var i = 0; i < e.mats.length; i++) e.mats[i].emissive.setRGB(0.95 * k, 0.05 * k, 0.03 * k); }
-  var invulnMode = false;   // Dev Mode > Invulnerable: mobs can neither hurt nor push her (she can still hurt them and bounce off a head)
+  var invulnMode = false;   // Dev Mode > Invulnerable: nothing can hurt her (mobs, falls, collisions, toxic ground) and she can't drown; mobs can't push her (she can still hurt them and bounce off a head)
   var BIG_REST = 1500;      // ms after a Big Minion has been damaged before it can hurt her again
   function pushOutOf(ex, ez, dist) {                      // puts her dist from (ex, ez), flat, away from it. On a wall the part of the move across the wall's face is dropped (it would carry her up or down the wall)
     var pp = player.position, bx = pp.x - ex, bz = pp.z - ez, bd = Math.hypot(bx, bz);

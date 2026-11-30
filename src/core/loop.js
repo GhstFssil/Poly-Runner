@@ -230,7 +230,7 @@
             bumpUntil = now + 1000;                          // a full second before another collision can cost her anything. In between she is only pushed clear, never turned, so she cannot circle a trunk
             var wasFast = speed * -bdn >= 50 * TILE;           // a heart goes only if the part of her speed driving straight into the surface is 50 Zips or more, so a glancing blow is safe
             speed = headOn ? 0 : Math.max(0, speed - 30 * TILE);
-            if (wasFast && !ballOn && hp > 0) { hp -= 1; drawHearts(); flashHurt(); } else shake(0.28);
+            if (wasFast && !ballOn && !invulnMode && hp > 0) { hp -= 1; drawHearts(); flashHurt(); } else shake(0.28);
             stepLen = speed * cfac * hdt;
             if (speed <= 0.01) blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
@@ -281,7 +281,7 @@
         if (sub && SB.caveCov) { var cqb = sbCaveQuery(pp.x, pp.z); if (cqb && pp.y < cqb.rf + 0.2 && pp.y >= cqb.fl - 4) sub = false; }   // inside a cave the surface is not over her head
       }
     }
-    var drowned = breathTick(dt, sub);
+    var drowned = breathTick(dt, sub && !invulnMode);         // Dev Mode's Invulnerable: she never runs out of breath
     if (drowned) { outOfHearts('Out of breath.'); }
     else if (hp <= 0 || pp.y < bottomY) outOfHearts();
 
