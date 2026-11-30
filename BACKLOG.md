@@ -7,9 +7,8 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-29) When multiple stamps are selected, all of the types should be listed with their own inspector, and values should be able to be set for each field which then become that field’s value for each stamp of that type selected.
 
 ## Rig Editor (characters/rig-editor.html, rig-editor-start.html)
-- [ ] (Ricky, 2026-11-28) Hair volume only increases the size of the single layer, making it float above the character's head.
+- [ ] (Ricky, 2026-11-28) Hair volume only increases the size of the single layer, making it float above the character's head. (Ricky, 2026-11-29) Weld the hair's edges to the head so more volume doesn't leave a plane floating round it.
 - [ ] (Ricky, 2026-11-28) I need more facial feature controls, like iris spacing and pupil dimensions, as well as more dimensions for the nose, and independent controls for each side of the mouth.
-- [ ] (Ricky, 2026-11-28) Option to minimize the body part controls.
 - [ ] (Ricky, 2026-11-28) Body parts only have one stretch point. I wanted a point at each facet corner. **Decided (Ricky, 2026-11-28):** drag single corners to reshape freely.
 
 ## Path Editor (path-editor.html, then tools/mk_pe_embed.py)

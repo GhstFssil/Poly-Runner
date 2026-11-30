@@ -1,5 +1,33 @@
 [
   {
+    "v": "v208",
+    "d": "Nov 29, 2026",
+    "t": "Rig Editor: fold away a part's controls; Drift arm swing; Comet's Hover at three speeds",
+    "g": [
+      [
+        "Added",
+        [
+          "Rig Editor: a body part's controls are in groups that fold away (click a group's name), with Collapse All and Open All beside the part's name. Which groups are open is remembered.",
+          "Rig Editor, Drift: Left and Right Arm Swing set how much each arm swings while she drifts (1 is her run, 0 holds it still). Save to game to use it.",
+          "Comet: Hover has three animations, for 0, 20 and 40 Zips (each speed can be changed), and she blends between them as she speeds up. The Rig Editor's Hover page has a button for each speed to show and edit it.",
+          "Comet: her ankle stars and her back star (the star over her head while flying) each have their own turn speed, set separately for each Hover speed and for Fly."
+        ]
+      ],
+      [
+        "Changed",
+        [
+          "Comet: Hover's Lean Forward at Top Speed and the shared star turn speed are replaced by the above; your saved settings carry over, so she looks the same until you change them."
+        ]
+      ],
+      [
+        "Fixed",
+        [
+          "Sunset Hill, Act 1: you now start at the beginning of the level; a leftover test start point had been dropping you part way through."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v207",
     "d": "Nov 29, 2026",
     "t": "New level: Sunset Hill, Act 1; Toxic Trees; any mob from Spawners; Comet flies from the top of her jump",
