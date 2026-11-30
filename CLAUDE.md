@@ -26,7 +26,7 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - The game is built from `src/` (`src/manifest.json` lists the parts) into `poly-runner.html` (3.4 MB, generated, committed). Edit `src/`, never `poly-runner.html`, then run `python3 tools/build.py`. Grep and read line ranges only. Never hand-edit between `<!--PE-BEGIN-->` and `<!--PE-END-->`: edit `path-editor.html`, then run `python3 tools/mk_pe_embed.py` (it rebuilds).
 - Work in one area at a time (an area is a group of source files by function; see GLOSSARY.md): name it first, edit only its files and tests, and give a reason before touching another.
 - No physics changes to compensate for level problems. Units: TILE 2, 1 Zip = 2 u/s; show speeds in Zips.
-- Game-changing sessions: add a CHANGELOG entry at the top of `var CHANGELOG`.
+- Game-changing sessions: add a CHANGELOG entry at the top of `var CHANGELOG`, under the next version; the label itself only changes in the push that publishes.
 - Nightly sweeps are paused indefinitely (Ricky, 2026-11-27): at session start, don't check for nightly branches or reports to merge. When they resume: `git ls-remote origin 'refs/heads/nightly/*'`, summarize the newest unmerged report of each in 3 lines; merging follows the decimal-version rule in ARCHITECTURE.md.
 - The nightly sweeps (bugs, edges, perf) work only on `nightly/*` branches, never `main`, except appending to `.md` docs there (not sweep reports), then merging `main` into `next`. They never change features, physics, tuning, looks or design: those suggestions go in the report and BACKLOG.md (SWEEP-BUGS.md, SWEEP-EDGES.md, SWEEP-PERF.md).
 

@@ -57,6 +57,8 @@
 - Tests under `tests/fu/` are per-feature; run one only when touching that feature.
 - Old build for comparison: `python3 tests/mk_test.py OLD.html /tmp/polyrun-work/t/aud_main.html`, then pass `html='aud_main.html'` to `Rig()`. (Tests that needed missing comparison builds were removed in v190.)
 - Keep scratch backups in `/tmp`, never in the repo.
+- Test hooks (game internals such as `level`, `player`, `SB` are not globals): in the game, `__dbg()` (`SB`, `level`, `x/y/z`, `hp`, `playing`), `__comet()`, `__mobs()`, `__treeDbg(x, z)`; added by `mk_test.py` to the test copy, `__sbStart(json)`, `__put(x, y, z)`, `__gH(x, z)`.
+- `fu/ends3.py` and `fu/ends4.py` load `tests/pe_test.html`, which nothing generates any more: they can't run as they are.
 
 ## Docs
 - `README.md`: what it is, run, test, updating, files.
