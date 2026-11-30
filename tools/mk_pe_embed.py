@@ -11,7 +11,7 @@ head=""":host([hidden]){display:none!important}
 canvas:focus{outline:none}
 """
 body=src[src.index('</style>')+8:src.index('<script>')]
-body=body.replace('<div class="app">','<div class="pe-wrap"><div class="pe-bar"><button id="peClose">← Back</button><b>Dev Mode · Path Editor</b><button id="peL1" class="small">Import Grass Canyon</button><button id="peL2" class="small">Import Oceana Crags</button><button id="peLive" class="small" title="Run the level beside the editor; your edits show up in it a moment after you stop">◉ Live preview</button><span id="peLiveMsg" class="stats"></span><input id="peName" type="text" maxlength="40" placeholder="Name this sandbox" style="width:170px"><button id="peSave" class="small">💾 Save</button><button id="pePlay" class="on">▶ Play in Sandbox</button></div><div class="app">',1)
+body=body.replace('<div class="app">','<div class="pe-wrap"><div class="pe-bar"><button id="peClose">← Back</button><b>Dev Mode · Path Editor</b><button id="peL1" class="small">Import Grass Canyon</button><button id="peL2" class="small">Import Oceana Crags</button><button id="peL3" class="small">Import Sunset Hill</button><button id="peLive" class="small" title="Run the level beside the editor; your edits show up in it a moment after you stop">◉ Live preview</button><span id="peLiveMsg" class="stats"></span><input id="peName" type="text" maxlength="40" placeholder="Name this sandbox" style="width:170px"><button id="peSave" class="small">💾 Save</button><button id="pePlay" class="on">▶ Play in Sandbox</button></div><div class="app">',1)
 body=body.rstrip()+'\n</div>'
 js=re.search(r'<script>\s*\(function \(\) \{(.*)\}\)\(\);\s*</script>',src,re.S).group(1)
 js=js.replace("var $ = function (id) { return document.getElementById(id); };","var $ = function (id) { return SR.getElementById(id); };")
@@ -36,6 +36,7 @@ js+="""
   $('pePlay').onclick = function () { var j = null; try { j = JSON.parse($('json').value); } catch (e) {} if (HOST.__play) HOST.__play(j); };
   $('peL1').onclick = function () { if (HOST.__import) HOST.__import(1); };
   $('peL2').onclick = function () { if (HOST.__import) HOST.__import(2); };
+  $('peL3').onclick = function () { if (HOST.__import) HOST.__import(3); };
 """
 block="<!--PE-BEGIN-->\n<template id=\"pe-tpl\"><style>"+head+css+"</style>"+body+"</template>\n<script>window.__peBoot=function(SR,HOST){"+js+"};</script>\n<!--PE-END-->\n"
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import build

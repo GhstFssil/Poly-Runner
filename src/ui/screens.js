@@ -5,6 +5,7 @@
   on('pcBack', function () { pickGo = null; showScreen(pickBack); });
   on('bLevel1', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L1))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                      // Grass Canyon, Act 1: the layout built in the Path Editor, played on the Sandbox's engine                      // Grass Canyon, Act 1
   on('bLevel2', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L2))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                  // Oceana Crags, Act 1
+  on('bLevel3', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L3))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                  // Sunset Hill, Act 1
   on('bResume', function () { begin(); });
   on('bCps', function () { showScreen('cps'); });
   on('bDev', function () { showScreen('dev'); });
@@ -34,18 +35,19 @@
       mapPE = document.createElement('div'); mapPE.style.cssText = 'position:fixed;left:-99999px;top:0;width:1200px;height:800px;overflow:hidden;pointer-events:none'; mapPE.__nosave = true;
       document.body.appendChild(mapPE); var msr = mapPE.attachShadow({ mode: 'open' }); msr.appendChild(document.getElementById('pe-tpl').content.cloneNode(true)); window.__peBoot(msr, mapPE);
     }
-    mapPE.__terrain = terrainProbe; mapPE.__terrBase = function (kind, x, z) { return sbTerrBase(kind, x, z, true) - (kind === 'level2' ? L2_Y : 0); }; mapPE.__pe.load(n === 1 ? JSON.parse(JSON.stringify(OFFICIAL_L1)) : JSON.parse(JSON.stringify(OFFICIAL_L2)));
+    mapPE.__terrain = terrainProbe; mapPE.__terrBase = function (kind, x, z) { return sbTerrBase(kind, x, z, true) - (kind === 'level2' ? L2_Y : 0); }; mapPE.__pe.load(JSON.parse(JSON.stringify(n === 1 ? OFFICIAL_L1 : n === 2 ? OFFICIAL_L2 : OFFICIAL_L3)));
     return (lvMaps[n] = mapPE.__pe.mapImage(1450, 1000));
   }
   function showLevelMap(n) {
     var c = document.getElementById('lvmapc'), g = c.getContext('2d');
-    document.getElementById('lvmapT').textContent = (n === 1 ? 'GRASS CANYON, ACT 1' : 'OCEANA CRAGS, ACT 1') + ' · MAP';
+    document.getElementById('lvmapT').textContent = (n === 1 ? 'GRASS CANYON, ACT 1' : n === 2 ? 'OCEANA CRAGS, ACT 1' : 'SUNSET HILL, ACT 1') + ' · MAP';
     g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#2a2419'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#efe6d6'; g.font = '28px sans-serif'; g.fillText('Drawing the map…', 40, 60);
     showScreen('lvmap');
     setTimeout(function () { try { var im = levelMapImage(n); g.fillStyle = '#2a2419'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0); } catch (e) { g.fillText('The map could not be drawn.', 40, 110); } }, 30);
   }
   on('bMapL1', function () { showLevelMap(1); });
   on('bMapL2', function () { showLevelMap(2); });
+  on('bMapL3', function () { showLevelMap(3); });
   on('bLvMapBack', function () { showScreen('levels'); });
   on('gostart', function () { newRun(); spawnStart('Back at the start'); begin(); });
   var scoreTimer = 0, scoreE = 0, scoreLast = 0, scoreDone = false, clearTimer = 0, scoreSpace = false, scoreSpaceWait = false, SCORE_SLOW = 5, SCORE_FAST_MS = 2000;   // the count runs 5 times slower than its timeline; holding Space plays the whole thing in about 2 seconds

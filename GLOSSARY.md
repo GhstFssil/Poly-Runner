@@ -44,12 +44,12 @@ One source of truth for the game's words. Use these terms, spelled this way, in 
 ## Levels and the world
 | Term | Meaning | Code / notes |
 |---|---|---|
-| level | a place you play. Level 1 Grass Canyon, Level 2 Oceana Crags, Level 3 the Sandbox | |
+| level | a place you play. Level 1 Grass Canyon, Level 2 Oceana Crags, Level 3 Sunset Hill (all Act 1). In code, `level` is 3 for any loaded layout, official or Sandbox | |
 | Act | a part of a level; Level Select lists "Grass Canyon, Act 1". Only Act 1 exists | |
 | Level Select | the screen that lists the levels, with View Map beside each | |
 | Map | the WORLD MAP overview of a level, opened by View Map | `scr-map` |
-| Sandbox | the level built from a Path Editor layout; Level 3, and the engine Levels 1 and 2 now play on | `sbBuild`, `sb*`, `sbHash`, `sbNear` |
-| layout | a Path Editor document: the path, the stamps and the terrain, saved as JSON. Never "map" or "level file" | `OFFICIAL_L1` (Grass Canyon), `OFFICIAL_L2` (Oceana Crags) |
+| Sandbox | a level built from a Path Editor layout that is not an official level (Dev Mode, saved sandboxes), and the engine every official level plays on | `sbBuild`, `sb*`, `sbHash`, `sbNear` |
+| layout | a Path Editor document: the path, the stamps and the terrain, saved as JSON. Never "map" or "level file" | `OFFICIAL_L1` (Grass Canyon), `OFFICIAL_L2` (Oceana Crags), `OFFICIAL_L3` (Sunset Hill) |
 | path | the line of straights and arcs a layout is built around | `B.samples` |
 | segment | one straight or arc of a path (not a Seg) | |
 | Ground | a layout's terrain, picked in the Path Editor's Ground list: Flat Patchy Grass, Grass Canyon's / Oceana Crags' Generated Terrain, Bumpy Grass, Open Ocean, Crags, Giant Hill, Sunset Hill | `terrain`: '', `level1`, `level2`, `grass`, `ocean`, `crags`, `giant`, `sunset` |

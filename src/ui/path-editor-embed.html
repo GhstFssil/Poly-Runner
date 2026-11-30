@@ -61,7 +61,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
 .legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:12px}
 </style>
 
-<div class="pe-wrap"><div class="pe-bar"><button id="peClose">← Back</button><b>Dev Mode · Path Editor</b><button id="peL1" class="small">Import Grass Canyon</button><button id="peL2" class="small">Import Oceana Crags</button><button id="peLive" class="small" title="Run the level beside the editor; your edits show up in it a moment after you stop">◉ Live preview</button><span id="peLiveMsg" class="stats"></span><input id="peName" type="text" maxlength="40" placeholder="Name this sandbox" style="width:170px"><button id="peSave" class="small">💾 Save</button><button id="pePlay" class="on">▶ Play in Sandbox</button></div><div class="app">
+<div class="pe-wrap"><div class="pe-bar"><button id="peClose">← Back</button><b>Dev Mode · Path Editor</b><button id="peL1" class="small">Import Grass Canyon</button><button id="peL2" class="small">Import Oceana Crags</button><button id="peL3" class="small">Import Sunset Hill</button><button id="peLive" class="small" title="Run the level beside the editor; your edits show up in it a moment after you stop">◉ Live preview</button><span id="peLiveMsg" class="stats"></span><input id="peName" type="text" maxlength="40" placeholder="Name this sandbox" style="width:170px"><button id="peSave" class="small">💾 Save</button><button id="pePlay" class="on">▶ Play in Sandbox</button></div><div class="app">
   <div class="panel keys" id="keys">
     <h2>Shortcuts</h2>
     <h3>Keys</h3><div class="k"><span><kbd>S</kbd></span> Select / Move</div><div class="k"><span><kbd>Esc</kbd></span> Deselect · leave a Preset</div><div class="k"><span><kbd>Delete</kbd></span> Delete the selection</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>Z</kbd></span> Undo</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>C</kbd></span> Copy</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>X</kbd></span> Cut</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>V</kbd></span> Paste</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>D</kbd></span> Duplicate</div><div class="k"><span><kbd>Ctrl</kbd> <kbd>A</kbd></span> Select all (shown, unlocked layers)</div>
@@ -1695,5 +1695,6 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   $('pePlay').onclick = function () { var j = null; try { j = JSON.parse($('json').value); } catch (e) {} if (HOST.__play) HOST.__play(j); };
   $('peL1').onclick = function () { if (HOST.__import) HOST.__import(1); };
   $('peL2').onclick = function () { if (HOST.__import) HOST.__import(2); };
+  $('peL3').onclick = function () { if (HOST.__import) HOST.__import(3); };
 };</script>
 <!--PE-END-->

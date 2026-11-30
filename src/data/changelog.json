@@ -1,5 +1,18 @@
 [
   {
+    "v": "v207",
+    "d": "Nov 29, 2026",
+    "t": "New level: Sunset Hill, Act 1",
+    "g": [
+      [
+        "Added",
+        [
+          "Sunset Hill, Act 1 is now the third level on Level Select, with its own Map. The Path Editor can import it too (Import Sunset Hill)."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v206",
     "d": "Nov 29, 2026",
     "t": "Platform momentum, half-heart mobs, Star Throw keeps Comet's momentum; fix symbols showing as gibberish on newer systems",
@@ -15,7 +28,7 @@
       [
         "Fixed",
         [
-          "Icons and symbols (locks, arrows, eyes) no longer turn into gibberish like \u00f0\u0178\u201d\u2019 on newer browsers and Linux releases: the game and the Path Editor now declare that they are UTF-8."
+          "Icons and symbols (locks, arrows, eyes) no longer turn into gibberish like ðŸ”’ on newer browsers and Linux releases: the game and the Path Editor now declare that they are UTF-8."
         ]
       ]
     ]

@@ -1,24 +1,22 @@
 # Handoff
 
 ## Goal
-v206 released (2026-11-29). Nothing in progress.
+Sunset Hill, Act 1 made the official Level 3 (on `next`, unreleased; v206 is the current release).
 
-## Done (v206)
-- UTF-8: `<meta charset="utf-8">` added to `src/ui/page-head.html` and `path-editor.html`. Newer Chromium/Electron (Ubuntu 26) read the undeclared pages as Windows-1252, which garbled every emoji and symbol.
-- Comet, Star Throw charge: no hard stop. She coasts with her momentum, W gives no drive, Sidestep works, and friction rises to at least the slope's pull so a slope can't start her or speed her up (`chg` in `src/core/loop.js`). Test: `tests/fu/comet3.py`.
-- Platform momentum (`B.carry` in `sbTick`, `src/sandbox/sandbox.js`): leaving a moving platform in the air adds its velocity to hers, as a vector sum like Wind, plus its vertical speed into vy. It only applies after she has stood on the platform. Doors excluded. Test: `tests/fu/platmom1.py`.
-- Mob hearts round to the nearest half (least 0.5), both in the game (`src/mobs/mobs.js`) and on the Mobs page. A Rig Editor clamp rule's 4th field is now a rounding step (1: whole numbers, .5: halves). Mob damage is still whole hearts. Test: `tests/fu/mnhalf.py`.
+## Done (on `next`, CHANGELOG entry v207, label still v206)
+- Ricky's layout saved as `src/data/sunset-hill.json` (`OFFICIAL_L3`, manifest entry after Oceana Crags).
+- Level Select: third row "Sunset Hill, Act 1" + Map (`bLevel3`, `bMapL3`; `src/ui/page-body.html`, `src/ui/screens.js`). Plays as an official level (no Path Editor on pause).
+- Path Editor bar: Import Sunset Hill (`peL3`, `tools/mk_pe_embed.py`; `__import(3)` in `src/ui/path-editor-host.js`).
+- GLOSSARY: level / layout / Sandbox rows updated. Test: `tests/fu/lv3.py` (pick1, sunset1 still pass).
 
 ## Decisions
-- Star Throw: no drive while charging (Ricky), Sidestep allowed (Ricky).
-- Platform momentum is steerable in the air like any other momentum.
-
+- None new.
 
 ## Next steps
-- None queued. Open question: should mob damage to Molly also go in halves?
+- Publish when Ricky says (bump label to v207, or his chosen number, in that push).
+- Open question: should mob damage to Molly also go in halves?
 
 ## Gotchas
-- Read `tests/chk.py` output in full. Its swallowed-code check caught a `//` comment placed mid-line that had disabled `c.dmg` rounding (fixed before release).
-- `__hd()` only reads her heading. Set it with `__st({heading})`.
-- Testing a slope from a standstill: face her downhill. Facing straight uphill the fall line has nothing to turn her by, so she stays put.
-- Sandbox `roll` builds up along a piece. For a steady grade, use `dy`.
+- Game internals aren't globals in tests: read state through `__dbg()` (`level`, `SB`, `x`, `z`).
+- The layout's Layer 4 is hidden in the editor; hidden layers still build in the game (the toxic patch, some Wind).
+- Read `tests/chk.py` output in full.
