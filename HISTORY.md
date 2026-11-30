@@ -166,3 +166,10 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 21:02 | next | Rig Editor: Hair Volume welds the hair cap edge to the head (only the inside swells; locks stay put); test fu/hairvol1.py
 - 2026-11-29 21:05 | next | Shipped settings: Ricky's Rig Editor export becomes molly-settings.json and comet-settings.json (Drift Arm Swing 0, Comet shares Molly's Faceplant); models re-baked; tests read shipped values instead of pinning old ones
 - 2026-11-29 21:06 | v209 | Published v209: face controls, hair cap weld, new shipped settings
+- 2026-11-29 21:47 | next | Brass, the third runner (stage 1): CHAR 'brass', brassRig/brassGlb, shipped brass settings and model (twice Molly's size, yellow, mullet, 70 Zips/12 s), three cards on Character Select, Rig Editor Brass page, camera scales with runner size; test fu/brass1.py
+- 2026-11-29 22:11 | next | Brass's Punch (stage 2): Q/E charge and punch (brass.js), mob knockback kbx/kbz (mobs.js KB_DEC), mobs touch her at her own radius, punch pose sets brass.pc/ps, test fu/punch1.py, __yaw test hook
+- 2026-11-29 22:37 | next | Brass's Pyrarmor (stage 3a): 2 toggles bronze armor; 6 Power + 2/s; 40 Zips top; half damage to the half heart; no toxic harm; double Punch; test fu/pyr1.py
+- 2026-11-29 22:55 | next | Brass's Wall Climb (stage 3b): in Pyrarmor, W + Space grabs a too-steep face; climb 20 Zips, sideways and round corners, jump-off, pull-up; test fu/climb1.py
+- 2026-11-29 23:27 | next | Brass's Rig Editor page (stage 4): Punch (each hand's own poses), Pyrarmor (standing/running changes, armor piece shapes, colour), Wall Climb (Climb Pose + mirror cycle, Pull-Up Pose) animations; all her stats in Brass's Moves; game uses them; test fu/brassrig1.py
+- 2026-11-29 23:47 | next | Oceana Crags Act 2 ground (stage 5): crags2 (endless Crags 1 shelf + spikes, jagged shore at Z ~100 with inlets, sea), deckGround helper, Path Editor option; Brass's birthday (Feb 10) on her card; test fu/crags2.py
+- 2026-11-29 23:48 | v210 | published: Brass (stages 1-4), Oceana Crags Act 2 ground (stage 5), Brass's birthday

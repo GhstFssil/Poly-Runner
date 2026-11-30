@@ -15,6 +15,11 @@
       "before": "<script id=\"comet-settings\" type=\"text/plain\">",
       "after": "</script>\n"
     },
+    {
+      "file": "data/brass-settings.json",
+      "before": "<script id=\"brass-settings\" type=\"text/plain\">",
+      "after": "</script>\n"
+    },
     "characters/rig-editor-start.html",
     {
       "file": "data/user-def.json",
@@ -34,6 +39,12 @@
       "before": "<script id=\"comet-glb\" type=\"text/plain\">",
       "after": "</script>\n"
     },
+    {
+      "file": "data/brass.glb",
+      "as": "base64",
+      "before": "<script id=\"brass-glb\" type=\"text/plain\">",
+      "after": "</script>\n"
+    },
     "core/start.html",
     "core/scene.js",
     "core/pointer-lock.js",
@@ -51,6 +62,7 @@
     "characters/lock-heading.js",
     "characters/strafe-streaks.js",
     "characters/comet.js",
+    "characters/brass.js",
     {
       "file": "data/changelog.json",
       "as": "changelog",

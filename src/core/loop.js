@@ -68,14 +68,15 @@
       if (dashHold >= 0.25 && playing && ballOn && grounded && !keys.w && !keys.s) speed = Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE;
       dashHold = 0;
     }
-    cometInput(sdt);
-    if (isComet()) setCharge(starCharging ? starT / Math.max(0.01, Math.round(cometC('star.cMax')) || 0.01) : 0, starCharging && playing);
+    cometInput(sdt); brassInput(sdt);
+    if (isBrass()) setCharge(brassCharge(), punCharging && playing);
+    else if (isComet()) setCharge(starCharging ? starT / Math.max(0.01, Math.round(cometC('star.cMax')) || 0.01) : 0, starCharging && playing);
     else setCharge(dashNow ? dashHold * DASH_RATE / DASH_MAX : 0, ballOn && playing);
-    dashLineTick(dashNow && !isComet());   // the Dash Line (ui/dash-line.js)
+    dashLineTick(dashNow && isMolly());   // the Dash Line (ui/dash-line.js)
     if (ballOn && playing) { setPower(segCount - (dashNow ? BARRIER_DRAIN * 4 : BARRIER_DRAIN) * sdt); if (segCount <= 0) setBall(false); }   // the Barrier eats 1% of the Power Line each second and drops when it runs dry
     // Runner's Pose: hold S while standing still and she crouches, for as long as she likes. After 3 seconds she flashes a soft red
     // to say she is ready; the moment S is let go she takes off at 50 Zips. Letting go before the flash does nothing.
-    var rpOn = playing && grounded && !ballOn && !isComet() && speed < 0.5 && keys.s && !keys.w;   // Molly only
+    var rpOn = playing && grounded && !ballOn && isMolly() && speed < 0.5 && keys.s && !keys.w;   // Molly only
     if (rpOn) { rpHold += sdt; if (rpHold >= RP_TIME) { if (!rpReady) { rpReady = true; rpFlash = 0; } rpFlash += sdt; } }
     else {
       if (rpReady && playing && grounded && !ballOn && !keys.w && !keys.s) speed = RP_SPEED;
@@ -149,7 +150,7 @@
       var lbD = wrapA(heading - yaw); yaw += lbD * Math.min(1, dt * 8);
       if (Math.abs(lbD) < 0.02) { yaw = heading; lookBack = false; }
     }
-    if (playing && !mudStall && !freeLook && !lookBack && (keys.w || keys.s || speed > 0.5)) {   // she follows the camera whenever she is moving, key or no key (not in Free Look)
+    if (playing && !clmOn && !mudStall && !freeLook && !lookBack && (keys.w || keys.s || speed > 0.5)) {   // she follows the camera whenever she is moving, key or no key (not in Free Look)
       var maxStep = Math.min(MAX_TURN, GRIP * (driftHeld ? DRIFT_GRIP : 1) / Math.max(speed, 1)) * sdt * (grounded ? 1 : AIR_GRIP) * (wallOn ? WALL_GRIP * (WALL_FADE ? Math.max(0, Math.cos(wallR)) : 1) : SLOPE_FADE && grounded ? Math.cos(Math.min(slDeg, 89) * Math.PI / 180) : 1);   // on a wall, and (if that stat is on) on a slope, her grip fades with the cosine of the angle
       if (plOn && grounded) {                                // on a slope the turn is made along the surface, exactly as it would be on flat ground
         var phA = toPl(wrapA(heading - plHu)), pyA = toPl(wrapA(yaw - plHu)), stP = Math.max(-maxStep, Math.min(maxStep, wrapA(pyA - phA)));
@@ -165,6 +166,7 @@
 
     if (plOn && grounded) { var pa1 = toPl(wrapA(heading - plHu)), cp1 = Math.cos(pa1), st1 = Math.sin(plTh); cfac = Math.sqrt(Math.max(0.0025, 1 - cp1 * cp1 * st1 * st1)); }   // how much of each unit along the surface is ground covered (flat view)
     if (wallOn) sbWallMove(sdt, now);
+    if (clmOn) brassClimb(sdt); else if (brassClimbTry()) jumpBuf = 0;   // Brass's wall climb (Pyrarmor)
     var segX0 = player.position.x, segZ0 = player.position.z;
     // Jump: leave the ground at the speed that carries her exactly JUMP_H up. A press just before landing is remembered.
     jumpBuf = Math.max(0, jumpBuf - sdt);
@@ -183,7 +185,7 @@
     if (fpOn) heading = fpHead;
     var fx = -Math.sin(heading), fz = -Math.cos(heading);
     var moveDist = speed * cfac * sdt;
-    var steps = wallOn ? 0 : Math.max(1, Math.ceil(moveDist / 0.4), Math.ceil(sdt / 0.017));
+    var steps = wallOn || clmOn ? 0 : Math.max(1, Math.ceil(moveDist / 0.4), Math.ceil(sdt / 0.017));
     var stepLen = moveDist / steps, hdt = sdt / steps;
     var pp = player.position, blocked = false, bumpTurned = false;
     for (var si = 0; si < steps; si++) {
@@ -230,7 +232,7 @@
             bumpUntil = now + 1000;                          // a full second before another collision can cost her anything. In between she is only pushed clear, never turned, so she cannot circle a trunk
             var wasFast = speed * -bdn >= 50 * TILE;           // a heart goes only if the part of her speed driving straight into the surface is 50 Zips or more, so a glancing blow is safe
             speed = headOn ? 0 : Math.max(0, speed - 30 * TILE);
-            if (wasFast && !ballOn && !invulnMode && hp > 0) { hp -= 1; drawHearts(); flashHurt(); } else shake(0.28);
+            if (wasFast && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28);
             stepLen = speed * cfac * hdt;
             if (speed <= 0.01) blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
@@ -288,7 +290,7 @@
     // Her body faces the way she is moving, so it turns exactly as fast as her direction changes.
     // Standing still, she turns to face the camera instead.
     var prevRot = player.rotation.y;
-    if (speed > 0.05 || keys.w || keys.s || sliding || freeLook || lookBack) {   // in Free Look she keeps facing her own way
+    if (speed > 0.05 || keys.w || keys.s || sliding || freeLook || lookBack || clmOn) {   // in Free Look she keeps facing her own way
       player.rotation.y = heading;
     } else {
       var diff = Math.atan2(Math.sin(yaw - prevRot), Math.cos(yaw - prevRot));
@@ -378,7 +380,7 @@
       body.position.y += (-0.32 - body.position.y) * db * 0.6;
     }
     if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(sdt, Math.abs(speed) / TILE); }
-    cometPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply
+    cometPose(sdt); brassPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply
     // Pitch with her travel up and down (not over the special poses, which set their own body angle)
     var pk = pitchLean * (1 - Math.max(slideBlend, rpBlend, fpBlend));
     body.rotation.x += pk;
@@ -390,8 +392,9 @@
     // Third-person camera orbiting the character. Its length is the wheel zoom, stretched a little with her speed.
     camPull += (1 + CAM_PULL * Math.min(1.5, Math.abs(speed) / RUN_SPEED) - camPull) * Math.min(1, dt * 2);
     var cp = Math.cos(pitch), sp = Math.sin(pitch);
-    var focus = new THREE.Vector3(player.position.x, player.position.y + 2.3 - 1.3 * slideBlend - 0.8 * rpBlend, player.position.z);
-    var bx = Math.sin(yaw) * cp, bz = Math.cos(yaw) * cp, boom = camZoom * camPull;
+    var csz = Math.max(1, mollyScale);                             // a runner bigger than Molly (Brass, at twice her size) gets a camera that much higher and farther back, so she fills the same share of the screen
+    var focus = new THREE.Vector3(player.position.x, player.position.y + (2.3 - 1.3 * slideBlend - 0.8 * rpBlend) * csz, player.position.z);
+    var bx = Math.sin(yaw) * cp, bz = Math.cos(yaw) * cp, boom = camZoom * camPull * csz;
     var camX = focus.x + bx * boom, camZ = focus.z + bz * boom;
     if (wallOn) { camX += wallNx * 3; camZ += wallNz * 3; }          // on a wall the camera stands a little out from its face
     camera.position.set(camX, focus.y + sp * boom, camZ);        // no ground check: the camera may clip into the ground

@@ -24,6 +24,7 @@
   function startSpawnFx() {
     endSpawnFx();
     spawnRed.color.setHex(isComet() ? 0x2a7dff : 0xff2a22);          // Comet's glow is blue
+    if (isBrass()) spawnRed.color.set(RIGCFG['brass.cTheme']);         // Brass's is her own colour (yellow)
     var seen = [];
     player.traverse(function (o) {
       if (!o.isMesh || o.userData.spawnOverlay) return;
@@ -57,7 +58,7 @@
     face = face || 0;
     spawn.x = sx; spawn.z = sz; spawn.cp = cpNo; spawn.yaw = face;
     timeLeft = (cpNo > 0 && cpTime[cpNo] !== undefined) ? cpTime[cpNo] : TIME_LIMIT; shownSec = -1; showTime();   // from a checkpoint the clock goes back to what it read when she reached it
-    setBall(false, true); fpOn = false; freeLook = false; lookBack = false;   // every spawn and reset ends Free Look: the camera starts behind her
+    setBall(false, true); setPyr(false, true); clmLetGo(); fpOn = false; freeLook = false; lookBack = false;   // every spawn and reset ends Free Look: the camera starts behind her
     wallOn = false; speed = 0; heading = face; yaw = face; pitch = 0.35; vy = 0; sgx = 0; sgz = 0; grounded = true; turnRate = 0; leanZ = 0; jumpBuf = 0;
     player.position.set(sx, sbFoot(sx, sz), sz);                 // the ground there whatever her old height (her feet would hide a deck above them)
     player.rotation.y = face;

@@ -108,6 +108,7 @@ var BARRIER_DEF={'barrier.radius':1.76,'barrier.height':1.64,'barrier.spin':1,'b
   'barrier.cBody':'#ff2a1f','barrier.cEmis':'#b3140c','barrier.cEdge':'#ffc7b8','barrier.cDash':'#ff9a88','barrier.cGlow':'#ff3a2a','barrier.preview':0};
 for(k in BARRIER_DEF)DEF[k]=BARRIER_DEF[k];
 if(window.__COMET_DEF)for(k in window.__COMET_DEF)DEF[k]=window.__COMET_DEF[k];   /* Comet's moves (the game keeps their defaults); Molly's settings carry them too, unused */
+if(window.__BRASS_DEF)for(k in window.__BRASS_DEF)DEF[k]=window.__BRASS_DEF[k];   /* Brass's own stats, the same way */
 DEF['m.set.bob']=.5;DEF['m.set.rock']=1;DEF['m.set.nod']=1;DEF['idle.dur']=3;DEF['idle.breath']=.4;DEF['idle.sway']=1.2;DEF['idle.arm']=2;DEF['idle.pony']=1;DEF['step.dur']=.5;DEF['step.width']=22;DEF['step.knee']=35;DEF['step.lean']=5;DEF['step.arm']=12;DEF['step.bounce']=2;
 SEGS.forEach(function(s){for(q in SD[s.id])DEF[s.id+'.'+q]=SD[s.id][q];
   DEF[s.id+'.umir']=0;   /* Mirror Bulges: bulge 2 is bulge 1 mirrored across the part's 0 / 180 line (rig-editor.html bulgeMirSync) */

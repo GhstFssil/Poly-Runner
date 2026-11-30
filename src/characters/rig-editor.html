@@ -16,14 +16,16 @@ var defOld=true;                                                    /* the defau
 var bandOld=false,bandReady=false;                                  /* bandOld: the arm band stats in P are still in the old meaning (they are converted as soon as the part tables exist) */
 try{var gs=upgrade(JSON.parse(HOST.__init||'{}'));for(k in DEF){if(gs[k]!==undefined&&typeof gs[k]===typeof DEF[k])DEF[k]=gs[k];}defOld=!(gs.fmt>=2);}catch(e){}   /* the settings the shipped Molly was built from are the defaults, so every Reset button goes back to her and not to an older build */
 DEF.fmt=2;
-var DEFM=DEF,DEFC=JSON.parse(JSON.stringify(DEF));   /* Molly's defaults, and Comet's (hers over Molly's); every Reset on a page goes back to that runner's */
+var DEFM=DEF,DEFC=JSON.parse(JSON.stringify(DEF)),DEFB=JSON.parse(JSON.stringify(DEF));   /* Molly's defaults, Comet's and Brass's (each hers over Molly's); every Reset on a page goes back to that runner's */
 try{var gc=upgrade(JSON.parse(HOST.__initC||'{}'));for(k in DEFC){if(gc[k]!==undefined&&typeof gc[k]===typeof DEFC[k])DEFC[k]=gc[k];}}catch(e){}
+try{var gb=upgrade(JSON.parse(HOST.__initB||'{}'));for(k in DEFB){if(gb[k]!==undefined&&typeof gb[k]===typeof DEFB[k])DEFB[k]=gb[k];}}catch(e){}
+function defOf(c){return c==='comet'?DEFC:c==='brass'?DEFB:DEFM;}
 var P=JSON.parse(JSON.stringify(DEF));
 /* A typed or pasted value can go past its slider, but not to where the build breaks (a part with no length, a loop with no time, a million sides): each stat is held to the nearest value that still works. [pattern, least, most, whole numbers only] */
 var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
  [/\.u[12]w[lr]$/,.5,360],[/\.u[12]w[se]$/,.002,5],[/\.u[12]d$/,-100,100],[/\.u[12]p$/,-1,2],[/\.u[12]k[lrse]$/,-4,4],[/^Foot\.flat$/,0,.98],[/\.band[AL]$|^Shin\.pad$|^Foot\.(heel|sole|ankleH)$/,0,400],
  [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^rings$/,1,8,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
- [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
+ [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\.(hyf|hz)$/,-2,2],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\./,-180,180],[/^brass\.arm\.\w+\.t$/,-180,180],[/^brass\.arm\.\w+\.[yo]$/,-5,5],[/^brass\.arm\.\w+\.s$/,.005,5],[/^brass\.arm\.\w+\.l$/,.05,20],[/^brass\.pyr\.size$/,.05,20],[/^brass\.pyr\.taken$/,0,10],[/^brass\.punch\.cMax$/,0,10,1],[/^brass\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
  [/^barrier\.radius$/,.2,20],[/^barrier\.squeezeLen$/,.5,1e4],[/^barrier\.squeeze$/,-2,.95],[/^barrier\.stretch$/,-.95,10],[/^barrier\.glow$/,0,1],[/^barrier\.glowSize$/,.1,10],[/^barrier\.dash(Len|Gap)$/,.005,20],
  [/^stat\.top$/,1,1e4],[/^stat\.accelT$/,.5,1e4],[/^stat\.(brake|jumpH|wallGrip|fric)$/,0,1e4],[/^stat\.gripZ$/,.5,5e5],[/^stat\.grav$/,1,1e4],[/^stat\.fade(Wall|Slope)$/,0,1,1],[/^stat\.driftGrip$/,0,10],[/^stat\.fall$/,1,1e4],[/^stat\.slam(Acc|Max)$/,1,1e4],[/^mn\.\w+\.(scale|head[WHD]|torso[WHD]|arm[WL]|leg[WDL])$/,.05,100],[/^mn\.\w+\.hearts$/,.5,99,.5],[/^mn\.\w+\.dmg$/,0,99,1],[/^mn\.\w+\.(radius|top|acc|see|cool|k[123]|stomp|stride|bob)$/,0,1e4],[/^mn\.\w+\.(wing|flap|orbit|range|fire|bolt|bdmg)$/,0,1e4],[/^mn\.\w+\.(legSwing|armSwing|armRaise)$/,-180,180],[/^stat\.hearts$/,1,12,1],[/^stat\.colH$/,1.2,100],[/^stat\.colW$/,.2,100]];
 function hold(key,v){
@@ -926,6 +928,9 @@ function modeDur(m){
   if(m==='cThrow')return cThrowParts().reduce(function(a,b){return a+b;},0);
   if(m==='cHover')return Math.max(.1,P['comet.hov.bobT']);
   if(m==='cFly')return 2;
+  if(m==='bPunch')return bPunchParts().reduce(function(a,b){return a+b;},0);
+  if(m==='bArmor')return ui.bArm?P['runM.dur']:P['idle.dur'];
+  if(m==='bClimb')return ui.bClm?P['brass.climb.pull']+.6:1/Math.max(.05,P['brass.climb.cyc']);
   if(m==='drift')return P['runF.dur'];   /* a drift is her fast run with changes laid over it, stride for stride */
   if(m==='idle')return P['idle.dur'];
   if(m==='step')return P['step.dur'];
@@ -962,7 +967,25 @@ function poseComet(mode,ph){
   if(mode==='cFly'){o=toPose(moveAt('jump',.45));o.Hips.pos=[hipsBase[0],hipsBase[1],0];cqOv(o,CQUB,cqV('comet.pf.'),1);cqAd(o,CQLEG,cqV('comet.fl.'),1);return o;}
   var st=cThrowAt(u);o=poseRun(2*Math.PI*((u*modeDur('cThrow')/Math.max(.05,P['runM.dur']))%1),'M');if(st.w>0)cqOv(o,CQUB,cqV('comet.pc.'),st.w,cqV('comet.pt.'),st.s);return o;
 }
+/* Brass's poses, laid over her clips the way the game does it (brass.js brassPose) */
+function bPunchParts(){return [P['brass.punch.in'],1,P['brass.punch.swing'],P['brass.punch.hold'],P['brass.punch.out'],.45];}   /* in, charge (1 s here), swing, follow-through, ease back, rest */
+function bPunchAt(u){var p=bPunchParts(),T=p.reduce(function(a,b){return a+b;},0),t=(u-Math.floor(u))*T,a=p[0],c=a+p[1],sw=c+p[2],h=sw+p[3],ou=h+p[4];
+  if(t<a)return {w:smooth(t/Math.max(.01,p[0])),s:0};if(t<c)return {w:1,s:0};if(t<sw)return {w:1,s:smooth((t-c)/Math.max(.01,p[2]))};
+  if(t<h)return {w:1,s:1};if(t<ou)return {w:1-smooth((t-h)/Math.max(.01,p[4])),s:1};return {w:0,s:1};}
+var BCLM=['Hips','Spine','Head','ShoulderL','ElbowL','ShoulderR','ElbowR','HipL','KneeL','AnkleL','HipR','KneeR','AnkleR'];
+function poseBrass(mode,ph){
+  if(!window.__cometQ)return poseRun(ph,'M');
+  var o,u=ph/(2*Math.PI),v;
+  if(mode==='bArmor'){   /* ui.bArm: 0 standing (her idle + ai), 1 running at Pyrarmor's top speed (her mid run + ar) */
+    o=ui.bArm?poseRun(ph,'M'):poseIdle(ph);v=cqV(ui.bArm?'brass.ar.':'brass.ai.');cqAd(o,CQALL,v,1);var hp=(o.Hips&&o.Hips.pos)||hipsBase;o.Hips=o.Hips||{};o.Hips.pos=[hp[0],hp[1]+hipsBase[1]*v.hyf,hp[2]+v.hz];return o;}
+  if(mode==='bClimb'){   /* ui.bClm: 0 climbing (cl and its mirror take turns), 1 pulling up over a top (cl into cu over Pull-Up time, then a moment held) */
+    o=toPose(moveAt('jump',.45));o.Hips.pos=[hipsBase[0],hipsBase[1],0];v=cqV('brass.cl.');
+    if(!ui.bClm){cqOv(o,BCLM,v,1,window.__cometMirror(v),.5-.5*Math.cos(2*Math.PI*u));return o;}
+    cqOv(o,BCLM,v,1);var T=modeDur('bClimb'),t=u*T;cqOv(o,BCLM,cqV('brass.cu.'),smooth(Math.min(1,t/Math.max(.05,P['brass.climb.pull']))));return o;}
+  var st=bPunchAt(u),q=ui.bHand?'brass.q':'brass.p';o=poseRun(2*Math.PI*((u*modeDur('bPunch')/Math.max(.05,P['runM.dur']))%1),'M');if(st.w>0)cqOv(o,CQUB,cqV(q+'c.'),st.w,cqV(q+'s.'),st.s);return o;
+}
 function poseFor(mode,ph){
+  if(/^b[A-Z]/.test(mode))return poseBrass(mode,ph);
   if(/^c[A-Z]/.test(mode))return poseComet(mode,ph);
   if(mode==='drift')return poseDrift(ph,false);
   if(mode==='run')return poseRun(ph,'M');if(mode==='runS')return poseRun(ph,'S');if(mode==='runF')return poseRun(ph,'F');
@@ -1115,7 +1138,8 @@ function applyTheme(){
   if(!grid)return;grid.material.color.set(css('--line')||'#888');grid.material.needsUpdate=true;
 }
 var VIEWS={front:[0,1.05,4.6],side:[-4.6,1.05,0],back:[0,1.05,-4.6],tq:[3.2,1.5,3.6]};
-function setView(v){var p=VIEWS[v];camera.position.set(p[0],p[1],p[2]);controls.target.set(0,.9,0);controls.update();
+function setView(v){var p=VIEWS[v],vs=Math.max(1,+P.scale||1);ui.view=v;   /* a runner bigger than Molly (Brass) is framed whole: the camera stands that much farther back */
+  camera.position.set(p[0]*vs,p[1]*vs,p[2]*vs);controls.target.set(0,.9*vs,0);controls.maxDistance=12*vs;controls.update();
   SR.querySelectorAll('#views button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v));});}
 
 /* ================= UI ================= */
@@ -1277,28 +1301,30 @@ function syncAll(){
   buildGroups();COLORS.forEach(function(c){$('#c_'+c[0]).value=P[c[0]];});renderPart();
   try{renderStats();renderAnim();}catch(e){}barrierDirty=true;   /* the Stats menu, the animation stats and the Barrier preview show the new values too */
 }
-/* Pages: Molly and Comet each have their own copy of every stat (kept in runnerRig2 and cometRig); Mobs are kept with Molly's. Comet starts as a copy of Molly. */
-var PAGE='molly',CHAR='molly',CHARKEY={molly:'runnerRig2',comet:'cometRig'},CHARNAME={molly:'Molly',comet:'Comet'};HOST.__char='molly';
-function noMobs(o){var r={},k;for(k in o)if(k.indexOf('mn.')!==0)r[k]=o[k];return r;}   /* Comet's stats never carry the mobs' (they live with Molly's) */
-function save(){bulgeMirSync();try{localStorage.setItem(CHARKEY[CHAR],JSON.stringify(CHAR==='comet'?noMobs(P):P));}catch(e){}}
-function loadChar(c){CHAR=c;HOST.__char=c;DEF=c==='comet'?DEFC:DEFM;P=JSON.parse(JSON.stringify(DEF));var sv=null;try{sv=localStorage.getItem(CHARKEY[c]);}catch(e){}
-  if(sv){try{takeSettings(c==='comet'?noMobs(JSON.parse(sv)):JSON.parse(sv));}catch(e){}}
-  if(c==='comet'){var m=pageOf('molly');for(var k in m)if(k.indexOf('mn.')===0)P[k]=m[k];}}   /* (the mob stats on Comet's page are Molly's, unused) */
+/* Pages: Molly, Comet and Brass each have their own copy of every stat (kept in runnerRig2, cometRig and brassRig); Mobs are kept with Molly's. Comet and Brass start as copies of Molly. */
+var PAGE='molly',CHAR='molly',CHARKEY={molly:'runnerRig2',comet:'cometRig',brass:'brassRig'},CHARNAME={molly:'Molly',comet:'Comet',brass:'Brass'};HOST.__char='molly';
+function noMobs(o){var r={},k;for(k in o)if(k.indexOf('mn.')!==0)r[k]=o[k];return r;}   /* Comet's and Brass's stats never carry the mobs' (they live with Molly's) */
+function save(){bulgeMirSync();try{localStorage.setItem(CHARKEY[CHAR],JSON.stringify(CHAR!=='molly'?noMobs(P):P));}catch(e){}}
+function loadChar(c){CHAR=c;HOST.__char=c;DEF=defOf(c);P=JSON.parse(JSON.stringify(DEF));var sv=null;try{sv=localStorage.getItem(CHARKEY[c]);}catch(e){}
+  if(sv){try{takeSettings(c!=='molly'?noMobs(JSON.parse(sv)):JSON.parse(sv));}catch(e){}}
+  if(c!=='molly'){var m=pageOf('molly');for(var k in m)if(k.indexOf('mn.')===0)P[k]=m[k];}}   /* (the mob stats on Comet's and Brass's pages are Molly's, unused) */
 function pageOf(c){   /* a runner's stats as they stand: the page open now, or that runner's defaults with what this browser saved */
   if(c===CHAR)return JSON.parse(JSON.stringify(P));
-  var d=c==='comet'?DEFC:DEFM,o=JSON.parse(JSON.stringify(d)),sv=null,k;try{sv=upgrade(JSON.parse(localStorage.getItem(CHARKEY[c])||'null'));}catch(e){}
+  var d=defOf(c),o=JSON.parse(JSON.stringify(d)),sv=null,k;try{sv=upgrade(JSON.parse(localStorage.getItem(CHARKEY[c])||'null'));}catch(e){}
   if(sv)for(k in d)if(sv[k]!==undefined&&typeof sv[k]===typeof d[k])o[k]=hold(k,sv[k]);return o;}
 function setPage(pg){
-  var c=pg==='comet'?'comet':'molly';
-  if(c!==CHAR){save();loadChar(c);syncAll();dirty=true;}
+  var c=pg==='comet'||pg==='brass'?pg:'molly';
+  if(c!==CHAR){save();loadChar(c);syncAll();dirty=true;try{setView(ui.view||'front');}catch(e){}}
   PAGE=pg;$('aside').setAttribute('data-page',pg);$('#app').setAttribute('data-page',pg);
   if(pg==='mobs'&&tool)toolSet(null);
   SR.querySelectorAll('#pages button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pg===pg));});
   $('#rigH1').textContent=pg==='mobs'?'Mobs':CHARNAME[c]+': rig editor';
   if(pg==='comet'&&ui.mode==='barrier')setMode('run');
+  if(pg==='brass'&&/^(barrier|set|step)$/.test(ui.mode))setMode('run');   /* Brass has no Barrier, Runner's Pose or Strafe */
   if(pg!=='comet'&&/^c[A-Z]/.test(ui.mode))setMode('run');
+  if(pg!=='brass'&&/^b[A-Z]/.test(ui.mode))setMode('run');
   if(pg==='mobs'){minDirty=true;try{renderMinions();}catch(e){}}
-  try{renderComet();statCardRefresh();}catch(e){}
+  try{renderComet();renderBrass();statCardRefresh();}catch(e){}
 }
 SR.querySelectorAll('#pages button').forEach(function(b){b.addEventListener('click',function(){setPage(b.dataset.pg);});});
 function status(t,ms){var s=$(PAGE==='mobs'?'#minStatus':'#status');   /* the Mobs page hides the Save and Export box, so it has its own line */
@@ -1316,22 +1342,22 @@ $('#resetPart').addEventListener('click',function(){
   if(id==='Head'){P.hairVol=DEF.hairVol;for(key in DEF)if(key.indexOf('hair.')===0)P[key]=DEF[key];ui.lock=null;}
   dirty=true;save();renderPart();status('Part reset.');});
 
-function settingsJson(){   /* all three pages in one block: Molly, Comet and Mobs, each under its own name */
-  var m=pageOf('molly'),c=noMobs(pageOf('comet')),mob={},k;for(k in m)if(k.indexOf('mn.')===0){mob[k]=m[k];delete m[k];}
-  return JSON.stringify({'Poly Runner rig settings':2,molly:m,comet:c,mobs:mob},null,1);}
-function applyAll(o){   /* a block with molly / comet / mobs parts: each goes back to its own page */
+function settingsJson(){   /* all four pages in one block: Molly, Comet, Brass and Mobs, each under its own name */
+  var m=pageOf('molly'),c=noMobs(pageOf('comet')),b=noMobs(pageOf('brass')),mob={},k;for(k in m)if(k.indexOf('mn.')===0){mob[k]=m[k];delete m[k];}
+  return JSON.stringify({'Poly Runner rig settings':2,molly:m,comet:c,brass:b,mobs:mob},null,1);}
+function applyAll(o){   /* a block with molly / comet / brass / mobs parts: each goes back to its own page */
   var n=0,put=function(c,part,extra){if(!part&&!extra)return;var cur=pageOf(c),k;[part,extra].forEach(function(src){if(!src)return;src=upgrade(src);for(k in src){if(cur[k]!==undefined&&typeof src[k]===typeof cur[k]){cur[k]=hold(k,src[k]);n++;}}});
-    try{localStorage.setItem(CHARKEY[c],JSON.stringify(c==='comet'?noMobs(cur):cur));}catch(e){}};
-  put('molly',o.molly,o.mobs);put('comet',o.comet?noMobs(o.comet):null);loadChar(CHAR);return n;}
+    try{localStorage.setItem(CHARKEY[c],JSON.stringify(c!=='molly'?noMobs(cur):cur));}catch(e){}};
+  put('molly',o.molly,o.mobs);put('comet',o.comet?noMobs(o.comet):null);put('brass',o.brass?noMobs(o.brass):null);loadChar(CHAR);return n;}
 $('#copyJson').addEventListener('click',function(){
   var t=settingsJson(),ta=$('#json');ta.value=t;
-  var done=function(){status('All three pages copied (Molly, Comet and Mobs). Paste them into the chat to bake them into a new file.');};
+  var done=function(){status('All four pages copied (Molly, Comet, Brass and Mobs). Paste them into the chat to bake them into a new file.');};
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){ta.select();status('Select and copy the text in the box below.');});}
   else{ta.select();status('Select and copy the text in the box below.');}
 });
 $('#applyJson').addEventListener('click',function(){
-  try{var o=JSON.parse($('#json').value),all=o&&typeof o==='object'&&(o.molly||o.comet||o.mobs),n=all?applyAll(o):o&&typeof o==='object'?takeSettings(CHAR==='comet'?noMobs(o):o):0;
-    syncAll();dirty=true;if(!all)save();status(n?(all?'Applied Molly, Comet and Mobs settings ('+n+' stats).':'Applied '+n+' settings to '+CHARNAME[CHAR]+'.'):'No matching settings found.');}
+  try{var o=JSON.parse($('#json').value),all=o&&typeof o==='object'&&(o.molly||o.comet||o.brass||o.mobs),n=all?applyAll(o):o&&typeof o==='object'?takeSettings(CHAR!=='molly'?noMobs(o):o):0;
+    syncAll();dirty=true;if(!all)save();status(n?(all?'Applied Molly, Comet, Brass and Mobs settings ('+n+' stats).':'Applied '+n+' settings to '+CHARNAME[CHAR]+'.'):'No matching settings found.');}
   catch(e){status('That is not valid settings JSON.');}
 });
 $('#rigClose').addEventListener('click',function(){HOST.__close();});
@@ -1340,7 +1366,7 @@ $('#resetAll').addEventListener('click',function(){P=JSON.parse(JSON.stringify(D
 
 /* ================= animation stats ================= */
 var STAGES={jump:['Ready','Crouch','Takeoff','Peak','Fall','Land','Recover'],slide:['Run in','Drop','Slide','Get Up'],fall:['Run','Trip','Fall','Impact','Bounce','Settle'],set:['Pose'],drift:['Pose']};
-var MOVELABEL={jump:'Jump',slide:'Slide',fall:'Faceplant',set:"Runner's Pose",drift:'Drift',step:'Sidestep',barrier:'Barrier',cThrow:'Star Throw',cHover:'Hover',cFly:'Fly'};
+var MOVELABEL={jump:'Jump',slide:'Slide',fall:'Faceplant',set:"Runner's Pose",drift:'Drift',step:'Sidestep',barrier:'Barrier',cThrow:'Star Throw',cHover:'Hover',cFly:'Fly',bPunch:'Punch',bArmor:'Pyrarmor',bClimb:'Wall Climb'};
 var KEYGROUPS=[
  ['Body',[['hyf','Hips Height (1 = standing)','x',.1,1.7,.01],['hz','Hips Forward (m)','x',-1,1,.01],['hp','Body Lean (+ forward)','deg',-110,110,1],['sp','Spine Bend','deg',-60,60,1],['hd','Head Tilt','deg',-70,70,1]]],
  ['Arms',[['aLp','Left Arm Raise','deg',-120,180,1],['aLr','Left Arm Out','deg',-20,120,1],['aLe','Left Elbow Bend','deg',0,150,1],['aRp','Right Arm Raise','deg',-120,180,1],['aRr','Right Arm Out','deg',-20,120,1],['aRe','Right Elbow Bend','deg',0,150,1]]],
@@ -1378,6 +1404,40 @@ function renderAnim(){
       var l=document.createElement('label');l.style.cssText='display:flex;gap:6px;align-items:center;font-size:12px';l.textContent=c[1];
       var i=document.createElement('input');i.type='color';i.value=P[c[0]];i.addEventListener('input',function(){P[c[0]]=i.value;save();barrierDirty=true;});l.appendChild(i);ch.appendChild(l);});
     rows.appendChild(ch);
+  }else if(/^b[A-Z]/.test(m)){
+    var UBB=[['sp','Spine Bend (+ forward)'],['hd','Head Tilt'],['aLp','Left Arm Raise'],['aLr','Left Arm Out'],['aLe','Left Elbow Bend'],['aRp','Right Arm Raise'],['aRr','Right Arm Out'],['aRe','Right Elbow Bend']];
+    var bRows=function(pre,list){return list.map(function(r){return [pre+r[0],r[1],'deg',-180,180,1];});};
+    var bAll=function(title,pre){KEYGROUPS.forEach(function(g){if(g[0]==='Ponytail')return;var h3=document.createElement('h3');h3.textContent=g[0]+' ('+title+')';kh.appendChild(h3);var d=document.createElement('div');kh.appendChild(d);
+      addRows(d,g[1].filter(function(r){return r[0]!=='fl';}).map(function(r){var lim=r[0]==='hyf'?.5:r[0]==='hz'?1:180;return [pre+r[0],r[1].replace(' (1 = standing)',' (change)'),r[0]==='hyf'?'x':r[2],-lim,lim,r[5]];}),{anim:1});});};
+    var bPick=function(id,label,names,cur,set){var tb=document.createElement('div');tb.className='seg';tb.id=id;tb.setAttribute('role','group');tb.setAttribute('aria-label',label);tb.style.margin='4px 0 8px';
+      names.forEach(function(nm,i){var b=document.createElement('button');b.type='button';b.dataset.t=i;b.textContent=nm;b.setAttribute('aria-pressed',String(i===cur));b.addEventListener('click',function(){set(i);ui.phase=0;renderAnim();});tb.appendChild(b);});rows.appendChild(tb);};
+    var bGrp=function(title,list,abs){var h3=document.createElement('h3');h3.textContent=title;kh.appendChild(h3);var d=document.createElement('div');kh.appendChild(d);addRows(d,list,{anim:1});};
+    if(m==='bPunch'){
+      var hd=ui.bHand||0,hq=hd?'brass.q':'brass.p';
+      $('#animNote').textContent='Punch. Holding Q or E she draws that fist back (the Charging Pose); letting go, she strikes (the Strike Pose), holds it a moment and eases back into her run. Her legs keep running. Each hand has its own two poses: E is her right hand, Q her left. The preview charges for 1 s.';
+      bPick('bHands','Which hand',['Right Hand (E)','Left Hand (Q)'],hd,function(i){ui.bHand=i;});
+      addRows(rows,[['brass.punch.in','Into the Charging Pose','s',.02,1,.01],['brass.punch.swing','The Strike (it lands at the end)','s',.02,1,.01],['brass.punch.hold','Strike Held','s',0,1,.01],['brass.punch.out','Back to Running','s',.02,2,.01]],{anim:1});
+      var cp=document.createElement('div');cp.className='actions';cp.innerHTML='<button class="btn" type="button" id="bMirror">Copy the '+(hd?'Right':'Left')+' Hand\'s Poses Here, Mirrored</button>';rows.appendChild(cp);
+      cp.querySelector('button').addEventListener('click',function(){var src=hd?'brass.p':'brass.q';['c.','s.'].forEach(function(g){var mv=window.__cometMirror(cqV(src+g));for(var k in mv)if(P[hq+g+k]!==undefined)P[hq+g+k]=mv[k];});save();renderAnim();status('Copied the '+(hd?'right':'left')+' hand\'s punch, mirrored.');});
+      bGrp('Charging Pose ('+(hd?'left':'right')+' fist drawn back)',bRows(hq+'c.',UBB));bGrp('Strike Pose ('+(hd?'left':'right')+' fist thrown)',bRows(hq+'s.',UBB));
+    }else if(m==='bArmor'){
+      var am=ui.bArm||0;
+      $('#animNote').textContent='Pyrarmor. While it is on, these changes are laid over her idle (standing) and her run, by her speed: standing, the Standing changes; at Pyrarmor\'s top speed ('+(+P['brass.pyr.top'].toFixed(1))+' Zips), the Running ones; in between, part way. Below them, the armor\'s pieces (sizes in her bones\' units, so they grow with her Overall scale).';
+      bPick('bArms','Show',['Standing','Running'],am,function(i){ui.bArm=i;});
+      var PN={fa:'Forearms (octahedrons)',cf:'Calves (octahedrons)',sh:'Shoulders (square pyramids)'};
+      addRows(rows,[['brass.pyr.size','All Armor Pieces: Size','x',.2,4,.05]],{anim:1});
+      var cl=document.createElement('div');cl.className='colors';var lb=document.createElement('label');lb.innerHTML='<input type="color" value="'+P['brass.cArmor']+'"><span>Armor Colour</span>';cl.appendChild(lb);rows.appendChild(cl);
+      lb.querySelector('input').addEventListener('input',function(){P['brass.cArmor']=this.value;save();});
+      ['fa','cf','sh'].forEach(function(pc){var h3=document.createElement('h3');h3.textContent=PN[pc];rows.appendChild(h3);var d=document.createElement('div');rows.appendChild(d);var b='brass.arm.'+pc+'.';
+        addRows(d,[[b+'s',pc==='sh'?'Size (base half-width)':'Size','units',.01,.5,.005],[b+'l',pc==='sh'?'Height (× its size)':'Stretch Along the Bone','x',.2,5,.05],[b+'y','Along the Bone (+ toward its start)','units',-.6,.6,.005],[b+'o','Out to Her Side','units',-.3,.3,.005],[b+'t','Tilt Outward','deg',-90,90,1]],{anim:1});});
+      bAll(am?'running in Pyrarmor':'standing in Pyrarmor',am?'brass.ar.':'brass.ai.');
+    }else{
+      var cm=ui.bClm||0;
+      $('#animNote').textContent=cm?'Pulling Up. Over a top she can stand on, she goes from her Climb Pose into this one over the Pull-Up time (Brass\'s Moves).':'Wall Climb (W + Space at a wall, in Pyrarmor). This pose and its mirror take turns as she climbs: at the climb\'s top speed, this many cycles a second; slower as she slows; still, she holds where she is. She faces the wall (the preview is from the front).';
+      bPick('bClms','Show',['Climbing','Pulling Up'],cm,function(i){ui.bClm=i;});
+      if(!cm)addRows(rows,[['brass.climb.cyc','Cycles a Second at Top Speed','x',.1,8,.05]],{anim:1});else addRows(rows,[['brass.climb.pull','Pull-Up Time','s',.05,2,.01]],{anim:1});
+      bAll(cm?'Pull-Up Pose':'Climb Pose',cm?'brass.cu.':'brass.cl.');
+    }
   }else if(/^c[A-Z]/.test(m)){
     var UBR=[['sp','Spine Bend (+ forward)'],['hd','Head Tilt'],['aLp','Left Arm Raise'],['aLr','Left Arm Out'],['aLe','Left Elbow Bend'],['aRp','Right Arm Raise'],['aRr','Right Arm Out'],['aRe','Right Elbow Bend']];
     var poseRows=function(pre,list){return list.map(function(r){return [pre+r[0],r[1],'deg',-180,180,1];});};
@@ -1440,6 +1500,14 @@ var COMET_STAR=[['comet.star.cost','Power per Throw (needs more than 0)','n',0,2
 function renderComet(){if(PAGE!=='comet')return;['#cHov','#cFly','#cStar','#cCols'].forEach(function(q){$(q).innerHTML='';});
   addRows($('#cHov'),COMET_HOV,{anim:1});addRows($('#cFly'),COMET_FLY,{anim:1});addRows($('#cStar'),COMET_STAR,{anim:1});
   [['comet.cStar','Star'],['comet.cGlow','Glow']].forEach(function(c){var l=document.createElement('label');l.innerHTML='<input type="color" value="'+P[c[0]]+'"><span>'+c[1]+'</span>';$('#cCols').appendChild(l);l.querySelector('input').addEventListener('input',function(){P[c[0]]=this.value;save();});});}
+var BRASS_PUN=[['brass.punch.reach','Reach (in units at Molly\'s size; × her Overall scale)','units',.5,10,.1],['brass.punch.dmg','Damage','hearts',0,10,.5],['brass.punch.knock','Knockback','Zips',0,100,1],['brass.punch.cool','Cooldown','s',0,3,.01],
+ ['brass.punch.cMax','Charge: Most Seconds','s',0,6,1],['brass.punch.cDmg','Charge: Damage per Second','hearts',0,5,.5],['brass.punch.cKnock','Charge: Knockback per Second','Zips',0,100,1],['brass.punch.lunge','Charge: Lunge at Full Charge','Zips',0,100,1]];
+var BRASS_PYR=[['brass.pyr.cost','Power to Put It On','n',0,50,1],['brass.pyr.drain','Power a Second While On','n',0,20,.1],['brass.pyr.top','Top Speed in It','Zips',5,200,1],['brass.pyr.taken','Damage Taken (× the hit; rounded down to the half heart)','x',0,2,.05],['brass.pyr.punch','Punch Damage in It (×)','x',0,5,.1]];
+var BRASS_CLM=[['brass.climb.top','Top Speed on the Wall','Zips',1,100,1],['brass.climb.accelT','Time From 0 to Top Speed','s',.02,3,.01],['brass.climb.jump','Jump Off: Speed Away','Zips',0,100,1],['brass.climb.pull','Pull-Up Time','s',.05,2,.01],['brass.climb.cyc','Climb Pose: Cycles a Second at Top Speed','x',.1,8,.05]];
+function renderBrass(){if(PAGE!=='brass')return;['#bPun','#bPyr','#bClm','#bCols'].forEach(function(q){$(q).innerHTML='';});   /* Brass's Moves: Punch, Pyrarmor, Wall Climb and her colours (poses, timing and the armor's shapes: her animations) */
+  addRows($('#bPun'),BRASS_PUN,{anim:1,stat:1});addRows($('#bPyr'),BRASS_PYR,{anim:1,stat:1});addRows($('#bClm'),BRASS_CLM,{anim:1});
+  [['brass.cTheme','Her Colour (Power Line, Segs, spawn glow)'],['brass.cArmor','Armor']].forEach(function(c){var l=document.createElement('label');l.innerHTML='<input type="color" value="'+P[c[0]]+'"><span>'+c[1]+'</span>';$('#bCols').appendChild(l);l.querySelector('input').addEventListener('input',function(){P[c[0]]=this.value;save();});});}
+$('#resetBrass').addEventListener('click',function(){var d=defOf('brass');for(var k in d)if(k.indexOf('brass.')===0)P[k]=d[k];save();renderBrass();try{if(/^b[A-Z]/.test(ui.mode))renderAnim();}catch(e){}statCardRefresh();status("Brass's moves reset.");});
 $('#resetComet').addEventListener('click',function(){for(var k in DEF)if(k.indexOf('comet.')===0)P[k]=DEF[k];save();renderComet();status("Comet's moves reset.");});
 try{SR.querySelector('#moveBox').addEventListener('toggle',function(){moveScenBuild();moveRefresh();});}catch(e){}
 $('#resetStats').addEventListener('click',function(){STAT_ROWS.forEach(function(c){P[c[0]]=DEF[c[0]];});save();renderStats();status('Stats reset.');});
@@ -1488,7 +1556,8 @@ function minPreview(dt){
 $('#resetAnim').addEventListener('click',function(){var pre=animPrefix(ui.mode),key;for(key in DEF){if(key.indexOf(pre)===0)P[key]=DEF[key];}
   if(ui.mode==='drift'){P['slope.side']=DEF['slope.side'];for(key in DEF)if(key.indexOf('dA.')===0)P[key]=DEF[key];}
   var CRS={cThrow:/^comet\.(pc\.|pt\.|throw\.|hold\.)/,cHover:/^comet\.(ho\.|h2\.|h3\.|hov\.(height|lean|bob|bobT|spinS|zip[012]|spin[AB][012]|ankle|ankleY|ankleTilt|back|backD|backY|backTilt)$)/,cFly:/^comet\.(pf\.|fl\.|fly\.(arms|starY|starS|starTilt|spinA|spinB)$)/};
-  if(CRS[ui.mode])for(key in DEF)if(CRS[ui.mode].test(key))P[key]=DEF[key];   /* the sideways-slope tilt and the changes to her run sit with the drift stats */
+  CRS.bPunch=/^brass\.(pc\.|ps\.|qc\.|qs\.|punch\.(in|swing|hold|out)$)/;CRS.bArmor=/^brass\.(ai\.|ar\.|arm\.|pyr\.size$|cArmor$)/;CRS.bClimb=/^brass\.(cl\.|cu\.|climb\.(cyc|pull)$)/;
+  if(CRS[ui.mode]){var dfo=/^b[A-Z]/.test(ui.mode)?defOf('brass'):DEF;for(key in dfo)if(CRS[ui.mode].test(key))P[key]=dfo[key];}   /* the sideways-slope tilt and the changes to her run sit with the drift stats */
   barrierDirty=true;save();renderAnim();statCardRefresh();status('Animation reset.');});
 
 /* ================= export ================= */
@@ -1574,6 +1643,14 @@ function cometPreview(dt){
   if(m==='cThrow'&&cThrowAt(u).held){var w=wp('WristR'),e=wp('ElbowR'),hp=w.clone().add(w.clone().sub(e).normalize().multiplyScalar(P['comet.hold.out']*k));
     cpv.H.visible=true;cpv.H.position.copy(hp);cpv.H.scale.setScalar(Math.max(.001,P['comet.star.size']*P['comet.hold.scale']*k));cpv.H.spin.children[0].rotation.z=cpvA*P['comet.star.spin']*.5;}
 }
+/* ================= Brass's armor in the preview (the game's own pieces, on the preview's bones) ================= */
+var bpv=null,bpvSig='',bpvRoot=null;
+function brassPreview(){
+  var on=PAGE==='brass'&&(ui.mode==='bArmor'||ui.mode==='bClimb')&&!!window.__brassArmor&&!!rigRoot,C=function(k){return P['brass.'+k];};
+  var sig=on?window.__brassArmorSig(C):'';
+  if(bpv&&(!on||sig!==bpvSig||bpvRoot!==rigRoot)){bpv.forEach(function(m){if(m.parent)m.parent.remove(m);m.geometry.dispose();});if(bpv[0])bpv[0].material.dispose();bpv=null;}
+  if(!bpv&&on){bpvSig=sig;bpvRoot=rigRoot;bpv=window.__brassArmor(rigRoot,C);}
+}
 /* ================= loop ================= */
 var last=performance.now();
 function tick(now){
@@ -1587,7 +1664,7 @@ function tick(now){
   applyPose(poseFor(ui.mode,2*Math.PI*ui.phase));
   if(tool)toolFrame();
   if(rigRoot)rigRoot.rotation.z=ui.mode==='drift'?-P['m.drift.lean']*rad:0;   /* the lean the game adds while drifting: the whole of her, tipped from her feet */
-  barrierPreview(dt);minPreview(dt);cometPreview(dt);
+  barrierPreview(dt);minPreview(dt);cometPreview(dt);brassPreview();
   controls.update();renderer.render(scene,camera);
 }
 bandReady=true;                                                     /* the part tables exist now: any arm band numbers still in the old meaning are converted, the defaults' and the stats' each against their own other stats */

@@ -226,3 +226,28 @@
     l2Kind = 1;
     return pc.ramp ? pc.y0 + l2RiseG(L2_PS, pc.lf ? pc.lf.sl0 : 0, pc.lf ? pc.lf.sl1 : L2_RAMP_T, pc.lf ? pc.lf.E : L2_EASE) : pc.dy ? pc.y0 + pc.dy * smooth01(L2_PS / pc.len) : pc.y0;
   }
+  // ---- Oceana Crags Act 2 (Sandbox ground 'crags2', Brass's level): Crags 1's rock shelf (MT_BASE) and spikes (mtSpikes, the same density), going on for ever east, west
+  // and north (-Z), to a jagged east-west shore that averages Z C2_SHORE, cut by inlets 30 to 100 across; past the shore it slopes into Crags 1's sea (WATER_Y), as Crags 1's shore does.
+  // No Sink, nothing poisoned, no built-in path: paths are decks over the rock, as on Crags 1. Sandbox coordinates (no L2_X). ----
+  var C2_SHORE = 100, C2_CELL = 240, C2_SEA = 60000;
+  function c2ShoreZ(x) { return C2_SHORE + 9 * Math.sin(x * 0.031 + 0.7) + 6 * Math.sin(x * 0.067 + 2.3) + 3.5 * Math.sin(x * 0.143 + 4.1) + 2 * Math.sin(x * 0.31 + 1.9); }   // the shore line, jagged
+  function c2Lat(x, z) {                                    // how far seaward of the shore (x, z) is (negative: inland). Inlets: up to one to every C2_CELL of shore, a rounded bay 30 to 100 across and 40 to 110 deep
+    var lat = z - c2ShoreZ(x), ci = Math.floor(x / C2_CELL);
+    for (var di = -1; di <= 1; di++) {
+      var a = ci + di; if (rand01(a, 7, 81) > 0.65) continue;
+      var w = (30 + 70 * rand01(a, 7, 83)) / 2, d = 40 + 70 * rand01(a, 7, 84), cx = (a + 0.5) * C2_CELL + (rand01(a, 7, 82) - 0.5) * (C2_CELL - 2 * w - 20), cz = c2ShoreZ(cx);
+      var ux = (x - cx) / w, uz = (z - cz) / d;
+      var r = Math.hypot(ux, uz > 0 ? 0 : uz), li = (1 - r) * Math.min(w, d);   // inside the bay (the half that reaches inland; seaward of the shore it is open sea anyway)
+      if (li > lat) lat = li;
+    }
+    return lat;
+  }
+  function crags2H(x, z) {
+    var lat = c2Lat(x, z);
+    if (lat > MT_SKIRT - MT_HW) return L2_VOID;
+    if (lat >= 0) return MT_BASE - lat * 1.2;                    // the shore: down into the water
+    var env = smooth01(-lat / 50), sp = mtSpikes(x, z);           // the rock eases down to the shelf over the last 50 before the shore
+    var y = MT_BASE + sp * env + (rand01(Math.round(x / GRID), Math.round(z / GRID), 36) - 0.5) * 6 * Math.min(1, sp * env / 40);
+    return y > MT_TOP ? MT_TOP : y;
+  }
+  window.__c2 = function (x, z) { return [crags2H(x, z), c2Lat(x, z), c2ShoreZ(x), mtSpikes(x, z)]; };   // (tests)

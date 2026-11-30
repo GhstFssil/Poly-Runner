@@ -35,7 +35,7 @@
       mapPE = document.createElement('div'); mapPE.style.cssText = 'position:fixed;left:-99999px;top:0;width:1200px;height:800px;overflow:hidden;pointer-events:none'; mapPE.__nosave = true;
       document.body.appendChild(mapPE); var msr = mapPE.attachShadow({ mode: 'open' }); msr.appendChild(document.getElementById('pe-tpl').content.cloneNode(true)); window.__peBoot(msr, mapPE);
     }
-    mapPE.__terrain = terrainProbe; mapPE.__terrBase = function (kind, x, z) { return sbTerrBase(kind, x, z, true) - (kind === 'level2' ? L2_Y : 0); }; mapPE.__pe.load(JSON.parse(JSON.stringify(n === 1 ? OFFICIAL_L1 : n === 2 ? OFFICIAL_L2 : OFFICIAL_L3)));
+    mapPE.__terrain = terrainProbe; mapPE.__terrBase = function (kind, x, z) { return sbTerrBase(kind, x, z, true) - (deckGround(kind) ? L2_Y : 0); }; mapPE.__pe.load(JSON.parse(JSON.stringify(n === 1 ? OFFICIAL_L1 : n === 2 ? OFFICIAL_L2 : OFFICIAL_L3)));
     return (lvMaps[n] = mapPE.__pe.mapImage(1450, 1000));
   }
   function showLevelMap(n) {

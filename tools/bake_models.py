@@ -1,5 +1,5 @@
-# Bakes the built-in runner models from the shipped settings (the molly-settings and comet-settings script tags), using the Rig Editor's own
-# Save to Game export in a headless browser with empty storage, and writes them to src/data/molly.glb and comet.glb (the build embeds them as molly-glb and comet-glb), then rebuilds the game file.
+# Bakes the built-in runner models from the shipped settings (the molly-settings, comet-settings and brass-settings script tags), using the Rig Editor's own
+# Save to Game export in a headless browser with empty storage, and writes them to src/data/molly.glb, comet.glb and brass.glb (the build embeds them as molly-glb, comet-glb and brass-glb), then rebuilds the game file.
 # Needs the test harness (sh tests/setup.sh once). Run from the repo root:  python3 tools/bake_models.py
 import base64, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,11 +24,13 @@ g = Rig(w=1100, h=760); g.open()
 molly = export(g)
 g.click('#pages button[data-pg="comet"]', 2500)
 comet = export(g)
+g.click('#pages button[data-pg="brass"]', 2500)
+brass = export(g)
 errs = [e for e in g.errs if 'flatShading' not in e and 'normalized normal' not in e and 'ERR_FAILED' not in e and 'GPU stall' not in e]
 g.close()
 if errs: print('warnings:', errs[:4])
 
-for name, b in (('molly', molly), ('comet', comet)):
+for name, b in (('molly', molly), ('comet', comet), ('brass', brass)):
     with open(os.path.join(build.SRC, 'data', name + '.glb'), 'wb') as f: f.write(base64.b64decode(b))
 build.write()
-print('molly.glb %d bytes, comet.glb %d bytes' % (len(base64.b64decode(molly)), len(base64.b64decode(comet))))
+print('molly.glb %d bytes, comet.glb %d bytes, brass.glb %d bytes' % (len(base64.b64decode(molly)), len(base64.b64decode(comet)), len(base64.b64decode(brass))))

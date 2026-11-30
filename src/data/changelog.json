@@ -1,5 +1,33 @@
 [
   {
+    "v": "v210",
+    "d": "Nov 29, 2026",
+    "t": "Brass joins: a third runner, with a Punch and Pyrarmor",
+    "g": [
+      [
+        "New",
+        [
+          "Brass, the third runner: twice Molly's size, in yellow, with a mullet. She builds up to 70 Zips over 12 seconds. She has no Strafe, Runner's Pose or Barrier. Pick her on Character Select.",
+          "Brass's Punch (Q or E): half a heart to a mob or Target within about 4 units straight ahead, and a shove that knocks a mob back. Hold to charge: each second, up to 2, adds half a heart, a harder knockback and a lunge forward. No Power needed.",
+          "Brass's Pyrarmor (2): yellow armor on her forearms, calves and shoulders. It costs 6 Power to put on, then 2 a second, and comes off when the Power Line runs out. In it she tops out at 40 Zips, takes half damage (rounded down to the half heart, so a half-heart hit does nothing), shrugs off toxic ground, and her Punch does double.",
+          "Brass's Wall Climb, in Pyrarmor: hold W into a cliff or wall too steep to run up and press Space to grab it. W climbs (up to 20 Zips), S climbs down, A and D go sideways and round corners, Space jumps off, and at the top she pulls herself up.",
+          "Rig Editor: a Brass page, with her own copy of every stat. Copy Settings now copies her too.",
+          "Rig Editor, Brass page: Punch, Pyrarmor and Wall Climb animations. Each hand's punch has its own Charging and Strike poses (with a button to copy the other hand mirrored); Pyrarmor has its own changes to her standing and running poses, plus every armor piece's size, stretch, place and tilt and the armor's colour; Wall Climb has a Climb Pose (it and its mirror take turns as she climbs) and a Pull-Up Pose. Brass's Moves has all her Punch, Pyrarmor and climb stats.",
+          "Brass now climbs with her own climbing animation and pulls herself up with her own pose, instead of holding her jump pose.",
+          "Brass's birthday is February 10th, in honor of version 210, the version she joined in. It's on her card on the Characters page.",
+          "Path Editor: a new ground, Oceana Crags Act 2's Generated Terrain (for Brass's level, Oceana Crags Act 2): Act 1's rock shelf and spikes going on forever east, west and north, down to a jagged shore with inlets, then the sea. Nothing poisoned, and paths are decks over the rock, as on Act 1. (Act 1's ground is now called Oceana Crags Act 1's Generated Terrain.)"
+        ]
+      ],
+      [
+        "Changed",
+        [
+          "The camera stands farther back for a runner bigger than Molly, so Brass fits on screen.",
+          "Mobs now touch a runner at her own width, so they reach Brass at her size."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v209",
     "d": "Nov 29, 2026",
     "t": "New default looks and moves for Molly and Comet; more face controls; Hair Volume keeps the hair on her head",

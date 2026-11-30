@@ -226,7 +226,7 @@
       localStorage.setItem('mollyGlb', btoa(t)); return true;
     } catch (e) { return false; }
   }
-  function glbKey(ch) { return (ch || CHAR) === 'comet' ? 'cometGlb' : 'mollyGlb'; }
+  function glbKey(ch) { ch = ch || CHAR; return ch === 'comet' ? 'cometGlb' : ch === 'brass' ? 'brassGlb' : 'mollyGlb'; }
   function mollyStore(buf, done, ch) {                              // keep a saved model in this browser; done(true) once it is safely there, done(false) if it could not be kept
     var once = false, fin = function (ok) { if (once) return; once = true; if (ok) mollySavedBytes = buf.byteLength; if (done) done(ok); };
     mollyDbOpen(function (db) {
@@ -247,7 +247,7 @@
   }
   function loadCharModel() {                                    // the model of whoever she is playing as: her saved one, else the built-in Molly (Comet's too, until one is saved for her)
     var dflt = function () { mollySavedBytes = 0; mollyLoad(b64ToBuf(document.getElementById('molly-glb').textContent)); };
-    if (isComet()) { var cg = document.getElementById('comet-glb'), cdf = cg ? function () { mollySavedBytes = 0; mollyLoad(b64ToBuf(cg.textContent), dflt); } : dflt; mollyFetch(function (buf) { if (buf) { mollySavedBytes = buf.byteLength; mollyLoad(buf, cdf); } else cdf(); }, 'comet'); return; }   // her own built-in model, until one is saved for her
+    if (!isMolly()) { var cg = document.getElementById(CHAR + '-glb'), cdf = cg ? function () { mollySavedBytes = 0; mollyLoad(b64ToBuf(cg.textContent), dflt); } : dflt; mollyFetch(function (buf) { if (buf) { mollySavedBytes = buf.byteLength; mollyLoad(buf, cdf); } else cdf(); }, CHAR); return; }   // her own built-in model, until one is saved for her
     var old = null, oldBuf = null; try { old = localStorage.getItem('mollyGlb'); if (old) oldBuf = b64ToBuf(old); } catch (e) { oldBuf = null; }
     if (oldBuf) {                                                // a model saved by a build up to v173 (it can only be newer than anything in the database: the copy here is removed as soon as it has been moved)
       mollySavedBytes = oldBuf.byteLength; mollyLoad(oldBuf, dflt);
@@ -258,8 +258,8 @@
   }
   loadCharModel();
   function setChar(ch) {                                         // Character Select's Play as buttons (after a level is chosen)
-    if (ch !== 'comet') ch = 'molly'; if (ch === CHAR) { refreshStatCards(); return; }
+    if (ch !== 'comet' && ch !== 'brass') ch = 'molly'; if (ch === CHAR) { refreshStatCards(); return; }
     CHAR = ch; try { localStorage.setItem('pr_char', ch); } catch (e) {}
-    if (ballOn) setBall(false, true); if (typeof setHover === 'function') setHover(false, true);
+    if (ballOn) setBall(false, true); if (typeof setHover === 'function') setHover(false, true); if (typeof setPyr === 'function') setPyr(false, true);
     rigRead(); if (typeof barrierBuild === 'function') barrierBuild(); loadCharModel(); refreshStatCards();
   }
