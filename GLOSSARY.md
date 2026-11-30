@@ -108,7 +108,7 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | Style Boost | what a jump from the Style Boost zone of a ramp gives: it multiplies how fast Segs fill the Power Line for a while | `styleStacks`, `styleMult` |
 | Star Throw | Comet's Q or E: a thrown star, bigger the longer it is charged | `starPress`, `spawnStar`, `cometStars` |
 | Star | the thrown projectile | |
-| Hover, Fly | Comet's key 2 (Hover); hold Space while hovering (Fly) | `hovOn`, `flyOn` |
+| Hover, Fly | Comet's key 2 (Hover); hold Space while hovering in the air (Fly; from a jump it starts at the top, once her climb is under 0.5 u/s) | `hovOn`, `flyOn`, `FLY_APEX` |
 | Seg | the red collectible (blue for Comet). Each one fills the Power Line and adds to the SEGS counter | `SEGS`, `SEGBY` |
 | Big Seg | a Seg worth ten on the SEGS counter | |
 | SEGS counter | how many Segs this run, ever up. Not the Power Line | `SEGS_MAX`, `#segs` |

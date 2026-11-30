@@ -8,6 +8,7 @@
   window.__setChar = function (c) { setChar(c); }; window.__setPower = function (v) { setPower(v); };
   var starCharging = false, starKey = null, starT = 0, starLvl = 0, starCoolUntil = 0, STARS = [];
   var thrPh = 0, thrT = 0, thrW = 0, thrMir = false, thrPend = null, heldStar = null, aimEl = null, cometRestPos = null;   // the throw: 1 charging, 2 swinging (the star leaves her hand part way), 3 follow-through held, 4 easing back
+  var FLY_APEX = 0.5;   // u/s: Fly starts once her upward speed is below this (the top of the jump)
   var hovOn = false, flyOn = false, hovBlend = 0, flyBlend = 0, hovFx = null, cometRest = null;
   function powerDeny() { seglineEl.classList.remove('deny'); void seglineEl.offsetWidth; seglineEl.classList.add('deny'); }
   function cometC(k) { return RIGCFG['comet.' + k]; }
@@ -72,7 +73,7 @@
         if (starCharging && starT >= Math.max(mx, 0.0001) && starLvl >= mx) starRelease();
       }
     }
-    flyOn = hovOn && playing && !grounded && spaceDown;
+    flyOn = hovOn && playing && !grounded && spaceDown && (flyOn || vy <= FLY_APEX);   // Fly waits for the top of a jump (her climb has all but stopped), then holds while space does
     if (hovOn && playing) { setPower(segCount - (cometC('hov.drain') + (flyOn ? cometC('fly.drain') : 0)) * dt); if (segCount <= 0) setHover(false); }
   }
   function cometStars(dt, now) {                                 // thrown stars: fly, spin, and hit a mob, a target or the ground

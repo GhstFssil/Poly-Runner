@@ -154,3 +154,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 18:28 | next | Path Editor: strip stamps (Wind, ledges, platforms, gaps, mud) picked only inside their outline, not past their ends by half their width; test fu/pehit1.py
 - 2026-11-29 18:29 | next | CHANGELOG v207 entry filled out; four done items removed from BACKLOG.md
 - 2026-11-29 18:35 | next | Spawners: Spawns field (minion / bigminion / gazer); spawners no longer reuse placed mobs; test fu/spawnmob1.py
+- 2026-11-29 18:40 | next | Comet: holding space from a Hover jump, Fly waits for the top of the jump (FLY_APEX 0.5 u/s); test fu/flyapex1.py
