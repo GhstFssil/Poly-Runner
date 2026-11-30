@@ -4713,7 +4713,20 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
  "hair.taper": 0.4,
  "hair.spread": 6,
  "LowerTorso.umir": 1,
- "UpperTorso.umir": 1
+ "UpperTorso.umir": 1,
+ "comet.hov.zip0": 0,
+ "comet.hov.zip1": 20,
+ "comet.hov.zip2": 40,
+ "comet.hov.spinA0": 1.5,
+ "comet.hov.spinB0": 1.05,
+ "comet.hov.spinA1": 1.5,
+ "comet.hov.spinB1": 1.05,
+ "comet.hov.spinA2": 1.5,
+ "comet.hov.spinB2": 1.05,
+ "comet.fly.spinA": 1.5,
+ "comet.fly.spinB": 1.05,
+ "comet.h2.hp": 3,
+ "comet.h3.hp": 6
 }
 </script>
 <script>
@@ -4875,7 +4888,8 @@ for(k in USERDEF){if(DEF[k]!==undefined&&typeof DEF[k]===typeof USERDEF[k])DEF[k
 function upgrade(o){
   if(!o||typeof o!=='object')return {};
   if(o['stat.gripZ']===undefined&&typeof o['stat.grip']==='number')o['stat.gripZ']=o['stat.grip']/2;   /* her grip used to be kept in units/s²: 1 Zip = 2 units */
-  if(o['hair.lenF']===undefined&&typeof o.bangL==='number')o['hair.lenF']=o.bangL;   /* the three bangs became the front hair locks: Bang Length is now the Lock Length at the Front */
+  if(o['hair.lenF']===undefined&&typeof o.bangL==='number')o['hair.lenF']=o.bangL;
+  if(window.__cometUpgrade)window.__cometUpgrade(o);   /* one Hover pose with a lean, and one star speed, became three Hover speeds and per-animation star speeds (v208; the game's cometUpgrade) */   /* the three bangs became the front hair locks: Bang Length is now the Lock Length at the Front */
   return o;
 }
 var defOld=true;                                                    /* the defaults' arm band stats are in the old meaning (see bandLegacy) until the shipped settings say otherwise */
@@ -4889,7 +4903,7 @@ var P=JSON.parse(JSON.stringify(DEF));
 var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
  [/\.u[12]w[lr]$/,.5,360],[/\.u[12]w[se]$/,.002,5],[/\.u[12]d$/,-100,100],[/\.u[12]p$/,-1,2],[/\.u[12]k[lrse]$/,-4,4],[/^Foot\.flat$/,0,.98],[/\.band[AL]$|^Shin\.pad$|^Foot\.(heel|sole|ankleH)$/,0,400],
  [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|lash|wing|browW|browT|mouthW|nose)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^rings$/,1,8,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
- [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
+ [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
  [/^barrier\.radius$/,.2,20],[/^barrier\.squeezeLen$/,.5,1e4],[/^barrier\.squeeze$/,-2,.95],[/^barrier\.stretch$/,-.95,10],[/^barrier\.glow$/,0,1],[/^barrier\.glowSize$/,.1,10],[/^barrier\.dash(Len|Gap)$/,.005,20],
  [/^stat\.top$/,1,1e4],[/^stat\.accelT$/,.5,1e4],[/^stat\.(brake|jumpH|wallGrip|fric)$/,0,1e4],[/^stat\.gripZ$/,.5,5e5],[/^stat\.grav$/,1,1e4],[/^stat\.fade(Wall|Slope)$/,0,1,1],[/^stat\.driftGrip$/,0,10],[/^stat\.fall$/,1,1e4],[/^stat\.slam(Acc|Max)$/,1,1e4],[/^mn\.\w+\.(scale|head[WHD]|torso[WHD]|arm[WL]|leg[WDL])$/,.05,100],[/^mn\.\w+\.hearts$/,.5,99,.5],[/^mn\.\w+\.dmg$/,0,99,1],[/^mn\.\w+\.(radius|top|acc|see|cool|k[123]|stomp|stride|bob)$/,0,1e4],[/^mn\.\w+\.(wing|flap|orbit|range|fire|bolt|bdmg)$/,0,1e4],[/^mn\.\w+\.(legSwing|armSwing|armRaise)$/,-180,180],[/^stat\.hearts$/,1,12,1],[/^stat\.colH$/,1.2,100],[/^stat\.colW$/,.2,100]];
 function hold(key,v){
@@ -5799,6 +5813,7 @@ function poseDrift(ph,right){   /* the game's drift: her fast run cycle, with th
   return o;
 }
 /* Comet's poses, laid over her own clips the way the game does it (window.__cometQ is the game's) */
+var HOVG=['comet.ho.','comet.h2.','comet.h3.'];   /* Hover's three animations, at Hover's first, second and third speed (comet.hov.zip0/1/2); ui.hovT is the one shown and edited */
 function cqV(pre,mir){var v={};['hyf','hz','hp','sp','hd','aLp','aLr','aLe','aRp','aRr','aRe','hL','kL','dL','hR','kR','dR','p1','p2','p3'].forEach(function(k){v[k]=P[pre+k]||0;});return mir?window.__cometMirror(v):v;}
 var CQUB=['Spine','Head','ShoulderL','ElbowL','ShoulderR','ElbowR'],CQLEG=['HipL','KneeL','AnkleL','HipR','KneeR','AnkleR'],CQALL=['Hips','Spine','Head','ShoulderL','ElbowL','ShoulderR','ElbowR','HipL','KneeL','AnkleL','HipR','KneeR','AnkleR','Pony1','Pony2','Pony3'];
 function cqOv(o,names,v,w,v2,s2){names.forEach(function(n){var q=window.__cometQ(n,v);if(v2)q.slerp(window.__cometQ(n,v2),s2);o[n]=o[n]||{};var b=o[n].q?o[n].q.clone():new THREE.Quaternion();o[n].q=b.slerp(q,w);});}
@@ -5810,7 +5825,7 @@ function cThrowAt(u){var p=cThrowParts(),T=p.reduce(function(a,b){return a+b;},0
 function poseComet(mode,ph){
   if(!window.__cometQ)return poseRun(ph,'M');
   var o,u=ph/(2*Math.PI);
-  if(mode==='cHover'){o=poseIdle(2*Math.PI*((u*modeDur('cHover')/Math.max(.05,P['idle.dur']))%1));var v=cqV('comet.ho.');v.hp+=P['comet.hov.lean']||0;cqAd(o,CQALL,v,1);var hp=(o.Hips&&o.Hips.pos)||hipsBase;o.Hips.pos=[hp[0],hp[1]+hipsBase[1]*v.hyf,hp[2]+v.hz];return o;}
+  if(mode==='cHover'){o=poseIdle(2*Math.PI*((u*modeDur('cHover')/Math.max(.05,P['idle.dur']))%1));var v=cqV(HOVG[ui.hovT||0]);cqAd(o,CQALL,v,1);var hp=(o.Hips&&o.Hips.pos)||hipsBase;o.Hips.pos=[hp[0],hp[1]+hipsBase[1]*v.hyf,hp[2]+v.hz];return o;}
   if(mode==='cFly'){o=toPose(moveAt('jump',.45));o.Hips.pos=[hipsBase[0],hipsBase[1],0];cqOv(o,CQUB,cqV('comet.pf.'),1);cqAd(o,CQLEG,cqV('comet.fl.'),1);return o;}
   var st=cThrowAt(u);o=poseRun(2*Math.PI*((u*modeDur('cThrow')/Math.max(.05,P['runM.dur']))%1),'M');if(st.w>0)cqOv(o,CQUB,cqV('comet.pc.'),st.w,cqV('comet.pt.'),st.s);return o;
 }
@@ -6138,7 +6153,7 @@ function loadChar(c){CHAR=c;HOST.__char=c;DEF=c==='comet'?DEFC:DEFM;P=JSON.parse
   if(c==='comet'){var m=pageOf('molly');for(var k in m)if(k.indexOf('mn.')===0)P[k]=m[k];}}   /* (the mob stats on Comet's page are Molly's, unused) */
 function pageOf(c){   /* a runner's stats as they stand: the page open now, or that runner's defaults with what this browser saved */
   if(c===CHAR)return JSON.parse(JSON.stringify(P));
-  var d=c==='comet'?DEFC:DEFM,o=JSON.parse(JSON.stringify(d)),sv=null,k;try{sv=JSON.parse(localStorage.getItem(CHARKEY[c])||'null');}catch(e){}
+  var d=c==='comet'?DEFC:DEFM,o=JSON.parse(JSON.stringify(d)),sv=null,k;try{sv=upgrade(JSON.parse(localStorage.getItem(CHARKEY[c])||'null'));}catch(e){}
   if(sv)for(k in d)if(sv[k]!==undefined&&typeof sv[k]===typeof d[k])o[k]=hold(k,sv[k]);return o;}
 function setPage(pg){
   var c=pg==='comet'?'comet':'molly';
@@ -6239,12 +6254,19 @@ function renderAnim(){
       addRows(rows,[['comet.throw.in','Into the Charging Pose','s',.02,1,.01],['comet.throw.swing','The Swing','s',.02,1,.01],['comet.throw.rel','Star Leaves Her Hand at (% of the swing)','pct',0,1,.01],['comet.throw.hold','Follow-Through Held','s',0,1,.01],['comet.throw.out','Back to Running','s',.02,2,.01],['comet.hold.scale','Star in Her Hand (× the star she will throw)','x',.1,2,.05],['comet.hold.out','Star in her hand: out from her wrist','units',-1,1,.01]],{anim:1});
       grp('Charging Pose (holding the star behind her)',poseRows('comet.pc.',UBR));grp('Throw Pose (the arm swung through)',poseRows('comet.pt.',UBR));
     }else if(m==='cHover'){
-      $('#animNote').textContent='Hover. She stands as she floats (her Idle), leaning forward as she speeds up; the changes below are laid over it (all 0: just her Idle and the lean). The preview shows the lean at top speed. Two stars at her ankles and a bigger one behind her back.';
-      addRows(rows,[['comet.hov.height','Floats Above the Ground by','units',0,3,.05],['comet.hov.lean','Lean Forward at Top Speed','deg',-30,60,1],['comet.hov.bob','Bob','units',0,1,.01],['comet.hov.bobT','Bob: Seconds a Cycle','s',.2,6,.05],['comet.hov.spinS','Stars: Turns a Second','x',0,6,.1],['comet.hov.ankle','Ankle Stars: Size','units',.05,2,.01],['comet.hov.ankleY','Ankle Stars: Up or Down','units',-1,1,.01],['comet.hov.ankleTilt','Ankle Stars: Tilt','deg',-90,90,1],['comet.hov.back','Back Star: Size','units',.1,3,.01],['comet.hov.backD','Back Star: Behind Her by','units',0,2,.01],['comet.hov.backY','Back Star: Up or Down','units',-2,2,.01],['comet.hov.backTilt','Back Star: Tilt','deg',-90,90,1]],{anim:1});
-      KEYGROUPS.forEach(function(g){grp(g[0]+' (changes while hovering)',g[1].filter(function(r){return r[0]!=='fl';}).map(function(r){var lim=r[0]==='hyf'?.5:r[0]==='hz'?1:90;return ['comet.ho.'+r[0],r[1].replace(' (1 = standing)',' (change)'),r[0]==='hyf'?'x':r[2],-lim,lim,r[5]];}));});
+      var hT=ui.hovT||0,hz=['comet.hov.zip0','comet.hov.zip1','comet.hov.zip2'];
+      $('#animNote').textContent='Hover. She stands as she floats (her Idle), with one of three sets of changes laid over it by her speed (between two speeds she is part way from one to the next; past the last, the last). Pick the speed to show and edit. Two stars at her ankles and a bigger one behind her back.';
+      var tb=document.createElement('div');tb.className='seg';tb.id='hovTiers';tb.setAttribute('role','group');tb.setAttribute('aria-label','Hover speed');tb.style.margin='4px 0 8px';
+      hz.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.dataset.t=i;b.textContent=(+P[k].toFixed(1))+' Zips';b.setAttribute('aria-pressed',String(i===hT));b.addEventListener('click',function(){ui.hovT=i;renderAnim();});tb.appendChild(b);});
+      rows.appendChild(tb);
+      var sr=document.createElement('div');rows.appendChild(sr);
+      addRows(sr,[[hz[hT],'This Animation at','Zips',0,120,1],['comet.hov.spinA'+hT,'Ankle Stars: Turns a Second','x',0,6,.1],['comet.hov.spinB'+hT,'Back Star: Turns a Second','x',0,6,.1]],{anim:1,then:function(k){if(k===hz[hT])SR.querySelector('#hovTiers button[data-t="'+hT+'"]').textContent=(+P[k].toFixed(1))+' Zips';}});
+      var sh=document.createElement('h3');sh.textContent='For All Three Speeds';rows.appendChild(sh);var ar=document.createElement('div');rows.appendChild(ar);
+      addRows(ar,[['comet.hov.height','Floats Above the Ground by','units',0,3,.05],['comet.hov.bob','Bob','units',0,1,.01],['comet.hov.bobT','Bob: Seconds a Cycle','s',.2,6,.05],['comet.hov.ankle','Ankle Stars: Size','units',.05,2,.01],['comet.hov.ankleY','Ankle Stars: Up or Down','units',-1,1,.01],['comet.hov.ankleTilt','Ankle Stars: Tilt','deg',-90,90,1],['comet.hov.back','Back Star: Size','units',.1,3,.01],['comet.hov.backD','Back Star: Behind Her by','units',0,2,.01],['comet.hov.backY','Back Star: Up or Down','units',-2,2,.01],['comet.hov.backTilt','Back Star: Tilt','deg',-90,90,1]],{anim:1});
+      KEYGROUPS.forEach(function(g){grp(g[0]+' (changes while hovering at '+(+P[hz[hT]].toFixed(1))+' Zips)',g[1].filter(function(r){return r[0]!=='fl';}).map(function(r){var lim=r[0]==='hyf'?.5:r[0]==='hz'?1:90;return [HOVG[hT]+r[0],r[1].replace(' (1 = standing)',' (change)'),r[0]==='hyf'?'x':r[2],-lim,lim,r[5]];}));});
     }else{
       $('#animNote').textContent='Fly (Space held in the air while hovering). This pose takes over her arms, spine and head; the leg stats are changes to her jump. The star from her back goes up to her hands.';
-      addRows(rows,[['comet.fly.arms','How Fast She Goes Into It','x',1,30,.5],['comet.fly.starY','Star Above Her Hands','units',-1,2,.01],['comet.fly.starS','Star Size There (× the back star)','x',.2,3,.05],['comet.fly.starTilt','Star Tilt There (90 = flat, a halo)','°',-180,180,1]],{anim:1});
+      addRows(rows,[['comet.fly.arms','How Fast She Goes Into It','x',1,30,.5],['comet.fly.starY','Star Above Her Hands','units',-1,2,.01],['comet.fly.starS','Star Size There (× the back star)','x',.2,3,.05],['comet.fly.starTilt','Star Tilt There (90 = flat, a halo)','°',-180,180,1],['comet.fly.spinA','Ankle Stars: Turns a Second','x',0,6,.1],['comet.fly.spinB','Star Above Her: Turns a Second','x',0,6,.1]],{anim:1});
       grp('Arms, Spine and Head',poseRows('comet.pf.',UBR));
       grp('Legs (changes to her jump)',[['hL','Left Thigh Forward'],['kL','Left Knee Bend'],['dL','Left Toes Up'],['hR','Right Thigh Forward'],['kR','Right Knee Bend'],['dR','Right Toes Up']].map(function(r){return ['comet.fl.'+r[0],r[1],'deg',-120,120,1];}));
     }
@@ -6332,7 +6354,7 @@ function minPreview(dt){
 }
 $('#resetAnim').addEventListener('click',function(){var pre=animPrefix(ui.mode),key;for(key in DEF){if(key.indexOf(pre)===0)P[key]=DEF[key];}
   if(ui.mode==='drift'){P['slope.side']=DEF['slope.side'];for(key in DEF)if(key.indexOf('dA.')===0)P[key]=DEF[key];}
-  var CRS={cThrow:/^comet\.(pc\.|pt\.|throw\.|hold\.)/,cHover:/^comet\.(ho\.|hov\.(height|lean|bob|bobT|spinS|ankle|ankleY|ankleTilt|back|backD|backY|backTilt)$)/,cFly:/^comet\.(pf\.|fl\.|fly\.(arms|starY|starS|starTilt)$)/};
+  var CRS={cThrow:/^comet\.(pc\.|pt\.|throw\.|hold\.)/,cHover:/^comet\.(ho\.|h2\.|h3\.|hov\.(height|lean|bob|bobT|spinS|zip[012]|spin[AB][012]|ankle|ankleY|ankleTilt|back|backD|backY|backTilt)$)/,cFly:/^comet\.(pf\.|fl\.|fly\.(arms|starY|starS|starTilt|spinA|spinB)$)/};
   if(CRS[ui.mode])for(key in DEF)if(CRS[ui.mode].test(key))P[key]=DEF[key];   /* the sideways-slope tilt and the changes to her run sit with the drift stats */
   barrierDirty=true;save();renderAnim();statCardRefresh();status('Animation reset.');});
 
@@ -6410,11 +6432,11 @@ function cometPreview(dt){
   rigRoot.updateMatrixWorld(true);
   if(m==='cHover'||m==='cFly'){
     var aL=wp('AnkleL'),aR=wp('AnkleR'),spn=wp('Spine'),sA=P['comet.hov.ankle']*k,at=P['comet.hov.ankleTilt']*rad,ay=P['comet.hov.ankleY']*k;
-    [[cpv.L,aL,1],[cpv.R,aR,-1]].forEach(function(e){e[0].visible=true;e[0].position.set(e[1].x,e[1].y+ay,e[1].z);e[0].scale.setScalar(Math.max(.001,sA));e[0].spin.rotation.set(-Math.PI/2+at,0,e[2]*cpvA*P['comet.hov.spinS']);});
+    [[cpv.L,aL,1],[cpv.R,aR,-1]].forEach(function(e){e[0].visible=true;e[0].position.set(e[1].x,e[1].y+ay,e[1].z);e[0].scale.setScalar(Math.max(.001,sA));e[0].spin.rotation.set(-Math.PI/2+at,0,e[2]*cpvA*(m==='cFly'?P['comet.fly.spinA']:P['comet.hov.spinA'+(ui.hovT||0)]));});
     cpv.B.visible=true;
     if(m==='cFly'){var wl=wp('WristL'),wr=wp('WristR');cpv.B.position.copy(wl.add(wr).multiplyScalar(.5)).add(new THREE.Vector3(0,P['comet.fly.starY']*k,0));cpv.B.scale.setScalar(Math.max(.001,P['comet.hov.back']*P['comet.fly.starS']*k));}
     else{cpv.B.position.set(spn.x,spn.y+P['comet.hov.backY']*k,spn.z-P['comet.hov.backD']*k);cpv.B.scale.setScalar(Math.max(.001,P['comet.hov.back']*k));}
-    cpv.B.spin.rotation.set((m==='cFly'?-P['comet.fly.starTilt']:P['comet.hov.backTilt'])*rad,0,0);cpv.B.spin.children[0].rotation.z=cpvA*.7*P['comet.hov.spinS'];
+    cpv.B.spin.rotation.set((m==='cFly'?-P['comet.fly.starTilt']:P['comet.hov.backTilt'])*rad,0,0);cpv.B.spin.children[0].rotation.z=cpvA*(m==='cFly'?P['comet.fly.spinB']:P['comet.hov.spinB'+(ui.hovT||0)]);
   }
   if(m==='cThrow'&&cThrowAt(u).held){var w=wp('WristR'),e=wp('ElbowR'),hp=w.clone().add(w.clone().sub(e).normalize().multiplyScalar(P['comet.hold.out']*k));
     cpv.H.visible=true;cpv.H.position.copy(hp);cpv.H.scale.setScalar(Math.max(.001,P['comet.star.size']*P['comet.hold.scale']*k));cpv.H.spin.children[0].rotation.z=cpvA*P['comet.star.spin']*.5;}
@@ -9271,17 +9293,35 @@ requestAnimationFrame(tick);
   for (var mnk in MN_DEF) { RIGCFG['mn.min.' + mnk] = MN_DEF[mnk][0]; RIGCFG['mn.big.' + mnk] = MN_DEF[mnk][1]; RIGCFG['mn.gaz.' + mnk] = MN_DEF[mnk].length > 2 ? MN_DEF[mnk][2] : MN_DEF[mnk][0]; }
   // Comet's moves (the Rig Editor's Comet page). Hover: its own movement stats while it is on. Star Throw: Q or E, held to charge (each second costs power and adds size, damage and range). Speeds in Zips
   var COMET_DEF = { 'comet.hov.cost': 6, 'comet.hov.drain': 1, 'comet.hov.height': 0.5, 'comet.hov.top': 80, 'comet.hov.accelT': 7, 'comet.hov.brake': 3, 'comet.hov.fric': 11.4, 'comet.hov.gripZ': 20, 'comet.hov.jumpH': 7.2,
-    'comet.hov.ankle': 0.35, 'comet.hov.back': 0.75, 'comet.hov.spinS': 1.5, 'comet.hov.lean': 12, 'comet.fly.drain': 4, 'comet.fly.lift': 1, 'comet.fly.arms': 8,
+    'comet.hov.ankle': 0.35, 'comet.hov.back': 0.75, 'comet.hov.spinS': 1.5, 'comet.hov.lean': 12,   // spinS and lean are retired (v208): only cometUpgrade reads them, to fill the per-animation star speeds and the 20 and 40 Zip Hover poses
+    'comet.hov.zip0': 0, 'comet.hov.zip1': 20, 'comet.hov.zip2': 40, 'comet.hov.spinA0': 1.5, 'comet.hov.spinA1': 1.5, 'comet.hov.spinA2': 1.5, 'comet.hov.spinB0': 1.05, 'comet.hov.spinB1': 1.05, 'comet.hov.spinB2': 1.05, 'comet.fly.spinA': 1.5, 'comet.fly.spinB': 1.05,   // Hover's three speeds (Zips) and, for each Hover speed and Fly, the ankle stars' (A) and back star's (B) turns a second
+    'comet.fly.drain': 4, 'comet.fly.lift': 1, 'comet.fly.arms': 8,
     'comet.star.cost': 1, 'comet.star.range': 50, 'comet.star.dmg': 0.5, 'comet.star.cool': 2, 'comet.star.speed': 100, 'comet.star.size': 1.2, 'comet.star.spin': 4,
     'comet.star.cMax': 3, 'comet.star.cCost': 2, 'comet.star.cSize': 0.5, 'comet.star.cDmg': 0.5, 'comet.star.cRange': 50, 'comet.cStar': '#4fc3ff', 'comet.cGlow': '#a8e6ff',
-    // her animations (the Rig Editor's Star throw, Hover and Fly modes), with the Rig Editor's key stats in degrees. Groups: pc the charging pose (right hand; Q mirrors it), pt the follow-through, pf Fly's arms and body, ho the changes while hovering, fl Fly's changes to her legs
+    // her animations (the Rig Editor's Star throw, Hover and Fly modes), with the Rig Editor's key stats in degrees. Groups: pc the charging pose (right hand; Q mirrors it), pt the follow-through, pf Fly's arms and body, ho the changes while hovering at Hover's first speed (zip0), h2 and h3 at its second and third (zip1, zip2), fl Fly's changes to her legs
     'comet.throw.in': 0.15, 'comet.throw.swing': 0.14, 'comet.throw.rel': 0.6, 'comet.throw.hold': 0.12, 'comet.throw.out': 0.3, 'comet.hold.scale': 0.8, 'comet.hold.out': 0.15,
     'comet.hov.bob': 0.08, 'comet.hov.bobT': 1.6, 'comet.hov.ankleY': 0, 'comet.hov.ankleTilt': 0, 'comet.hov.backD': 0.55, 'comet.hov.backY': 0.15, 'comet.hov.backTilt': 0, 'comet.fly.starY': 0.25, 'comet.fly.starS': 1, 'comet.fly.starTilt': 90 };
   var CQ_KEYS = ['hyf', 'hz', 'hp', 'sp', 'hd', 'aLp', 'aLr', 'aLe', 'aRp', 'aRr', 'aRe', 'hL', 'kL', 'dL', 'hR', 'kR', 'dR', 'p1', 'p2', 'p3'];
   (function () {
     var P0 = { pc: { sp: 24, hd: -14, aLp: 45, aLr: 18, aLe: 35, aRp: -55, aRr: 25, aRe: 75 }, pt: { sp: 32, hd: -10, aLp: -25, aLr: 12, aLe: 30, aRp: 115, aRr: 8, aRe: 12 }, pf: { sp: 0, hd: 0, aLp: 170, aLr: 8, aLe: 8, aRp: 170, aRr: 8, aRe: 8 } };
-    ['pc', 'pt', 'pf', 'ho', 'fl'].forEach(function (g) { CQ_KEYS.forEach(function (k) { COMET_DEF['comet.' + g + '.' + k] = (P0[g] && P0[g][k]) || 0; }); });
+    ['pc', 'pt', 'pf', 'ho', 'h2', 'h3', 'fl'].forEach(function (g) { CQ_KEYS.forEach(function (k) { COMET_DEF['comet.' + g + '.' + k] = (P0[g] && P0[g][k]) || 0; }); });
+    COMET_DEF['comet.h2.hp'] = 3; COMET_DEF['comet.h3.hp'] = 6;   // the old lean (12 degrees at Hover's top speed, 80 Zips) at 20 and 40 Zips
   })();
+  // Settings saved before v208 had one Hover pose with a lean that grew with her speed, and one star speed (the back star at 0.7 of it): fill the new stats from those, so she looks the same.
+  // Only for settings that carry Comet's stats but not the new ones; shared with the Rig Editor (its upgrade)
+  function cometUpgrade(o) {
+    if (!o || typeof o !== 'object') return o;
+    var has = function (k) { return typeof o[k] === 'number'; }, g = function (k) { return has(k) ? o[k] : COMET_DEF[k]; }, any = false, k;
+    for (k in o) if (/^comet\.(ho\.|hov\.(lean|spinS)$)/.test(k)) { any = true; break; }
+    if (!any) return o;
+    if (!has('comet.h2.hp') && !has('comet.h3.hp')) {
+      var lean = g('comet.hov.lean'), top = Math.max(1, g('comet.hov.top'));
+      [['h2', g('comet.hov.zip1')], ['h3', g('comet.hov.zip2')]].forEach(function (t) { CQ_KEYS.forEach(function (q) { o['comet.' + t[0] + '.' + q] = g('comet.ho.' + q); }); o['comet.' + t[0] + '.hp'] += lean * Math.min(1, Math.max(0, t[1]) / top); });
+    }
+    if (!has('comet.hov.spinA0') && has('comet.hov.spinS')) { var sp = o['comet.hov.spinS']; [0, 1, 2].forEach(function (i) { o['comet.hov.spinA' + i] = sp; o['comet.hov.spinB' + i] = sp * 0.7; }); o['comet.fly.spinA'] = sp; o['comet.fly.spinB'] = sp * 0.7; }
+    return o;
+  }
+  window.__cometUpgrade = cometUpgrade;
   // A pose stat set's turn for one bone (the Rig Editor's key-pose rules), shared by the game and the Rig Editor's preview
   window.__cometQ = function (n, v) {
     var D = Math.PI / 180, X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), qx = function (a) { return new THREE.Quaternion().setFromAxisAngle(X, a * D); }, qz = function (a) { return new THREE.Quaternion().setFromAxisAngle(Z, a * D); };
@@ -9302,9 +9342,9 @@ requestAnimationFrame(tick);
   var CHAR = 'molly'; try { if (localStorage.getItem('pr_char') === 'comet') CHAR = 'comet'; } catch (e) {}
   function isComet() { return CHAR === 'comet'; }
   // The settings each runner ships with (what a fresh browser plays): under whatever this browser has saved, over the built-in numbers above
-  var SHIPPED = { molly: {}, comet: {} }; try { SHIPPED.molly = JSON.parse(document.getElementById('molly-settings').textContent); } catch (e) {} try { SHIPPED.comet = JSON.parse(document.getElementById('comet-settings').textContent); } catch (e) {}
+  var SHIPPED = { molly: {}, comet: {} }; try { SHIPPED.molly = JSON.parse(document.getElementById('molly-settings').textContent); } catch (e) {} try { SHIPPED.comet = cometUpgrade(JSON.parse(document.getElementById('comet-settings').textContent)); } catch (e) {}
   function rigStored(ch) {
-    var om = null, o = null; try { om = JSON.parse(localStorage.getItem('runnerRig2') || 'null'); o = ch === 'comet' ? JSON.parse(localStorage.getItem('cometRig') || 'null') : om; } catch (e) {}
+    var om = null, o = null; try { om = JSON.parse(localStorage.getItem('runnerRig2') || 'null'); o = ch === 'comet' ? cometUpgrade(JSON.parse(localStorage.getItem('cometRig') || 'null')) : om; } catch (e) {}
     return [o, om];
   }
   function rigOk(v, d) { return v !== undefined && v !== null && typeof v === typeof d && (typeof v !== 'string' || /^#[0-9a-f]{6}$/i.test(v)); }
@@ -10021,7 +10061,7 @@ requestAnimationFrame(tick);
   // Held, it charges (the speedometer's charge bar): each whole second, up to 3, costs 2 Power and adds 50% size, half a heart and 50 units. Out of Power or at 3 seconds it goes by itself. 2 s cooldown.
   // Hover: 2. Costs 6 Power, then 1 a second; she floats half a unit over whatever she would stand on (no mud, toxic ground, pressure plates or hard landings) on Hover's own movement stats.
   // Fly: Space held in the air while hovering: lift against gravity (1 = cancels it) for 4 more Power a second. Arms up, and the star on her back goes up to her hands.
-  window.__comet = function () { return { char: CHAR, hov: hovOn, fly: flyOn, power: +segCount.toFixed(2), charging: starCharging, lvl: starLvl, stars: STARS.filter(function (q) { return !q.hitAt; }).map(function (q) { return [+q.r.toFixed(2), +q.dmg.toFixed(2), +q.left.toFixed(1)]; }), cool: starCoolUntil, vy: +vy.toFixed(2), y: +player.position.y.toFixed(2), bodyY: +body.position.y.toFixed(2), grounded: grounded, top: RUN_SPEED / TILE, thr: thrPh, held: !!(heldStar && heldStar.visible), aim: aimEl ? aimEl.style.display !== 'none' : false, aimXY: aimEl ? [aimEl.style.left, aimEl.style.top, aimEl.style.width] : null, segCol: segMesh.material.color.getHexString(), line: (document.getElementById('segline').style.background || '') }; };
+  window.__comet = function () { return { char: CHAR, hov: hovOn, fly: flyOn, power: +segCount.toFixed(2), charging: starCharging, lvl: starLvl, stars: STARS.filter(function (q) { return !q.hitAt; }).map(function (q) { return [+q.r.toFixed(2), +q.dmg.toFixed(2), +q.left.toFixed(1)]; }), cool: starCoolUntil, vy: +vy.toFixed(2), y: +player.position.y.toFixed(2), bodyY: +body.position.y.toFixed(2), grounded: grounded, top: RUN_SPEED / TILE, thr: thrPh, held: !!(heldStar && heldStar.visible), aim: aimEl ? aimEl.style.display !== 'none' : false, aimXY: aimEl ? [aimEl.style.left, aimEl.style.top, aimEl.style.width] : null, segCol: segMesh.material.color.getHexString(), line: (document.getElementById('segline').style.background || ''), tier: hovTier().map(function (x) { return +x.toFixed(3); }), fx: hovFx ? [hovFx.a, hovFx.b] : null }; };
   window.__hovFx = function () { var p = player.position; return hovFx ? { flyBlend: +flyBlend.toFixed(2), B: [+(hovFx.B.position.x - p.x).toFixed(2), +(hovFx.B.position.y - p.y).toFixed(2), +(hovFx.B.position.z - p.z).toFixed(2)], L: +(hovFx.L.position.y - p.y).toFixed(2), vis: hovFx.B.visible, rest: !!cometRest && Object.keys(cometRest).length, bone: !!(mollyRoot && mollyRoot.getObjectByName('WristL')) } : null; };
   window.__setChar = function (c) { setChar(c); }; window.__setPower = function (v) { setPower(v); };
   var starCharging = false, starKey = null, starT = 0, starLvl = 0, starCoolUntil = 0, STARS = [];
@@ -10117,6 +10157,11 @@ requestAnimationFrame(tick);
       if (st.left <= 1e-6) { st.hitAt = now; }                   // its range used up: it fades out where it is
     }
   }
+  function hovTier() {                                           // Hover's three animations, by her speed: weights for zip0 / zip1 / zip2 (in a straight line between them; past the last, the last)
+    var z = Math.abs(speed) / TILE, a = cometC('hov.zip0'), b = Math.max(a, cometC('hov.zip1')), c = Math.max(b, cometC('hov.zip2')), f;
+    if (z <= a) return [1, 0, 0]; if (z < b) { f = (z - a) / (b - a); return [1 - f, f, 0]; } if (z < c) { f = (z - b) / (c - b); return [0, 1 - f, f]; } return [0, 0, 1];
+  }
+  function hovVals(w) { var v = {}; CQ_KEYS.forEach(function (k) { v[k] = w[0] * (RIGCFG['comet.ho.' + k] || 0) + w[1] * (RIGCFG['comet.h2.' + k] || 0) + w[2] * (RIGCFG['comet.h3.' + k] || 0); }); return v; }
   function cqVals(pre, mir) { var v = {}; CQ_KEYS.forEach(function (k) { v[k] = RIGCFG[pre + k] || 0; }); return mir ? window.__cometMirror(v) : v; }
   var CQ_UB = ['Spine', 'Head', 'ShoulderL', 'ElbowL', 'ShoulderR', 'ElbowR'], CQ_LEGS = ['HipL', 'KneeL', 'AnkleL', 'HipR', 'KneeR', 'AnkleR'], CQ_ALL = ['Hips', 'Spine', 'Head', 'ShoulderL', 'ElbowL', 'ShoulderR', 'ElbowR', 'HipL', 'KneeL', 'AnkleL', 'HipR', 'KneeR', 'AnkleR', 'Pony1', 'Pony2', 'Pony3'];
   function cqOver(bn, names, v, w, v2, s2) { names.forEach(function (n) { var b = bn.getObjectByName(n); if (!b || !cometRest[n]) return; var q = window.__cometQ(n, v); if (v2) q.slerp(window.__cometQ(n, v2), s2); b.quaternion.slerp(cometRest[n].clone().multiply(q), w); }); }   // this pose instead of the clip's, by w
@@ -10135,12 +10180,12 @@ requestAnimationFrame(tick);
     var bn = com && mollyOn && mollyRoot && cometRest ? mollyRoot : null;
     if (bn) {
       cqBase(bn);
-      if (hovBlend > 0.001) { var hvv = cqVals('comet.ho.'); hvv.hp += cometC('hov.lean') * Math.min(1, Math.abs(speed) / Math.max(1, RUN_SPEED)); cqAdd(bn, CQ_ALL, hvv, hovBlend); var hb = bn.getObjectByName('Hips'); if (hb && cometRestPos) { hb.position.y += cometRestPos.y * hvv.hyf * hovBlend; hb.position.z += hvv.hz * hovBlend; } }
+      if (hovBlend > 0.001) { var hvv = hovVals(hovTier()); cqAdd(bn, CQ_ALL, hvv, hovBlend); var hb = bn.getObjectByName('Hips'); if (hb && cometRestPos) { hb.position.y += cometRestPos.y * hvv.hyf * hovBlend; hb.position.z += hvv.hz * hovBlend; } }
       if (flyBlend > 0.001) { cqOver(bn, CQ_UB, cqVals('comet.pf.'), flyBlend); cqAdd(bn, CQ_LEGS, cqVals('comet.fl.'), flyBlend); }
       if (thrPh) { var sw = thrPh === 1 ? 0 : thrPh === 2 ? smooth01(Math.min(1, thrT / Math.max(0.01, cometC('throw.swing')))) : 1; cqOver(bn, CQ_UB, cqVals('comet.pc.', thrMir), thrW, cqVals('comet.pt.', thrMir), sw); }
       cqDone(bn);
     }
-    if (!hovFx) { hovFx = { L: starMesh(1), R: starMesh(1), B: starMesh(1), a: 0 }; [hovFx.L, hovFx.R, hovFx.B].forEach(function (m) { m.visible = false; scene.add(m); }); heldStar = starMesh(1); heldStar.visible = false; scene.add(heldStar); }
+    if (!hovFx) { hovFx = { L: starMesh(1), R: starMesh(1), B: starMesh(1), a: 0, b: 0 }; [hovFx.L, hovFx.R, hovFx.B].forEach(function (m) { m.visible = false; scene.add(m); }); heldStar = starMesh(1); heldStar.visible = false; scene.add(heldStar); }
     player.updateMatrixWorld(true);
     var bone = function (n) { var b = bn && bn.getObjectByName(n); return b ? b.getWorldPosition(new THREE.Vector3()) : null; };
     var rot = player.rotation.y, fx = -Math.sin(rot), fz = -Math.cos(rot), pp = player.position, H = PLAYER_H, lift = cometC('hov.height') * hovBlend;
@@ -10159,7 +10204,9 @@ requestAnimationFrame(tick);
     var show = hovBlend > 0.02; hovFx.L.visible = hovFx.R.visible = hovFx.B.visible = show; if (!show) return;
     var sA = cometC('hov.ankle') * hovBlend, sB = cometC('hov.back') * hovBlend * (1 + (cometC('fly.starS') - 1) * flyBlend); hovFx.L.scale.setScalar(Math.max(0.001, sA)); hovFx.R.scale.setScalar(Math.max(0.001, sA)); hovFx.B.scale.setScalar(Math.max(0.001, sB));
     [hovFx.L, hovFx.R, hovFx.B].forEach(function (m) { m.spin.children[0].material.color.set(cometC('cStar')); m.glow.material.color.set(cometC('cGlow')); });
-    hovFx.a += cometC('hov.spinS') * 2 * Math.PI * dt;
+    var tw = hovTier(), rA = tw[0] * cometC('hov.spinA0') + tw[1] * cometC('hov.spinA1') + tw[2] * cometC('hov.spinA2'), rB = tw[0] * cometC('hov.spinB0') + tw[1] * cometC('hov.spinB1') + tw[2] * cometC('hov.spinB2');
+    rA += (cometC('fly.spinA') - rA) * flyBlend; rB += (cometC('fly.spinB') - rB) * flyBlend;   // turns a second: the ankle stars (A) and the back star (B), each set per Hover speed and for Fly
+    hovFx.a += rA * 2 * Math.PI * dt; hovFx.b += rB * 2 * Math.PI * dt;
     var aL = bone('AnkleL'), aR = bone('AnkleR'), sp = bone('Spine'), wL = bone('WristL'), wR = bone('WristR');
     if (!aL) aL = new THREE.Vector3(pp.x - Math.cos(rot) * 0.3, pp.y + lift + 0.3, pp.z + Math.sin(rot) * 0.3);
     if (!aR) aR = new THREE.Vector3(pp.x + Math.cos(rot) * 0.3, pp.y + lift + 0.3, pp.z - Math.sin(rot) * 0.3);
@@ -10171,7 +10218,7 @@ requestAnimationFrame(tick);
     var top = wL && wR ? wL.clone().add(wR).multiplyScalar(0.5).add(new THREE.Vector3(0, cometC('fly.starY'), 0)) : new THREE.Vector3(pp.x, pp.y + lift + H + 0.9, pp.z);
     hovFx.B.position.copy(back.lerp(top, flyBlend));
     var bt = cometC('hov.backTilt'); bt += (-cometC('fly.starTilt') - bt) * flyBlend;   // upright behind her, facing back; tipped back toward flat (a halo) as she flies
-    hovFx.B.spin.rotation.set(bt * Math.PI / 180, rot, 0, 'YXZ'); hovFx.B.spin.children[0].rotation.z = hovFx.a * 0.7;   // YXZ: the tilt is about her own left-right line, whichever way she faces; turning slowly
+    hovFx.B.spin.rotation.set(bt * Math.PI / 180, rot, 0, 'YXZ'); hovFx.B.spin.children[0].rotation.z = hovFx.b;   // YXZ: the tilt is about her own left-right line, whichever way she faces; turning at its own speed
   }
   function cometAim(on) {                                        // while she charges a throw: a marker where the star will go (its range at this charge), or where it would hit the ground
     if (!aimEl) {
@@ -10203,10 +10250,15 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v208', d: 'Nov 29, 2026', t: 'Rig Editor: fold away a part\'s controls; Drift arm swing', g: [
+  { v: 'v208', d: 'Nov 29, 2026', t: 'Rig Editor: fold away a part\'s controls; Drift arm swing; Comet\'s Hover at three speeds', g: [
     ['Added', [
       'Rig Editor: a body part\'s controls are in groups that fold away (click a group\'s name), with Collapse All and Open All beside the part\'s name. Which groups are open is remembered.',
-      'Rig Editor, Drift: Left and Right Arm Swing set how much each arm swings while she drifts (1 is her run, 0 holds it still). Save to game to use it.'
+      'Rig Editor, Drift: Left and Right Arm Swing set how much each arm swings while she drifts (1 is her run, 0 holds it still). Save to game to use it.',
+      'Comet: Hover has three animations, for 0, 20 and 40 Zips (each speed can be changed), and she blends between them as she speeds up. The Rig Editor\'s Hover page has a button for each speed to show and edit it.',
+      'Comet: her ankle stars and her back star (the star over her head while flying) each have their own turn speed, set separately for each Hover speed and for Fly.'
+    ]],
+    ['Changed', [
+      'Comet: Hover\'s Lean Forward at Top Speed and the shared star turn speed are replaced by the above; your saved settings carry over, so she looks the same until you change them.'
     ]]
   ] },
   { v: 'v207', d: 'Nov 29, 2026', t: 'New level: Sunset Hill, Act 1; Toxic Trees; any mob from Spawners; Comet flies from the top of her jump', g: [

@@ -1145,5 +1145,18 @@
  "hair.taper": 0.4,
  "hair.spread": 6,
  "LowerTorso.umir": 1,
- "UpperTorso.umir": 1
+ "UpperTorso.umir": 1,
+ "comet.hov.zip0": 0,
+ "comet.hov.zip1": 20,
+ "comet.hov.zip2": 40,
+ "comet.hov.spinA0": 1.5,
+ "comet.hov.spinB0": 1.05,
+ "comet.hov.spinA1": 1.5,
+ "comet.hov.spinB1": 1.05,
+ "comet.hov.spinA2": 1.5,
+ "comet.hov.spinB2": 1.05,
+ "comet.fly.spinA": 1.5,
+ "comet.fly.spinB": 1.05,
+ "comet.h2.hp": 3,
+ "comet.h3.hp": 6
 }

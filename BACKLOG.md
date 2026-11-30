@@ -10,8 +10,6 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-28) Hair volume only increases the size of the single layer, making it float above the character's head. (Ricky, 2026-11-29) Weld the hair's edges to the head so more volume doesn't leave a plane floating round it.
 - [ ] (Ricky, 2026-11-28) I need more facial feature controls, like iris spacing and pupil dimensions, as well as more dimensions for the nose, and independent controls for each side of the mouth.
 - [ ] (Ricky, 2026-11-28) Body parts only have one stretch point. I wanted a point at each facet corner. **Decided (Ricky, 2026-11-28):** drag single corners to reshape freely.
-- [ ] (Ricky, 2026-11-29) Comet: three Hover animations for different speeds (0, 20 and 40 Zips by default), blended by her speed.
-- [ ] (Ricky, 2026-11-29) Comet: set her ankle stars' and back/overhead star's turn speeds separately, in each of her animations.
 
 ## Path Editor (path-editor.html, then tools/mk_pe_embed.py)
 - [ ] (Ricky, 2026-11-28) 3D view for the Path Editor. **Decision** (reviewed by Claude 2026-11-29): staged plan, (1) view-only 3D pane: Live preview's split screen with a free orbit camera, chunks streamed round the camera (`updateChunks(px, pz)` already takes a centre), fog pushed out, selected stamp highlighted, follows the 2D selection; (2) click a stamp in 3D to select it; (3) maybe drag on the ground in 3D. Uses the game's own build, so heights are exact; in the game only (not standalone). Go ahead with stage 1?

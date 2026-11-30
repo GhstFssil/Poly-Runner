@@ -109,6 +109,9 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | Star Throw | Comet's Q or E: a thrown star, bigger the longer it is charged | `starPress`, `spawnStar`, `cometStars` |
 | Star | the thrown projectile | |
 | Hover, Fly | Comet's key 2 (Hover); hold Space while hovering in the air (Fly; from a jump it starts at the top, once her climb is under 0.5 u/s) | `hovOn`, `flyOn`, `FLY_APEX` |
+| Hover speeds | Hover's three animations, each a set of changes laid over her Idle, for three speeds (0, 20 and 40 Zips by default); between two speeds she is part way from one to the next, past the last she holds the last. The Rig Editor's Hover page picks which one to show and edit. Replaced the old Lean Forward at Top Speed (`comet.hov.lean`, retired) | `comet.ho.*` / `comet.h2.*` / `comet.h3.*` (`ho` is frozen: saved data), `comet.hov.zip0/1/2`, `hovTier` |
+| star turn speeds | turns a second of Comet's ankle stars (A) and her back / overhead star (B), set apart for each Hover speed and for Fly. Replaced the shared Stars: Turns a Second (`comet.hov.spinS`, retired; the back star turned at 0.7 of it). The thrown and held stars keep `comet.star.spin` | `comet.hov.spinA0-2`, `spinB0-2`, `comet.fly.spinA`, `spinB` |
+| cometUpgrade | fills the Hover speeds and star turn speeds from settings saved before v208 (the old pose plus the old lean at each speed; the old star speed), so she looks the same; the game and the Rig Editor share it | `window.__cometUpgrade` |
 | Seg | the red collectible (blue for Comet). Each one fills the Power Line and adds to the SEGS counter | `SEGS`, `SEGBY` |
 | Big Seg | a Seg worth ten on the SEGS counter | |
 | SEGS counter | how many Segs this run, ever up. Not the Power Line | `SEGS_MAX`, `#segs` |

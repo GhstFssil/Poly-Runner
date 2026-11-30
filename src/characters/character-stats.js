@@ -24,17 +24,35 @@
   for (var mnk in MN_DEF) { RIGCFG['mn.min.' + mnk] = MN_DEF[mnk][0]; RIGCFG['mn.big.' + mnk] = MN_DEF[mnk][1]; RIGCFG['mn.gaz.' + mnk] = MN_DEF[mnk].length > 2 ? MN_DEF[mnk][2] : MN_DEF[mnk][0]; }
   // Comet's moves (the Rig Editor's Comet page). Hover: its own movement stats while it is on. Star Throw: Q or E, held to charge (each second costs power and adds size, damage and range). Speeds in Zips
   var COMET_DEF = { 'comet.hov.cost': 6, 'comet.hov.drain': 1, 'comet.hov.height': 0.5, 'comet.hov.top': 80, 'comet.hov.accelT': 7, 'comet.hov.brake': 3, 'comet.hov.fric': 11.4, 'comet.hov.gripZ': 20, 'comet.hov.jumpH': 7.2,
-    'comet.hov.ankle': 0.35, 'comet.hov.back': 0.75, 'comet.hov.spinS': 1.5, 'comet.hov.lean': 12, 'comet.fly.drain': 4, 'comet.fly.lift': 1, 'comet.fly.arms': 8,
+    'comet.hov.ankle': 0.35, 'comet.hov.back': 0.75, 'comet.hov.spinS': 1.5, 'comet.hov.lean': 12,   // spinS and lean are retired (v208): only cometUpgrade reads them, to fill the per-animation star speeds and the 20 and 40 Zip Hover poses
+    'comet.hov.zip0': 0, 'comet.hov.zip1': 20, 'comet.hov.zip2': 40, 'comet.hov.spinA0': 1.5, 'comet.hov.spinA1': 1.5, 'comet.hov.spinA2': 1.5, 'comet.hov.spinB0': 1.05, 'comet.hov.spinB1': 1.05, 'comet.hov.spinB2': 1.05, 'comet.fly.spinA': 1.5, 'comet.fly.spinB': 1.05,   // Hover's three speeds (Zips) and, for each Hover speed and Fly, the ankle stars' (A) and back star's (B) turns a second
+    'comet.fly.drain': 4, 'comet.fly.lift': 1, 'comet.fly.arms': 8,
     'comet.star.cost': 1, 'comet.star.range': 50, 'comet.star.dmg': 0.5, 'comet.star.cool': 2, 'comet.star.speed': 100, 'comet.star.size': 1.2, 'comet.star.spin': 4,
     'comet.star.cMax': 3, 'comet.star.cCost': 2, 'comet.star.cSize': 0.5, 'comet.star.cDmg': 0.5, 'comet.star.cRange': 50, 'comet.cStar': '#4fc3ff', 'comet.cGlow': '#a8e6ff',
-    // her animations (the Rig Editor's Star throw, Hover and Fly modes), with the Rig Editor's key stats in degrees. Groups: pc the charging pose (right hand; Q mirrors it), pt the follow-through, pf Fly's arms and body, ho the changes while hovering, fl Fly's changes to her legs
+    // her animations (the Rig Editor's Star throw, Hover and Fly modes), with the Rig Editor's key stats in degrees. Groups: pc the charging pose (right hand; Q mirrors it), pt the follow-through, pf Fly's arms and body, ho the changes while hovering at Hover's first speed (zip0), h2 and h3 at its second and third (zip1, zip2), fl Fly's changes to her legs
     'comet.throw.in': 0.15, 'comet.throw.swing': 0.14, 'comet.throw.rel': 0.6, 'comet.throw.hold': 0.12, 'comet.throw.out': 0.3, 'comet.hold.scale': 0.8, 'comet.hold.out': 0.15,
     'comet.hov.bob': 0.08, 'comet.hov.bobT': 1.6, 'comet.hov.ankleY': 0, 'comet.hov.ankleTilt': 0, 'comet.hov.backD': 0.55, 'comet.hov.backY': 0.15, 'comet.hov.backTilt': 0, 'comet.fly.starY': 0.25, 'comet.fly.starS': 1, 'comet.fly.starTilt': 90 };
   var CQ_KEYS = ['hyf', 'hz', 'hp', 'sp', 'hd', 'aLp', 'aLr', 'aLe', 'aRp', 'aRr', 'aRe', 'hL', 'kL', 'dL', 'hR', 'kR', 'dR', 'p1', 'p2', 'p3'];
   (function () {
     var P0 = { pc: { sp: 24, hd: -14, aLp: 45, aLr: 18, aLe: 35, aRp: -55, aRr: 25, aRe: 75 }, pt: { sp: 32, hd: -10, aLp: -25, aLr: 12, aLe: 30, aRp: 115, aRr: 8, aRe: 12 }, pf: { sp: 0, hd: 0, aLp: 170, aLr: 8, aLe: 8, aRp: 170, aRr: 8, aRe: 8 } };
-    ['pc', 'pt', 'pf', 'ho', 'fl'].forEach(function (g) { CQ_KEYS.forEach(function (k) { COMET_DEF['comet.' + g + '.' + k] = (P0[g] && P0[g][k]) || 0; }); });
+    ['pc', 'pt', 'pf', 'ho', 'h2', 'h3', 'fl'].forEach(function (g) { CQ_KEYS.forEach(function (k) { COMET_DEF['comet.' + g + '.' + k] = (P0[g] && P0[g][k]) || 0; }); });
+    COMET_DEF['comet.h2.hp'] = 3; COMET_DEF['comet.h3.hp'] = 6;   // the old lean (12 degrees at Hover's top speed, 80 Zips) at 20 and 40 Zips
   })();
+  // Settings saved before v208 had one Hover pose with a lean that grew with her speed, and one star speed (the back star at 0.7 of it): fill the new stats from those, so she looks the same.
+  // Only for settings that carry Comet's stats but not the new ones; shared with the Rig Editor (its upgrade)
+  function cometUpgrade(o) {
+    if (!o || typeof o !== 'object') return o;
+    var has = function (k) { return typeof o[k] === 'number'; }, g = function (k) { return has(k) ? o[k] : COMET_DEF[k]; }, any = false, k;
+    for (k in o) if (/^comet\.(ho\.|hov\.(lean|spinS)$)/.test(k)) { any = true; break; }
+    if (!any) return o;
+    if (!has('comet.h2.hp') && !has('comet.h3.hp')) {
+      var lean = g('comet.hov.lean'), top = Math.max(1, g('comet.hov.top'));
+      [['h2', g('comet.hov.zip1')], ['h3', g('comet.hov.zip2')]].forEach(function (t) { CQ_KEYS.forEach(function (q) { o['comet.' + t[0] + '.' + q] = g('comet.ho.' + q); }); o['comet.' + t[0] + '.hp'] += lean * Math.min(1, Math.max(0, t[1]) / top); });
+    }
+    if (!has('comet.hov.spinA0') && has('comet.hov.spinS')) { var sp = o['comet.hov.spinS']; [0, 1, 2].forEach(function (i) { o['comet.hov.spinA' + i] = sp; o['comet.hov.spinB' + i] = sp * 0.7; }); o['comet.fly.spinA'] = sp; o['comet.fly.spinB'] = sp * 0.7; }
+    return o;
+  }
+  window.__cometUpgrade = cometUpgrade;
   // A pose stat set's turn for one bone (the Rig Editor's key-pose rules), shared by the game and the Rig Editor's preview
   window.__cometQ = function (n, v) {
     var D = Math.PI / 180, X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), qx = function (a) { return new THREE.Quaternion().setFromAxisAngle(X, a * D); }, qz = function (a) { return new THREE.Quaternion().setFromAxisAngle(Z, a * D); };
@@ -55,9 +73,9 @@
   var CHAR = 'molly'; try { if (localStorage.getItem('pr_char') === 'comet') CHAR = 'comet'; } catch (e) {}
   function isComet() { return CHAR === 'comet'; }
   // The settings each runner ships with (what a fresh browser plays): under whatever this browser has saved, over the built-in numbers above
-  var SHIPPED = { molly: {}, comet: {} }; try { SHIPPED.molly = JSON.parse(document.getElementById('molly-settings').textContent); } catch (e) {} try { SHIPPED.comet = JSON.parse(document.getElementById('comet-settings').textContent); } catch (e) {}
+  var SHIPPED = { molly: {}, comet: {} }; try { SHIPPED.molly = JSON.parse(document.getElementById('molly-settings').textContent); } catch (e) {} try { SHIPPED.comet = cometUpgrade(JSON.parse(document.getElementById('comet-settings').textContent)); } catch (e) {}
   function rigStored(ch) {
-    var om = null, o = null; try { om = JSON.parse(localStorage.getItem('runnerRig2') || 'null'); o = ch === 'comet' ? JSON.parse(localStorage.getItem('cometRig') || 'null') : om; } catch (e) {}
+    var om = null, o = null; try { om = JSON.parse(localStorage.getItem('runnerRig2') || 'null'); o = ch === 'comet' ? cometUpgrade(JSON.parse(localStorage.getItem('cometRig') || 'null')) : om; } catch (e) {}
     return [o, om];
   }
   function rigOk(v, d) { return v !== undefined && v !== null && typeof v === typeof d && (typeof v !== 'string' || /^#[0-9a-f]{6}$/i.test(v)); }

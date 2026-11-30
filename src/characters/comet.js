@@ -3,7 +3,7 @@
   // Held, it charges (the speedometer's charge bar): each whole second, up to 3, costs 2 Power and adds 50% size, half a heart and 50 units. Out of Power or at 3 seconds it goes by itself. 2 s cooldown.
   // Hover: 2. Costs 6 Power, then 1 a second; she floats half a unit over whatever she would stand on (no mud, toxic ground, pressure plates or hard landings) on Hover's own movement stats.
   // Fly: Space held in the air while hovering: lift against gravity (1 = cancels it) for 4 more Power a second. Arms up, and the star on her back goes up to her hands.
-  window.__comet = function () { return { char: CHAR, hov: hovOn, fly: flyOn, power: +segCount.toFixed(2), charging: starCharging, lvl: starLvl, stars: STARS.filter(function (q) { return !q.hitAt; }).map(function (q) { return [+q.r.toFixed(2), +q.dmg.toFixed(2), +q.left.toFixed(1)]; }), cool: starCoolUntil, vy: +vy.toFixed(2), y: +player.position.y.toFixed(2), bodyY: +body.position.y.toFixed(2), grounded: grounded, top: RUN_SPEED / TILE, thr: thrPh, held: !!(heldStar && heldStar.visible), aim: aimEl ? aimEl.style.display !== 'none' : false, aimXY: aimEl ? [aimEl.style.left, aimEl.style.top, aimEl.style.width] : null, segCol: segMesh.material.color.getHexString(), line: (document.getElementById('segline').style.background || '') }; };
+  window.__comet = function () { return { char: CHAR, hov: hovOn, fly: flyOn, power: +segCount.toFixed(2), charging: starCharging, lvl: starLvl, stars: STARS.filter(function (q) { return !q.hitAt; }).map(function (q) { return [+q.r.toFixed(2), +q.dmg.toFixed(2), +q.left.toFixed(1)]; }), cool: starCoolUntil, vy: +vy.toFixed(2), y: +player.position.y.toFixed(2), bodyY: +body.position.y.toFixed(2), grounded: grounded, top: RUN_SPEED / TILE, thr: thrPh, held: !!(heldStar && heldStar.visible), aim: aimEl ? aimEl.style.display !== 'none' : false, aimXY: aimEl ? [aimEl.style.left, aimEl.style.top, aimEl.style.width] : null, segCol: segMesh.material.color.getHexString(), line: (document.getElementById('segline').style.background || ''), tier: hovTier().map(function (x) { return +x.toFixed(3); }), fx: hovFx ? [hovFx.a, hovFx.b] : null }; };
   window.__hovFx = function () { var p = player.position; return hovFx ? { flyBlend: +flyBlend.toFixed(2), B: [+(hovFx.B.position.x - p.x).toFixed(2), +(hovFx.B.position.y - p.y).toFixed(2), +(hovFx.B.position.z - p.z).toFixed(2)], L: +(hovFx.L.position.y - p.y).toFixed(2), vis: hovFx.B.visible, rest: !!cometRest && Object.keys(cometRest).length, bone: !!(mollyRoot && mollyRoot.getObjectByName('WristL')) } : null; };
   window.__setChar = function (c) { setChar(c); }; window.__setPower = function (v) { setPower(v); };
   var starCharging = false, starKey = null, starT = 0, starLvl = 0, starCoolUntil = 0, STARS = [];
@@ -99,6 +99,11 @@
       if (st.left <= 1e-6) { st.hitAt = now; }                   // its range used up: it fades out where it is
     }
   }
+  function hovTier() {                                           // Hover's three animations, by her speed: weights for zip0 / zip1 / zip2 (in a straight line between them; past the last, the last)
+    var z = Math.abs(speed) / TILE, a = cometC('hov.zip0'), b = Math.max(a, cometC('hov.zip1')), c = Math.max(b, cometC('hov.zip2')), f;
+    if (z <= a) return [1, 0, 0]; if (z < b) { f = (z - a) / (b - a); return [1 - f, f, 0]; } if (z < c) { f = (z - b) / (c - b); return [0, 1 - f, f]; } return [0, 0, 1];
+  }
+  function hovVals(w) { var v = {}; CQ_KEYS.forEach(function (k) { v[k] = w[0] * (RIGCFG['comet.ho.' + k] || 0) + w[1] * (RIGCFG['comet.h2.' + k] || 0) + w[2] * (RIGCFG['comet.h3.' + k] || 0); }); return v; }
   function cqVals(pre, mir) { var v = {}; CQ_KEYS.forEach(function (k) { v[k] = RIGCFG[pre + k] || 0; }); return mir ? window.__cometMirror(v) : v; }
   var CQ_UB = ['Spine', 'Head', 'ShoulderL', 'ElbowL', 'ShoulderR', 'ElbowR'], CQ_LEGS = ['HipL', 'KneeL', 'AnkleL', 'HipR', 'KneeR', 'AnkleR'], CQ_ALL = ['Hips', 'Spine', 'Head', 'ShoulderL', 'ElbowL', 'ShoulderR', 'ElbowR', 'HipL', 'KneeL', 'AnkleL', 'HipR', 'KneeR', 'AnkleR', 'Pony1', 'Pony2', 'Pony3'];
   function cqOver(bn, names, v, w, v2, s2) { names.forEach(function (n) { var b = bn.getObjectByName(n); if (!b || !cometRest[n]) return; var q = window.__cometQ(n, v); if (v2) q.slerp(window.__cometQ(n, v2), s2); b.quaternion.slerp(cometRest[n].clone().multiply(q), w); }); }   // this pose instead of the clip's, by w
@@ -117,12 +122,12 @@
     var bn = com && mollyOn && mollyRoot && cometRest ? mollyRoot : null;
     if (bn) {
       cqBase(bn);
-      if (hovBlend > 0.001) { var hvv = cqVals('comet.ho.'); hvv.hp += cometC('hov.lean') * Math.min(1, Math.abs(speed) / Math.max(1, RUN_SPEED)); cqAdd(bn, CQ_ALL, hvv, hovBlend); var hb = bn.getObjectByName('Hips'); if (hb && cometRestPos) { hb.position.y += cometRestPos.y * hvv.hyf * hovBlend; hb.position.z += hvv.hz * hovBlend; } }
+      if (hovBlend > 0.001) { var hvv = hovVals(hovTier()); cqAdd(bn, CQ_ALL, hvv, hovBlend); var hb = bn.getObjectByName('Hips'); if (hb && cometRestPos) { hb.position.y += cometRestPos.y * hvv.hyf * hovBlend; hb.position.z += hvv.hz * hovBlend; } }
       if (flyBlend > 0.001) { cqOver(bn, CQ_UB, cqVals('comet.pf.'), flyBlend); cqAdd(bn, CQ_LEGS, cqVals('comet.fl.'), flyBlend); }
       if (thrPh) { var sw = thrPh === 1 ? 0 : thrPh === 2 ? smooth01(Math.min(1, thrT / Math.max(0.01, cometC('throw.swing')))) : 1; cqOver(bn, CQ_UB, cqVals('comet.pc.', thrMir), thrW, cqVals('comet.pt.', thrMir), sw); }
       cqDone(bn);
     }
-    if (!hovFx) { hovFx = { L: starMesh(1), R: starMesh(1), B: starMesh(1), a: 0 }; [hovFx.L, hovFx.R, hovFx.B].forEach(function (m) { m.visible = false; scene.add(m); }); heldStar = starMesh(1); heldStar.visible = false; scene.add(heldStar); }
+    if (!hovFx) { hovFx = { L: starMesh(1), R: starMesh(1), B: starMesh(1), a: 0, b: 0 }; [hovFx.L, hovFx.R, hovFx.B].forEach(function (m) { m.visible = false; scene.add(m); }); heldStar = starMesh(1); heldStar.visible = false; scene.add(heldStar); }
     player.updateMatrixWorld(true);
     var bone = function (n) { var b = bn && bn.getObjectByName(n); return b ? b.getWorldPosition(new THREE.Vector3()) : null; };
     var rot = player.rotation.y, fx = -Math.sin(rot), fz = -Math.cos(rot), pp = player.position, H = PLAYER_H, lift = cometC('hov.height') * hovBlend;
@@ -141,7 +146,9 @@
     var show = hovBlend > 0.02; hovFx.L.visible = hovFx.R.visible = hovFx.B.visible = show; if (!show) return;
     var sA = cometC('hov.ankle') * hovBlend, sB = cometC('hov.back') * hovBlend * (1 + (cometC('fly.starS') - 1) * flyBlend); hovFx.L.scale.setScalar(Math.max(0.001, sA)); hovFx.R.scale.setScalar(Math.max(0.001, sA)); hovFx.B.scale.setScalar(Math.max(0.001, sB));
     [hovFx.L, hovFx.R, hovFx.B].forEach(function (m) { m.spin.children[0].material.color.set(cometC('cStar')); m.glow.material.color.set(cometC('cGlow')); });
-    hovFx.a += cometC('hov.spinS') * 2 * Math.PI * dt;
+    var tw = hovTier(), rA = tw[0] * cometC('hov.spinA0') + tw[1] * cometC('hov.spinA1') + tw[2] * cometC('hov.spinA2'), rB = tw[0] * cometC('hov.spinB0') + tw[1] * cometC('hov.spinB1') + tw[2] * cometC('hov.spinB2');
+    rA += (cometC('fly.spinA') - rA) * flyBlend; rB += (cometC('fly.spinB') - rB) * flyBlend;   // turns a second: the ankle stars (A) and the back star (B), each set per Hover speed and for Fly
+    hovFx.a += rA * 2 * Math.PI * dt; hovFx.b += rB * 2 * Math.PI * dt;
     var aL = bone('AnkleL'), aR = bone('AnkleR'), sp = bone('Spine'), wL = bone('WristL'), wR = bone('WristR');
     if (!aL) aL = new THREE.Vector3(pp.x - Math.cos(rot) * 0.3, pp.y + lift + 0.3, pp.z + Math.sin(rot) * 0.3);
     if (!aR) aR = new THREE.Vector3(pp.x + Math.cos(rot) * 0.3, pp.y + lift + 0.3, pp.z - Math.sin(rot) * 0.3);
@@ -153,7 +160,7 @@
     var top = wL && wR ? wL.clone().add(wR).multiplyScalar(0.5).add(new THREE.Vector3(0, cometC('fly.starY'), 0)) : new THREE.Vector3(pp.x, pp.y + lift + H + 0.9, pp.z);
     hovFx.B.position.copy(back.lerp(top, flyBlend));
     var bt = cometC('hov.backTilt'); bt += (-cometC('fly.starTilt') - bt) * flyBlend;   // upright behind her, facing back; tipped back toward flat (a halo) as she flies
-    hovFx.B.spin.rotation.set(bt * Math.PI / 180, rot, 0, 'YXZ'); hovFx.B.spin.children[0].rotation.z = hovFx.a * 0.7;   // YXZ: the tilt is about her own left-right line, whichever way she faces; turning slowly
+    hovFx.B.spin.rotation.set(bt * Math.PI / 180, rot, 0, 'YXZ'); hovFx.B.spin.children[0].rotation.z = hovFx.b;   // YXZ: the tilt is about her own left-right line, whichever way she faces; turning at its own speed
   }
   function cometAim(on) {                                        // while she charges a throw: a marker where the star will go (its range at this charge), or where it would hit the ground
     if (!aimEl) {
