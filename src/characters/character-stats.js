@@ -73,7 +73,8 @@
   var BRASS_DEF = { 'brass.cTheme': '#ffc21a',
     'brass.punch.reach': 2, 'brass.punch.dmg': 0.5, 'brass.punch.knock': 15, 'brass.punch.cool': 0.35,
     'brass.punch.cMax': 2, 'brass.punch.cDmg': 0.5, 'brass.punch.cKnock': 15, 'brass.punch.lunge': 15,
-    'brass.punch.in': 0.15, 'brass.punch.swing': 0.08, 'brass.punch.hold': 0.12, 'brass.punch.out': 0.25 };
+    'brass.punch.in': 0.15, 'brass.punch.swing': 0.08, 'brass.punch.hold': 0.12, 'brass.punch.out': 0.25,
+    'brass.pyr.cost': 6, 'brass.pyr.drain': 2, 'brass.pyr.top': 40, 'brass.pyr.taken': 0.5, 'brass.pyr.punch': 2, 'brass.pyr.size': 1, 'brass.cArmor': '#8a5a14' };
   (function () {                                                 // her punch's two poses (right hand; Q mirrors them): pc drawn back while charging, ps the strike. The same stat sets as Comet's throw
     var P0 = { pc: { sp: 10, hd: -6, aLp: 50, aLr: 20, aLe: 110, aRp: -45, aRr: 30, aRe: 120 }, ps: { sp: -8, hd: -4, aLp: 45, aLr: 18, aLe: 115, aRp: 88, aRr: 6, aRe: 4 } };
     ['pc', 'ps'].forEach(function (g) { CQ_KEYS.forEach(function (k) { BRASS_DEF['brass.' + g + '.' + k] = (P0[g] && P0[g][k]) || 0; }); });
@@ -129,6 +130,7 @@
       RUN_SPEED = Math.max(1, C['comet.hov.top']) * TILE; ACCEL_TIME = Math.max(0.5, C['comet.hov.accelT']); ACCEL = RUN_SPEED / ACCEL_TIME; BRAKE_MULT = Math.max(0, C['comet.hov.brake']);
       GRIP = Math.max(0.5, C['comet.hov.gripZ']) * TILE; JUMP_H = Math.max(0, C['comet.hov.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); FRIC = Math.max(0, C['comet.hov.fric']) * TILE;
     }
+    if (typeof pyrOn !== 'undefined' && pyrOn) RUN_SPEED = Math.max(1, C['brass.pyr.top']) * TILE;   // Brass's Pyrarmor: a lower top speed, the same acceleration
     if (typeof heartsEl !== 'undefined' && heartsEl) { if (hp > MAXHP) hp = MAXHP; drawHearts(); }
   }
   window.__statCardHTML = function (c, compact) {                // one card for the Characters page, the pause menu and the Rig Editor (inline styles, so it looks the same in all three)
@@ -145,7 +147,7 @@
     if (!compact) {
       var rows = [['Time to Top Speed', f1(aT) + ' s over ' + f1(top * 2 * aT / 2) + ' units'], ['Top Speed to a Stop (braking)', f1(top / brk) + ' s over ' + f1(top * 2 * (top / brk) / 2) + ' units'], ['Friction', f1(fr) + ' Zips/s² · hills steeper than ' + f1(Math.asin(Math.min(1, fr / gv)) * 57.29578) + '° speed her up'], ['Turn Radius at Top Speed', f1(top * 2 * top / gz) + ' units'], ['Grip on Slopes', g('stat.fadeSlope', 0) ? 'fades with the slope (× its cosine)' : 'the same on any slope'], ['Jump', f1(air) + ' s in the air · ' + f1(top * 2 * air) + ' units at top speed'],
         ['Drift', f1(g('m.drift.angle', 15)) + '° shift · needs ' + f1(g('m.drift.minZips', 30)) + ' Zips · ' + f1(g('m.drift.cool', 1)) + ' s cooldown'], ['Barrier', 'costs 12 Power to start · half acceleration · no strafe or drift']];
-      if (c.__who === 'brass') rows.splice(rows.length - 1, 1, ['Punch (Q / E)', f1(g('brass.punch.dmg', 0.5)) + ' heart · reaches ' + f1(g('brass.punch.reach', 2) * scl) + ' units · hold to charge: +' + f1(g('brass.punch.cDmg', 0.5)) + ' heart a second, up to ' + f1(g('brass.punch.cMax', 2)) + ' s'], ['No Strafe, Runner\'s Pose or Barrier', '']);
+      if (c.__who === 'brass') rows.splice(rows.length - 1, 1, ['Punch (Q / E)', f1(g('brass.punch.dmg', 0.5)) + ' heart · reaches ' + f1(g('brass.punch.reach', 2) * scl) + ' units · hold to charge: +' + f1(g('brass.punch.cDmg', 0.5)) + ' heart a second, up to ' + f1(g('brass.punch.cMax', 2)) + ' s'], ['Pyrarmor (2)', f1(g('brass.pyr.cost', 6)) + ' Power, then ' + f1(g('brass.pyr.drain', 2)) + ' a second · top speed ' + f1(g('brass.pyr.top', 40)) + ' Zips · half damage, double Punch'], ['No Strafe, Runner\'s Pose or Barrier', '']);
       if (c.__who === 'comet') rows.splice(rows.length - 1, 1, ['Star Throw (Q / E)', f1(g('comet.star.dmg', 0.5)) + ' heart · ' + f1(g('comet.star.range', 50)) + ' units · ' + f1(g('comet.star.cool', 2)) + ' s cooldown · costs ' + f1(g('comet.star.cost', 1)) + ' Power; hold to charge'],
         ['Hover (2)', 'costs ' + f1(g('comet.hov.cost', 6)) + ' Power to start, ' + f1(g('comet.hov.drain', 1)) + ' a second · top speed ' + f1(g('comet.hov.top', 80)) + ' Zips'], ['Fly (Space, hovering)', f1(g('comet.fly.drain', 4)) + ' more Power a second'], ['No Strafe or Barrier', '']);
       h += '<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12px">';

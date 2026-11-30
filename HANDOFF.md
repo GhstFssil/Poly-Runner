@@ -15,8 +15,11 @@ Brass (third runner) and Oceana Crags Act 2 (Level 4, her level), planned with R
 
 - Stage 2: Punch (`src/characters/brass.js`): Q/E hold to charge (whole seconds up to `brass.punch.cMax` 2: +0.5 heart, +15 Zips knockback, lunge up to 15 Zips each), release punches with that hand; nearest mob or Target within `brass.punch.reach` 2 x Overall scale past her front; knockback is the mob's own `kbx`/`kbz`, run down in `mobWind` at `KB_DEC` 60 Zips/s (15 Zips carries ~4 units; walls stop it); cooldown 0.35 s; no Power. Poses `brass.pc.*` (charging) / `brass.ps.*` (strike), the same CQ_KEYS sets as Comet's throw, applied by `brassPose` (Q mirrors). Mobs touch her at `PLAYER_RADIUS` (min Molly's 0.5). Test `fu/punch1.py`; `mk_test.py` has `__yaw(v, pitch)`; `__brass()` hook.
 
+- Stage 3a: Pyrarmor (`brass.js`): 2 toggles; `brass.pyr.cost` 6 then `pyr.drain` 2/s, off at 0 Power, at every spawn and on a character change; top `pyr.top` 40 Zips in `applyStats` (acceleration rate unchanged); every hurt goes through `pyrDmg` (`pyr.taken` 0.5, floored to the half heart); toxic ground checks `pyrOn` (Ricky: no toxic harm in Pyrarmor); Punch x `pyr.punch` 2. Armor meshes (`brass.cArmor` bronze, `pyr.size`) are children of ElbowL/R, KneeL/R, ShoulderL/R. Stat card row. Test `fu/pyr1.py` (game-time drain via `__brass().pyrT/pyrUsed`).
+
 ## Next steps
-- Stage 3: Pyrarmor (2) and wall climbing. Punch damage doubles in Pyrarmor (`punchParams` has the multiplier slot `m`).
+- Stage 3b: wall climb in Pyrarmor (any surface too steep to walk, hold W into it + Space, up to 20 Zips, jump-off and pull-up at the top, no time limit). Loop.js step + `tooSteep`; sandbox Wall stamp's `wallOn` is a different thing (wall running).
+- Stage 4 will need to expose `brass.pyr.*` and `brass.cArmor` on the Rig Editor's Brass page.
 - (Rig Editor step 5, corner stretch points, is still open from the last plan.)
 
 ## Gotchas
@@ -24,4 +27,5 @@ Brass (third runner) and Oceana Crags Act 2 (Level 4, her level), planned with R
 - `fu/comet3.py` is flaky on main too; `fu/comet1.py`'s Fly line sometimes says False (passes on rerun); `fu/cam1.py` failed once on "camera back behind her" and passed on rerun.
 - Hair locks follow the head's surface; only ringlets (Ringlet Turns > 0) hang down past the widest line. Brass's mullet relies on that.
 - Game internals aren't globals in tests: use `__dbg()`.
+- Headless game time runs well behind wall time: measure drains with game-time counters, wait on conditions, not fixed sleeps. Don't run two browser tests at once (they crash).
 - Standing still she turns toward the camera's yaw (loop.js), so a test can't face her away with `__hd` alone; give her a little speed or place things behind her.

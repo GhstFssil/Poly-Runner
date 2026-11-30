@@ -39,6 +39,7 @@
     if (ballOn || hovOn || invulnMode) return;                  // the Barrier (or Comet's Hover, or Dev Mode's Invulnerable) takes the landing                                        // she has just touched down after falling h units from her highest point
     var dmg = h >= 135 ? 3 : h >= 90 ? 2 : h >= 45 ? 1 : 0;
     if (dmg === 0 || hp <= 0) return;
+    dmg = pyrDmg(dmg); if (!(dmg > 0)) return;                 // Brass's Pyrarmor halves it
     hp = Math.max(0, hp - dmg); drawHearts(); flashHurt();
     
   }

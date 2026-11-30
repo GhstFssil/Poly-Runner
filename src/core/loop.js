@@ -231,7 +231,7 @@
             bumpUntil = now + 1000;                          // a full second before another collision can cost her anything. In between she is only pushed clear, never turned, so she cannot circle a trunk
             var wasFast = speed * -bdn >= 50 * TILE;           // a heart goes only if the part of her speed driving straight into the surface is 50 Zips or more, so a glancing blow is safe
             speed = headOn ? 0 : Math.max(0, speed - 30 * TILE);
-            if (wasFast && !ballOn && !invulnMode && hp > 0) { hp -= 1; drawHearts(); flashHurt(); } else shake(0.28);
+            if (wasFast && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28);
             stepLen = speed * cfac * hdt;
             if (speed <= 0.01) blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)

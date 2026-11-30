@@ -601,7 +601,7 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
       <div class="actions"><button class="btn" id="resetComet">Reset Comet's Moves</button></div>
     </details>
     <details id="brassBox" open><summary>Brass's Moves</summary>
-      <p class="sub">Brass has no Strafe, no Runner's Pose and no Barrier. Q or E: Punch, and 2: Pyrarmor (both to come). Her look, run and stats above are her own copy of Molly's stats.</p>
+      <p class="sub">Brass has no Strafe, no Runner's Pose and no Barrier. Q or E: Punch, and 2: Pyrarmor (their poses and the armor's look come to this page later). Her look, run and stats above are her own copy of Molly's stats.</p>
       <h3>Colour</h3><div class="colors" id="bCols"></div>
       <div class="actions"><button class="btn" id="resetBrass">Reset Brass's Moves</button></div>
     </details>
@@ -10070,7 +10070,7 @@ requestAnimationFrame(tick);
     var endOn = Math.abs(along) > hn, into = speed * (endOn ? Math.abs(along) : hn);
     if (endOn) speed = 0;                                         // running straight at the foot of the wall along the path: it stops her dead
     else { heading = Math.atan2(-sg * w.fx, -sg * w.fz); speed *= Math.abs(along); yaw += Math.max(-0.8, Math.min(0.8, wrapA(heading - h0))); }   // coming at it from the side: she glances off along it
-    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + 1000; if (into >= 50 * TILE && !ballOn && !invulnMode && hp > 0) { hp -= 1; drawHearts(); flashHurt(); } else shake(0.28); }
+    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + 1000; if (into >= 50 * TILE && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28); }
   }
   function sbWallEnter(now) {
     var pp0 = player.position, qx = wallQX, qy = wallQY, qz = wallQZ; wallQX = pp0.x; wallQY = pp0.y; wallQZ = pp0.z;
@@ -10719,8 +10719,8 @@ requestAnimationFrame(tick);
       var tlh = sbLedge(pp.x, pp.z);
       if (ledTox && Math.abs(tlh) > 0.4) { var tgl = groundH(pp.x, pp.z); if (pp.y < tgl + 2.2 && pp.y > tgl - 3) onTox = true; }
     }
-    if (onTox && hp > 0 && !ballOn && !hovOn && !invulnMode && now >= toxUntil) { toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
-    if (hp > 0 && !ballOn && !hovOn && !invulnMode && now >= toxUntil) {
+    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && now >= toxUntil) { toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
+    if (hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && now >= toxUntil) {
       var tcd = sbToxAt(B, ex, ez) || [];
       for (i = 0; i < tcd.length; i++) {
         var t = tcd[i]; if (Math.abs(t.x - ex) > t.rr || Math.abs(t.z - ez) > t.rr) continue;
@@ -10732,7 +10732,7 @@ requestAnimationFrame(tick);
         }
       }
     }
-    if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && !invulnMode && now >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
+    if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && now >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
       var tgy = level3H(pp.x, pp.z);
       if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
     }
@@ -11333,7 +11333,8 @@ requestAnimationFrame(tick);
   var BRASS_DEF = { 'brass.cTheme': '#ffc21a',
     'brass.punch.reach': 2, 'brass.punch.dmg': 0.5, 'brass.punch.knock': 15, 'brass.punch.cool': 0.35,
     'brass.punch.cMax': 2, 'brass.punch.cDmg': 0.5, 'brass.punch.cKnock': 15, 'brass.punch.lunge': 15,
-    'brass.punch.in': 0.15, 'brass.punch.swing': 0.08, 'brass.punch.hold': 0.12, 'brass.punch.out': 0.25 };
+    'brass.punch.in': 0.15, 'brass.punch.swing': 0.08, 'brass.punch.hold': 0.12, 'brass.punch.out': 0.25,
+    'brass.pyr.cost': 6, 'brass.pyr.drain': 2, 'brass.pyr.top': 40, 'brass.pyr.taken': 0.5, 'brass.pyr.punch': 2, 'brass.pyr.size': 1, 'brass.cArmor': '#8a5a14' };
   (function () {                                                 // her punch's two poses (right hand; Q mirrors them): pc drawn back while charging, ps the strike. The same stat sets as Comet's throw
     var P0 = { pc: { sp: 10, hd: -6, aLp: 50, aLr: 20, aLe: 110, aRp: -45, aRr: 30, aRe: 120 }, ps: { sp: -8, hd: -4, aLp: 45, aLr: 18, aLe: 115, aRp: 88, aRr: 6, aRe: 4 } };
     ['pc', 'ps'].forEach(function (g) { CQ_KEYS.forEach(function (k) { BRASS_DEF['brass.' + g + '.' + k] = (P0[g] && P0[g][k]) || 0; }); });
@@ -11389,6 +11390,7 @@ requestAnimationFrame(tick);
       RUN_SPEED = Math.max(1, C['comet.hov.top']) * TILE; ACCEL_TIME = Math.max(0.5, C['comet.hov.accelT']); ACCEL = RUN_SPEED / ACCEL_TIME; BRAKE_MULT = Math.max(0, C['comet.hov.brake']);
       GRIP = Math.max(0.5, C['comet.hov.gripZ']) * TILE; JUMP_H = Math.max(0, C['comet.hov.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); FRIC = Math.max(0, C['comet.hov.fric']) * TILE;
     }
+    if (typeof pyrOn !== 'undefined' && pyrOn) RUN_SPEED = Math.max(1, C['brass.pyr.top']) * TILE;   // Brass's Pyrarmor: a lower top speed, the same acceleration
     if (typeof heartsEl !== 'undefined' && heartsEl) { if (hp > MAXHP) hp = MAXHP; drawHearts(); }
   }
   window.__statCardHTML = function (c, compact) {                // one card for the Characters page, the pause menu and the Rig Editor (inline styles, so it looks the same in all three)
@@ -11405,7 +11407,7 @@ requestAnimationFrame(tick);
     if (!compact) {
       var rows = [['Time to Top Speed', f1(aT) + ' s over ' + f1(top * 2 * aT / 2) + ' units'], ['Top Speed to a Stop (braking)', f1(top / brk) + ' s over ' + f1(top * 2 * (top / brk) / 2) + ' units'], ['Friction', f1(fr) + ' Zips/s² · hills steeper than ' + f1(Math.asin(Math.min(1, fr / gv)) * 57.29578) + '° speed her up'], ['Turn Radius at Top Speed', f1(top * 2 * top / gz) + ' units'], ['Grip on Slopes', g('stat.fadeSlope', 0) ? 'fades with the slope (× its cosine)' : 'the same on any slope'], ['Jump', f1(air) + ' s in the air · ' + f1(top * 2 * air) + ' units at top speed'],
         ['Drift', f1(g('m.drift.angle', 15)) + '° shift · needs ' + f1(g('m.drift.minZips', 30)) + ' Zips · ' + f1(g('m.drift.cool', 1)) + ' s cooldown'], ['Barrier', 'costs 12 Power to start · half acceleration · no strafe or drift']];
-      if (c.__who === 'brass') rows.splice(rows.length - 1, 1, ['Punch (Q / E)', f1(g('brass.punch.dmg', 0.5)) + ' heart · reaches ' + f1(g('brass.punch.reach', 2) * scl) + ' units · hold to charge: +' + f1(g('brass.punch.cDmg', 0.5)) + ' heart a second, up to ' + f1(g('brass.punch.cMax', 2)) + ' s'], ['No Strafe, Runner\'s Pose or Barrier', '']);
+      if (c.__who === 'brass') rows.splice(rows.length - 1, 1, ['Punch (Q / E)', f1(g('brass.punch.dmg', 0.5)) + ' heart · reaches ' + f1(g('brass.punch.reach', 2) * scl) + ' units · hold to charge: +' + f1(g('brass.punch.cDmg', 0.5)) + ' heart a second, up to ' + f1(g('brass.punch.cMax', 2)) + ' s'], ['Pyrarmor (2)', f1(g('brass.pyr.cost', 6)) + ' Power, then ' + f1(g('brass.pyr.drain', 2)) + ' a second · top speed ' + f1(g('brass.pyr.top', 40)) + ' Zips · half damage, double Punch'], ['No Strafe, Runner\'s Pose or Barrier', '']);
       if (c.__who === 'comet') rows.splice(rows.length - 1, 1, ['Star Throw (Q / E)', f1(g('comet.star.dmg', 0.5)) + ' heart · ' + f1(g('comet.star.range', 50)) + ' units · ' + f1(g('comet.star.cool', 2)) + ' s cooldown · costs ' + f1(g('comet.star.cost', 1)) + ' Power; hold to charge'],
         ['Hover (2)', 'costs ' + f1(g('comet.hov.cost', 6)) + ' Power to start, ' + f1(g('comet.hov.drain', 1)) + ' a second · top speed ' + f1(g('comet.hov.top', 80)) + ' Zips'], ['Fly (Space, hovering)', f1(g('comet.fly.drain', 4)) + ' more Power a second'], ['No Strafe or Barrier', '']);
       h += '<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12px">';
@@ -11642,6 +11644,7 @@ requestAnimationFrame(tick);
     if (ballOn || hovOn || invulnMode) return;                  // the Barrier (or Comet's Hover, or Dev Mode's Invulnerable) takes the landing                                        // she has just touched down after falling h units from her highest point
     var dmg = h >= 135 ? 3 : h >= 90 ? 2 : h >= 45 ? 1 : 0;
     if (dmg === 0 || hp <= 0) return;
+    dmg = pyrDmg(dmg); if (!(dmg > 0)) return;                 // Brass's Pyrarmor halves it
     hp = Math.max(0, hp - dmg); drawHearts(); flashHurt();
     
   }
@@ -11907,7 +11910,7 @@ requestAnimationFrame(tick);
   function setChar(ch) {                                         // Character Select's Play as buttons (after a level is chosen)
     if (ch !== 'comet' && ch !== 'brass') ch = 'molly'; if (ch === CHAR) { refreshStatCards(); return; }
     CHAR = ch; try { localStorage.setItem('pr_char', ch); } catch (e) {}
-    if (ballOn) setBall(false, true); if (typeof setHover === 'function') setHover(false, true);
+    if (ballOn) setBall(false, true); if (typeof setHover === 'function') setHover(false, true); if (typeof setPyr === 'function') setPyr(false, true);
     rigRead(); if (typeof barrierBuild === 'function') barrierBuild(); loadCharModel(); refreshStatCards();
   }
   var mollyHoldF = {};
@@ -12263,13 +12266,13 @@ requestAnimationFrame(tick);
   // A charged punch lunges her forward (her speed raised to lunge Zips times the charge). Knockback shoves a mob straight away from her (a shove of its own that dies away quickly, mobs.js KB_DEC; walls stop it).
   var punCharging = false, punKey = null, punT = 0, punLvl = 0, punCool = 0, punPh = 0, punPT = 0, punW = 0, punMir = false, punPend = null, punLast = null;
   function brassC(k) { return RIGCFG['brass.' + k]; }
-  window.__brass = function () { return { char: CHAR, charging: punCharging, lvl: punLvl, ph: punPh, cool: +punCool.toFixed(2), last: punLast, speed: +(speed / TILE).toFixed(2), H: +PLAYER_H.toFixed(2), R: +PLAYER_RADIUS.toFixed(2), rot: +player.rotation.y.toFixed(3) }; };
+  window.__brass = function () { return { char: CHAR, pyr: pyrOn, pyrN: pyrParts ? pyrParts.filter(function (m) { return m.visible; }).length : 0, top: +(RUN_SPEED / TILE).toFixed(2), pyrT: pyrT, pyrUsed: pyrUsed, charging: punCharging, lvl: punLvl, ph: punPh, cool: +punCool.toFixed(2), last: punLast, speed: +(speed / TILE).toFixed(2), H: +PLAYER_H.toFixed(2), R: +PLAYER_RADIUS.toFixed(2), rot: +player.rotation.y.toFixed(3) }; };
   function punchPress(code) {
     if (!playing || punCharging || fpOn || punCool > 0 || punPh > 1) return;
     punCharging = true; punKey = code; punT = 0; punLvl = 0;
     punPh = 1; punPT = 0; punW = 0; punMir = code === 'KeyQ'; punPend = null;
   }
-  function punchParams(lvl) { var m = 1; return { dmg: (brassC('punch.dmg') + brassC('punch.cDmg') * lvl) * m, knock: brassC('punch.knock') + brassC('punch.cKnock') * lvl, lvl: lvl }; }
+  function punchParams(lvl) { var m = pyrOn ? brassC('pyr.punch') : 1; return { dmg: (brassC('punch.dmg') + brassC('punch.cDmg') * lvl) * m, knock: brassC('punch.knock') + brassC('punch.cKnock') * lvl, lvl: lvl }; }
   function punchRelease() {                                      // let go (or fully charged and let go): the strike starts; it lands at the end of the swing
     if (!punCharging) return; punCharging = false; punKey = null;
     punPend = punchParams(punLvl); punPh = 2; punPT = 0; punW = 1;
@@ -12306,8 +12309,10 @@ requestAnimationFrame(tick);
     var kx = m.x - pp.x, kz = m.z - pp.z, kl = Math.hypot(kx, kz); if (kl < 1e-6) { kx = fx; kz = fz; kl = 1; }
     m.kbx = kx / kl * pr.knock * TILE; m.kbz = kz / kl * pr.knock * TILE;   // knocked straight away from her (mobs.js: the knockback dies away at KB_DEC)
   }
-  function brassInput(dt) {                                      // per step: the charge and the punch's timeline
-    if (!isBrass()) { punCharging = false; punPh = 0; punW = 0; return; }
+  function brassInput(dt) {                                      // per step: the charge, the punch's timeline and the Power Pyrarmor uses
+    if (!isBrass()) { if (pyrOn) setPyr(false, true); punCharging = false; punPh = 0; punW = 0; return; }
+    if (pyrOn && (!pyrParts || pyrRoot !== mollyRoot)) pyrArmor();   // a new model: the armor goes on it
+    if (pyrOn && playing) { var pd = Math.min(segCount, brassC('pyr.drain') * dt); pyrT += dt; pyrUsed += pd; setPower(segCount - pd); if (segCount <= 0) setPyr(false); }
     if (playing) punCool = Math.max(0, punCool - dt);
     if (punCharging) {
       if (!playing || fpOn) { punCharging = false; punPh = 0; punW = 0; }
@@ -12322,6 +12327,32 @@ requestAnimationFrame(tick);
     }
     if (!playing && punPh === 1) { punPh = 0; punW = 0; }
   }
+  // Pyrarmor: 2 toggles it. It costs pyr.cost Power to put on, then pyr.drain a second, and comes off at 0. Top speed pyr.top Zips (her acceleration is unchanged, so she gets there sooner).
+  // Damage she takes is times pyr.taken, rounded down to the half heart (so at a half, a half-heart hit does nothing); toxic ground does nothing. Her punch does pyr.punch times the damage.
+  // The armor (its own colour, brass.cArmor, lit a little in her colour): octahedrons on her forearms and calves, square pyramids on her shoulders, on her bones (sizes in her bones' own units, so they grow with her Overall scale).
+  var pyrOn = false, pyrParts = null, pyrRoot = null, pyrT = 0, pyrUsed = 0;   // pyrT, pyrUsed: game seconds in it and Power it has drained this time (for tests)
+  function pyrDmg(d) { if (!pyrOn || !(d > 0)) return d; return Math.floor(d * Math.max(0, brassC('pyr.taken')) * 2 + 1e-9) / 2; }
+  window.__pyrDmg = function (d) { return pyrDmg(d); };
+  function setPyr(on, quiet) {
+    if (on === pyrOn) return;
+    if (on) { if (!isBrass()) return; var c = brassC('pyr.cost'); if (segCount < c || segCount <= 0) { powerDeny(); return; } setPower(segCount - c); }
+    pyrOn = on; if (on) { pyrT = 0; pyrUsed = 0; } applyStats(); pyrArmor();
+  }
+  function pyrArmor() {                                          // build (once per model) and show or hide the armor pieces
+    if (pyrParts && pyrRoot !== mollyRoot) { pyrParts.forEach(function (m) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); }); pyrParts = null; }
+    if (!pyrParts && pyrOn && mollyRoot) {
+      pyrParts = []; pyrRoot = mollyRoot;
+      var mat = new THREE.MeshStandardMaterial({ color: brassC('cArmor'), roughness: 0.3, metalness: 0.7, flatShading: true, emissive: brassC('cTheme'), emissiveIntensity: 0.25 }), sz = Math.max(0.05, brassC('pyr.size'));
+      function put(bone, geo, y, sy, rz) { var b = mollyRoot.getObjectByName(bone); if (!b) return; var m = new THREE.Mesh(geo, mat); m.position.y = y; m.scale.set(1, sy, 1); m.rotation.z = rz || 0; m.castShadow = true; m.userData.pyr = 1; b.add(m); pyrParts.push(m); }
+      ['L', 'R'].forEach(function (sd) {
+        put('Elbow' + sd, new THREE.OctahedronGeometry(0.1 * sz), -0.115, 1.5);
+        put('Knee' + sd, new THREE.OctahedronGeometry(0.11 * sz), -0.21, 1.9);
+        var sh = mollyRoot.getObjectByName('Shoulder' + sd), sx = sh && sh.position.x < 0 ? -1 : 1;
+        put('Shoulder' + sd, new THREE.ConeGeometry(0.12 * sz, 0.15 * sz, 4), 0.04, 1, -sx * 0.5);
+      });
+    }
+    if (pyrParts) pyrParts.forEach(function (m) { m.visible = pyrOn && isBrass(); });
+  }
   function brassCharge() { var mx = Math.max(1, Math.round(brassC('punch.cMax'))); return punCharging ? Math.min(1, punT / mx) : 0; }
   function brassPose() {                                         // her punch: drawn back while charging, then the strike (pose sets brass.pc / brass.ps over her upper body; Q mirrors them)
     if (!isBrass() || !punPh || !mollyOn || !mollyRoot || !cometRest) return;
@@ -12332,10 +12363,11 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v210', d: 'Nov 29, 2026', t: 'Brass joins: a third runner, with a Punch', g: [
+  { v: 'v210', d: 'Nov 29, 2026', t: 'Brass joins: a third runner, with a Punch and Pyrarmor', g: [
     ['New', [
-      'Brass, the third runner: twice Molly\'s size, in yellow, with a mullet. She builds up to 70 Zips over 12 seconds. She has no Strafe, Runner\'s Pose or Barrier; her Pyrarmor is on the way. Pick her on Character Select.',
+      'Brass, the third runner: twice Molly\'s size, in yellow, with a mullet. She builds up to 70 Zips over 12 seconds. She has no Strafe, Runner\'s Pose or Barrier. Pick her on Character Select.',
       'Brass\'s Punch (Q or E): half a heart to a mob or Target within about 4 units straight ahead, and a shove that knocks a mob back. Hold to charge: each second, up to 2, adds half a heart, a harder knockback and a lunge forward. No Power needed.',
+      'Brass\'s Pyrarmor (2): yellow armor on her forearms, calves and shoulders. It costs 6 Power to put on, then 2 a second, and comes off when the Power Line runs out. In it she tops out at 40 Zips, takes half damage (rounded down to the half heart, so a half-heart hit does nothing), shrugs off toxic ground, and her Punch does double.',
       'Rig Editor: a Brass page, with her own copy of every stat. Copy Settings now copies her too.'
     ]],
     ['Changed', [
@@ -12988,7 +13020,7 @@ var CHANGELOG = [
     face = face || 0;
     spawn.x = sx; spawn.z = sz; spawn.cp = cpNo; spawn.yaw = face;
     timeLeft = (cpNo > 0 && cpTime[cpNo] !== undefined) ? cpTime[cpNo] : TIME_LIMIT; shownSec = -1; showTime();   // from a checkpoint the clock goes back to what it read when she reached it
-    setBall(false, true); fpOn = false; freeLook = false; lookBack = false;   // every spawn and reset ends Free Look: the camera starts behind her
+    setBall(false, true); setPyr(false, true); fpOn = false; freeLook = false; lookBack = false;   // every spawn and reset ends Free Look: the camera starts behind her
     wallOn = false; speed = 0; heading = face; yaw = face; pitch = 0.35; vy = 0; sgx = 0; sgz = 0; grounded = true; turnRate = 0; leanZ = 0; jumpBuf = 0;
     player.position.set(sx, sbFoot(sx, sz), sz);                 // the ground there whatever her old height (her feet would hide a deck above them)
     player.rotation.y = face;
@@ -13172,7 +13204,7 @@ var CHANGELOG = [
         b.x += b.vx * st; b.y += b.vy * st; b.z += b.vz * st; b.left -= st;
         var cy = pp.y + (ballOn ? BALL_R : PLAYER_H * 0.5), rr = (ballOn ? BALL_R : Math.max(0.6, PLAYER_RADIUS + 0.1)) + 0.3;
         if (Math.hypot(b.x - pp.x, b.y - cy, b.z - pp.z) < rr) {   // it reaches her: the Barrier takes it, and in Dev Mode's Invulnerable it does nothing
-          if (!invulnMode && !ballOn && hp > 0) { hp = Math.max(0, hp - b.dmg); drawHearts(); flashHurt(); shake(0.2); }
+          if (!invulnMode && !ballOn && hp > 0) { hp = Math.max(0, hp - pyrDmg(b.dmg)); drawHearts(); flashHurt(); shake(0.2); }
           gone = true;
         } else if (b.left <= 0 || laserSolid(b.x, b.y, b.z, b.src)) gone = true;   // anything with collision stops it
       }
@@ -13361,7 +13393,7 @@ var CHANGELOG = [
       if (!invulnMode && cd2 < rs && vOver) {
         pushOutOf(e.x, e.z, rs);
         if (!ballOn && !e.gz && now > enHurtUntil && hp > 0 && pp.y < e.fy + e.H - e.c.headH * e.sc && now >= (e.restUntil || 0)) {   // its head is harmless to touch, and a Big Minion that has just been damaged gets BIG_REST before it can hit her
-          enHurtUntil = now + e.c.cool * 1000; hp = Math.max(0, hp - e.dmg); drawHearts(); flashHurt();
+          enHurtUntil = now + e.c.cool * 1000; hp = Math.max(0, hp - pyrDmg(e.dmg)); drawHearts(); flashHurt();
           
         }
       }
@@ -13861,7 +13893,7 @@ function showScreen(name) {                                // the menu shows one
   document.addEventListener('keyup', function (e) { if (e.code === 'Space') { scoreSpace = false; scoreSpaceWait = false; } });
   // ---- Input: keys (W A S D, Q / E, 2, Space, Escape), and the mouse modes (F4: locked, or locked with raw input; drag-to-look is only used while the in-game Path Editor is open) ----
   document.addEventListener('keydown', function (e) {
-    if (!e.repeat && playing && !fpOn && (e.code === 'Digit2' || e.code === 'Numpad2')) { if (isComet()) setHover(!hovOn); else if (isMolly()) setBall(!ballOn); }   // (Brass: Pyrarmor, to come)
+    if (!e.repeat && playing && !fpOn && (e.code === 'Digit2' || e.code === 'Numpad2')) { if (isComet()) setHover(!hovOn); else if (isMolly()) setBall(!ballOn); else if (isBrass()) setPyr(!pyrOn); }
     if (fpOn && (e.code === 'KeyW' || e.code === 'KeyS' || e.code === 'KeyA' || e.code === 'KeyD' || e.code === 'Space' || e.code === 'KeyQ' || e.code === 'KeyE')) { if (e.code === 'Space') e.preventDefault(); return; }   // flat on her face, she cannot be steered
     if (e.code === 'KeyW') keys.w = true;
     if (e.code === 'KeyS') keys.s = true;
@@ -14170,7 +14202,7 @@ function showScreen(name) {                                // the menu shows one
             bumpUntil = now + 1000;                          // a full second before another collision can cost her anything. In between she is only pushed clear, never turned, so she cannot circle a trunk
             var wasFast = speed * -bdn >= 50 * TILE;           // a heart goes only if the part of her speed driving straight into the surface is 50 Zips or more, so a glancing blow is safe
             speed = headOn ? 0 : Math.max(0, speed - 30 * TILE);
-            if (wasFast && !ballOn && !invulnMode && hp > 0) { hp -= 1; drawHearts(); flashHurt(); } else shake(0.28);
+            if (wasFast && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28);
             stepLen = speed * cfac * hdt;
             if (speed <= 0.01) blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)

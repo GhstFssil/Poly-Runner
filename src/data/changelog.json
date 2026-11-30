@@ -2,13 +2,14 @@
   {
     "v": "v210",
     "d": "Nov 29, 2026",
-    "t": "Brass joins: a third runner, with a Punch",
+    "t": "Brass joins: a third runner, with a Punch and Pyrarmor",
     "g": [
       [
         "New",
         [
-          "Brass, the third runner: twice Molly's size, in yellow, with a mullet. She builds up to 70 Zips over 12 seconds. She has no Strafe, Runner's Pose or Barrier; her Pyrarmor is on the way. Pick her on Character Select.",
+          "Brass, the third runner: twice Molly's size, in yellow, with a mullet. She builds up to 70 Zips over 12 seconds. She has no Strafe, Runner's Pose or Barrier. Pick her on Character Select.",
           "Brass's Punch (Q or E): half a heart to a mob or Target within about 4 units straight ahead, and a shove that knocks a mob back. Hold to charge: each second, up to 2, adds half a heart, a harder knockback and a lunge forward. No Power needed.",
+          "Brass's Pyrarmor (2): yellow armor on her forearms, calves and shoulders. It costs 6 Power to put on, then 2 a second, and comes off when the Power Line runs out. In it she tops out at 40 Zips, takes half damage (rounded down to the half heart, so a half-heart hit does nothing), shrugs off toxic ground, and her Punch does double.",
           "Rig Editor: a Brass page, with her own copy of every stat. Copy Settings now copies her too."
         ]
       ],

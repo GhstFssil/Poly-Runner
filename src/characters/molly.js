@@ -260,6 +260,6 @@
   function setChar(ch) {                                         // Character Select's Play as buttons (after a level is chosen)
     if (ch !== 'comet' && ch !== 'brass') ch = 'molly'; if (ch === CHAR) { refreshStatCards(); return; }
     CHAR = ch; try { localStorage.setItem('pr_char', ch); } catch (e) {}
-    if (ballOn) setBall(false, true); if (typeof setHover === 'function') setHover(false, true);
+    if (ballOn) setBall(false, true); if (typeof setHover === 'function') setHover(false, true); if (typeof setPyr === 'function') setPyr(false, true);
     rigRead(); if (typeof barrierBuild === 'function') barrierBuild(); loadCharModel(); refreshStatCards();
   }
