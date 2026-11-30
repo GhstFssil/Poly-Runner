@@ -18,6 +18,12 @@
         [
           "Comet: Hover's Lean Forward at Top Speed and the shared star turn speed are replaced by the above; your saved settings carry over, so she looks the same until you change them."
         ]
+      ],
+      [
+        "Fixed",
+        [
+          "Sunset Hill, Act 1: you now start at the beginning of the level; a leftover test start point had been dropping you part way through."
+        ]
       ]
     ]
   },

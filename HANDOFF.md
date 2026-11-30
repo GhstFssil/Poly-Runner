@@ -1,26 +1,20 @@
 # Handoff
 
 ## Goal
-v207 released (2026-11-29). Nothing in progress.
+Rig Editor backlog plus three animation items (Ricky, 2026-11-29), on `next` for v208. Plan: 1 fold part controls, 2 drift arm swing + Comet Hover speeds + star turn speeds, 3 face controls, 4 hair volume (weld the hair's edges to the head), 5 corner stretch points.
 
-## Done (v207)
-- Sunset Hill, Act 1 is official Level 3 (`OFFICIAL_L3`, `src/data/sunset-hill.json`; Level Select row + Map; Path Editor Import Sunset Hill). Test `fu/lv3.py`.
-- Invulnerable (`invulnMode`) blocks all harm: mobs, falls, collisions, toxic ground, drowning. Test `fu/invuln2.py`.
-- Tip Areas: Lingers For (JSON `linger`, seconds, default 6). Test `fu/tiplinger1.py`.
-- Toxic Trees (`TOX_SET`, `treeTox`); no trees on or through platforms (`treeBlocked`), in `src/level1/trees.js`. Test `fu/trees2.py`.
-- Path Editor strip picking (`hit`): inside the outline only. Test `fu/pehit1.py`.
-- Spawners: Spawns (JSON `mob`: minion / bigminion / gazer); they no longer reuse placed mobs. Pools: 60 minions, 8 Big Minions, 8 Roost Gazers, shared with placed ones. Test `fu/spawnmob1.py`.
-- Comet: Fly from a Hover jump starts at the top (`FLY_APEX` 0.5 u/s), `src/characters/comet.js`. Test `fu/flyapex1.py`.
-
-## Decisions
-- Fly: starts when her upward speed is basically 0 (Ricky).
+## Done (on next, not shipped)
+- Step 1: part controls fold (`details.fold`, Collapse All / Open All, localStorage `rigFold`). Test `fu/fold1.py`.
+- Step 2: Drift Arm Swing `dA.swingL` / `dA.swingR` (editor only, baked into the drift clips: Save to game). Test `fu/driftarm1.py`; `mk_test.py` now exposes `poseFor` in `__rigdbg`.
+- Step 2: Comet Hover speeds (`comet.ho` / `h2` / `h3` at `comet.hov.zip0/1/2`, `hovTier`, `hovVals`) and star turn speeds (`comet.hov.spinA0-2` / `spinB0-2`, `comet.fly.spinA/B`); `cometUpgrade` fills them from older settings; `hov.lean`, `hov.spinS` retired (kept for the upgrade). Shipped `comet-settings.json` carries the new stats. Test `fu/hovtier1.py`.
+- Sunset Hill: Player start removed from `sunset-hill.json`, so she spawns at the origin. `fu/lv3.py` checks it.
 
 ## Next steps
-- None queued. Open question: should mob damage to Molly also go in halves?
+- Ricky: OK to ship v208 (merge next into main, bump label)?
+- Steps 3 to 5.
 
 ## Gotchas
-- Game internals aren't globals in tests: use `__dbg()`; `__treeDbg(x, z)` also returns per-set counts (last = Toxic Trees) and positions.
-- Hidden Path Editor layers still build in the game.
-- Toxic Trees: the first build of an area inside a big toxic patch is ~3x slower (one-time, cached).
-- `pefuzz.py` reports `errs 1`; it did before v207 too.
-- Slow test frame rate (~10 fps): falls take ~8 s of wall time; rAF recorders get few frames.
+- A `//` comment added mid-line in an object literal swallowed the keys after it; the build's swallowed-code check did NOT catch it (Fly's stats went undefined, flyBlend NaN). Put new keys on their own line.
+- `fu/comet3.py` is flaky on main too (different checks fail run to run).
+- `__comet()` now also returns `tier` and `fx` (ankle / back star angles).
+- Game internals aren't globals in tests: use `__dbg()`.
