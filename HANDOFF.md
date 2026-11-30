@@ -1,22 +1,25 @@
 # Handoff
 
 ## Goal
-Sunset Hill, Act 1 made the official Level 3 (on `next`, unreleased; v206 is the current release).
+v207 batch on `next`, unreleased (v206 is the current release; label still v206). Waiting on Ricky to publish.
 
-## Done (on `next`, CHANGELOG entry v207, label still v206)
-- Ricky's layout saved as `src/data/sunset-hill.json` (`OFFICIAL_L3`, manifest entry after Oceana Crags).
-- Level Select: third row "Sunset Hill, Act 1" + Map (`bLevel3`, `bMapL3`; `src/ui/page-body.html`, `src/ui/screens.js`). Plays as an official level (no Path Editor on pause).
-- Path Editor bar: Import Sunset Hill (`peL3`, `tools/mk_pe_embed.py`; `__import(3)` in `src/ui/path-editor-host.js`).
-- GLOSSARY: level / layout / Sandbox rows updated. Test: `tests/fu/lv3.py` (pick1, sunset1 still pass).
+## Done (on `next`, CHANGELOG entry v207)
+- Sunset Hill, Act 1 is official Level 3 (`OFFICIAL_L3`, `src/data/sunset-hill.json`; Level Select row + Map; Path Editor Import Sunset Hill). Test `fu/lv3.py`.
+- Invulnerable (`invulnMode`) also blocks fall, collision and toxic damage and drowning. Test `fu/invuln2.py`.
+- Tip Areas: Lingers For (JSON `linger`, seconds, default 6, not written when 6). Test `fu/tiplinger1.py`.
+- Toxic Trees (`TOX_SET`, `treeTox`) and no trees on or through platforms (`treeBlocked`, every non-door mover over its whole travel), in `src/level1/trees.js`, worked out once per tree per layout. Test `fu/trees2.py`.
+- Path Editor strip picking (`hit`): inside the outline only, no round reach past the ends. Test `fu/pehit1.py`.
 
 ## Decisions
 - None new.
 
 ## Next steps
-- Publish when Ricky says (bump label to v207, or his chosen number, in that push).
+- Publish v207 when Ricky says (bump the label in that push).
 - Open question: should mob damage to Molly also go in halves?
 
 ## Gotchas
-- Game internals aren't globals in tests: read state through `__dbg()` (`level`, `SB`, `x`, `z`).
-- The layout's Layer 4 is hidden in the editor; hidden layers still build in the game (the toxic patch, some Wind).
-- Read `tests/chk.py` output in full.
+- Game internals aren't globals in tests: use `__dbg()`; `__treeDbg(x, z)` now also returns per-set counts (last = Toxic Trees) and tree positions.
+- Hidden Path Editor layers still build in the game.
+- Toxic Trees cost: the first build of an area inside a big toxic patch is ~3x slower (one-time per area, cached).
+- `pefuzz.py` reports `errs 1` before and after these changes (already there).
+- Slow test frame rate: falls take ~8 s of wall time; toxic drains a full 3 hearts in under 3 s.

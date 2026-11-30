@@ -4,10 +4,6 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 
 ## Unsorted
 - [ ] (Ricky, 2026-11-29) Draw tool could be used to draw the borders of terrain patches.
-- [ ] (Ricky, 2026-11-29) Bug, path editor: Clicking well outside the borders of certain stamps sometimes selects them. This is especially bad with the width edges of wind.
-- [ ] (Ricky, 2026-11-29) Just for style, trees that are touching toxic terrain should have black trunks and darkish-lavender-colored leaves.
-- [ ] (Ricky, 2026-11-29) Ability to change the duration a tip lingers for.
-- [ ] (Ricky, 2026-11-29) Invulnerable should also protect from fall damage, collision damage, toxic damage, etc. It should make the character completely unable to be hurt. And also unable to drown.
 - [ ] (Ricky, 2026-11-29) Comet should jump before flying when in hover. When she jumps, Fly should wait to activate till she’s at the peak of the jump.
 - [ ] (Ricky, 2026-11-29) When multiple stamps are selected, all of the types should be listed with their own inspector, and values should be able to be set for each field which then become that field’s value for each stamp of that type selected.
 - [ ] (Ricky, 2026-11-29) Spawners should have the option to spawn any mob, not just minions.

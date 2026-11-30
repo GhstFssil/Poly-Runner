@@ -2,12 +2,27 @@
   {
     "v": "v207",
     "d": "Nov 29, 2026",
-    "t": "New level: Sunset Hill, Act 1",
+    "t": "New level: Sunset Hill, Act 1; Toxic Trees; tips can linger longer; Invulnerable covers everything",
     "g": [
       [
         "Added",
         [
-          "Sunset Hill, Act 1 is now the third level on Level Select, with its own Map. The Path Editor can import it too (Import Sunset Hill)."
+          "Sunset Hill, Act 1 is now the third level on Level Select, with its own Map. The Path Editor can import it too (Import Sunset Hill).",
+          "Toxic Trees: trees growing on toxic ground have black trunks and dark lavender leaves.",
+          "Path Editor: Tip Areas have a Lingers For field (seconds, 6 by default) for how long the tip stays on screen."
+        ]
+      ],
+      [
+        "Changed",
+        [
+          "Trees no longer grow on top of platforms, and a tree that a platform would cut through (anywhere along its travel) isn't grown at all.",
+          "Dev Mode: Invulnerable now stops all harm: falls, crashes, toxic ground and drowning, as well as mobs."
+        ]
+      ],
+      [
+        "Fixed",
+        [
+          "Path Editor: clicking well past the ends of a wide Wind (or ledge, platform, gap or mud strip) no longer selects it."
         ]
       ]
     ]

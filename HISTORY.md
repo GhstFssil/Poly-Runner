@@ -152,3 +152,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 18:14 | next | Tip Areas: Lingers For field (JSON linger, seconds, default 6) in the Path Editor, used by the game; test fu/tiplinger1.py
 - 2026-11-29 18:17 | next | Toxic Trees (black trunks, dark lavender leaves on toxic ground); trees left out where a platform stands under or cuts through them; test fu/trees2.py
 - 2026-11-29 18:28 | next | Path Editor: strip stamps (Wind, ledges, platforms, gaps, mud) picked only inside their outline, not past their ends by half their width; test fu/pehit1.py
+- 2026-11-29 18:29 | next | CHANGELOG v207 entry filled out; four done items removed from BACKLOG.md
