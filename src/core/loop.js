@@ -380,7 +380,7 @@
       body.position.y += (-0.32 - body.position.y) * db * 0.6;
     }
     if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(sdt, Math.abs(speed) / TILE); }
-    cometPose(sdt); brassPose();   // the clips pose her; only the lean into turns and the slope pitch below still apply
+    cometPose(sdt); brassPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply
     // Pitch with her travel up and down (not over the special poses, which set their own body angle)
     var pk = pitchLean * (1 - Math.max(slideBlend, rpBlend, fpBlend));
     body.rotation.x += pk;

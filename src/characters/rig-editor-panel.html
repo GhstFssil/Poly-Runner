@@ -92,6 +92,7 @@ aside:not([data-page=comet]) #cometBox{display:none!important}
 #app[data-page=mobs] #modes,#app[data-page=mobs] #modes2,#app[data-page=mobs] #views,#app[data-page=mobs] #tools{display:none!important}
 #app[data-page=comet] [data-m=barrier]{display:none!important}
 #app:not([data-page=comet]) .cometOnly{display:none!important}
+#app:not([data-page=brass]) .brassOnly{display:none!important}
 aside:not([data-page=brass]) #brassBox{display:none!important}
 #app[data-page=brass] [data-m=barrier],#app[data-page=brass] [data-m=set],#app[data-page=brass] [data-m=step]{display:none!important}
 #app:not([data-page=brass]) .brassOnly{display:none!important}
@@ -108,7 +109,7 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
         <button data-m="rest" aria-pressed="false">Rest</button><button data-m="idle" aria-pressed="false">Idle</button><button data-m="runS" aria-pressed="false">Slow Run</button><button data-m="run" aria-pressed="true">Mid Run</button><button data-m="runF" aria-pressed="false">Fast Run</button>
       </div>
       <div class="seg" id="modes2" role="group" aria-label="Moves">
-        <button data-m="jump" aria-pressed="false">Jump</button><button data-m="slide" aria-pressed="false">Slide</button><button data-m="fall" aria-pressed="false">Faceplant</button><button data-m="set" aria-pressed="false">Runner's Pose</button><button data-m="drift" aria-pressed="false">Drift</button><button data-m="step" aria-pressed="false">Sidestep</button><button data-m="barrier" aria-pressed="false">Barrier</button><button data-m="cThrow" class="cometOnly" aria-pressed="false">Star Throw</button><button data-m="cHover" class="cometOnly" aria-pressed="false">Hover</button><button data-m="cFly" class="cometOnly" aria-pressed="false">Fly</button>
+        <button data-m="jump" aria-pressed="false">Jump</button><button data-m="slide" aria-pressed="false">Slide</button><button data-m="fall" aria-pressed="false">Faceplant</button><button data-m="set" aria-pressed="false">Runner's Pose</button><button data-m="drift" aria-pressed="false">Drift</button><button data-m="step" aria-pressed="false">Sidestep</button><button data-m="barrier" aria-pressed="false">Barrier</button><button data-m="cThrow" class="cometOnly" aria-pressed="false">Star Throw</button><button data-m="cHover" class="cometOnly" aria-pressed="false">Hover</button><button data-m="cFly" class="cometOnly" aria-pressed="false">Fly</button><button data-m="bPunch" class="brassOnly" aria-pressed="false">Punch</button><button data-m="bArmor" class="brassOnly" aria-pressed="false">Pyrarmor</button><button data-m="bClimb" class="brassOnly" aria-pressed="false">Wall Climb</button>
       </div>
       <button class="btn" id="play" aria-pressed="false">Pause</button>
       <label class="phase"><span class="mono" style="color:var(--muted)">cycle</span><input type="range" id="phase" min="0" max="1" step="0.005" value="0.25" aria-label="Animation cycle position"></label>
@@ -143,8 +144,11 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
       <div class="actions"><button class="btn" id="resetComet">Reset Comet's Moves</button></div>
     </details>
     <details id="brassBox" open><summary>Brass's Moves</summary>
-      <p class="sub">Brass has no Strafe, no Runner's Pose and no Barrier. Q or E: Punch, and 2: Pyrarmor (their poses and the armor's look come to this page later). Her look, run and stats above are her own copy of Molly's stats.</p>
-      <h3>Colour</h3><div class="colors" id="bCols"></div>
+      <p class="sub">Brass has no Strafe, no Runner's Pose and no Barrier. Q or E: Punch, and 2: Pyrarmor (in it, W + Space at a wall: Wall Climb). Their poses, timing and the armor's shapes are in the Punch, Pyrarmor and Wall Climb animations above. Her look, run and stats above are her own copy of Molly's stats.</p>
+      <h3>Punch</h3><div id="bPun"></div>
+      <h3>Pyrarmor</h3><div id="bPyr"></div>
+      <h3>Wall Climb</h3><div id="bClm"></div>
+      <h3>Colours</h3><div class="colors" id="bCols"></div>
       <div class="actions"><button class="btn" id="resetBrass">Reset Brass's Moves</button></div>
     </details>
     <section class="editor" id="mobBox" aria-label="Mobs">

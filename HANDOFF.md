@@ -19,12 +19,14 @@ Brass (third runner) and Oceana Crags Act 2 (Level 4, her level), planned with R
 
 - Stage 3b: Wall Climb (`brassClimb`, `brassClimbTry` in brass.js; loop.js: steps 0 while `clmOn`, no turning, she faces the face). `brass.climb.top` 20, `accelT` 0.3, `jump` 15, `pull` 0.4. Face found by marching into the height field (`clmFace`); goes round outside corners; pull-up only onto a top near her height. Test `fu/climb1.py`.
 
+- Stage 4: Rig Editor Brass page: animations Punch (`bPunch`; each hand its own Charging / Strike poses: E `brass.pc/ps`, Q `brass.qc/qs`, Q's defaults = E's mirrored; Copy-mirrored button), Pyrarmor (`bArmor`; `brass.ai/ar` laid over idle / run by speed 0 to `pyr.top`; armor pieces `brass.arm.{fa,cf,sh}.{s,l,y,o,t}` + `pyr.size` + `cArmor`, shown on the preview via the game's `__brassArmor`), Wall Climb (`bClimb`; `brass.cl` and its mirror alternate at `climb.cyc` x speed fraction; `brass.cu` over the pull-up). Brass's Moves box: all Punch / Pyrarmor / climb stats. Game: `brassPose(dt)` does all of it; armor rebuilds when its stats change (`__brassArmorSig`). Test `fu/brassrig1.py`; hook `__brassBone(n)`.
+
 ## Next steps
-- Stage 4: Rig Editor Brass page: Punch poses, climb pose (she shows her jump pose while climbing now), armored idle/run, armor shapes; expose `brass.pyr.*`, `brass.cArmor`, `brass.climb.*`.
 - Stage 5: Oceana Crags Act 2 ground.
 
 ## Gotchas
 - A `//` comment added mid-line in an object literal swallowed the keys after it; the build's swallowed-code check did NOT catch it. Put new keys on their own line.
+- `fu/climb1.py` is flaky (fails different checks run to run, also before stage 4).
 - `fu/comet3.py` is flaky on main too; `fu/comet1.py`'s Fly line sometimes says False (passes on rerun); `fu/cam1.py` failed once on "camera back behind her" and passed on rerun.
 - Hair locks follow the head's surface; only ringlets (Ringlet Turns > 0) hang down past the widest line. Brass's mullet relies on that.
 - Game internals aren't globals in tests: use `__dbg()`.

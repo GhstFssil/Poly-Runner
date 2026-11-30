@@ -75,10 +75,21 @@
     'brass.punch.cMax': 2, 'brass.punch.cDmg': 0.5, 'brass.punch.cKnock': 15, 'brass.punch.lunge': 15,
     'brass.punch.in': 0.15, 'brass.punch.swing': 0.08, 'brass.punch.hold': 0.12, 'brass.punch.out': 0.25,
     'brass.pyr.cost': 6, 'brass.pyr.drain': 2, 'brass.pyr.top': 40, 'brass.pyr.taken': 0.5, 'brass.pyr.punch': 2, 'brass.pyr.size': 1, 'brass.cArmor': '#8a5a14',
-    'brass.climb.top': 20, 'brass.climb.accelT': 0.3, 'brass.climb.jump': 15, 'brass.climb.pull': 0.4 };
+    'brass.climb.top': 20, 'brass.climb.accelT': 0.3, 'brass.climb.jump': 15, 'brass.climb.pull': 0.4,
+    'brass.climb.cyc': 2.5 };                                    // climbing: her Climb Pose and its mirror take turns, cyc whole cycles a second at climb.top (slower as she slows; still, she holds where she is)
+  // The armor's shapes (v210 stage 4): for each piece, size (s, in her bones' units), stretch along the bone (l, x), place along the bone (y), out to her side (o) and tilt (t, degrees; outward)
+  // fa forearm octahedrons (on ElbowL/R), cf calf octahedrons (KneeL/R), sh shoulder square pyramids (ShoulderL/R). All times brass.pyr.size
+  var BRASS_ARM = { fa: [0.1, 1.5, -0.115, 0, 0], cf: [0.11, 1.9, -0.21, 0, 0], sh: [0.12, 1.25, 0.04, 0, 29] };
+  for (var ap in BRASS_ARM) ['s', 'l', 'y', 'o', 't'].forEach(function (f, i) { BRASS_DEF['brass.arm.' + ap + '.' + f] = BRASS_ARM[ap][i]; });
   (function () {                                                 // her punch's two poses (right hand; Q mirrors them): pc drawn back while charging, ps the strike. The same stat sets as Comet's throw
-    var P0 = { pc: { sp: 10, hd: -6, aLp: 50, aLr: 20, aLe: 110, aRp: -45, aRr: 30, aRe: 120 }, ps: { sp: -8, hd: -4, aLp: 45, aLr: 18, aLe: 115, aRp: 88, aRr: 6, aRe: 4 } };
-    ['pc', 'ps'].forEach(function (g) { CQ_KEYS.forEach(function (k) { BRASS_DEF['brass.' + g + '.' + k] = (P0[g] && P0[g][k]) || 0; }); });
+    // Each hand has its own two (pc / ps: E, her right hand; qc / qs: Q, her left), so Q starts as E's mirrored.
+    // Climbing: cl her Climb Pose (it and its mirror take turns), cu her Pull-Up Pose (over a top). Pyrarmor: ai / ar changes to her idle / run (by her speed: 0 to pyr.top).
+    var P0 = { pc: { sp: 10, hd: -6, aLp: 50, aLr: 20, aLe: 110, aRp: -45, aRr: 30, aRe: 120 }, ps: { sp: -8, hd: -4, aLp: 45, aLr: 18, aLe: 115, aRp: 88, aRr: 6, aRe: 4 },
+      cl: { hp: -8, sp: -6, hd: -20, aLp: 150, aLr: 25, aLe: 40, aRp: 105, aRr: 30, aRe: 95, hL: 55, kL: 95, dL: 10, hR: 10, kR: 35, dR: 10 },
+      cu: { hp: 35, sp: 20, hd: -10, aLp: 40, aLr: 30, aLe: 100, aRp: 40, aRr: 30, aRe: 100, hL: 80, kL: 110, hR: 20, kR: 40 },
+      ai: { sp: 4, hd: -3, aLr: 10, aRr: 10, aLe: 12, aRe: 12 }, ar: { sp: 6, hd: -4, aLr: 8, aRr: 8 } };
+    P0.qc = window.__cometMirror(P0.pc); P0.qs = window.__cometMirror(P0.ps);
+    ['pc', 'ps', 'qc', 'qs', 'cl', 'cu', 'ai', 'ar'].forEach(function (g) { CQ_KEYS.forEach(function (k) { BRASS_DEF['brass.' + g + '.' + k] = (P0[g] && P0[g][k]) || 0; }); });
   })();
   for (var bk in BRASS_DEF) RIGCFG[bk] = BRASS_DEF[bk];
   window.__BRASS_DEF = BRASS_DEF;

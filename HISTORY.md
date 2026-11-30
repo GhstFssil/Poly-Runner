@@ -170,3 +170,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 22:11 | next | Brass's Punch (stage 2): Q/E charge and punch (brass.js), mob knockback kbx/kbz (mobs.js KB_DEC), mobs touch her at her own radius, punch pose sets brass.pc/ps, test fu/punch1.py, __yaw test hook
 - 2026-11-29 22:37 | next | Brass's Pyrarmor (stage 3a): 2 toggles bronze armor; 6 Power + 2/s; 40 Zips top; half damage to the half heart; no toxic harm; double Punch; test fu/pyr1.py
 - 2026-11-29 22:55 | next | Brass's Wall Climb (stage 3b): in Pyrarmor, W + Space grabs a too-steep face; climb 20 Zips, sideways and round corners, jump-off, pull-up; test fu/climb1.py
+- 2026-11-29 23:27 | next | Brass's Rig Editor page (stage 4): Punch (each hand's own poses), Pyrarmor (standing/running changes, armor piece shapes, colour), Wall Climb (Climb Pose + mirror cycle, Pull-Up Pose) animations; all her stats in Brass's Moves; game uses them; test fu/brassrig1.py

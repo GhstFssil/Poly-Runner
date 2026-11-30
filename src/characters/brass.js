@@ -4,7 +4,8 @@
   // A charged punch lunges her forward (her speed raised to lunge Zips times the charge). Knockback shoves a mob straight away from her (a shove of its own that dies away quickly, mobs.js KB_DEC; walls stop it).
   var punCharging = false, punKey = null, punT = 0, punLvl = 0, punCool = 0, punPh = 0, punPT = 0, punW = 0, punMir = false, punPend = null, punLast = null;
   function brassC(k) { return RIGCFG['brass.' + k]; }
-  window.__brass = function () { return { char: CHAR, pyr: pyrOn, pyrN: pyrParts ? pyrParts.filter(function (m) { return m.visible; }).length : 0, top: +(RUN_SPEED / TILE).toFixed(2), clm: clmOn, pull: !!clmPull, clmV: [+(clmVU / TILE).toFixed(2), +(clmVS / TILE).toFixed(2)], nrm: [+clmNX.toFixed(2), +clmNZ.toFixed(2)], pyrT: pyrT, pyrUsed: pyrUsed, charging: punCharging, lvl: punLvl, ph: punPh, cool: +punCool.toFixed(2), last: punLast, speed: +(speed / TILE).toFixed(2), H: +PLAYER_H.toFixed(2), R: +PLAYER_RADIUS.toFixed(2), rot: +player.rotation.y.toFixed(3) }; };
+  window.__brass = function () { return { char: CHAR, pyr: pyrOn, pyrN: pyrParts ? pyrParts.filter(function (m) { return m.visible; }).length : 0, top: +(RUN_SPEED / TILE).toFixed(2), clm: clmOn, pull: !!clmPull, clmV: [+(clmVU / TILE).toFixed(2), +(clmVS / TILE).toFixed(2)], nrm: [+clmNX.toFixed(2), +clmNZ.toFixed(2)], pyrT: pyrT, pyrUsed: pyrUsed, pyrB: +pyrBlend.toFixed(3), clmB: +clmBlend.toFixed(3), clmPh: +clmPh.toFixed(3), armSig: pyrSig, armN: pyrParts ? pyrParts.length : 0, charging: punCharging, lvl: punLvl, ph: punPh, cool: +punCool.toFixed(2), last: punLast, speed: +(speed / TILE).toFixed(2), H: +PLAYER_H.toFixed(2), R: +PLAYER_RADIUS.toFixed(2), rot: +player.rotation.y.toFixed(3) }; };
+  window.__brassBone = function (n) { var b = mollyRoot && mollyRoot.getObjectByName(n); return b ? b.quaternion.toArray().map(function (v) { return +v.toFixed(4); }) : null; };   // (tests)
   function punchPress(code) {
     if (!playing || punCharging || fpOn || punCool > 0 || punPh > 1) return;
     punCharging = true; punKey = code; punT = 0; punLvl = 0;
@@ -49,7 +50,7 @@
   }
   function brassInput(dt) {                                      // per step: the charge, the punch's timeline and the Power Pyrarmor uses
     if (!isBrass()) { if (pyrOn) setPyr(false, true); if (clmOn && !clmPull) clmLetGo(); punCharging = false; punPh = 0; punW = 0; return; }
-    if (pyrOn && (!pyrParts || pyrRoot !== mollyRoot)) pyrArmor();   // a new model: the armor goes on it
+    if (pyrOn && (!pyrParts || pyrRoot !== mollyRoot || window.__brassArmorSig(brassC) !== pyrSig)) pyrArmor();   // a new model, or new armor stats: the armor goes on again
     if (pyrOn && playing) { var pd = Math.min(segCount, brassC('pyr.drain') * dt); pyrT += dt; pyrUsed += pd; setPower(segCount - pd); if (segCount <= 0) setPyr(false); }
     if (playing) punCool = Math.max(0, punCool - dt);
     if (punCharging) {
@@ -76,19 +77,25 @@
     if (on) { if (!isBrass()) return; var c = brassC('pyr.cost'); if (segCount < c || segCount <= 0) { powerDeny(); return; } setPower(segCount - c); }
     pyrOn = on; if (on) { pyrT = 0; pyrUsed = 0; } applyStats(); pyrArmor();
   }
-  function pyrArmor() {                                          // build (once per model) and show or hide the armor pieces
-    if (pyrParts && pyrRoot !== mollyRoot) { pyrParts.forEach(function (m) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); }); pyrParts = null; }
-    if (!pyrParts && pyrOn && mollyRoot) {
-      pyrParts = []; pyrRoot = mollyRoot;
-      var mat = new THREE.MeshStandardMaterial({ color: brassC('cArmor'), roughness: 0.3, metalness: 0.7, flatShading: true, emissive: brassC('cTheme'), emissiveIntensity: 0.25 }), sz = Math.max(0.05, brassC('pyr.size'));
-      function put(bone, geo, y, sy, rz) { var b = mollyRoot.getObjectByName(bone); if (!b) return; var m = new THREE.Mesh(geo, mat); m.position.y = y; m.scale.set(1, sy, 1); m.rotation.z = rz || 0; m.castShadow = true; m.userData.pyr = 1; b.add(m); pyrParts.push(m); }
-      ['L', 'R'].forEach(function (sd) {
-        put('Elbow' + sd, new THREE.OctahedronGeometry(0.1 * sz), -0.115, 1.5);
-        put('Knee' + sd, new THREE.OctahedronGeometry(0.11 * sz), -0.21, 1.9);
-        var sh = mollyRoot.getObjectByName('Shoulder' + sd), sx = sh && sh.position.x < 0 ? -1 : 1;
-        put('Shoulder' + sd, new THREE.ConeGeometry(0.12 * sz, 0.15 * sz, 4), 0.04, 1, -sx * 0.5);
-      });
+  // The armor's pieces on a model's bones (shared with the Rig Editor's preview): C(k) reads brass.k. Returns the meshes (each a child of its bone)
+  window.__brassArmor = function (root, C) {
+    var out = [], mat = new THREE.MeshStandardMaterial({ color: C('cArmor'), roughness: 0.3, metalness: 0.7, flatShading: true, emissive: C('cTheme'), emissiveIntensity: 0.25 }), sz = Math.max(0.05, C('pyr.size'));
+    function a(p, f) { var v = +C('arm.' + p + '.' + f); return isFinite(v) ? v : 0; }
+    function put(bone, p, sx) {
+      var b = root.getObjectByName(bone); if (!b) return;
+      var r = Math.max(0.005, a(p, 's')) * sz, l = Math.max(0.05, a(p, 'l')), geo = p === 'sh' ? new THREE.ConeGeometry(r, r * l, 4) : new THREE.OctahedronGeometry(r);
+      var m = new THREE.Mesh(geo, mat); m.position.set(sx * a(p, 'o') * sz, a(p, 'y'), 0); if (p !== 'sh') m.scale.set(1, l, 1); m.rotation.z = -sx * a(p, 't') * Math.PI / 180;
+      m.castShadow = true; m.userData.pyr = 1; b.add(m); out.push(m);
     }
+    ['L', 'R'].forEach(function (sd) { var sh = root.getObjectByName('Shoulder' + sd), sx = sh && sh.position.x < 0 ? -1 : 1; put('Elbow' + sd, 'fa', sx); put('Knee' + sd, 'cf', sx); put('Shoulder' + sd, 'sh', sx); });
+    return out;
+  };
+  window.__brassArmorSig = function (C) { var a = [C('cArmor'), C('cTheme'), C('pyr.size')]; ['fa', 'cf', 'sh'].forEach(function (p) { ['s', 'l', 'y', 'o', 't'].forEach(function (f) { a.push(C('arm.' + p + '.' + f)); }); }); return a.join(','); };
+  var pyrSig = '';
+  function pyrArmor() {                                          // build (once per model, and again when the armor's stats change) and show or hide the armor pieces
+    var sig = window.__brassArmorSig(brassC);
+    if (pyrParts && (pyrRoot !== mollyRoot || sig !== pyrSig)) { pyrParts.forEach(function (m) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); }); if (pyrParts[0]) pyrParts[0].material.dispose(); pyrParts = null; }
+    if (!pyrParts && pyrOn && mollyRoot) { pyrRoot = mollyRoot; pyrSig = sig; pyrParts = window.__brassArmor(mollyRoot, brassC); }
     if (pyrParts) pyrParts.forEach(function (m) { m.visible = pyrOn && isBrass(); });
   }
   // Wall climb (in Pyrarmor): hold W into ground too steep to walk (a cliff, a ledge face, a wall) and press Space, on the ground or in the air, and she grabs it.
@@ -162,10 +169,29 @@
     fallTop = pp.y; clmFaceH(false);
   }
   function brassCharge() { var mx = Math.max(1, Math.round(brassC('punch.cMax'))); return punCharging ? Math.min(1, punT / mx) : 0; }
-  function brassPose() {                                         // her punch: drawn back while charging, then the strike (pose sets brass.pc / brass.ps over her upper body; Q mirrors them)
-    if (!isBrass() || !punPh || !mollyOn || !mollyRoot || !cometRest) return;
+  // Her poses over the clips: Pyrarmor's changes to her idle / run (ai to ar by her speed, 0 to pyr.top), then the punch (E: pc / ps, Q: qc / qs, over her upper body),
+  // and climbing over all of it (her Climb Pose cl and its mirror take turns as she climbs; cu as she pulls up over a top)
+  var pyrBlend = 0, clmBlend = 0, clmPh = 0;
+  function brassPose(dt) {
+    dt = dt || 0;
+    var br = isBrass(), cl = br && clmOn;
+    pyrBlend += ((br && pyrOn ? 1 : 0) - pyrBlend) * Math.min(1, dt * 8); clmBlend += ((cl ? 1 : 0) - clmBlend) * Math.min(1, dt * 12);
+    if (cl && !clmPull) { var ct = Math.max(0.01, brassC('climb.top')) * TILE; clmPh = (clmPh + dt * Math.max(0, brassC('climb.cyc')) * Math.min(1, Math.hypot(clmVU, clmVS) / ct)) % 1; }
+    if (!br || !mollyOn || !mollyRoot || !cometRest || (!punPh && pyrBlend < 0.001 && clmBlend < 0.001)) return;
     var bn = mollyRoot; cqBase(bn);
-    var sw = punPh === 1 ? 0 : punPh === 2 ? smooth01(Math.min(1, punPT / Math.max(0.01, brassC('punch.swing')))) : 1;
-    cqOver(bn, CQ_UB, cqVals('brass.pc.', punMir), punW, cqVals('brass.ps.', punMir), sw);
+    if (pyrBlend > 0.001) {
+      var f = Math.min(1, Math.abs(speed) / (Math.max(1, brassC('pyr.top')) * TILE)), va = cqVals('brass.ai.'), vr = cqVals('brass.ar.'), v = {};
+      CQ_KEYS.forEach(function (k) { v[k] = va[k] * (1 - f) + vr[k] * f; });
+      cqAdd(bn, CQ_ALL, v, pyrBlend); var hb = bn.getObjectByName('Hips'); if (hb && cometRestPos) { hb.position.y += cometRestPos.y * v.hyf * pyrBlend; hb.position.z += v.hz * pyrBlend; }
+    }
+    if (punPh) {
+      var sw = punPh === 1 ? 0 : punPh === 2 ? smooth01(Math.min(1, punPT / Math.max(0.01, brassC('punch.swing')))) : 1;
+      cqOver(bn, CQ_UB, cqVals(punMir ? 'brass.qc.' : 'brass.pc.'), punW, cqVals(punMir ? 'brass.qs.' : 'brass.ps.'), sw);
+    }
+    if (clmBlend > 0.001) {
+      var vc = cqVals('brass.cl.'), s = 0.5 - 0.5 * Math.cos(2 * Math.PI * clmPh), names = ['Hips'].concat(CQ_UB, CQ_LEGS);
+      cqOver(bn, names, vc, clmBlend, window.__cometMirror(vc), s);
+      if (clmPull) cqOver(bn, names, cqVals('brass.cu.'), clmBlend * smooth01(Math.min(1, clmPull.t / Math.max(0.05, brassC('climb.pull')))));
+    }
     cqDone(bn);
   }
