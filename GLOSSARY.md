@@ -16,7 +16,7 @@ One source of truth for the game's words. Use these terms, spelled this way, in 
 | Barrier | ball, shell, Hedron Barrier | one name; the Controls screen says Barrier |
 | stamp | object, element | the Path Editor's word for something placed |
 | mob (any kind); minion, Big Minion, Roost Gazer (the kinds) | enemy, enemies | everywhere: text, comments and code names. See Mobs |
-| character | runner (for Molly or Comet) | "runner" is part of the game's name |
+| character | runner (for Molly, Comet or Brass) | "runner" is part of the game's name |
 | tile | square | TILE is 2 units |
 | stat, stats | dial, dials | the Rig Editor has a Stats panel and no panel of dials |
 | saved / shipped / built-in | custom, default, baked-in (see Settings) | three distinct places |
@@ -28,7 +28,8 @@ One source of truth for the game's words. Use these terms, spelled this way, in 
 | Poly Runner | the game | the game file is `poly-runner.html` (was `checker-run.html` until 2026-11-24) |
 | Molly | the main character | `CHAR = 'molly'` |
 | Comet | the second character: no Strafe, no Barrier; has Star Throw, Hover and Fly | `CHAR = 'comet'` |
-| character | Molly or Comet; picked on Character Select | `CHAR`, `setChar`, `loadCharModel`, `pr_char` |
+| Brass | the third character (v210): yellow, twice Molly's size (collision box too), top speed 70 Zips over 12 s; no Strafe, Runner's Pose, Barrier or Dodecadash; Punch (Q/E) and Pyrarmor (2) to come. Her own colour (`brass.cTheme`) tints her Power Line, Segs, charge bar and spawn glow | `CHAR = 'brass'`, `isBrass`, `BRASS_DEF`, `brassRig`, `brassGlb` |
+| character | Molly, Comet or Brass; picked on Character Select | `CHAR`, `CHARS`, `setChar`, `loadCharModel`, `pr_char` |
 | Character Select | the screen after choosing a level where you pick who runs it; the last pick is marked and focused | `scr-pickchar`, `pickThen`, `__pickChar`, `pcLast` |
 | Ricky | builds the levels; Claude builds the tools and mechanics | CLAUDE.md |
 
@@ -112,7 +113,7 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | Hover speeds | Hover's three animations, each a set of changes laid over her Idle, for three speeds (0, 20 and 40 Zips by default); between two speeds she is part way from one to the next, past the last she holds the last. The Rig Editor's Hover page picks which one to show and edit. Replaced the old Lean Forward at Top Speed (`comet.hov.lean`, retired) | `comet.ho.*` / `comet.h2.*` / `comet.h3.*` (`ho` is frozen: saved data), `comet.hov.zip0/1/2`, `hovTier` |
 | star turn speeds | turns a second of Comet's ankle stars (A) and her back / overhead star (B), set apart for each Hover speed and for Fly. Replaced the shared Stars: Turns a Second (`comet.hov.spinS`, retired; the back star turned at 0.7 of it). The thrown and held stars keep `comet.star.spin` | `comet.hov.spinA0-2`, `spinB0-2`, `comet.fly.spinA`, `spinB` |
 | cometUpgrade | fills the Hover speeds and star turn speeds from settings saved before v208 (the old pose plus the old lean at each speed; the old star speed), so she looks the same; the game and the Rig Editor share it | `window.__cometUpgrade` |
-| Seg | the red collectible (blue for Comet). Each one fills the Power Line and adds to the SEGS counter | `SEGS`, `SEGBY` |
+| Seg | the red collectible (blue for Comet, yellow for Brass). Each one fills the Power Line and adds to the SEGS counter | `SEGS`, `SEGBY` |
 | Big Seg | a Seg worth ten on the SEGS counter | |
 | SEGS counter | how many Segs this run, ever up. Not the Power Line | `SEGS_MAX`, `#segs` |
 | Power Line | the meter of Power: filled by Segs and by beating minions, spent by the Barrier and Star Throw. Written "Power Line" (changelog also has "Power line": use the capital L) | `POWER_MAX`, `setPower` |
@@ -138,14 +139,14 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | Term | Meaning | Code / notes |
 |---|---|---|
 | Path Editor | builds layouts. Source `path-editor.html`, embedded in the game | `__peBoot`, `PE-BEGIN`/`PE-END` |
-| Rig Editor | edits the characters' and mobs' models and stats. Pages: Molly, Comet, Mobs | `rig-tpl`, `__rigBoot`, `setPage` |
+| Rig Editor | edits the characters' and mobs' models and stats. Pages: Molly, Comet, Brass, Mobs | `rig-tpl`, `__rigBoot`, `setPage` |
 | Mirror Bulge 1 | a part's toggle in the Rig Editor's Bulge 2 panel: bulge 2 is kept bulge 1's mirror image across the part's front / back (top / underside) line; with it on for both torso parts the body is its own mirror image, so the shoulder and hip welds are made mirrored too (`weldMirror`) | `<part>.umir`, `bulgeMirSync` |
 | model | a character's 3D body, a `.glb` file | |
-| stat | one number that changes how a character or mob plays or looks. The Rig Editor's Stats panel lists them. "Dials" is retired | `DEFM`, `DEFC` |
-| settings | a character's or the mobs' whole set of stats, as one bundle. Copy settings copies all three pages as a block | |
-| saved | in the player's browser: localStorage `runnerRig2`, `cometRig`; models in IndexedDB | |
-| shipped | inside the game file: `#molly-settings`, `#comet-settings` (Comet's has no `mn.*`), and the models `#molly-glb`, `#comet-glb` | `SHIPPED[ch]` |
-| built-in | the numbers written in the code | `RIGCFG`, `COMET_DEF` |
+| stat | one number that changes how a character or mob plays or looks. The Rig Editor's Stats panel lists them. "Dials" is retired | `DEFM`, `DEFC`, `DEFB` |
+| settings | a character's or the mobs' whole set of stats, as one bundle. Copy settings copies all four pages as a block | |
+| saved | in the player's browser: localStorage `runnerRig2`, `cometRig`, `brassRig`; models in IndexedDB | |
+| shipped | inside the game file: `#molly-settings`, `#comet-settings`, `#brass-settings` (only Molly's has `mn.*`), and the models `#molly-glb`, `#comet-glb`, `#brass-glb` | `SHIPPED[ch]` |
+| built-in | the numbers written in the code | `RIGCFG`, `COMET_DEF`, `BRASS_DEF` |
 | lookup order | saved, then shipped, then built-in | `rigPick` |
 | bake | write the shipped models into the game file | `tools/bake_models.py` |
 | drawn face | eyes, brows and mouth painted on a canvas from the Face stats and laid over the front of the head (the nose stays built). Off: the old flat eyes and mouth. On for both Molly and Comet | `face.*`, `faceSheet`, `cBrow` |
@@ -187,6 +188,6 @@ Renaming any of these loses saved layouts, settings and models unless the game r
 
 Decided 2026-11-24 (Ricky), renamed in v194 (browser storage: copied on first load; desktop app folders: a one-time script) (fill the new name only when it is empty; the old data stays): IndexedDB `polyrun` -> `polyrunner`; localStorage `polyrun-*` -> `polyrunner-*`; `window.polyrun` and `polyrun-*` messages -> `polyrunner`; `~/PolyRun` -> `~/PolyRunner`; `~/.config/PolyRun` -> `~/.config/PolyRunner`; package `polyrunner`; app id `com.polyrunner.game`. `pr_char`, `pr_gfx`, `pr_mouse2`, `runnerRig2` and `cometRig` keep their names.
 
-- Browser storage: IndexedDB `polyrunner` (store `kv`, keys `mollyGlb` and `cometGlb`); localStorage `runnerRig2`, `cometRig`, `pr_char`, `pr_gfx`, `pr_mouse2`, `polyrunner-sandboxes`, `polyrunner-pe-presets`, `polyrunner-pe-clip`, `polyrunner-last-export`, `polyrunner-path-editor-v2` (and `-v1`), `rigFold` (which of the Rig Editor's part-control groups are open). Until v194 these were `polyrun` / `polyrun-*` (v194 copied them across once; that copy was removed in v195). Never reuse the old names, nor the retired markers `__migrated` and `polyrunner-migrated`.
+- Browser storage: IndexedDB `polyrunner` (store `kv`, keys `mollyGlb`, `cometGlb` and `brassGlb`); localStorage `runnerRig2`, `cometRig`, `brassRig`, `pr_char`, `pr_gfx`, `pr_mouse2`, `polyrunner-sandboxes`, `polyrunner-pe-presets`, `polyrunner-pe-clip`, `polyrunner-last-export`, `polyrunner-path-editor-v2` (and `-v1`), `rigFold` (which of the Rig Editor's part-control groups are open). Until v194 these were `polyrun` / `polyrun-*` (v194 copied them across once; that copy was removed in v195). Never reuse the old names, nor the retired markers `__migrated` and `polyrunner-migrated`.
 - Desktop app: the bridge `window.polyrunner` and its `polyrunner-backup`/`polyrunner-restore` messages, the folders `~/PolyRunner` and `~/.config/PolyRunner` (with the update folder `game`), the package name `polyrunner` and the app id `com.polyrunner.game`. Until desktop app 1.2 these were `polyrun` / `PolyRun` / `com.ricky.polyrun`; the app does not migrate them itself (Ricky copied his with a one-time script).
 - Saved layouts: a stamp's angle is `rot` (Rotation). Layouts saved before 2026-11-21 hold `heading` on gaps, ledges, platforms, mud and Seg Chains: both loaders (the game's and the Path Editor's) still read it, and the Path Editor writes `rot`. The shipped levels (`src/data/level1.js`, `level2.js`) still say `heading`; they load fine. `heading` also stays as the name for a path's own start angle (`extraPaths`) and for the direction the player faces in the game.

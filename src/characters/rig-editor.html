@@ -16,8 +16,10 @@ var defOld=true;                                                    /* the defau
 var bandOld=false,bandReady=false;                                  /* bandOld: the arm band stats in P are still in the old meaning (they are converted as soon as the part tables exist) */
 try{var gs=upgrade(JSON.parse(HOST.__init||'{}'));for(k in DEF){if(gs[k]!==undefined&&typeof gs[k]===typeof DEF[k])DEF[k]=gs[k];}defOld=!(gs.fmt>=2);}catch(e){}   /* the settings the shipped Molly was built from are the defaults, so every Reset button goes back to her and not to an older build */
 DEF.fmt=2;
-var DEFM=DEF,DEFC=JSON.parse(JSON.stringify(DEF));   /* Molly's defaults, and Comet's (hers over Molly's); every Reset on a page goes back to that runner's */
+var DEFM=DEF,DEFC=JSON.parse(JSON.stringify(DEF)),DEFB=JSON.parse(JSON.stringify(DEF));   /* Molly's defaults, Comet's and Brass's (each hers over Molly's); every Reset on a page goes back to that runner's */
 try{var gc=upgrade(JSON.parse(HOST.__initC||'{}'));for(k in DEFC){if(gc[k]!==undefined&&typeof gc[k]===typeof DEFC[k])DEFC[k]=gc[k];}}catch(e){}
+try{var gb=upgrade(JSON.parse(HOST.__initB||'{}'));for(k in DEFB){if(gb[k]!==undefined&&typeof gb[k]===typeof DEFB[k])DEFB[k]=gb[k];}}catch(e){}
+function defOf(c){return c==='comet'?DEFC:c==='brass'?DEFB:DEFM;}
 var P=JSON.parse(JSON.stringify(DEF));
 /* A typed or pasted value can go past its slider, but not to where the build breaks (a part with no length, a loop with no time, a million sides): each stat is held to the nearest value that still works. [pattern, least, most, whole numbers only] */
 var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
@@ -1115,7 +1117,8 @@ function applyTheme(){
   if(!grid)return;grid.material.color.set(css('--line')||'#888');grid.material.needsUpdate=true;
 }
 var VIEWS={front:[0,1.05,4.6],side:[-4.6,1.05,0],back:[0,1.05,-4.6],tq:[3.2,1.5,3.6]};
-function setView(v){var p=VIEWS[v];camera.position.set(p[0],p[1],p[2]);controls.target.set(0,.9,0);controls.update();
+function setView(v){var p=VIEWS[v],vs=Math.max(1,+P.scale||1);ui.view=v;   /* a runner bigger than Molly (Brass) is framed whole: the camera stands that much farther back */
+  camera.position.set(p[0]*vs,p[1]*vs,p[2]*vs);controls.target.set(0,.9*vs,0);controls.maxDistance=12*vs;controls.update();
   SR.querySelectorAll('#views button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v));});}
 
 /* ================= UI ================= */
@@ -1277,28 +1280,29 @@ function syncAll(){
   buildGroups();COLORS.forEach(function(c){$('#c_'+c[0]).value=P[c[0]];});renderPart();
   try{renderStats();renderAnim();}catch(e){}barrierDirty=true;   /* the Stats menu, the animation stats and the Barrier preview show the new values too */
 }
-/* Pages: Molly and Comet each have their own copy of every stat (kept in runnerRig2 and cometRig); Mobs are kept with Molly's. Comet starts as a copy of Molly. */
-var PAGE='molly',CHAR='molly',CHARKEY={molly:'runnerRig2',comet:'cometRig'},CHARNAME={molly:'Molly',comet:'Comet'};HOST.__char='molly';
-function noMobs(o){var r={},k;for(k in o)if(k.indexOf('mn.')!==0)r[k]=o[k];return r;}   /* Comet's stats never carry the mobs' (they live with Molly's) */
-function save(){bulgeMirSync();try{localStorage.setItem(CHARKEY[CHAR],JSON.stringify(CHAR==='comet'?noMobs(P):P));}catch(e){}}
-function loadChar(c){CHAR=c;HOST.__char=c;DEF=c==='comet'?DEFC:DEFM;P=JSON.parse(JSON.stringify(DEF));var sv=null;try{sv=localStorage.getItem(CHARKEY[c]);}catch(e){}
-  if(sv){try{takeSettings(c==='comet'?noMobs(JSON.parse(sv)):JSON.parse(sv));}catch(e){}}
-  if(c==='comet'){var m=pageOf('molly');for(var k in m)if(k.indexOf('mn.')===0)P[k]=m[k];}}   /* (the mob stats on Comet's page are Molly's, unused) */
+/* Pages: Molly, Comet and Brass each have their own copy of every stat (kept in runnerRig2, cometRig and brassRig); Mobs are kept with Molly's. Comet and Brass start as copies of Molly. */
+var PAGE='molly',CHAR='molly',CHARKEY={molly:'runnerRig2',comet:'cometRig',brass:'brassRig'},CHARNAME={molly:'Molly',comet:'Comet',brass:'Brass'};HOST.__char='molly';
+function noMobs(o){var r={},k;for(k in o)if(k.indexOf('mn.')!==0)r[k]=o[k];return r;}   /* Comet's and Brass's stats never carry the mobs' (they live with Molly's) */
+function save(){bulgeMirSync();try{localStorage.setItem(CHARKEY[CHAR],JSON.stringify(CHAR!=='molly'?noMobs(P):P));}catch(e){}}
+function loadChar(c){CHAR=c;HOST.__char=c;DEF=defOf(c);P=JSON.parse(JSON.stringify(DEF));var sv=null;try{sv=localStorage.getItem(CHARKEY[c]);}catch(e){}
+  if(sv){try{takeSettings(c!=='molly'?noMobs(JSON.parse(sv)):JSON.parse(sv));}catch(e){}}
+  if(c!=='molly'){var m=pageOf('molly');for(var k in m)if(k.indexOf('mn.')===0)P[k]=m[k];}}   /* (the mob stats on Comet's and Brass's pages are Molly's, unused) */
 function pageOf(c){   /* a runner's stats as they stand: the page open now, or that runner's defaults with what this browser saved */
   if(c===CHAR)return JSON.parse(JSON.stringify(P));
-  var d=c==='comet'?DEFC:DEFM,o=JSON.parse(JSON.stringify(d)),sv=null,k;try{sv=upgrade(JSON.parse(localStorage.getItem(CHARKEY[c])||'null'));}catch(e){}
+  var d=defOf(c),o=JSON.parse(JSON.stringify(d)),sv=null,k;try{sv=upgrade(JSON.parse(localStorage.getItem(CHARKEY[c])||'null'));}catch(e){}
   if(sv)for(k in d)if(sv[k]!==undefined&&typeof sv[k]===typeof d[k])o[k]=hold(k,sv[k]);return o;}
 function setPage(pg){
-  var c=pg==='comet'?'comet':'molly';
-  if(c!==CHAR){save();loadChar(c);syncAll();dirty=true;}
+  var c=pg==='comet'||pg==='brass'?pg:'molly';
+  if(c!==CHAR){save();loadChar(c);syncAll();dirty=true;try{setView(ui.view||'front');}catch(e){}}
   PAGE=pg;$('aside').setAttribute('data-page',pg);$('#app').setAttribute('data-page',pg);
   if(pg==='mobs'&&tool)toolSet(null);
   SR.querySelectorAll('#pages button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pg===pg));});
   $('#rigH1').textContent=pg==='mobs'?'Mobs':CHARNAME[c]+': rig editor';
   if(pg==='comet'&&ui.mode==='barrier')setMode('run');
+  if(pg==='brass'&&/^(barrier|set|step)$/.test(ui.mode))setMode('run');   /* Brass has no Barrier, Runner's Pose or Strafe */
   if(pg!=='comet'&&/^c[A-Z]/.test(ui.mode))setMode('run');
   if(pg==='mobs'){minDirty=true;try{renderMinions();}catch(e){}}
-  try{renderComet();statCardRefresh();}catch(e){}
+  try{renderComet();renderBrass();statCardRefresh();}catch(e){}
 }
 SR.querySelectorAll('#pages button').forEach(function(b){b.addEventListener('click',function(){setPage(b.dataset.pg);});});
 function status(t,ms){var s=$(PAGE==='mobs'?'#minStatus':'#status');   /* the Mobs page hides the Save and Export box, so it has its own line */
@@ -1316,22 +1320,22 @@ $('#resetPart').addEventListener('click',function(){
   if(id==='Head'){P.hairVol=DEF.hairVol;for(key in DEF)if(key.indexOf('hair.')===0)P[key]=DEF[key];ui.lock=null;}
   dirty=true;save();renderPart();status('Part reset.');});
 
-function settingsJson(){   /* all three pages in one block: Molly, Comet and Mobs, each under its own name */
-  var m=pageOf('molly'),c=noMobs(pageOf('comet')),mob={},k;for(k in m)if(k.indexOf('mn.')===0){mob[k]=m[k];delete m[k];}
-  return JSON.stringify({'Poly Runner rig settings':2,molly:m,comet:c,mobs:mob},null,1);}
-function applyAll(o){   /* a block with molly / comet / mobs parts: each goes back to its own page */
+function settingsJson(){   /* all four pages in one block: Molly, Comet, Brass and Mobs, each under its own name */
+  var m=pageOf('molly'),c=noMobs(pageOf('comet')),b=noMobs(pageOf('brass')),mob={},k;for(k in m)if(k.indexOf('mn.')===0){mob[k]=m[k];delete m[k];}
+  return JSON.stringify({'Poly Runner rig settings':2,molly:m,comet:c,brass:b,mobs:mob},null,1);}
+function applyAll(o){   /* a block with molly / comet / brass / mobs parts: each goes back to its own page */
   var n=0,put=function(c,part,extra){if(!part&&!extra)return;var cur=pageOf(c),k;[part,extra].forEach(function(src){if(!src)return;src=upgrade(src);for(k in src){if(cur[k]!==undefined&&typeof src[k]===typeof cur[k]){cur[k]=hold(k,src[k]);n++;}}});
-    try{localStorage.setItem(CHARKEY[c],JSON.stringify(c==='comet'?noMobs(cur):cur));}catch(e){}};
-  put('molly',o.molly,o.mobs);put('comet',o.comet?noMobs(o.comet):null);loadChar(CHAR);return n;}
+    try{localStorage.setItem(CHARKEY[c],JSON.stringify(c!=='molly'?noMobs(cur):cur));}catch(e){}};
+  put('molly',o.molly,o.mobs);put('comet',o.comet?noMobs(o.comet):null);put('brass',o.brass?noMobs(o.brass):null);loadChar(CHAR);return n;}
 $('#copyJson').addEventListener('click',function(){
   var t=settingsJson(),ta=$('#json');ta.value=t;
-  var done=function(){status('All three pages copied (Molly, Comet and Mobs). Paste them into the chat to bake them into a new file.');};
+  var done=function(){status('All four pages copied (Molly, Comet, Brass and Mobs). Paste them into the chat to bake them into a new file.');};
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){ta.select();status('Select and copy the text in the box below.');});}
   else{ta.select();status('Select and copy the text in the box below.');}
 });
 $('#applyJson').addEventListener('click',function(){
-  try{var o=JSON.parse($('#json').value),all=o&&typeof o==='object'&&(o.molly||o.comet||o.mobs),n=all?applyAll(o):o&&typeof o==='object'?takeSettings(CHAR==='comet'?noMobs(o):o):0;
-    syncAll();dirty=true;if(!all)save();status(n?(all?'Applied Molly, Comet and Mobs settings ('+n+' stats).':'Applied '+n+' settings to '+CHARNAME[CHAR]+'.'):'No matching settings found.');}
+  try{var o=JSON.parse($('#json').value),all=o&&typeof o==='object'&&(o.molly||o.comet||o.brass||o.mobs),n=all?applyAll(o):o&&typeof o==='object'?takeSettings(CHAR!=='molly'?noMobs(o):o):0;
+    syncAll();dirty=true;if(!all)save();status(n?(all?'Applied Molly, Comet, Brass and Mobs settings ('+n+' stats).':'Applied '+n+' settings to '+CHARNAME[CHAR]+'.'):'No matching settings found.');}
   catch(e){status('That is not valid settings JSON.');}
 });
 $('#rigClose').addEventListener('click',function(){HOST.__close();});
@@ -1440,6 +1444,9 @@ var COMET_STAR=[['comet.star.cost','Power per Throw (needs more than 0)','n',0,2
 function renderComet(){if(PAGE!=='comet')return;['#cHov','#cFly','#cStar','#cCols'].forEach(function(q){$(q).innerHTML='';});
   addRows($('#cHov'),COMET_HOV,{anim:1});addRows($('#cFly'),COMET_FLY,{anim:1});addRows($('#cStar'),COMET_STAR,{anim:1});
   [['comet.cStar','Star'],['comet.cGlow','Glow']].forEach(function(c){var l=document.createElement('label');l.innerHTML='<input type="color" value="'+P[c[0]]+'"><span>'+c[1]+'</span>';$('#cCols').appendChild(l);l.querySelector('input').addEventListener('input',function(){P[c[0]]=this.value;save();});});}
+function renderBrass(){if(PAGE!=='brass')return;$('#bCols').innerHTML='';   /* Brass's Moves: for now just her colour (Punch and Pyrarmor to come) */
+  [['brass.cTheme','Her Colour (Power Line, Segs, spawn glow)']].forEach(function(c){var l=document.createElement('label');l.innerHTML='<input type="color" value="'+P[c[0]]+'"><span>'+c[1]+'</span>';$('#bCols').appendChild(l);l.querySelector('input').addEventListener('input',function(){P[c[0]]=this.value;save();});});}
+$('#resetBrass').addEventListener('click',function(){for(var k in DEF)if(k.indexOf('brass.')===0)P[k]=DEF[k];save();renderBrass();status("Brass's moves reset.");});
 $('#resetComet').addEventListener('click',function(){for(var k in DEF)if(k.indexOf('comet.')===0)P[k]=DEF[k];save();renderComet();status("Comet's moves reset.");});
 try{SR.querySelector('#moveBox').addEventListener('toggle',function(){moveScenBuild();moveRefresh();});}catch(e){}
 $('#resetStats').addEventListener('click',function(){STAT_ROWS.forEach(function(c){P[c[0]]=DEF[c[0]];});save();renderStats();status('Stats reset.');});

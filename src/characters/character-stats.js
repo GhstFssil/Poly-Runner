@@ -68,14 +68,22 @@
   window.__cometMirror = function (v) { var o = {}, k; for (k in v) o[k] = v[k]; [['aLp', 'aRp'], ['aLr', 'aRr'], ['aLe', 'aRe'], ['hL', 'hR'], ['kL', 'kR'], ['dL', 'dR']].forEach(function (p) { o[p[0]] = v[p[1]]; o[p[1]] = v[p[0]]; }); return o; };
   for (var ck in COMET_DEF) RIGCFG[ck] = COMET_DEF[ck];
   window.__COMET_DEF = COMET_DEF;
+  // Brass's own stats (the Rig Editor's Brass page): her colour, which her Power Line, charge bar, Segs and spawn glow take, the way Comet's take her stars'
+  var BRASS_DEF = { 'brass.cTheme': '#ffc21a' };
+  for (var bk in BRASS_DEF) RIGCFG[bk] = BRASS_DEF[bk];
+  window.__BRASS_DEF = BRASS_DEF;
   var RIGDEF = JSON.parse(JSON.stringify(RIGCFG));
   // Which runner she plays as: 'molly' or 'comet' (the Characters page). Each keeps her own Rig Editor stats (runnerRig2, cometRig) and her own saved model (mollyGlb, cometGlb); Comet starts as a copy of Molly. Mobs' stats always come from Molly's.
-  var CHAR = 'molly'; try { if (localStorage.getItem('pr_char') === 'comet') CHAR = 'comet'; } catch (e) {}
+  // Brass (v210) is the third: her stats are kept in brassRig, her model under brassGlb.
+  var CHARS = ['molly', 'comet', 'brass'], CHAR_NAME = { molly: 'Molly', comet: 'Comet', brass: 'Brass' }, CHAR_KEY = { molly: 'runnerRig2', comet: 'cometRig', brass: 'brassRig' };
+  var CHAR = 'molly'; try { var pc0 = localStorage.getItem('pr_char'); if (pc0 === 'comet' || pc0 === 'brass') CHAR = pc0; } catch (e) {}
   function isComet() { return CHAR === 'comet'; }
+  function isBrass() { return CHAR === 'brass'; }
+  function isMolly() { return CHAR === 'molly'; }
   // The settings each runner ships with (what a fresh browser plays): under whatever this browser has saved, over the built-in numbers above
-  var SHIPPED = { molly: {}, comet: {} }; try { SHIPPED.molly = JSON.parse(document.getElementById('molly-settings').textContent); } catch (e) {} try { SHIPPED.comet = cometUpgrade(JSON.parse(document.getElementById('comet-settings').textContent)); } catch (e) {}
+  var SHIPPED = { molly: {}, comet: {}, brass: {} }; try { SHIPPED.brass = JSON.parse(document.getElementById('brass-settings').textContent); } catch (e) {} try { SHIPPED.molly = JSON.parse(document.getElementById('molly-settings').textContent); } catch (e) {} try { SHIPPED.comet = cometUpgrade(JSON.parse(document.getElementById('comet-settings').textContent)); } catch (e) {}
   function rigStored(ch) {
-    var om = null, o = null; try { om = JSON.parse(localStorage.getItem('runnerRig2') || 'null'); o = ch === 'comet' ? cometUpgrade(JSON.parse(localStorage.getItem('cometRig') || 'null')) : om; } catch (e) {}
+    var om = null, o = null; try { om = JSON.parse(localStorage.getItem('runnerRig2') || 'null'); o = ch === 'comet' ? cometUpgrade(JSON.parse(localStorage.getItem('cometRig') || 'null')) : ch === 'brass' ? JSON.parse(localStorage.getItem('brassRig') || 'null') : om; } catch (e) {}
     return [o, om];
   }
   function rigOk(v, d) { return v !== undefined && v !== null && typeof v === typeof d && (typeof v !== 'string' || /^#[0-9a-f]{6}$/i.test(v)); }
@@ -92,8 +100,9 @@
     RIGCFG['barrier.radius'] = Math.max(0.2, RIGCFG['barrier.radius']); RIGCFG['m.drift.rate'] = Math.max(0.1, RIGCFG['m.drift.rate']);   // a Barrier with no size or a drift that never settles would break her spin and her lean
     applyStats(); if (typeof enRestyle === 'function') enRestyle(); applyCharColors();
   }
-  function applyCharColors() {                                   // playing as Comet: her Power line, charge bar and every Seg take the colour of her stars (the Segs keep their brightness, only the hue moves)
-    var com = CHAR === 'comet', cs = RIGCFG['comet.cStar'], c = new THREE.Color(cs), rgb = function (a) { return 'rgba(' + Math.round(c.r * 255) + ',' + Math.round(c.g * 255) + ',' + Math.round(c.b * 255) + ',' + a + ')'; };
+  function charTheme() { return CHAR === 'comet' ? RIGCFG['comet.cStar'] : CHAR === 'brass' ? RIGCFG['brass.cTheme'] : null; }   // a runner's own colour (Molly's is the built-in red: null)
+  function applyCharColors() {                                   // playing as Comet or Brass: her Power line, charge bar and every Seg take her colour (Comet's stars', Brass's own; the Segs keep their brightness, only the hue moves)
+    var com = !!charTheme(), cs = charTheme() || '#ff2a1f', c = new THREE.Color(cs), rgb = function (a) { return 'rgba(' + Math.round(c.r * 255) + ',' + Math.round(c.g * 255) + ',' + Math.round(c.b * 255) + ',' + a + ')'; };
     var sl = document.getElementById('segline'); if (sl) { sl.style.background = com ? cs : ''; sl.style.boxShadow = com ? '0 0 8px 2px ' + rgb(0.9) + ', 0 0 24px 7px ' + rgb(0.5) : ''; }
     var cf = document.getElementById('chfill'), ct = document.getElementById('chtrack'); if (cf) { cf.style.stroke = com ? cs : ''; cf.style.filter = com ? 'drop-shadow(0 0 2px ' + rgb(0.8) + ')' : ''; } if (ct) ct.style.stroke = com ? cs : '';
     var gm = document.querySelector('#segs .gem'); if (gm) { gm.style.background = com ? cs : ''; gm.style.boxShadow = com ? '0 0 6px ' + rgb(0.9) : ''; }
@@ -121,13 +130,14 @@
     var scl = Math.max(0.05, Math.min(20, g('scale', 1)));       // her Overall scale: the collision box is the two stats times this
     var tiles = [['Height', f1(Math.max(1.2, g('stat.colH', 3.6)) * scl), 'units'], ['Width', f1(Math.max(0.2, g('stat.colW', 1)) * scl), 'units'], ['Hearts', String(hh), ''], ['Top speed', f1(top), 'Zips'], ['Acceleration', f1(acc), 'Zips/s²'], ['Braking', f1(brk), 'Zips/s²'], ['Jump Height', f1(jh), 'units'], ['Gravity', f1(gv), 'Zips/s²'], ['Max Fall Speed', f1(fl), 'Zips'], ['Sideways Grip', f1(gz), 'Zips/s²'], ['Wall Grip', '×' + f1(wgp), g('stat.fadeWall', 1) ? 'fades with the bank' : 'at any bank'], ['Friction', f1(fr), 'Zips/s²']];
     var h = '<div style="background:#f6ecdd;color:#3a2616;border-radius:14px;padding:12px 14px;font-family:inherit;text-align:left;box-sizing:border-box">';
-    h += '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #3a2616;padding-bottom:4px;margin-bottom:8px"><b style="font-size:' + (compact ? 17 : 22) + 'px;letter-spacing:.08em">' + (c.__who === 'comet' ? 'COMET' : 'MOLLY') + '</b><span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7">Runner</span></div>';
+    h += '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #3a2616;padding-bottom:4px;margin-bottom:8px"><b style="font-size:' + (compact ? 17 : 22) + 'px;letter-spacing:.08em">' + (CHAR_NAME[c.__who] || 'Molly').toUpperCase() + '</b><span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7">Runner</span></div>';
     h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">';
     tiles.forEach(function (t) { h += '<div style="background:#ecdcc3;border-radius:8px;padding:5px 7px;min-width:0"><div style="font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.7">' + t[0] + '</div><div style="font:600 ' + (compact ? 15 : 19) + 'px/1.15 monospace">' + t[1] + '</div><div style="font-size:10px;opacity:.7">' + t[2] + '</div></div>'; });
     h += '</div>';
     if (!compact) {
       var rows = [['Time to Top Speed', f1(aT) + ' s over ' + f1(top * 2 * aT / 2) + ' units'], ['Top Speed to a Stop (braking)', f1(top / brk) + ' s over ' + f1(top * 2 * (top / brk) / 2) + ' units'], ['Friction', f1(fr) + ' Zips/s² · hills steeper than ' + f1(Math.asin(Math.min(1, fr / gv)) * 57.29578) + '° speed her up'], ['Turn Radius at Top Speed', f1(top * 2 * top / gz) + ' units'], ['Grip on Slopes', g('stat.fadeSlope', 0) ? 'fades with the slope (× its cosine)' : 'the same on any slope'], ['Jump', f1(air) + ' s in the air · ' + f1(top * 2 * air) + ' units at top speed'],
         ['Drift', f1(g('m.drift.angle', 15)) + '° shift · needs ' + f1(g('m.drift.minZips', 30)) + ' Zips · ' + f1(g('m.drift.cool', 1)) + ' s cooldown'], ['Barrier', 'costs 12 Power to start · half acceleration · no strafe or drift']];
+      if (c.__who === 'brass') rows.splice(rows.length - 1, 1, ['No Strafe, Runner\'s Pose or Barrier', '']);
       if (c.__who === 'comet') rows.splice(rows.length - 1, 1, ['Star Throw (Q / E)', f1(g('comet.star.dmg', 0.5)) + ' heart · ' + f1(g('comet.star.range', 50)) + ' units · ' + f1(g('comet.star.cool', 2)) + ' s cooldown · costs ' + f1(g('comet.star.cost', 1)) + ' Power; hold to charge'],
         ['Hover (2)', 'costs ' + f1(g('comet.hov.cost', 6)) + ' Power to start, ' + f1(g('comet.hov.drain', 1)) + ' a second · top speed ' + f1(g('comet.hov.top', 80)) + ' Zips'], ['Fly (Space, hovering)', f1(g('comet.fly.drain', 4)) + ' more Power a second'], ['No Strafe or Barrier', '']);
       h += '<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12px">';
@@ -140,10 +150,10 @@
     var a = document.getElementById('charStats'), b = document.getElementById('pauseStats'), c = {}; for (var k in RIGCFG) c[k] = RIGCFG[k]; c.scale = mollyScale; c.__who = CHAR;
     if (b) b.innerHTML = window.__statCardHTML(c, true);
     var pk = document.getElementById('pickCards');
-    var cfgOf = function (ch) { return ch === CHAR ? c : rigCfgFor(ch); }, nm = function (ch) { return ch === 'comet' ? 'Comet' : 'Molly'; };
-    if (a) a.innerHTML = ['molly', 'comet'].map(function (ch) { return '<div style="margin:0 0 14px">' + window.__statCardHTML(cfgOf(ch), false) + '</div>'; }).join('');   // the Characters page: both runners' full cards (who runs is picked after choosing a level)
+    var cfgOf = function (ch) { return ch === CHAR ? c : rigCfgFor(ch); }, nm = function (ch) { return CHAR_NAME[ch]; };
+    if (a) a.innerHTML = CHARS.map(function (ch) { return '<div style="margin:0 0 14px">' + window.__statCardHTML(cfgOf(ch), false) + '</div>'; }).join('');   // the Characters page: both runners' full cards (who runs is picked after choosing a level)
     if (pk) {                                                   // Character Select: both runners' short cards, each with its Play button; the last pick is marked and gets the focus
-      pk.innerHTML = ['molly', 'comet'].map(function (ch) {
+      pk.innerHTML = CHARS.map(function (ch) {
         var last = ch === CHAR;
         return '<div style="margin:0 0 14px">' + window.__statCardHTML(cfgOf(ch), true) + '<button class="' + (last ? 'go' : 'go2') + ' pickChar" type="button" data-ch="' + ch + '"' + (last ? ' data-last id="pcLast"' : '') + ' style="margin-top:6px;width:100%">Play as ' + nm(ch) + (last ? ' (last time)' : '') + '</button></div>';
       }).join('');

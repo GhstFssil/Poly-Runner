@@ -15,6 +15,11 @@
       "before": "<script id=\"comet-settings\" type=\"text/plain\">",
       "after": "</script>\n"
     },
+    {
+      "file": "data/brass-settings.json",
+      "before": "<script id=\"brass-settings\" type=\"text/plain\">",
+      "after": "</script>\n"
+    },
     "characters/rig-editor-start.html",
     {
       "file": "data/user-def.json",
@@ -32,6 +37,12 @@
       "file": "data/comet.glb",
       "as": "base64",
       "before": "<script id=\"comet-glb\" type=\"text/plain\">",
+      "after": "</script>\n"
+    },
+    {
+      "file": "data/brass.glb",
+      "as": "base64",
+      "before": "<script id=\"brass-glb\" type=\"text/plain\">",
       "after": "</script>\n"
     },
     "core/start.html",

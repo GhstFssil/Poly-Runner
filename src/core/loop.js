@@ -71,11 +71,11 @@
     cometInput(sdt);
     if (isComet()) setCharge(starCharging ? starT / Math.max(0.01, Math.round(cometC('star.cMax')) || 0.01) : 0, starCharging && playing);
     else setCharge(dashNow ? dashHold * DASH_RATE / DASH_MAX : 0, ballOn && playing);
-    dashLineTick(dashNow && !isComet());   // the Dash Line (ui/dash-line.js)
+    dashLineTick(dashNow && isMolly());   // the Dash Line (ui/dash-line.js)
     if (ballOn && playing) { setPower(segCount - (dashNow ? BARRIER_DRAIN * 4 : BARRIER_DRAIN) * sdt); if (segCount <= 0) setBall(false); }   // the Barrier eats 1% of the Power Line each second and drops when it runs dry
     // Runner's Pose: hold S while standing still and she crouches, for as long as she likes. After 3 seconds she flashes a soft red
     // to say she is ready; the moment S is let go she takes off at 50 Zips. Letting go before the flash does nothing.
-    var rpOn = playing && grounded && !ballOn && !isComet() && speed < 0.5 && keys.s && !keys.w;   // Molly only
+    var rpOn = playing && grounded && !ballOn && isMolly() && speed < 0.5 && keys.s && !keys.w;   // Molly only
     if (rpOn) { rpHold += sdt; if (rpHold >= RP_TIME) { if (!rpReady) { rpReady = true; rpFlash = 0; } rpFlash += sdt; } }
     else {
       if (rpReady && playing && grounded && !ballOn && !keys.w && !keys.s) speed = RP_SPEED;
@@ -390,8 +390,9 @@
     // Third-person camera orbiting the character. Its length is the wheel zoom, stretched a little with her speed.
     camPull += (1 + CAM_PULL * Math.min(1.5, Math.abs(speed) / RUN_SPEED) - camPull) * Math.min(1, dt * 2);
     var cp = Math.cos(pitch), sp = Math.sin(pitch);
-    var focus = new THREE.Vector3(player.position.x, player.position.y + 2.3 - 1.3 * slideBlend - 0.8 * rpBlend, player.position.z);
-    var bx = Math.sin(yaw) * cp, bz = Math.cos(yaw) * cp, boom = camZoom * camPull;
+    var csz = Math.max(1, mollyScale);                             // a runner bigger than Molly (Brass, at twice her size) gets a camera that much higher and farther back, so she fills the same share of the screen
+    var focus = new THREE.Vector3(player.position.x, player.position.y + (2.3 - 1.3 * slideBlend - 0.8 * rpBlend) * csz, player.position.z);
+    var bx = Math.sin(yaw) * cp, bz = Math.cos(yaw) * cp, boom = camZoom * camPull * csz;
     var camX = focus.x + bx * boom, camZ = focus.z + bz * boom;
     if (wallOn) { camX += wallNx * 3; camZ += wallNz * 3; }          // on a wall the camera stands a little out from its face
     camera.position.set(camX, focus.y + sp * boom, camZ);        // no ground check: the camera may clip into the ground

@@ -24,6 +24,7 @@
   function startSpawnFx() {
     endSpawnFx();
     spawnRed.color.setHex(isComet() ? 0x2a7dff : 0xff2a22);          // Comet's glow is blue
+    if (isBrass()) spawnRed.color.set(RIGCFG['brass.cTheme']);         // Brass's is her own colour (yellow)
     var seen = [];
     player.traverse(function (o) {
       if (!o.isMesh || o.userData.spawnOverlay) return;

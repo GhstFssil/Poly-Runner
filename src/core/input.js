@@ -1,13 +1,13 @@
   // ---- Input: keys (W A S D, Q / E, 2, Space, Escape), and the mouse modes (F4: locked, or locked with raw input; drag-to-look is only used while the in-game Path Editor is open) ----
   document.addEventListener('keydown', function (e) {
-    if (!e.repeat && playing && !fpOn && (e.code === 'Digit2' || e.code === 'Numpad2')) { if (isComet()) setHover(!hovOn); else setBall(!ballOn); }
+    if (!e.repeat && playing && !fpOn && (e.code === 'Digit2' || e.code === 'Numpad2')) { if (isComet()) setHover(!hovOn); else if (isMolly()) setBall(!ballOn); }   // (Brass: Pyrarmor, to come)
     if (fpOn && (e.code === 'KeyW' || e.code === 'KeyS' || e.code === 'KeyA' || e.code === 'KeyD' || e.code === 'Space' || e.code === 'KeyQ' || e.code === 'KeyE')) { if (e.code === 'Space') e.preventDefault(); return; }   // flat on her face, she cannot be steered
     if (e.code === 'KeyW') keys.w = true;
     if (e.code === 'KeyS') keys.s = true;
     if (e.code === 'KeyA') keys.a = true;
     if (e.code === 'KeyD') keys.d = true;
-    if (!e.repeat && e.code === 'KeyE') { if (isComet()) starPress('KeyE'); else strafe(1); }
-    if (!e.repeat && e.code === 'KeyQ') { if (isComet()) starPress('KeyQ'); else strafe(-1); }
+    if (!e.repeat && e.code === 'KeyE') { if (isComet()) starPress('KeyE'); else if (isMolly()) strafe(1); }
+    if (!e.repeat && e.code === 'KeyQ') { if (isComet()) starPress('KeyQ'); else if (isMolly()) strafe(-1); }
     if (e.code === 'Space' && playing) { e.preventDefault(); if (!e.repeat) { jumpBuf = 0.15; spaceDown = true; } }
     if (e.code === 'Escape' && playing) pause();
     else if (e.code === 'Escape' && !startEl.hidden) { if (screenNow === 'controls') showScreen(controlsBack); else if (screenNow === 'levels') showScreen('main'); else if (screenNow === 'settings') showScreen(settingsBack); else if (screenNow === 'cps' || screenNow === 'map' || screenNow === 'dev') showScreen('pause'); else if (screenNow === 'lvmap') showScreen('levels'); }

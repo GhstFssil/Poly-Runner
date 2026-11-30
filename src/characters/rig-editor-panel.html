@@ -92,6 +92,9 @@ aside:not([data-page=comet]) #cometBox{display:none!important}
 #app[data-page=mobs] #modes,#app[data-page=mobs] #modes2,#app[data-page=mobs] #views,#app[data-page=mobs] #tools{display:none!important}
 #app[data-page=comet] [data-m=barrier]{display:none!important}
 #app:not([data-page=comet]) .cometOnly{display:none!important}
+aside:not([data-page=brass]) #brassBox{display:none!important}
+#app[data-page=brass] [data-m=barrier],#app[data-page=brass] [data-m=set],#app[data-page=brass] [data-m=step]{display:none!important}
+#app:not([data-page=brass]) .brassOnly{display:none!important}
 #pages{margin:4px 0 2px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}</style>
 <div class="rigwrap"><div id="app">
@@ -115,7 +118,7 @@ aside:not([data-page=comet]) #cometBox{display:none!important}
   </div>
   <aside>
     <div class="actions pgAll"><button class="btn" id="rigClose">&larr; Back to Title Screen</button></div>
-    <div class="seg pgAll" id="pages" role="group" aria-label="Page"><button type="button" data-pg="molly" aria-pressed="true">Molly</button><button type="button" data-pg="comet" aria-pressed="false">Comet</button><button type="button" data-pg="mobs" aria-pressed="false">Mobs</button></div>
+    <div class="seg pgAll" id="pages" role="group" aria-label="Page"><button type="button" data-pg="molly" aria-pressed="true">Molly</button><button type="button" data-pg="comet" aria-pressed="false">Comet</button><button type="button" data-pg="brass" aria-pressed="false">Brass</button><button type="button" data-pg="mobs" aria-pressed="false">Mobs</button></div>
     <h1 class="pgAll" id="rigH1">Molly: Rig Editor</h1>
     <p class="sub">Pick a part below, or click it on the model. Orbit by dragging, zoom with scroll. Left and right sides match.</p>
     <details id="statBox"><summary>Stats</summary>
@@ -138,6 +141,11 @@ aside:not([data-page=comet]) #cometBox{display:none!important}
       <h3>Star Throw</h3><div id="cStar"></div>
       <h3>Star Colours</h3><div class="colors" id="cCols"></div>
       <div class="actions"><button class="btn" id="resetComet">Reset Comet's Moves</button></div>
+    </details>
+    <details id="brassBox" open><summary>Brass's Moves</summary>
+      <p class="sub">Brass has no Strafe, no Runner's Pose and no Barrier. Q or E: Punch, and 2: Pyrarmor (both to come). Her look, run and stats above are her own copy of Molly's stats.</p>
+      <h3>Colour</h3><div class="colors" id="bCols"></div>
+      <div class="actions"><button class="btn" id="resetBrass">Reset Brass's Moves</button></div>
     </details>
     <section class="editor" id="mobBox" aria-label="Mobs">
       <h2>Mobs</h2>
