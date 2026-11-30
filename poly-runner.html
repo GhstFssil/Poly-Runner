@@ -269,7 +269,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v206</div>
+    <div class="ver">v207</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -10192,15 +10192,18 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v207', d: 'Nov 29, 2026', t: 'New level: Sunset Hill, Act 1; Toxic Trees; tips can linger longer; Invulnerable covers everything', g: [
+  { v: 'v207', d: 'Nov 29, 2026', t: 'New level: Sunset Hill, Act 1; Toxic Trees; any mob from Spawners; Comet flies from the top of her jump', g: [
     ['Added', [
       'Sunset Hill, Act 1 is now the third level on Level Select, with its own Map. The Path Editor can import it too (Import Sunset Hill).',
       'Toxic Trees: trees growing on toxic ground have black trunks and dark lavender leaves.',
-      'Path Editor: Tip Areas have a Lingers For field (seconds, 6 by default) for how long the tip stays on screen.'
+      'Path Editor: Tip Areas have a Lingers For field (seconds, 6 by default) for how long the tip stays on screen.',
+      'Path Editor: Spawners have a Spawns choice: Minions, Big Minions or Roost Gazers.'
     ]],
     ['Changed', [
       'Trees no longer grow on top of platforms, and a tree that a platform would cut through (anywhere along its travel) isn\'t grown at all.',
-      'Dev Mode: Invulnerable now stops all harm: falls, crashes, toxic ground and drowning, as well as mobs.'
+      'Dev Mode: Invulnerable now stops all harm: falls, crashes, toxic ground and drowning, as well as mobs.',
+      'Comet: holding space through a jump in Hover now waits for the top of the jump before Fly starts, instead of starting on takeoff.',
+      'Spawners no longer bring back mobs you placed yourself after they\'re beaten.'
     ]],
     ['Fixed', [
       'Path Editor: clicking well past the ends of a wide Wind (or ledge, platform, gap or mud strip) no longer selects it.'

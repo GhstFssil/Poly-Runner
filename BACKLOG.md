@@ -4,9 +4,7 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 
 ## Unsorted
 - [ ] (Ricky, 2026-11-29) Draw tool could be used to draw the borders of terrain patches.
-- [ ] (Ricky, 2026-11-29) Comet should jump before flying when in hover. When she jumps, Fly should wait to activate till she’s at the peak of the jump.
 - [ ] (Ricky, 2026-11-29) When multiple stamps are selected, all of the types should be listed with their own inspector, and values should be able to be set for each field which then become that field’s value for each stamp of that type selected.
-- [ ] (Ricky, 2026-11-29) Spawners should have the option to spawn any mob, not just minions.
 
 ## Rig Editor (characters/rig-editor.html, rig-editor-start.html)
 - [ ] (Ricky, 2026-11-28) Hair volume only increases the size of the single layer, making it float above the character's head.

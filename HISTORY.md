@@ -155,3 +155,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 18:29 | next | CHANGELOG v207 entry filled out; four done items removed from BACKLOG.md
 - 2026-11-29 18:35 | next | Spawners: Spawns field (minion / bigminion / gazer); spawners no longer reuse placed mobs; test fu/spawnmob1.py
 - 2026-11-29 18:40 | next | Comet: holding space from a Hover jump, Fly waits for the top of the jump (FLY_APEX 0.5 u/s); test fu/flyapex1.py
+- 2026-11-29 18:41 | v207 | Released v207: label bumped, CHANGELOG entry completed, backlog items done removed
