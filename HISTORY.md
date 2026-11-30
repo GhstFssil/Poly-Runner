@@ -157,3 +157,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 18:40 | next | Comet: holding space from a Hover jump, Fly waits for the top of the jump (FLY_APEX 0.5 u/s); test fu/flyapex1.py
 - 2026-11-29 18:41 | v207 | Released v207: label bumped, CHANGELOG entry completed, backlog items done removed
 - 2026-11-29 18:47 | main (docs) | Rules: test hooks and the pe_test.html note in ARCHITECTURE.md; CHANGELOG-vs-label wording in CLAUDE.md (Ricky approved)
+- 2026-11-29 19:25 | next | Rig Editor: part controls fold away in groups (Collapse All / Open All, remembered in rigFold); test fu/fold1.py

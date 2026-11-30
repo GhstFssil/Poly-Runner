@@ -1,5 +1,18 @@
 [
   {
+    "v": "v208",
+    "d": "Nov 29, 2026",
+    "t": "Rig Editor: fold away a part's controls",
+    "g": [
+      [
+        "Added",
+        [
+          "Rig Editor: a body part's controls are in groups that fold away (click a group's name), with Collapse All and Open All beside the part's name. Which groups are open is remembered."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v207",
     "d": "Nov 29, 2026",
     "t": "New level: Sunset Hill, Act 1; Toxic Trees; any mob from Spawners; Comet flies from the top of her jump",

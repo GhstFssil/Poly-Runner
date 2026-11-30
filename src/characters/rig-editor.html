@@ -1242,6 +1242,12 @@ function buildStatic(){
   var ch=$('#chips');
   SEGS.forEach(function(s){var b=document.createElement('button');b.className='chip';b.dataset.id=s.id;b.textContent=s.label;b.setAttribute('aria-pressed',String(s.id===ui.sel));
     b.addEventListener('click',function(){select(s.id);});ch.appendChild(b);});
+  /* the selected part's control groups fold away (Collapse All / Open All, or one at a time); which are open is remembered in rigFold */
+  var fold={};try{fold=JSON.parse(localStorage.getItem('rigFold')||'{}')||{};}catch(e){}
+  var folds=SR.querySelectorAll('.editor details.fold'),fsave=function(){try{localStorage.setItem('rigFold',JSON.stringify(fold));}catch(e){}};
+  folds.forEach(function(d){if(fold[d.dataset.f]===0)d.open=false;d.addEventListener('toggle',function(){fold[d.dataset.f]=d.open?1:0;fsave();});});
+  $('#foldAll').addEventListener('click',function(){folds.forEach(function(d){d.open=false;});});
+  $('#openAll').addEventListener('click',function(){folds.forEach(function(d){d.open=true;});});
   buildGroups();
   var cl=$('#colors');
   COLORS.forEach(function(c){

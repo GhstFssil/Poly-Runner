@@ -53,6 +53,8 @@ aside .sub{color:var(--muted);margin:0 0 8px;font-size:12.5px}
 .chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:6px;padding:6px 4px;cursor:pointer;font-size:12.5px;line-height:1.2;min-width:0}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
 .editor{border:1px solid var(--line);border-radius:10px;padding:4px 14px 12px;margin:10px 0 6px;background:var(--bg)}
+.editor details.fold{border-top:0;padding:0}.editor details.fold>summary{font-size:11.5px;letter-spacing:.07em;color:var(--muted);padding:12px 0 6px}
+.ptHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.ptHead .btn{padding:3px 9px;font-size:12px}
 .pvs{display:flex;gap:10px;margin:8px 0 0}
 .pvs figure{margin:0;flex:1;min-width:0}
 .pvs figcaption{font-size:11.5px;color:var(--muted);margin-bottom:2px}
@@ -158,21 +160,21 @@ aside:not([data-page=comet]) #cometBox{display:none!important}
     </section>
     <div class="chips" id="chips" role="group" aria-label="Body part"></div>
     <section class="editor" aria-label="Selected part">
-      <h2 id="partTitle"></h2>
+      <div class="ptHead"><h2 id="partTitle"></h2><span><button type="button" class="btn" id="foldAll" title="Collapse every group of this part's controls">Collapse All</button> <button type="button" class="btn" id="openAll" title="Open every group of this part's controls">Open All</button></span></div>
       <p class="sub" id="partNote"></p>
-      <div class="pvs">
+      <details class="fold" data-f="views" open><summary>Outline Views</summary><div class="pvs">
         <figure><figcaption id="pvAcap">Front view</figcaption><svg id="pvA" viewBox="0 0 150 150" role="img" aria-label="Front outline of the selected part"></svg></figure>
         <figure><figcaption id="pvBcap">Side view</figcaption><svg id="pvB" viewBox="0 0 150 150" role="img" aria-label="Side outline of the selected part"></svg></figure>
-      </div>
-      <h3>Size</h3><div id="rSize"></div>
-      <h3>Position of the Max Diameter</h3><div id="rCenter"></div>
-      <h3 id="hStart">Start Taper and Curve</h3><div id="rStart"></div>
-      <h3 id="hEnd">End Taper and Curve</h3><div id="rEnd"></div>
-      <h3>Bulge 1</h3><div id="rB1"></div>
+      </div></details>
+      <details class="fold" data-f="size" open><summary>Size</summary><div id="rSize"></div></details>
+      <details class="fold" data-f="center" open><summary>Position of the Max Diameter</summary><div id="rCenter"></div></details>
+      <details class="fold" data-f="start" open><summary id="hStart">Start Taper and Curve</summary><div id="rStart"></div></details>
+      <details class="fold" data-f="end" open><summary id="hEnd">End Taper and Curve</summary><div id="rEnd"></div>
+      <p class="note">Taper is the size of that end as a percent of the max diameter. Curve of 1 is a straight cone, above 1 is fuller and rounder, below 1 is more pointed.</p></details>
+      <details class="fold" data-f="bulges" open><summary>Bulges</summary><h3>Bulge 1</h3><div id="rB1"></div>
       <h3>Bulge 2</h3><div id="rB2"></div>
-      <p class="note">Each part has two bulges, flat until you give them a depth. Position and direction place a bulge; the four widths set how far it reaches radially (degrees) and along the part (% of length); the four curvatures shape each side, from concave (pinched) to convex (boxy). Narrow bulges need more Sides per ring under Faceting.</p>
-      <div id="xWrap"><h3>Extras for This Part</h3><div id="rExtra"></div></div>
-      <p class="note">Taper is the size of that end as a percent of the max diameter. Curve of 1 is a straight cone, above 1 is fuller and rounder, below 1 is more pointed.</p>
+      <p class="note">Each part has two bulges, flat until you give them a depth. Position and direction place a bulge; the four widths set how far it reaches radially (degrees) and along the part (% of length); the four curvatures shape each side, from concave (pinched) to convex (boxy). Narrow bulges need more Sides per ring under Faceting.</p></details>
+      <details class="fold" data-f="extra" id="xWrap" open><summary>Extras for This Part</summary><div id="rExtra"></div></details>
       <div class="actions"><button class="btn" id="resetPart">Reset This Part</button></div>
     </section>
     <div id="groups"></div>
