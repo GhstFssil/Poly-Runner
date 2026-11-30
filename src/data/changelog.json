@@ -8,7 +8,9 @@
         "Changed",
         [
           "Path Editor: Live preview is now the 3D View. The layout shows in 3D beside the editor with a free camera instead of Molly. Space locks the mouse to look round (and frees it again for the editor); W, A, S and D fly, Q goes up, E goes down, the wheel sets the speed. A crosshair marks the middle. The selected stamps are ringed in yellow, seen through the ground, and F flies to them. Edits show up a moment after you stop. The Shortcuts and the inspector sit between the 3D View and the map, with the inspector at the top of its column.",
-          "Path Editor 3D View: click a stamp to select it (with the mouse locked, a click takes what's under the crosshair; Shift+click adds or removes one; clicking again cycles through stamps stacked there). Hills, caves and other ground-shaping stamps are found by clicking their ground. Drag the bars between the 3D View, the Shortcuts, the inspector and the map to set their widths; they're kept for next time."
+          "Path Editor 3D View: click a stamp to select it (with the mouse locked, a click takes what's under the crosshair; Shift+click adds or removes one; clicking again cycles through stamps stacked there). Hills, caves and other ground-shaping stamps are found by clicking their ground. Drag the bars between the 3D View, the Shortcuts, the inspector and the map to set their widths; they're kept for next time.",
+          "Path Editor 3D View: G picks up the selection and G drops it. While carried, a see-through copy rides the crosshair at a set distance (Shift+wheel: nearer or farther); a group keeps its spacing, and turning the camera doesn't turn it. Right-click drops it straight onto the ground and the camera follows it down. Esc puts it back. If a stamp that sits on the ground would be saved at a fixed height where you're holding it, a note says so. One Ctrl+Z undoes a drop.",
+          "Path Editor 3D View: the top left shows where the camera is (X, Y, Z) and which way it faces (X, -X, Z or -Z)."
         ]
       ]
     ]

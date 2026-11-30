@@ -29,7 +29,33 @@ js+="""
     },
     pickId: function (id, add) { for (var i = 0; i < S.objs.length; i++) if (S.objs[i].id === id && objPick(S.objs[i])) return v3Choose([i], add); return false; },
     clearSel: function () { setSel(-1); renderInsp(); draw(); },
-    focus: function () { cv.focus({ preventScroll: true }); } };
+    focus: function () { cv.focus({ preventScroll: true }); },
+    carryShot: carryShot, carryDrop: carryDrop };
+  function carryShot() {                                          // the 3D View's G: the selection as plain spots, and as the map draws it (for its see-through copy)
+    var sl = selList().filter(Boolean); if (!sl.length) return null;
+    var items = sl.map(function (o) { var p = pos(o); return { id: o.id, x: p.x, z: p.z, ya: o.ya, joined: o.after !== undefined, gap: o.t === 'gap' }; });
+    var x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18, m = 12;
+    items.forEach(function (it) { x0 = Math.min(x0, it.x); x1 = Math.max(x1, it.x); z0 = Math.min(z0, it.z); z1 = Math.max(z1, it.z); });
+    sl.forEach(function (o) { m = Math.max(m, (o.len || 0) + (o.w || 0), (o.r || 0) * 1.1, o.d || 0); }); m = Math.min(m, 2000) + 4;
+    var ex = x1 - x0 + 2 * m, ez = z1 - z0 + 2 * m, k = Math.min(4, 1024 / Math.max(ex, ez)), c2 = document.createElement('canvas');
+    c2.width = Math.ceil(ex * k); c2.height = Math.ceil(ez * k);
+    var keep = { cv: cv, ctx: ctx, cx: view.cx, cz: view.cz, zoom: view.zoom, dpr: dpr, hover: hover };
+    cv = c2; ctx = c2.getContext('2d'); dpr = 1; hover = null; MAPMODE = true; view.zoom = k; view.cx = (x0 + x1) / 2; view.cz = (z0 + z1) / 2;
+    try { ctx.setTransform(1, 0, 0, 1, 0, 0); sl.forEach(function (o) { try { drawObj(o, true); } catch (e) {} }); }
+    finally { cv = keep.cv; ctx = keep.ctx; view.cx = keep.cx; view.cz = keep.cz; view.zoom = keep.zoom; dpr = keep.dpr; hover = keep.hover; MAPMODE = false; }
+    return { items: items, canvas: c2, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, w: c2.width / k, h: c2.height / k };
+  }
+  function carryDrop(moves) {                                     // the 3D View's drop: every carried stamp to its new spot (and true Y) as one undo step, snapping as a map drag does
+    var any = false; snap();
+    moves.forEach(function (mv) {
+      var o = byId(mv.id); if (!o) return; any = true;
+      if (o.after === undefined) place2(o, mv.x, mv.z);           // a joined piece rides with what it is joined to
+      if (o.t === 'gap') return;
+      if (mv.ya === null) delete o.ya; else if (typeof mv.ya === 'number' && isFinite(mv.ya)) { o.ya = Math.round(mv.ya * 100) / 100; delete o.y; }   // as typing a Y in the inspector does
+    });
+    if (!any) { hist.pop(); return false; }
+    afterEdit(false); renderInsp(); draw(); return true;
+  }
   function v3Choose(all, add) {                                   // Shift+click in the 3D View adds or removes a stamp, as Alt+click does on the map
     if (!all.length) return false; var cur = selList(), i = all[0];
     if (add) { var o = S.objs[i], l = cur.slice(), at = l.indexOf(o); if (at >= 0) l.splice(at, 1); else l.push(o); setSelList(l); }

@@ -49,7 +49,7 @@ Make a change only if (a) it saves a measurable amount, (b) the output is provab
 - Commit only when all of those pass. If a fix makes anything worse, undo it. After two failed attempts at the same fix, undo it and write it up in the report.
 
 ## Tests by area (run from inside `tests/`)
-- Path Editor (`path-editor.html`): `peobj.py`, `pesave.py`, `pecycle.py`, `pegho.py`, the 3D View `fu/v3view1.py`, `fu/v3pick1.py`, `pefuzz.py` (several minutes: run it last).
+- Path Editor (`path-editor.html`): `peobj.py`, `pesave.py`, `pecycle.py`, `pegho.py`, the 3D View `fu/v3view1.py`, `fu/v3pick1.py`, `fu/v3carry1.py`, `pefuzz.py` (several minutes: run it last).
 - Sandbox and levels (`sbBuild`, footprints, caves, walls): `fu/ends1.py` plus a test of your own for what you touched.
 - Stats and movement details: `fu/fu1.py`, `fu/fu1b.py`.
 - Rig Editor stats, loading and settings: `rx8.py`; model build, welds and weights: `rw4.py`, `rm1.py`, `fu/fu3.py`; saved model storage: `fu/fu6.py`.

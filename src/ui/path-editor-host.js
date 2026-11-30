@@ -1,7 +1,7 @@
   // ---- The Path Editor, inside the game the same way: a full-screen panel in its own shadow tree. Play in Sandbox builds the layout it holds. ----
   var peHost = null, v3On = false;
   // ---- 3D View: the game paused beside the editor, Molly hidden, a free camera that the world is built round ----
-  var V3 = { x: 0, y: 0, z: 0, yaw: 0, pitch: -0.35, sp: 40, keys: {}, ids: [], idKey: '', marks: [], selT: 0, hair: null };
+  var V3 = { x: 0, y: 0, z: 0, yaw: 0, pitch: -0.35, sp: 40, keys: {}, ids: [], idKey: '', marks: [], selT: 0, hair: null, carry: null };
   function v3Split() { var c = {}; try { c = JSON.parse(localStorage.getItem('polyrunner-pe-cols') || '{}') || {}; } catch (e) {} return c.split >= 20 && c.split <= 80 ? c.split : 45; }
   function v3Layout(on) {                                         // the 3D View on the left, the editor on the right; the bar between them drags
     var sp = V3.split = v3Split();
@@ -11,6 +11,13 @@
   function v3Hair(on) {                                           // the crosshair: the middle of the 3D View, what the camera points at
     if (!V3.hair) { V3.hair = document.createElement('div'); V3.hair.id = 'v3Hair'; V3.hair.style.cssText = 'position:fixed;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;z-index:9998;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)'; document.body.appendChild(V3.hair); }
     V3.hair.style.left = (V3.split / 2) + '%'; V3.hair.hidden = !on;
+  }
+  function v3Where(on) {                                          // the camera readout, top left of the 3D View: where it is (map X, Z; Y as the editor measures it) and which way it faces
+    if (!V3.where) { V3.where = document.createElement('div'); V3.where.id = 'v3Where'; V3.where.style.cssText = 'position:fixed;top:8px;left:8px;padding:3px 8px;border-radius:4px;background:rgba(0,0,0,.55);color:#fff;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;pointer-events:none;z-index:9998;white-space:pre'; document.body.appendChild(V3.where); }
+    V3.where.hidden = !on; if (!on) return;
+    var d = v3Dir(), face = Math.abs(d[0]) > Math.abs(d[2]) ? (d[0] > 0 ? 'X' : '-X') : (d[2] > 0 ? 'Z' : '-Z'), y0 = SB && isFinite(SB.y0) ? SB.y0 : 0;
+    var t = 'X ' + Math.round(V3.x - L3_X) + '   Y ' + Math.round(V3.y - y0) + '   Z ' + Math.round(V3.z) + '   facing ' + face;
+    if (t !== V3.whereT) { V3.whereT = t; V3.where.textContent = t; }
   }
   function v3Grip(on) {                                           // the bar between the 3D View and the editor: drag it to share the width
     if (!V3.grip) {
@@ -37,7 +44,7 @@
     }
     V3.grip.style.left = V3.split + '%'; V3.grip.hidden = !on;
   }
-  function v3Msg() { if (peHost.__v3Msg) peHost.__v3Msg((document.pointerLockElement === canvas ? 'Flying: WASD, Q up, E down, wheel speed (' + Math.round(V3.sp / TILE) + ' Zips) · Space frees the mouse' : 'Space: fly (locks the mouse)') + ' · Click: select · F: fly to the selection'); }
+  function v3Msg() { if (peHost.__v3Msg) peHost.__v3Msg((document.pointerLockElement === canvas ? 'Flying: WASD, Q up, E down, wheel speed (' + Math.round(V3.sp / TILE) + ' Zips) · Space frees the mouse' : 'Space: fly (locks the mouse)') + ' · Click: select · F: fly to the selection · G: carry it'); }
   function v3Start(j) {
     v3On = true; if (document.pointerLockElement) document.exitPointerLock();
     playing = false; keys.w = false; keys.s = false; startEl.hidden = true; speedo.hidden = true; segsEl.hidden = true; seglineEl.hidden = true; hpEl.hidden = true;
@@ -47,14 +54,14 @@
     if (j) v3Build(j);
     var sp0 = SB && SB.startPt, sx = L3_X + (sp0 ? sp0.x : 0), sz = sp0 ? sp0.z : 0, th = sp0 ? -sp0.th : 0;   // start just behind the Player start (or the path's start), looking the way she would run
     V3.yaw = th; V3.pitch = -0.35; V3.x = sx + Math.sin(th) * 30; V3.z = sz + Math.cos(th) * 30; V3.y = (SB ? sbFoot(sx, sz) : 0) + 18;
-    v3Layout(true); v3Msg();
+    v3Layout(true); v3Msg(); v3Where(true);
   }
   function v3Stop() {
     if (!v3On) return; v3On = false; if (peHost.__v3Reset) peHost.__v3Reset();
     if (document.pointerLockElement) document.exitPointerLock();
-    V3.keys = {}; V3.marks.forEach(function (m) { m.visible = false; });
+    v3CarryEnd(); V3.keys = {}; V3.marks.forEach(function (m) { m.visible = false; });
     player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix();
-    v3Layout(false); if (SB && level === 3) { spawnStart(''); pause(); }   // she comes back at the start, paused
+    v3Layout(false); v3Where(false); if (SB && level === 3) { spawnStart(''); pause(); }   // she comes back at the start, paused
   }
   function v3Build(j) {                                           // build the layout without spawning her or starting play
     sbDispose(); SB = sbBuild(j); sbCaveInit(); sbMoverInit(); gcI = 1e9; gcJ = 1e9;
@@ -94,6 +101,66 @@
     V3.pitch = -0.5; var cp = Math.cos(V3.pitch);
     V3.x = cx + d0[0] / hl * -d * cp; V3.z = cz + d0[2] / hl * -d * cp; V3.y = cy + d * Math.sin(-V3.pitch);
   }
+  // ---- carrying (G): the selection rides the crosshair line, a see-through copy only, until it is dropped (one edit, one rebuild) ----
+  function v3GroundY(o, x, z) {                                   // where stamp o would sit if it stood on the ground at map spot x, z (world height)
+    var c = {}, k; for (k in o) c[k] = o[k]; c.ax = x; c.az = z; c.T = undefined;
+    var y; try { y = sbShowY(SB, c); } catch (e) { y = NaN; } return isFinite(y) ? y : sbFoot(L3_X + x, z);
+  }
+  function v3CarryStart() {
+    var pe = peHost.__pe; if (!pe || !pe.carryShot || !SB) return;
+    var shot = pe.carryShot(); if (!shot) { peHost.__v3Msg('G: select a stamp first'); return; }
+    V3.idKey = ''; v3Marks(); var items = [], cx = 0, cy = 0, cz = 0;
+    shot.items.forEach(function (it) {
+      var o = SB.objs.filter(function (q) { return q.id === it.id; })[0], y = NaN; if (o) try { y = sbShowY(SB, o); } catch (e) {}
+      if (!isFinite(y)) y = sbFoot(L3_X + it.x, it.z);
+      items.push({ id: it.id, o: o || { t: '' }, x: it.x, z: it.z, y: y, ground: it.ya === undefined, gap: it.gap }); cx += it.x; cy += y; cz += it.z;
+    });
+    cx /= items.length; cy /= items.length; cz /= items.length;
+    items.forEach(function (it) { it.dx = it.x - cx; it.dy = it.y - cy; it.dz = it.z - cz; });   // a group keeps its spacing
+    var tex = new THREE.CanvasTexture(shot.canvas), mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.6, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+    var ghost = new THREE.Mesh(new THREE.PlaneGeometry(shot.w, shot.h), mat); ghost.rotation.x = -Math.PI / 2; ghost.renderOrder = 998; scene.add(ghost);
+    var dist = Math.max(4, Math.min(600, Math.hypot(L3_X + cx - V3.x, cy - V3.y, cz - V3.z)));
+    V3.carry = { items: items, ghost: ghost, gx: shot.cx - cx, gz: shot.cz - cz, dist: dist, ax: cx, ay: cy, az: cz, noteT: 0 };
+    v3CarryPlace(); v3CarryNote();
+  }
+  function v3CarryPlace() {                                       // every frame: the group's middle on the crosshair line at the carry distance; turning the camera doesn't turn it
+    var C = V3.carry, d = v3Dir();
+    C.ax = V3.x + d[0] * C.dist - L3_X; C.ay = V3.y + d[1] * C.dist; C.az = V3.z + d[2] * C.dist;
+    C.ghost.position.set(L3_X + C.ax + C.gx, C.ay, C.az + C.gz);
+    C.items.forEach(function (it, i) { var m = V3.marks[i]; if (m) { m.visible = true; m.position.set(L3_X + C.ax + it.dx, C.ay + it.dy + 0.2, C.az + it.dz); } });
+    for (var i = C.items.length; i < V3.marks.length; i++) V3.marks[i].visible = false;
+  }
+  function v3CarryFixed() {                                       // the ground-sitting stamps that would be saved at a fixed height if dropped here
+    var C = V3.carry, n = 0;
+    C.items.forEach(function (it) { if (it.ground && !it.gap && Math.abs(C.ay + it.dy - v3GroundY(it.o, C.ax + it.dx, C.az + it.dz)) > 0.75) n++; });
+    return n;
+  }
+  function v3CarryNote() {
+    var C = V3.carry, n = v3CarryFixed(); C.fixed = n;
+    peHost.__v3Msg('Carrying ' + C.items.length + ' stamp' + (C.items.length > 1 ? 's' : '') + ' (' + Math.round(C.dist) + ' away): G drops · right-click: onto the ground · Shift+wheel: nearer / farther · Esc: cancel'
+      + (n ? ' · ⚠ dropped here, ' + n + ' ground-sitting stamp' + (n > 1 ? 's' : '') + ' would be saved at a fixed height' : ''));
+  }
+  function v3CarryEnd() {
+    var C = V3.carry; if (!C) return; V3.carry = null;
+    scene.remove(C.ghost); C.ghost.geometry.dispose(); if (C.ghost.material.map) C.ghost.material.map.dispose(); C.ghost.material.dispose();
+    V3.idKey = ''; V3.selT = 0; v3Msg();
+  }
+  function v3CarryDrop(toGround) {                                // G: drop it where it is; right-click: straight down onto the ground (the camera follows, so it stays in the crosshair)
+    var C = V3.carry; if (!C) return; v3CarryPlace();
+    var moves = [], gy = 0;
+    C.items.forEach(function (it) {
+      var x = C.ax + it.dx, z = C.az + it.dz, y = C.ay + it.dy, g = v3GroundY(it.o, x, z), ya;
+      if (it.gap) ya = undefined;
+      else if (toGround) ya = null;                               // on the ground: no true Y
+      else if (it.ground && Math.abs(y - g) <= 0.75) ya = null;   // close enough to the ground: still sits on it
+      else ya = y - SB.y0;
+      gy += toGround ? g : y; moves.push({ id: it.id, x: x, z: z, ya: ya });
+    });
+    if (toGround) V3.y += gy / C.items.length - C.ay;
+    var ok = peHost.__pe.carryDrop(moves); v3CarryEnd(); peHost.__pe.focus();
+    if (ok) peHost.__v3Msg('Dropped ' + moves.length + ' stamp' + (moves.length > 1 ? 's' : '') + (toGround ? ' onto the ground' : '') + ' (Ctrl+Z undoes)');
+  }
+  function v3CarryCancel() { if (!V3.carry) return; v3CarryEnd(); peHost.__v3Msg('Carry cancelled: back where it was'); }
   function v3Frame(dt, now) {                                     // the game loop calls this instead of a game frame while the 3D View is on
     var locked = document.pointerLockElement === canvas, k = locked ? V3.keys : {}, d = v3Dir(), sp = V3.sp * dt;
     var fw = (k.w ? 1 : 0) - (k.s ? 1 : 0), st = (k.d ? 1 : 0) - (k.a ? 1 : 0), up = (k.q ? 1 : 0) - (k.e ? 1 : 0);
@@ -104,7 +171,9 @@
     sun.position.set(fx + 24, fy + 48, fz + 16); sun.target.position.set(fx, fy, fz);
     updateChunks(V3.x, V3.z, 3); updateTrees(V3.x, V3.z); updateSegs(V3.x, V3.z); tickSegs(now, 1e7, 1e7, 1e7, 1e7, -1e7);
     if (SB && SB.sea4) SB.sea4.position.x = Math.round(V3.x / 500) * 500;
-    if ((V3.selT -= dt) <= 0) { V3.selT = 0.15; v3Marks(); }
+    v3Where(true);
+    if (V3.carry) { v3CarryPlace(); if ((V3.carry.noteT -= dt) <= 0) { V3.carry.noteT = 0.2; v3CarryNote(); } }
+    else if ((V3.selT -= dt) <= 0) { V3.selT = 0.15; v3Marks(); }
     SEE.on.value = 0;
     var skyC = SB && SB.terrain === 'sunset' ? SUNSET_HZ : SKY; skyDome.visible = skyC !== SKY; if (skyDome.visible) skyDome.position.copy(camera.position);
     scene.fog.color.setHex(skyC); scene.background.setHex(skyC); scene.fog.near = V3_FOG * 0.4; scene.fog.far = V3_FOG; renderer.render(scene, camera);
@@ -140,7 +209,9 @@
     V3.selT = 0; peHost.__pe.focus();
   }
   canvas.addEventListener('mousedown', function (e) {
-    if (!v3On || e.button !== 0) return;
+    if (!v3On) return;
+    if (V3.carry) { if (e.button === 2) { e.preventDefault(); v3CarryDrop(true); } return; }   // while carrying, clicks don't pick: G drops, right-click drops onto the ground
+    if (e.button !== 0) return;
     var locked = document.pointerLockElement === canvas, r = canvas.getBoundingClientRect();
     if (locked) v3Pick(0, 0, e.shiftKey);
     else v3Pick((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1), e.shiftKey);
@@ -149,7 +220,7 @@
   window.__v3dbg = function (set) {                               // test hook: the 3D View's state (set: values to put into it first)
     if (set) for (var sk in set) V3[sk] = set[sk];
     var nc = 0; for (var ck in chunks) nc++;
-    return { on: v3On, x: V3.x, y: V3.y, z: V3.z, yaw: V3.yaw, pitch: V3.pitch, sp: V3.sp, playing: playing, molly: player.visible, chunks: nc, far: camera.far, view: VIEW_AHEAD, locked: document.pointerLockElement === canvas, cam: [camera.position.x, camera.position.y, camera.position.z], sun: [sun.target.position.x, sun.target.position.z], hair: !!(V3.hair && !V3.hair.hidden), stageW: stage.getBoundingClientRect().width, marks: V3.marks.filter(function (m) { return m.visible; }).map(function (m) { return [m.position.x, m.position.y, m.position.z]; }), ids: V3.ids.slice(), hit: V3.hit || null };
+    return { on: v3On, x: V3.x, y: V3.y, z: V3.z, yaw: V3.yaw, pitch: V3.pitch, sp: V3.sp, playing: playing, molly: player.visible, chunks: nc, far: camera.far, view: VIEW_AHEAD, locked: document.pointerLockElement === canvas, cam: [camera.position.x, camera.position.y, camera.position.z], sun: [sun.target.position.x, sun.target.position.z], hair: !!(V3.hair && !V3.hair.hidden), stageW: stage.getBoundingClientRect().width, marks: V3.marks.filter(function (m) { return m.visible; }).map(function (m) { return [m.position.x, m.position.y, m.position.z]; }), ids: V3.ids.slice(), hit: V3.hit || null, where: V3.where && !V3.where.hidden ? V3.where.textContent : null, carry: V3.carry ? { n: V3.carry.items.length, dist: V3.carry.dist, at: [V3.carry.ax, V3.carry.ay, V3.carry.az], fixed: v3CarryFixed() } : null };
   };                                // the 3D View sees farther than play does
   document.addEventListener('mousemove', function (e) {
     if (!v3On || document.pointerLockElement !== canvas) return;
@@ -157,14 +228,20 @@
   });
   canvas.addEventListener('wheel', function (e) {
     if (!v3On) return; e.preventDefault();
+    if (V3.carry && e.shiftKey) { var dw = e.deltaY || e.deltaX; if (dw) { V3.carry.dist = Math.max(4, Math.min(600, V3.carry.dist * (dw < 0 ? 0.87 : 1.15))); V3.carry.noteT = 0; } return; }   // Shift+wheel: nearer / farther (Shift turns the wheel sideways in some browsers)
     V3.sp = Math.max(4, Math.min(400, V3.sp * (e.deltaY < 0 ? 1.25 : 0.8))); v3Msg();
   }, { passive: false });
+  canvas.addEventListener('contextmenu', function (e) { if (v3On) e.preventDefault(); });
   document.addEventListener('pointerlockchange', function () { if (v3On) { if (document.pointerLockElement !== canvas) V3.keys = {}; v3Msg(); } });
   ['keydown', 'keyup'].forEach(function (t) {
     window.addEventListener(t, function (e) {                      // while the 3D View is on, its keys come first; the game never sees a key
       if (!v3On) return;
       var tg = e.composedPath()[0], tn = tg && tg.tagName, typing = tn === 'INPUT' || tn === 'TEXTAREA' || tn === 'SELECT' || (tg && tg.isContentEditable);
       var locked = document.pointerLockElement === canvas, k = (e.key || '').toLowerCase(), mods = e.ctrlKey || e.metaKey || e.altKey, inEd = e.composedPath().indexOf(peHost) >= 0;
+      if (V3.carry && !typing && !mods && (k === 'g' || k === 'escape')) {   // carrying: G drops, Esc cancels (locked, the browser frees the mouse too)
+        if (k !== 'escape') e.preventDefault(); e.stopPropagation(); if (t === 'keydown') { if (k === 'g') v3CarryDrop(false); else v3CarryCancel(); } return;
+      }
+      if (!V3.carry && !typing && !mods && k === 'g') { e.preventDefault(); e.stopPropagation(); if (t === 'keydown' && !e.repeat) v3CarryStart(); return; }
       if (locked) {
         if (k === 'escape') { e.stopPropagation(); return; }       // the browser frees the mouse itself; the editor and the game never see this Esc
         if (t === 'keydown' && k === ' ') document.exitPointerLock();
