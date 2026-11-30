@@ -5,6 +5,8 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 ## Unsorted
 - [ ] (Ricky, 2026-11-29) Draw tool could be used to draw the borders of terrain patches.
 - [ ] (Ricky, 2026-11-29) When multiple stamps are selected, all of the types should be listed with their own inspector, and values should be able to be set for each field which then become that field’s value for each stamp of that type selected.
+- [ ] (Ricky, 2026-11-29) The check for slopes that the character can't walk up should be done relative to the slope they're currently on, not as an absolute value.
+- [ ] (Ricky, 2026-11-29) Paths should accept any slope value up to 360 degrees. 180 would be fully upside down.
 
 ## Rig Editor (characters/rig-editor.html, rig-editor-start.html)
 - [ ] (Ricky, 2026-11-28) Body parts only have one stretch point. I wanted a point at each facet corner. **Decided (Ricky, 2026-11-28):** drag single corners to reshape freely.
