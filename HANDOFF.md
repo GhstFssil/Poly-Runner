@@ -17,10 +17,11 @@ Brass (third runner) and Oceana Crags Act 2 (Level 4, her level), planned with R
 
 - Stage 3a: Pyrarmor (`brass.js`): 2 toggles; `brass.pyr.cost` 6 then `pyr.drain` 2/s, off at 0 Power, at every spawn and on a character change; top `pyr.top` 40 Zips in `applyStats` (acceleration rate unchanged); every hurt goes through `pyrDmg` (`pyr.taken` 0.5, floored to the half heart); toxic ground checks `pyrOn` (Ricky: no toxic harm in Pyrarmor); Punch x `pyr.punch` 2. Armor meshes (`brass.cArmor` bronze, `pyr.size`) are children of ElbowL/R, KneeL/R, ShoulderL/R. Stat card row. Test `fu/pyr1.py` (game-time drain via `__brass().pyrT/pyrUsed`).
 
+- Stage 3b: Wall Climb (`brassClimb`, `brassClimbTry` in brass.js; loop.js: steps 0 while `clmOn`, no turning, she faces the face). `brass.climb.top` 20, `accelT` 0.3, `jump` 15, `pull` 0.4. Face found by marching into the height field (`clmFace`); goes round outside corners; pull-up only onto a top near her height. Test `fu/climb1.py`.
+
 ## Next steps
-- Stage 3b: wall climb in Pyrarmor (any surface too steep to walk, hold W into it + Space, up to 20 Zips, jump-off and pull-up at the top, no time limit). Loop.js step + `tooSteep`; sandbox Wall stamp's `wallOn` is a different thing (wall running).
-- Stage 4 will need to expose `brass.pyr.*` and `brass.cArmor` on the Rig Editor's Brass page.
-- (Rig Editor step 5, corner stretch points, is still open from the last plan.)
+- Stage 4: Rig Editor Brass page: Punch poses, climb pose (she shows her jump pose while climbing now), armored idle/run, armor shapes; expose `brass.pyr.*`, `brass.cArmor`, `brass.climb.*`.
+- Stage 5: Oceana Crags Act 2 ground.
 
 ## Gotchas
 - A `//` comment added mid-line in an object literal swallowed the keys after it; the build's swallowed-code check did NOT catch it. Put new keys on their own line.

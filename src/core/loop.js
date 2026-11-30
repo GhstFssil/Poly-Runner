@@ -150,7 +150,7 @@
       var lbD = wrapA(heading - yaw); yaw += lbD * Math.min(1, dt * 8);
       if (Math.abs(lbD) < 0.02) { yaw = heading; lookBack = false; }
     }
-    if (playing && !mudStall && !freeLook && !lookBack && (keys.w || keys.s || speed > 0.5)) {   // she follows the camera whenever she is moving, key or no key (not in Free Look)
+    if (playing && !clmOn && !mudStall && !freeLook && !lookBack && (keys.w || keys.s || speed > 0.5)) {   // she follows the camera whenever she is moving, key or no key (not in Free Look)
       var maxStep = Math.min(MAX_TURN, GRIP * (driftHeld ? DRIFT_GRIP : 1) / Math.max(speed, 1)) * sdt * (grounded ? 1 : AIR_GRIP) * (wallOn ? WALL_GRIP * (WALL_FADE ? Math.max(0, Math.cos(wallR)) : 1) : SLOPE_FADE && grounded ? Math.cos(Math.min(slDeg, 89) * Math.PI / 180) : 1);   // on a wall, and (if that stat is on) on a slope, her grip fades with the cosine of the angle
       if (plOn && grounded) {                                // on a slope the turn is made along the surface, exactly as it would be on flat ground
         var phA = toPl(wrapA(heading - plHu)), pyA = toPl(wrapA(yaw - plHu)), stP = Math.max(-maxStep, Math.min(maxStep, wrapA(pyA - phA)));
@@ -166,6 +166,7 @@
 
     if (plOn && grounded) { var pa1 = toPl(wrapA(heading - plHu)), cp1 = Math.cos(pa1), st1 = Math.sin(plTh); cfac = Math.sqrt(Math.max(0.0025, 1 - cp1 * cp1 * st1 * st1)); }   // how much of each unit along the surface is ground covered (flat view)
     if (wallOn) sbWallMove(sdt, now);
+    if (clmOn) brassClimb(sdt); else if (brassClimbTry()) jumpBuf = 0;   // Brass's wall climb (Pyrarmor)
     var segX0 = player.position.x, segZ0 = player.position.z;
     // Jump: leave the ground at the speed that carries her exactly JUMP_H up. A press just before landing is remembered.
     jumpBuf = Math.max(0, jumpBuf - sdt);
@@ -184,7 +185,7 @@
     if (fpOn) heading = fpHead;
     var fx = -Math.sin(heading), fz = -Math.cos(heading);
     var moveDist = speed * cfac * sdt;
-    var steps = wallOn ? 0 : Math.max(1, Math.ceil(moveDist / 0.4), Math.ceil(sdt / 0.017));
+    var steps = wallOn || clmOn ? 0 : Math.max(1, Math.ceil(moveDist / 0.4), Math.ceil(sdt / 0.017));
     var stepLen = moveDist / steps, hdt = sdt / steps;
     var pp = player.position, blocked = false, bumpTurned = false;
     for (var si = 0; si < steps; si++) {
@@ -289,7 +290,7 @@
     // Her body faces the way she is moving, so it turns exactly as fast as her direction changes.
     // Standing still, she turns to face the camera instead.
     var prevRot = player.rotation.y;
-    if (speed > 0.05 || keys.w || keys.s || sliding || freeLook || lookBack) {   // in Free Look she keeps facing her own way
+    if (speed > 0.05 || keys.w || keys.s || sliding || freeLook || lookBack || clmOn) {   // in Free Look she keeps facing her own way
       player.rotation.y = heading;
     } else {
       var diff = Math.atan2(Math.sin(yaw - prevRot), Math.cos(yaw - prevRot));
