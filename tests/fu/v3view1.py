@@ -29,7 +29,7 @@ if d0['locked']:
 n=g.ev("(function(){var j=JSON.parse(document.getElementById('peHost').__pe.json());for(var i=0;i<j.objects.length;i++)if(j.objects[i].type==='tree')return i;return -1})()")
 g.ev("document.getElementById('peHost').__pe.pick(%d)"%n); pg.wait_for_timeout(500)
 d=g.ev("__v3dbg()"); print('selected stamp ringed (expect 1):',len(d['marks']),d['ids'])
-pg.mouse.click(300,450); pg.keyboard.press('f'); pg.wait_for_timeout(200); d=g.ev("__v3dbg()")
+pg.keyboard.press('f'); pg.wait_for_timeout(200); d=g.ev("__v3dbg()")
 m=d['marks'][0] if d['marks'] else [0,0,0]; dist=math.dist([d['x'],d['y'],d['z']],m)
 print('F flies to it (expect 20-60 away, looking down):',round(dist,1),round(d['pitch'],2))
 pg.wait_for_timeout(300); d=g.ev("__v3dbg()"); print('camera there, sun just ahead of it (expect True):',math.dist(d['cam'],[d['x'],d['y'],d['z']])<0.01, math.hypot(d['sun'][0]-d['x'],d['sun'][1]-d['z'])<40)

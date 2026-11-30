@@ -176,3 +176,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-30 09:37 | next | Path Editor: 3D View replaces Live preview (free camera, Molly hidden, Space mouse lock, WASD/Q/E fly, crosshair, selection rings + F, layout 3D | Shortcuts | Inspector | map); test fu/v3view1.py
 - 2026-11-30 11:35 | main | BACKLOG: Backburner item for a test suite clean-up (flaky/stale tests)
 - 2026-11-30 11:35 | next | BACKLOG: 3D View stage 1 marked done
+- 2026-11-30 12:26 | next | Path Editor 3D View stage 2: click / crosshair click selects a stamp (Shift adds or removes), Delete and Ctrl+Z reach the editor after a pick; drag bars set the 3D | Shortcuts | inspector | map widths (polyrunner-pe-cols); test fu/v3pick1.py

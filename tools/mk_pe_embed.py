@@ -21,7 +21,41 @@ assert "window.addEventListener('keydown'" in js
 js=js.replace("window.addEventListener('keydown'","HOST.addEventListener('keydown'")
 js+="""
   cv.tabIndex = 0; cv.addEventListener('pointerdown', function () { cv.focus(); });
-  HOST.__pe = { pick: function (i) { setSel(i); renderInsp(); }, mapImage: mapImage, size: size, setName: function (n) { $('peName').value = n || ''; }, load: function (j, n) { if (n !== undefined) $('peName').value = n; $('json').value = typeof j === 'string' ? j : JSON.stringify(j); $('load').click(); }, json: function () { return $('json').value; }, selIds: function () { var l = sel >= 0 ? [S.objs[sel]] : msel; return l.filter(Boolean).map(function (o) { return o.id; }); } };
+  HOST.__pe = { pick: function (i) { setSel(i); renderInsp(); }, mapImage: mapImage, size: size, setName: function (n) { $('peName').value = n || ''; }, load: function (j, n) { if (n !== undefined) $('peName').value = n; $('json').value = typeof j === 'string' ? j : JSON.stringify(j); $('load').click(); }, json: function () { return $('json').value; }, selIds: function () { return selList().filter(Boolean).map(function (o) { return o.id; }); },
+    pickAt: function (x, z, add) {                                // the 3D View's click: the stamps at that map spot, the nearest first (again: the next one stacked there)
+      var z0 = view.zoom; view.zoom = 4; var all = pickAll(x, z); view.zoom = z0;   // footprints as at a close zoom: the map's own zoom must not widen a 3D click
+      all.sort(function (a, b) { var pa = pos(S.objs[a]), pb = pos(S.objs[b]); return Math.hypot(pa.x - x, pa.z - z) - Math.hypot(pb.x - x, pb.z - z); });
+      return v3Choose(all, add);
+    },
+    pickId: function (id, add) { for (var i = 0; i < S.objs.length; i++) if (S.objs[i].id === id && objPick(S.objs[i])) return v3Choose([i], add); return false; },
+    clearSel: function () { setSel(-1); renderInsp(); draw(); },
+    focus: function () { cv.focus({ preventScroll: true }); } };
+  function v3Choose(all, add) {                                   // Shift+click in the 3D View adds or removes a stamp, as Alt+click does on the map
+    if (!all.length) return false; var cur = selList(), i = all[0];
+    if (add) { var o = S.objs[i], l = cur.slice(), at = l.indexOf(o); if (at >= 0) l.splice(at, 1); else l.push(o); setSelList(l); }
+    else { if (cur.length === 1) { var k = all.indexOf(S.objs.indexOf(cur[0])); if (k >= 0) i = all[(k + 1) % all.length]; } setSel(i); }
+    renderInsp(); draw(); return true;
+  }
+  // ---- 3D View column handles: drag the bars between 3D | Shortcuts | Inspector | 2D map; widths kept in polyrunner-pe-cols ----
+  var APP = SR.querySelector('.app');
+  function colsGet() { try { return JSON.parse(localStorage.getItem('polyrunner-pe-cols') || '{}') || {}; } catch (e) { return {}; } }
+  function colsPut(k, v) { var c = colsGet(); c[k] = v; try { localStorage.setItem('polyrunner-pe-cols', JSON.stringify(c)); } catch (e) {} }
+  function colsApply() { var c = colsGet(); if (c.kw) APP.style.setProperty('--kw', c.kw + 'px'); if (c.sw) APP.style.setProperty('--sw', c.sw + 'px'); }
+  colsApply();
+  [['kw', 120, 420], ['sw', 240, 720]].forEach(function (d, n) {
+    var h = document.createElement('div'); h.className = 'colgrip'; h.id = n ? 'gripSide' : 'gripKeys'; h.title = 'Drag to set the column widths'; APP.appendChild(h);
+    h.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('on');
+      var x0 = e.clientX, w0 = SR.getElementById(n ? 'side' : 'keys').getBoundingClientRect().width, mw0 = cv.getBoundingClientRect().width, raf = 0;
+      function mv(ev) {
+        var w = Math.max(d[1], Math.min(d[2], w0 + ev.clientX - x0, w0 + mw0 - 160));   // the map keeps at least 160 px
+        APP.style.setProperty('--' + d[0], Math.round(w) + 'px');
+        if (!raf) raf = requestAnimationFrame(function () { raf = 0; size(); });
+      }
+      function up() { h.classList.remove('on'); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); colsPut(d[0], parseInt(getComputedStyle(APP).getPropertyValue('--' + d[0])) || null); size(); }
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    });
+  });
   $('peSave').onclick = function () {
     var nm = ($('peName').value || '').trim(); if (!nm) { $('peName').focus(); $('peName').placeholder = 'Type a name first'; return; }
     var all = {}; try { all = JSON.parse(localStorage.getItem('polyrunner-sandboxes') || '{}') || {}; } catch (e) {}

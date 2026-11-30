@@ -2,15 +2,42 @@
   var peHost = null, v3On = false;
   // ---- 3D View: the game paused beside the editor, Molly hidden, a free camera that the world is built round ----
   var V3 = { x: 0, y: 0, z: 0, yaw: 0, pitch: -0.35, sp: 40, keys: {}, ids: [], idKey: '', marks: [], selT: 0, hair: null };
-  function v3Layout(on) {                                         // the 3D View on the left, the editor on the right
-    peHost.style.left = on ? '45%' : '0'; stage.style.width = on ? '45%' : '100%';
-    resize(); if (peHost.__pe) peHost.__pe.size(); v3Hair(on);
+  function v3Split() { var c = {}; try { c = JSON.parse(localStorage.getItem('polyrunner-pe-cols') || '{}') || {}; } catch (e) {} return c.split >= 20 && c.split <= 80 ? c.split : 45; }
+  function v3Layout(on) {                                         // the 3D View on the left, the editor on the right; the bar between them drags
+    var sp = V3.split = v3Split();
+    peHost.style.left = on ? sp + '%' : '0'; stage.style.width = on ? sp + '%' : '100%';
+    resize(); if (peHost.__pe) peHost.__pe.size(); v3Hair(on); v3Grip(on);
   }
   function v3Hair(on) {                                           // the crosshair: the middle of the 3D View, what the camera points at
     if (!V3.hair) { V3.hair = document.createElement('div'); V3.hair.id = 'v3Hair'; V3.hair.style.cssText = 'position:fixed;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;z-index:9998;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)'; document.body.appendChild(V3.hair); }
-    V3.hair.style.left = '22.5%'; V3.hair.hidden = !on;
+    V3.hair.style.left = (V3.split / 2) + '%'; V3.hair.hidden = !on;
   }
-  function v3Msg() { if (peHost.__v3Msg) peHost.__v3Msg((document.pointerLockElement === canvas ? 'Flying: WASD, Q up, E down, wheel speed (' + Math.round(V3.sp / TILE) + ' Zips) · Space frees the mouse' : 'Space: fly (locks the mouse)') + ' · F: fly to the selection'); }
+  function v3Grip(on) {                                           // the bar between the 3D View and the editor: drag it to share the width
+    if (!V3.grip) {
+      var g = V3.grip = document.createElement('div'); g.id = 'v3Grip'; g.title = 'Drag to share the width between the 3D View and the editor';
+      g.style.cssText = 'position:fixed;top:0;bottom:0;width:10px;margin-left:-5px;cursor:col-resize;z-index:10000;background:linear-gradient(#3a3226,#3a3226) center/2px 100% no-repeat';
+      g.onmouseenter = function () { g.style.backgroundSize = '4px 100%'; g.style.backgroundImage = 'linear-gradient(#e0703f,#e0703f)'; };
+      g.onmouseleave = function () { if (!g.drag) { g.style.backgroundSize = '2px 100%'; g.style.backgroundImage = 'linear-gradient(#3a3226,#3a3226)'; } };
+      g.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); g.setPointerCapture(e.pointerId); g.drag = true; var raf = 0;
+        function mv(ev) {
+          V3.split = Math.max(20, Math.min(80, ev.clientX / window.innerWidth * 100));
+          g.style.left = V3.split + '%'; V3.hair.style.left = (V3.split / 2) + '%';
+          if (!raf) raf = requestAnimationFrame(function () { raf = 0; peHost.style.left = V3.split + '%'; stage.style.width = V3.split + '%'; resize(); if (peHost.__pe) peHost.__pe.size(); });
+        }
+        function up() {
+          g.drag = false; g.onmouseleave(); g.removeEventListener('pointermove', mv); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
+          var c = {}; try { c = JSON.parse(localStorage.getItem('polyrunner-pe-cols') || '{}') || {}; } catch (er) {}
+          c.split = Math.round(V3.split * 10) / 10; try { localStorage.setItem('polyrunner-pe-cols', JSON.stringify(c)); } catch (er) {}
+          v3Layout(true);
+        }
+        g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+      });
+      document.body.appendChild(g);
+    }
+    V3.grip.style.left = V3.split + '%'; V3.grip.hidden = !on;
+  }
+  function v3Msg() { if (peHost.__v3Msg) peHost.__v3Msg((document.pointerLockElement === canvas ? 'Flying: WASD, Q up, E down, wheel speed (' + Math.round(V3.sp / TILE) + ' Zips) · Space frees the mouse' : 'Space: fly (locks the mouse)') + ' · Click: select · F: fly to the selection'); }
   function v3Start(j) {
     v3On = true; if (document.pointerLockElement) document.exitPointerLock();
     playing = false; keys.w = false; keys.s = false; startEl.hidden = true; speedo.hidden = true; segsEl.hidden = true; seglineEl.hidden = true; hpEl.hidden = true;
@@ -34,7 +61,7 @@
     for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }
     level = 3; TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; sbMakeMeshes(); sbRampInit(); sbBoostZones();
     builtAtZ = 1e9; builtAtX = 1e9; segBuiltX = 1e9; segGot = {}; V3.idKey = '';
-    updateChunks(V3.x, V3.z, 12);
+    updateChunks(V3.x, V3.z, 12); updateTrees(V3.x, V3.z); updateSegs(V3.x, V3.z);   // what's near the camera is there at once, so a click straight after an edit finds it
   }
   function v3Rebuild(j) {                                         // an edit: rebuild the layout round the camera, which stays where it is
     if (!v3On) return; var t0 = performance.now(), keepSB = SB, nb;
@@ -60,7 +87,7 @@
     });
   }
   function v3Focus() {                                            // F: fly to the selection (its middle), stopping back from it and looking down at it
-    var ms = V3.marks.filter(function (m) { return m.visible; }); if (!ms.length) { if (peHost.__v3Msg) peHost.__v3Msg('F: select a stamp first'); return; }
+    v3Marks(); var ms = V3.marks.filter(function (m) { return m.visible; }); if (!ms.length) { if (peHost.__v3Msg) peHost.__v3Msg('F: select a stamp first'); return; }
     var cx = 0, cy = 0, cz = 0, r = 0; ms.forEach(function (m) { cx += m.position.x; cy += m.position.y; cz += m.position.z; }); cx /= ms.length; cy /= ms.length; cz /= ms.length;
     ms.forEach(function (m) { r = Math.max(r, Math.hypot(m.position.x - cx, m.position.z - cz)); });
     var d = Math.max(25, r * 1.6), d0 = v3Dir(), hl = Math.hypot(d0[0], d0[2]) || 1;
@@ -82,11 +109,47 @@
     var skyC = SB && SB.terrain === 'sunset' ? SUNSET_HZ : SKY; skyDome.visible = skyC !== SKY; if (skyDome.visible) skyDome.position.copy(camera.position);
     scene.fog.color.setHex(skyC); scene.background.setHex(skyC); scene.fog.near = V3_FOG * 0.4; scene.fog.far = V3_FOG; renderer.render(scene, camera);
   }
+  var v3Ray = new THREE.Raycaster();
+  function v3Shown(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
+  function v3Pick(nx, ny, add) {                                  // a click in the 3D View (nx, ny: -1..1 across it): select the stamp at the spot it hits
+    if (!peHost.__pe || !peHost.__pe.pickAt) return;
+    v3Ray.setFromCamera({ x: nx, y: ny }, camera); v3Ray.far = V3_FOG;
+    var skip = [skyDome, player].concat(V3.marks), hits = v3Ray.intersectObjects(scene.children, true), p = null;
+    for (var i = 0; i < hits.length; i++) {
+      var o = hits[i].object, mine = false; for (var q = o; q; q = q.parent) if (skip.indexOf(q) >= 0) { mine = true; break; }
+      if (!mine && v3Shown(o)) { p = hits[i].point; break; }
+    }
+    var ok = false; V3.hit = null;
+    if (p) {
+      var x = p.x - L3_X, z = p.z; ok = peHost.__pe.pickAt(x, z, add); V3.hit = [x, p.y, z];
+      if (!ok && SB) {                                            // the hit was beside a stamp's footprint (a tree's crown, say): take the nearest stamp within 6
+        var best = null, bd = 6; SB.objs.forEach(function (o) { var d = Math.hypot((o.ax || 0) - x, (o.az || 0) - z); if (d < bd && o.id !== undefined) { bd = d; best = o; } });
+        if (best) ok = peHost.__pe.pickId(best.id, add);
+      }
+    }
+    if (!ok && SB) {                                              // still nothing (inside rock, say): the stamp whose spot is nearest the line of sight
+      var ro = v3Ray.ray.origin, rd = v3Ray.ray.direction, bb = null, bs = 1e9, tMax = p ? p.distanceTo(ro) + 25 : V3_FOG;   // not far behind what the click hit
+      SB.objs.forEach(function (o) {
+        if (o.id === undefined) return; var wx = L3_X + (o.ax || 0), wz = o.az || 0, wy; try { wy = sbShowY(SB, o); } catch (e) { return; } if (!isFinite(wy)) return;
+        var vx = wx - ro.x, vy = wy - ro.y, vz = wz - ro.z, t = vx * rd.x + vy * rd.y + vz * rd.z; if (t <= 0 || t > tMax) return;
+        var perp = Math.hypot(vx - rd.x * t, vy - rd.y * t, vz - rd.z * t); if (perp < Math.max(3, t * 0.04) && perp / t < bs) { bs = perp / t; bb = o; }
+      });
+      if (bb) ok = peHost.__pe.pickId(bb.id, add);
+    }
+    if (!ok && !add) peHost.__pe.clearSel();                      // clicking empty ground clears the selection, as on the map
+    V3.selT = 0; peHost.__pe.focus();
+  }
+  canvas.addEventListener('mousedown', function (e) {
+    if (!v3On || e.button !== 0) return;
+    var locked = document.pointerLockElement === canvas, r = canvas.getBoundingClientRect();
+    if (locked) v3Pick(0, 0, e.shiftKey);
+    else v3Pick((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1), e.shiftKey);
+  });
   var V3_FOG = 800, V3_VIEW = 820;
   window.__v3dbg = function (set) {                               // test hook: the 3D View's state (set: values to put into it first)
     if (set) for (var sk in set) V3[sk] = set[sk];
     var nc = 0; for (var ck in chunks) nc++;
-    return { on: v3On, x: V3.x, y: V3.y, z: V3.z, yaw: V3.yaw, pitch: V3.pitch, sp: V3.sp, playing: playing, molly: player.visible, chunks: nc, far: camera.far, view: VIEW_AHEAD, locked: document.pointerLockElement === canvas, cam: [camera.position.x, camera.position.y, camera.position.z], sun: [sun.target.position.x, sun.target.position.z], hair: !!(V3.hair && !V3.hair.hidden), stageW: stage.getBoundingClientRect().width, marks: V3.marks.filter(function (m) { return m.visible; }).map(function (m) { return [m.position.x, m.position.y, m.position.z]; }), ids: V3.ids.slice() };
+    return { on: v3On, x: V3.x, y: V3.y, z: V3.z, yaw: V3.yaw, pitch: V3.pitch, sp: V3.sp, playing: playing, molly: player.visible, chunks: nc, far: camera.far, view: VIEW_AHEAD, locked: document.pointerLockElement === canvas, cam: [camera.position.x, camera.position.y, camera.position.z], sun: [sun.target.position.x, sun.target.position.z], hair: !!(V3.hair && !V3.hair.hidden), stageW: stage.getBoundingClientRect().width, marks: V3.marks.filter(function (m) { return m.visible; }).map(function (m) { return [m.position.x, m.position.y, m.position.z]; }), ids: V3.ids.slice(), hit: V3.hit || null };
   };                                // the 3D View sees farther than play does
   document.addEventListener('mousemove', function (e) {
     if (!v3On || document.pointerLockElement !== canvas) return;
@@ -107,6 +170,7 @@
         if (t === 'keydown' && k === ' ') document.exitPointerLock();
         else if (t === 'keydown' && k === 'f') v3Focus();
         else if ('wasdqe'.indexOf(k) >= 0 && k.length === 1) V3.keys[k] = t === 'keydown';
+        else if (inEd) return;                                     // other keys (Delete, Ctrl+Z...) reach the editor, which has focus after a 3D pick
         e.preventDefault(); e.stopPropagation(); return;
       }
       if (!typing && !mods && t === 'keydown' && k === ' ') { e.preventDefault(); e.stopPropagation(); canvas.requestPointerLock(); return; }

@@ -49,7 +49,7 @@ Every slice has code to read, so this sweep never skips one.
 - Commit only when all of those pass. If a fix makes anything worse, undo it. After two failed attempts at the same fix, undo it and write it up in the report.
 
 ## Tests by area (run from inside `tests/`)
-- Path Editor (`path-editor.html`): `peobj.py`, `pesave.py`, `pecycle.py`, `pegho.py`, the 3D View `fu/v3view1.py`, `pefuzz.py` (several minutes: run it last).
+- Path Editor (`path-editor.html`): `peobj.py`, `pesave.py`, `pecycle.py`, `pegho.py`, the 3D View `fu/v3view1.py`, `fu/v3pick1.py`, `pefuzz.py` (several minutes: run it last).
 - Sandbox and levels (`sbBuild`, footprints, caves, walls): `fu/ends1.py`, Supersede: `fu/sup1.py`, Terrain Patch Additive: `fu/patch1.py` plus a test of your own for what you touched.
 - Stats and movement details: `fu/fu1.py`, `fu/fu1b.py`. Camera Zoom and Free Look: `fu/cam1.py`; Lock Heading: `lh1.py`; Dash Line: `dl1.py`, on slopes, banks and walls `fu/dl2.py`; Sidestep: `fu/side1.py`.
 - Character Select and the Characters page: `fu/pick1.py`, `fu/comet1.py`. Comet's Hover pose: `fu/hov1.py`, `fu/comet_anim.py`. Mirrored faceting: `fu/mirror1.py` (with `rw4.py` for the welds). Hair locks: `fu/hair1.py`. Rig Editor Stretch and Draw: `fu/rigtool1.py`. Ringlets, the Ponytail switch, Comet's own Faceplant: `fu/ringlet1.py`. Brass: `fu/brass1.py`, Punch `fu/punch1.py`, Pyrarmor `fu/pyr1.py`, Wall Climb `fu/climb1.py`, her Rig Editor animations and armor shapes `fu/brassrig1.py`. Oceana Crags Act 2's ground: `fu/crags2.py`.
