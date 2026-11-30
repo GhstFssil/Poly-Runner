@@ -68,8 +68,9 @@
       if (dashHold >= 0.25 && playing && ballOn && grounded && !keys.w && !keys.s) speed = Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE;
       dashHold = 0;
     }
-    cometInput(sdt);
-    if (isComet()) setCharge(starCharging ? starT / Math.max(0.01, Math.round(cometC('star.cMax')) || 0.01) : 0, starCharging && playing);
+    cometInput(sdt); brassInput(sdt);
+    if (isBrass()) setCharge(brassCharge(), punCharging && playing);
+    else if (isComet()) setCharge(starCharging ? starT / Math.max(0.01, Math.round(cometC('star.cMax')) || 0.01) : 0, starCharging && playing);
     else setCharge(dashNow ? dashHold * DASH_RATE / DASH_MAX : 0, ballOn && playing);
     dashLineTick(dashNow && isMolly());   // the Dash Line (ui/dash-line.js)
     if (ballOn && playing) { setPower(segCount - (dashNow ? BARRIER_DRAIN * 4 : BARRIER_DRAIN) * sdt); if (segCount <= 0) setBall(false); }   // the Barrier eats 1% of the Power Line each second and drops when it runs dry
@@ -378,7 +379,7 @@
       body.position.y += (-0.32 - body.position.y) * db * 0.6;
     }
     if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(sdt, Math.abs(speed) / TILE); }
-    cometPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply
+    cometPose(sdt); brassPose();   // the clips pose her; only the lean into turns and the slope pitch below still apply
     // Pitch with her travel up and down (not over the special poses, which set their own body angle)
     var pk = pitchLean * (1 - Math.max(slideBlend, rpBlend, fpBlend));
     body.rotation.x += pk;

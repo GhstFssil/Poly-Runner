@@ -62,6 +62,7 @@
     "characters/lock-heading.js",
     "characters/strafe-streaks.js",
     "characters/comet.js",
+    "characters/brass.js",
     {
       "file": "data/changelog.json",
       "as": "changelog",

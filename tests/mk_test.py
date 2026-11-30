@@ -17,6 +17,7 @@ hooks=r"""
   window.__ball = function () { return ballOn; };
   window.__spd = function (v) { if (v !== undefined) speed = v; return speed; };
   window.__hd = function (v) { heading = v; yaw = v; return heading; };
+  window.__yaw = function (v, p) { yaw = v; if (p !== undefined) pitch = p; return yaw; };   // the camera only (she keeps her heading while moving)
   window.__gr = function () { return grounded; };
   window.__grad = function (x, z) { gradAt(x, z); return [ggx, ggz, typeof ggPath === 'undefined' ? null : ggPath, typeof tooSteep === 'function' ? tooSteep(x, z) : null]; };
   window.__chunks = function (x, z) { updateChunks(x, z, 99); scene.updateMatrixWorld(true); };

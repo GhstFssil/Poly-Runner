@@ -101,7 +101,7 @@
       var b = GZB[i], total = b.sp * dt, n = Math.max(1, Math.ceil(total / 0.5)), st = total / n, gone = false;
       for (var k = 0; k < n && !gone; k++) {
         b.x += b.vx * st; b.y += b.vy * st; b.z += b.vz * st; b.left -= st;
-        var cy = pp.y + (ballOn ? BALL_R : PLAYER_H * 0.5), rr = (ballOn ? BALL_R : 0.6) + 0.3;
+        var cy = pp.y + (ballOn ? BALL_R : PLAYER_H * 0.5), rr = (ballOn ? BALL_R : Math.max(0.6, PLAYER_RADIUS + 0.1)) + 0.3;
         if (Math.hypot(b.x - pp.x, b.y - cy, b.z - pp.z) < rr) {   // it reaches her: the Barrier takes it, and in Dev Mode's Invulnerable it does nothing
           if (!invulnMode && !ballOn && hp > 0) { hp = Math.max(0, hp - b.dmg); drawHearts(); flashHurt(); shake(0.2); }
           gone = true;
@@ -150,7 +150,7 @@
   })();
   function reviveMob(e, x, z) {
     e.bits.forEach(function (b) { scene.remove(b.m); }); e.bits = [];
-    e.dead = false; e.act = true; e.hx = x; e.hz = z; e.x = x; e.z = z; e.vx = e.vz = 0; e.pwx = e.pwy = e.pwz = e.pyo = 0; e.face = 0; e.phase = 0; e.fy = SB && level === 3 ? sbFoot(x, z) : groundH(x, z); e.hearts = e.c.hearts; e.idle = false; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
+    e.dead = false; e.act = true; e.hx = x; e.hz = z; e.x = x; e.z = z; e.vx = e.vz = 0; e.pwx = e.pwy = e.pwz = e.pyo = 0; e.kbx = e.kbz = 0; e.face = 0; e.phase = 0; e.fy = SB && level === 3 ? sbFoot(x, z) : groundH(x, z); e.hearts = e.c.hearts; e.idle = false; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
     e.g.position.set(x, e.fy, z); e.g.rotation.y = 0; e.g.visible = true;
     e.parts.forEach(function (p) { if (p.parent !== e.model.body) e.model.body.add(p); });
     e.parts.forEach(function (p) { p.position.copy(p.userData.rest); }); e.model.body.position.y = 0;
@@ -160,7 +160,7 @@
     if (!mobsReady) return;
     MOBS.forEach(function (e) {
       e.bits.forEach(function (b) { scene.remove(b.m); });
-      e.bits = []; e.dead = false; e.x = e.hx; e.z = e.hz; e.vx = e.vz = 0; e.pwx = e.pwy = e.pwz = e.pyo = 0; e.face = 0; e.phase = 0; e.hearts = e.c.hearts; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
+      e.bits = []; e.dead = false; e.x = e.hx; e.z = e.hz; e.vx = e.vz = 0; e.pwx = e.pwy = e.pwz = e.pyo = 0; e.kbx = e.kbz = 0; e.face = 0; e.phase = 0; e.hearts = e.c.hearts; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
       e.g.position.set(e.x, e.fy, e.z); e.g.rotation.y = 0; e.g.visible = false;
       e.parts.forEach(function (p) { if (p.parent !== e.model.body) e.model.body.add(p); });
       e.parts.forEach(function (p) { p.position.copy(p.userData.rest); }); e.model.body.position.y = 0;
@@ -185,6 +185,7 @@
   }
   function enFlash(e, k) { if (e.flashK === k) return; e.flashK = k; for (var i = 0; i < e.mats.length; i++) e.mats[i].emissive.setRGB(0.95 * k, 0.05 * k, 0.03 * k); }
   var invulnMode = false;   // Dev Mode > Invulnerable: nothing can hurt her (mobs, falls, collisions, toxic ground) and she can't drown; mobs can't push her (she can still hurt them and bounce off a head)
+  var KB_DEC = 60;          // Zips/s: how fast a punch's knockback dies away (15 Zips of knockback carries a mob about 4 units)
   var BIG_REST = 1500;      // ms after a Big Minion has been damaged before it can hurt her again
   function pushOutOf(ex, ez, dist) {                      // puts her dist from (ex, ez), flat, away from it. On a wall the part of the move across the wall's face is dropped (it would carry her up or down the wall)
     var pp = player.position, bx = pp.x - ex, bz = pp.z - ez, bd = Math.hypot(bx, bz);
@@ -205,15 +206,17 @@
       var ps = Math.hypot(e.pwx || 0, e.pwz || 0); if (ps > 0) { var nps = Math.max(0, ps - dec); e.pwx *= nps / ps; e.pwz *= nps / ps; }
       if (e.pwy) e.pwy = e.pwy > 0 ? Math.max(0, e.pwy - dec) : Math.min(0, e.pwy + dec);
     }
-    if (!e.pwx && !e.pwz && !e.pwy) return;
-    var mx = (e.pwx || 0) * dt, mz = (e.pwz || 0) * dt;
+    var kbs = Math.hypot(e.kbx || 0, e.kbz || 0), kmx = 0, kmz = 0;   // a punch's knockback (Brass): a shove of its own that dies away quickly (KB_DEC), blown or not
+    if (kbs > 0) { kmx = e.kbx * dt; kmz = e.kbz * dt; var nkb = Math.max(0, kbs - KB_DEC * TILE * dt); e.kbx *= nkb / kbs; e.kbz *= nkb / kbs; }
+    if (!e.pwx && !e.pwz && !e.pwy && !kmx && !kmz) return;
+    var mx = (e.pwx || 0) * dt + kmx, mz = (e.pwz || 0) * dt + kmz;
     if (e.gz) { e.x += mx; e.z += mz; e.hx += mx; e.hz += mz; e.pyo = (e.pyo || 0) + (e.pwy || 0) * dt; e.fy = Math.max(e.fy + (e.pwy || 0) * dt, groundH(e.x, e.z) + 0.5); return; }   // a Gazer drifts with its roost (its home and its pattern move too)
     var x0 = e.x, z0 = e.z; e.x += mx; e.z += mz;
-    if (e.l2) { var gn = groundH(e.x, e.z); if (gn - e.fy > 0.3 + Math.hypot(mx, mz) * 0.9) { e.x = x0; e.z = z0; e.pwx = e.pwz = 0; } }   // it cannot be blown up a wall or a ledge
+    if (e.l2) { var gn = groundH(e.x, e.z); if (gn - e.fy > 0.3 + Math.hypot(mx, mz) * 0.9) { e.x = x0; e.z = z0; e.pwx = e.pwz = 0; e.kbx = e.kbz = 0; } }   // it cannot be blown (or knocked) up a wall or a ledge
   }
   function updateMobs(dt, now) {
     if (!mobsReady) return;
-    var pp = player.position, pr = ballOn ? BALL_R : 0.5;
+    var pp = player.position, pr = ballOn ? BALL_R : Math.max(0.5, PLAYER_RADIUS);   // (a runner wider than Molly, Brass, is touched at her own width)
     var ax = enPrevOK ? enPrevX : pp.x, az = enPrevOK ? enPrevZ : pp.z;
     for (var i = 0; i < MOBS.length; i++) {
       var e = MOBS[i];

@@ -6,14 +6,15 @@
     if (e.code === 'KeyS') keys.s = true;
     if (e.code === 'KeyA') keys.a = true;
     if (e.code === 'KeyD') keys.d = true;
-    if (!e.repeat && e.code === 'KeyE') { if (isComet()) starPress('KeyE'); else if (isMolly()) strafe(1); }
-    if (!e.repeat && e.code === 'KeyQ') { if (isComet()) starPress('KeyQ'); else if (isMolly()) strafe(-1); }
+    if (!e.repeat && e.code === 'KeyE') { if (isComet()) starPress('KeyE'); else if (isBrass()) punchPress('KeyE'); else strafe(1); }
+    if (!e.repeat && e.code === 'KeyQ') { if (isComet()) starPress('KeyQ'); else if (isBrass()) punchPress('KeyQ'); else strafe(-1); }
     if (e.code === 'Space' && playing) { e.preventDefault(); if (!e.repeat) { jumpBuf = 0.15; spaceDown = true; } }
     if (e.code === 'Escape' && playing) pause();
     else if (e.code === 'Escape' && !startEl.hidden) { if (screenNow === 'controls') showScreen(controlsBack); else if (screenNow === 'levels') showScreen('main'); else if (screenNow === 'settings') showScreen(settingsBack); else if (screenNow === 'cps' || screenNow === 'map' || screenNow === 'dev') showScreen('pause'); else if (screenNow === 'lvmap') showScreen('levels'); }
   });
   document.addEventListener('keyup', function (e) {
     if (starCharging && e.code === starKey) starRelease();
+    if (punCharging && e.code === punKey) punchRelease();
     if (e.code === 'KeyW') keys.w = false;
     if (e.code === 'KeyS') keys.s = false;
     if (e.code === 'KeyA') keys.a = false;

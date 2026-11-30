@@ -11329,7 +11329,15 @@ requestAnimationFrame(tick);
   for (var ck in COMET_DEF) RIGCFG[ck] = COMET_DEF[ck];
   window.__COMET_DEF = COMET_DEF;
   // Brass's own stats (the Rig Editor's Brass page): her colour, which her Power Line, charge bar, Segs and spawn glow take, the way Comet's take her stars'
-  var BRASS_DEF = { 'brass.cTheme': '#ffc21a' };
+  // Punch: Q or E, held to charge (each whole second, up to cMax, adds damage, knockback and the lunge), let go to punch with that hand (E right, Q left). Reach in units at Molly's size (times Brass's Overall scale). Knockback and lunge in Zips
+  var BRASS_DEF = { 'brass.cTheme': '#ffc21a',
+    'brass.punch.reach': 2, 'brass.punch.dmg': 0.5, 'brass.punch.knock': 15, 'brass.punch.cool': 0.35,
+    'brass.punch.cMax': 2, 'brass.punch.cDmg': 0.5, 'brass.punch.cKnock': 15, 'brass.punch.lunge': 15,
+    'brass.punch.in': 0.15, 'brass.punch.swing': 0.08, 'brass.punch.hold': 0.12, 'brass.punch.out': 0.25 };
+  (function () {                                                 // her punch's two poses (right hand; Q mirrors them): pc drawn back while charging, ps the strike. The same stat sets as Comet's throw
+    var P0 = { pc: { sp: 10, hd: -6, aLp: 50, aLr: 20, aLe: 110, aRp: -45, aRr: 30, aRe: 120 }, ps: { sp: -8, hd: -4, aLp: 45, aLr: 18, aLe: 115, aRp: 88, aRr: 6, aRe: 4 } };
+    ['pc', 'ps'].forEach(function (g) { CQ_KEYS.forEach(function (k) { BRASS_DEF['brass.' + g + '.' + k] = (P0[g] && P0[g][k]) || 0; }); });
+  })();
   for (var bk in BRASS_DEF) RIGCFG[bk] = BRASS_DEF[bk];
   window.__BRASS_DEF = BRASS_DEF;
   var RIGDEF = JSON.parse(JSON.stringify(RIGCFG));
@@ -11397,7 +11405,7 @@ requestAnimationFrame(tick);
     if (!compact) {
       var rows = [['Time to Top Speed', f1(aT) + ' s over ' + f1(top * 2 * aT / 2) + ' units'], ['Top Speed to a Stop (braking)', f1(top / brk) + ' s over ' + f1(top * 2 * (top / brk) / 2) + ' units'], ['Friction', f1(fr) + ' Zips/s² · hills steeper than ' + f1(Math.asin(Math.min(1, fr / gv)) * 57.29578) + '° speed her up'], ['Turn Radius at Top Speed', f1(top * 2 * top / gz) + ' units'], ['Grip on Slopes', g('stat.fadeSlope', 0) ? 'fades with the slope (× its cosine)' : 'the same on any slope'], ['Jump', f1(air) + ' s in the air · ' + f1(top * 2 * air) + ' units at top speed'],
         ['Drift', f1(g('m.drift.angle', 15)) + '° shift · needs ' + f1(g('m.drift.minZips', 30)) + ' Zips · ' + f1(g('m.drift.cool', 1)) + ' s cooldown'], ['Barrier', 'costs 12 Power to start · half acceleration · no strafe or drift']];
-      if (c.__who === 'brass') rows.splice(rows.length - 1, 1, ['No Strafe, Runner\'s Pose or Barrier', '']);
+      if (c.__who === 'brass') rows.splice(rows.length - 1, 1, ['Punch (Q / E)', f1(g('brass.punch.dmg', 0.5)) + ' heart · reaches ' + f1(g('brass.punch.reach', 2) * scl) + ' units · hold to charge: +' + f1(g('brass.punch.cDmg', 0.5)) + ' heart a second, up to ' + f1(g('brass.punch.cMax', 2)) + ' s'], ['No Strafe, Runner\'s Pose or Barrier', '']);
       if (c.__who === 'comet') rows.splice(rows.length - 1, 1, ['Star Throw (Q / E)', f1(g('comet.star.dmg', 0.5)) + ' heart · ' + f1(g('comet.star.range', 50)) + ' units · ' + f1(g('comet.star.cool', 2)) + ' s cooldown · costs ' + f1(g('comet.star.cost', 1)) + ' Power; hold to charge'],
         ['Hover (2)', 'costs ' + f1(g('comet.hov.cost', 6)) + ' Power to start, ' + f1(g('comet.hov.drain', 1)) + ' a second · top speed ' + f1(g('comet.hov.top', 80)) + ' Zips'], ['Fly (Space, hovering)', f1(g('comet.fly.drain', 4)) + ' more Power a second'], ['No Strafe or Barrier', '']);
       h += '<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:12px">';
@@ -12249,15 +12257,90 @@ requestAnimationFrame(tick);
     hpEl.querySelector('.hlabel').textContent = on ? 'BARRIER' : 'HEALTH';
     
   }
+  // ---- Brass's moves (the Rig Editor's Brass page sets every number). She has no Strafe, Runner's Pose or Barrier. ----
+  // Punch: Q or E. Held, it charges (the speedometer's charge bar): each whole second, up to brass.punch.cMax, adds cDmg hearts, cKnock Zips of knockback and a lunge.
+  // Let go and she punches with that hand (E right, Q left): it lands on the nearest mob or Target within reach straight ahead (reach times her Overall scale). No Power cost.
+  // A charged punch lunges her forward (her speed raised to lunge Zips times the charge). Knockback shoves a mob straight away from her (a shove of its own that dies away quickly, mobs.js KB_DEC; walls stop it).
+  var punCharging = false, punKey = null, punT = 0, punLvl = 0, punCool = 0, punPh = 0, punPT = 0, punW = 0, punMir = false, punPend = null, punLast = null;
+  function brassC(k) { return RIGCFG['brass.' + k]; }
+  window.__brass = function () { return { char: CHAR, charging: punCharging, lvl: punLvl, ph: punPh, cool: +punCool.toFixed(2), last: punLast, speed: +(speed / TILE).toFixed(2), H: +PLAYER_H.toFixed(2), R: +PLAYER_RADIUS.toFixed(2), rot: +player.rotation.y.toFixed(3) }; };
+  function punchPress(code) {
+    if (!playing || punCharging || fpOn || punCool > 0 || punPh > 1) return;
+    punCharging = true; punKey = code; punT = 0; punLvl = 0;
+    punPh = 1; punPT = 0; punW = 0; punMir = code === 'KeyQ'; punPend = null;
+  }
+  function punchParams(lvl) { var m = 1; return { dmg: (brassC('punch.dmg') + brassC('punch.cDmg') * lvl) * m, knock: brassC('punch.knock') + brassC('punch.cKnock') * lvl, lvl: lvl }; }
+  function punchRelease() {                                      // let go (or fully charged and let go): the strike starts; it lands at the end of the swing
+    if (!punCharging) return; punCharging = false; punKey = null;
+    punPend = punchParams(punLvl); punPh = 2; punPT = 0; punW = 1;
+    punCool = brassC('punch.cool');
+    var mx = Math.max(1, Math.round(brassC('punch.cMax')));
+    if (punLvl > 0) { var lu = brassC('punch.lunge') * TILE * punLvl / mx; if (speed < lu) speed = lu; }   // a charged punch lunges her forward
+  }
+  function punchLand(pr, now) {                                  // the strike: the nearest mob or Target straight ahead, within reach
+    var rot = player.rotation.y, fx = -Math.sin(rot), fz = -Math.cos(rot), pp = player.position, reach = Math.max(0.1, brassC('punch.reach')) * Math.max(0.05, mollyScale);
+    var y0 = pp.y, y1 = pp.y + PLAYER_H, side = PLAYER_RADIUS + 0.6 * mollyScale, best = null, bd = 1e9, j;
+    for (j = 0; j < MOBS.length; j++) {
+      var e = MOBS[j]; if (e.dead || level !== 3 || !e.act) continue;
+      var dx = e.x - pp.x, dz = e.z - pp.z, al = dx * fx + dz * fz, sd = Math.abs(dx * fz - dz * fx);
+      if (al < -e.R || al > reach + PLAYER_RADIUS + e.R || sd > side + e.R) continue;
+      if (e.fy > y1 || e.fy + e.H < y0) continue;
+      if (al < bd) { bd = al; best = { e: e }; }
+    }
+    if (level === 3 && SB && SB.targets) {
+      var hy = pp.y + PLAYER_H * 0.62;
+      for (j = 0; j < SB.targets.length; j++) {
+        var tg = SB.targets[j]; if (tg.on || !tg.mv) continue;
+        for (var s = 0; s <= reach + PLAYER_RADIUS + 1e-6; s += 0.25) {
+          if (s >= bd) break;
+          if (sbTargetDist(tg, pp.x + fx * s, hy, pp.z + fz * s).d < 0.4 * mollyScale) { bd = s; best = { tg: tg }; break; }
+        }
+      }
+    }
+    punLast = best ? (best.e ? 'mob' : 'target') : 'miss';
+    if (!best) return;
+    shake(0.15 + 0.1 * pr.lvl);
+    if (best.tg) { if (!best.tg.on) { best.tg.hp = (best.tg.hp === undefined ? 1 : best.tg.hp) - pr.dmg; if (best.tg.hp <= 1e-6) sbTargetBreak(best.tg, now); } return; }
+    var m = best.e; m.hearts -= pr.dmg; if (m.big) m.restUntil = now + BIG_REST; m.pulse = now; m.flashUntil = now + 1000;
+    if (m.hearts <= 1e-6) { killMob(m, now); return; }
+    var kx = m.x - pp.x, kz = m.z - pp.z, kl = Math.hypot(kx, kz); if (kl < 1e-6) { kx = fx; kz = fz; kl = 1; }
+    m.kbx = kx / kl * pr.knock * TILE; m.kbz = kz / kl * pr.knock * TILE;   // knocked straight away from her (mobs.js: the knockback dies away at KB_DEC)
+  }
+  function brassInput(dt) {                                      // per step: the charge and the punch's timeline
+    if (!isBrass()) { punCharging = false; punPh = 0; punW = 0; return; }
+    if (playing) punCool = Math.max(0, punCool - dt);
+    if (punCharging) {
+      if (!playing || fpOn) { punCharging = false; punPh = 0; punW = 0; }
+      else { punT += dt; var mx = Math.max(0, Math.round(brassC('punch.cMax'))); if (punLvl < mx && punT >= punLvl + 1) punLvl++; }   // fully charged, she holds it until let go
+    }
+    if (punPh && playing) {
+      punPT += dt;
+      if (punPh === 1) punW = Math.min(1, punPT / Math.max(0.01, brassC('punch.in')));
+      else if (punPh === 2 && punPT >= brassC('punch.swing')) { if (punPend) { punchLand(punPend, performance.now()); punPend = null; } punPh = 3; punPT = 0; }
+      else if (punPh === 3 && punPT >= brassC('punch.hold')) { punPh = 4; punPT = 0; }
+      else if (punPh === 4) { punW = 1 - punPT / Math.max(0.01, brassC('punch.out')); if (punW <= 0) { punW = 0; punPh = 0; } }
+    }
+    if (!playing && punPh === 1) { punPh = 0; punW = 0; }
+  }
+  function brassCharge() { var mx = Math.max(1, Math.round(brassC('punch.cMax'))); return punCharging ? Math.min(1, punT / mx) : 0; }
+  function brassPose() {                                         // her punch: drawn back while charging, then the strike (pose sets brass.pc / brass.ps over her upper body; Q mirrors them)
+    if (!isBrass() || !punPh || !mollyOn || !mollyRoot || !cometRest) return;
+    var bn = mollyRoot; cqBase(bn);
+    var sw = punPh === 1 ? 0 : punPh === 2 ? smooth01(Math.min(1, punPT / Math.max(0.01, brassC('punch.swing')))) : 1;
+    cqOver(bn, CQ_UB, cqVals('brass.pc.', punMir), punW, cqVals('brass.ps.', punMir), sw);
+    cqDone(bn);
+  }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v210', d: 'Nov 29, 2026', t: 'Brass joins: a third runner', g: [
+  { v: 'v210', d: 'Nov 29, 2026', t: 'Brass joins: a third runner, with a Punch', g: [
     ['New', [
-      'Brass, the third runner: twice Molly\'s size, in yellow, with a mullet. She builds up to 70 Zips over 12 seconds. She has no Strafe, Runner\'s Pose or Barrier; her Punch and Pyrarmor are on the way. Pick her on Character Select.',
+      'Brass, the third runner: twice Molly\'s size, in yellow, with a mullet. She builds up to 70 Zips over 12 seconds. She has no Strafe, Runner\'s Pose or Barrier; her Pyrarmor is on the way. Pick her on Character Select.',
+      'Brass\'s Punch (Q or E): half a heart to a mob or Target within about 4 units straight ahead, and a shove that knocks a mob back. Hold to charge: each second, up to 2, adds half a heart, a harder knockback and a lunge forward. No Power needed.',
       'Rig Editor: a Brass page, with her own copy of every stat. Copy Settings now copies her too.'
     ]],
     ['Changed', [
-      'The camera stands farther back for a runner bigger than Molly, so Brass fits on screen.'
+      'The camera stands farther back for a runner bigger than Molly, so Brass fits on screen.',
+      'Mobs now touch a runner at her own width, so they reach Brass at her size.'
     ]]
   ] },
   { v: 'v209', d: 'Nov 29, 2026', t: 'New default looks and moves for Molly and Comet; more face controls; Hair Volume keeps the hair on her head', g: [
@@ -13087,7 +13170,7 @@ var CHANGELOG = [
       var b = GZB[i], total = b.sp * dt, n = Math.max(1, Math.ceil(total / 0.5)), st = total / n, gone = false;
       for (var k = 0; k < n && !gone; k++) {
         b.x += b.vx * st; b.y += b.vy * st; b.z += b.vz * st; b.left -= st;
-        var cy = pp.y + (ballOn ? BALL_R : PLAYER_H * 0.5), rr = (ballOn ? BALL_R : 0.6) + 0.3;
+        var cy = pp.y + (ballOn ? BALL_R : PLAYER_H * 0.5), rr = (ballOn ? BALL_R : Math.max(0.6, PLAYER_RADIUS + 0.1)) + 0.3;
         if (Math.hypot(b.x - pp.x, b.y - cy, b.z - pp.z) < rr) {   // it reaches her: the Barrier takes it, and in Dev Mode's Invulnerable it does nothing
           if (!invulnMode && !ballOn && hp > 0) { hp = Math.max(0, hp - b.dmg); drawHearts(); flashHurt(); shake(0.2); }
           gone = true;
@@ -13136,7 +13219,7 @@ var CHANGELOG = [
   })();
   function reviveMob(e, x, z) {
     e.bits.forEach(function (b) { scene.remove(b.m); }); e.bits = [];
-    e.dead = false; e.act = true; e.hx = x; e.hz = z; e.x = x; e.z = z; e.vx = e.vz = 0; e.pwx = e.pwy = e.pwz = e.pyo = 0; e.face = 0; e.phase = 0; e.fy = SB && level === 3 ? sbFoot(x, z) : groundH(x, z); e.hearts = e.c.hearts; e.idle = false; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
+    e.dead = false; e.act = true; e.hx = x; e.hz = z; e.x = x; e.z = z; e.vx = e.vz = 0; e.pwx = e.pwy = e.pwz = e.pyo = 0; e.kbx = e.kbz = 0; e.face = 0; e.phase = 0; e.fy = SB && level === 3 ? sbFoot(x, z) : groundH(x, z); e.hearts = e.c.hearts; e.idle = false; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
     e.g.position.set(x, e.fy, z); e.g.rotation.y = 0; e.g.visible = true;
     e.parts.forEach(function (p) { if (p.parent !== e.model.body) e.model.body.add(p); });
     e.parts.forEach(function (p) { p.position.copy(p.userData.rest); }); e.model.body.position.y = 0;
@@ -13146,7 +13229,7 @@ var CHANGELOG = [
     if (!mobsReady) return;
     MOBS.forEach(function (e) {
       e.bits.forEach(function (b) { scene.remove(b.m); });
-      e.bits = []; e.dead = false; e.x = e.hx; e.z = e.hz; e.vx = e.vz = 0; e.pwx = e.pwy = e.pwz = e.pyo = 0; e.face = 0; e.phase = 0; e.hearts = e.c.hearts; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
+      e.bits = []; e.dead = false; e.x = e.hx; e.z = e.hz; e.vx = e.vz = 0; e.pwx = e.pwy = e.pwz = e.pyo = 0; e.kbx = e.kbz = 0; e.face = 0; e.phase = 0; e.hearts = e.c.hearts; e.invUntil = 0; e.restUntil = 0; e.nextShot = 0; e.ay = undefined; e.gt = 0; e.flashUntil = 0; enFlash(e, 0); e.g.scale.setScalar(e.sc);
       e.g.position.set(e.x, e.fy, e.z); e.g.rotation.y = 0; e.g.visible = false;
       e.parts.forEach(function (p) { if (p.parent !== e.model.body) e.model.body.add(p); });
       e.parts.forEach(function (p) { p.position.copy(p.userData.rest); }); e.model.body.position.y = 0;
@@ -13171,6 +13254,7 @@ var CHANGELOG = [
   }
   function enFlash(e, k) { if (e.flashK === k) return; e.flashK = k; for (var i = 0; i < e.mats.length; i++) e.mats[i].emissive.setRGB(0.95 * k, 0.05 * k, 0.03 * k); }
   var invulnMode = false;   // Dev Mode > Invulnerable: nothing can hurt her (mobs, falls, collisions, toxic ground) and she can't drown; mobs can't push her (she can still hurt them and bounce off a head)
+  var KB_DEC = 60;          // Zips/s: how fast a punch's knockback dies away (15 Zips of knockback carries a mob about 4 units)
   var BIG_REST = 1500;      // ms after a Big Minion has been damaged before it can hurt her again
   function pushOutOf(ex, ez, dist) {                      // puts her dist from (ex, ez), flat, away from it. On a wall the part of the move across the wall's face is dropped (it would carry her up or down the wall)
     var pp = player.position, bx = pp.x - ex, bz = pp.z - ez, bd = Math.hypot(bx, bz);
@@ -13191,15 +13275,17 @@ var CHANGELOG = [
       var ps = Math.hypot(e.pwx || 0, e.pwz || 0); if (ps > 0) { var nps = Math.max(0, ps - dec); e.pwx *= nps / ps; e.pwz *= nps / ps; }
       if (e.pwy) e.pwy = e.pwy > 0 ? Math.max(0, e.pwy - dec) : Math.min(0, e.pwy + dec);
     }
-    if (!e.pwx && !e.pwz && !e.pwy) return;
-    var mx = (e.pwx || 0) * dt, mz = (e.pwz || 0) * dt;
+    var kbs = Math.hypot(e.kbx || 0, e.kbz || 0), kmx = 0, kmz = 0;   // a punch's knockback (Brass): a shove of its own that dies away quickly (KB_DEC), blown or not
+    if (kbs > 0) { kmx = e.kbx * dt; kmz = e.kbz * dt; var nkb = Math.max(0, kbs - KB_DEC * TILE * dt); e.kbx *= nkb / kbs; e.kbz *= nkb / kbs; }
+    if (!e.pwx && !e.pwz && !e.pwy && !kmx && !kmz) return;
+    var mx = (e.pwx || 0) * dt + kmx, mz = (e.pwz || 0) * dt + kmz;
     if (e.gz) { e.x += mx; e.z += mz; e.hx += mx; e.hz += mz; e.pyo = (e.pyo || 0) + (e.pwy || 0) * dt; e.fy = Math.max(e.fy + (e.pwy || 0) * dt, groundH(e.x, e.z) + 0.5); return; }   // a Gazer drifts with its roost (its home and its pattern move too)
     var x0 = e.x, z0 = e.z; e.x += mx; e.z += mz;
-    if (e.l2) { var gn = groundH(e.x, e.z); if (gn - e.fy > 0.3 + Math.hypot(mx, mz) * 0.9) { e.x = x0; e.z = z0; e.pwx = e.pwz = 0; } }   // it cannot be blown up a wall or a ledge
+    if (e.l2) { var gn = groundH(e.x, e.z); if (gn - e.fy > 0.3 + Math.hypot(mx, mz) * 0.9) { e.x = x0; e.z = z0; e.pwx = e.pwz = 0; e.kbx = e.kbz = 0; } }   // it cannot be blown (or knocked) up a wall or a ledge
   }
   function updateMobs(dt, now) {
     if (!mobsReady) return;
-    var pp = player.position, pr = ballOn ? BALL_R : 0.5;
+    var pp = player.position, pr = ballOn ? BALL_R : Math.max(0.5, PLAYER_RADIUS);   // (a runner wider than Molly, Brass, is touched at her own width)
     var ax = enPrevOK ? enPrevX : pp.x, az = enPrevOK ? enPrevZ : pp.z;
     for (var i = 0; i < MOBS.length; i++) {
       var e = MOBS[i];
@@ -13781,14 +13867,15 @@ function showScreen(name) {                                // the menu shows one
     if (e.code === 'KeyS') keys.s = true;
     if (e.code === 'KeyA') keys.a = true;
     if (e.code === 'KeyD') keys.d = true;
-    if (!e.repeat && e.code === 'KeyE') { if (isComet()) starPress('KeyE'); else if (isMolly()) strafe(1); }
-    if (!e.repeat && e.code === 'KeyQ') { if (isComet()) starPress('KeyQ'); else if (isMolly()) strafe(-1); }
+    if (!e.repeat && e.code === 'KeyE') { if (isComet()) starPress('KeyE'); else if (isBrass()) punchPress('KeyE'); else strafe(1); }
+    if (!e.repeat && e.code === 'KeyQ') { if (isComet()) starPress('KeyQ'); else if (isBrass()) punchPress('KeyQ'); else strafe(-1); }
     if (e.code === 'Space' && playing) { e.preventDefault(); if (!e.repeat) { jumpBuf = 0.15; spaceDown = true; } }
     if (e.code === 'Escape' && playing) pause();
     else if (e.code === 'Escape' && !startEl.hidden) { if (screenNow === 'controls') showScreen(controlsBack); else if (screenNow === 'levels') showScreen('main'); else if (screenNow === 'settings') showScreen(settingsBack); else if (screenNow === 'cps' || screenNow === 'map' || screenNow === 'dev') showScreen('pause'); else if (screenNow === 'lvmap') showScreen('levels'); }
   });
   document.addEventListener('keyup', function (e) {
     if (starCharging && e.code === starKey) starRelease();
+    if (punCharging && e.code === punKey) punchRelease();
     if (e.code === 'KeyW') keys.w = false;
     if (e.code === 'KeyS') keys.s = false;
     if (e.code === 'KeyA') keys.a = false;
@@ -13920,8 +14007,9 @@ function showScreen(name) {                                // the menu shows one
       if (dashHold >= 0.25 && playing && ballOn && grounded && !keys.w && !keys.s) speed = Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE;
       dashHold = 0;
     }
-    cometInput(sdt);
-    if (isComet()) setCharge(starCharging ? starT / Math.max(0.01, Math.round(cometC('star.cMax')) || 0.01) : 0, starCharging && playing);
+    cometInput(sdt); brassInput(sdt);
+    if (isBrass()) setCharge(brassCharge(), punCharging && playing);
+    else if (isComet()) setCharge(starCharging ? starT / Math.max(0.01, Math.round(cometC('star.cMax')) || 0.01) : 0, starCharging && playing);
     else setCharge(dashNow ? dashHold * DASH_RATE / DASH_MAX : 0, ballOn && playing);
     dashLineTick(dashNow && isMolly());   // the Dash Line (ui/dash-line.js)
     if (ballOn && playing) { setPower(segCount - (dashNow ? BARRIER_DRAIN * 4 : BARRIER_DRAIN) * sdt); if (segCount <= 0) setBall(false); }   // the Barrier eats 1% of the Power Line each second and drops when it runs dry
@@ -14230,7 +14318,7 @@ function showScreen(name) {                                // the menu shows one
       body.position.y += (-0.32 - body.position.y) * db * 0.6;
     }
     if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(sdt, Math.abs(speed) / TILE); }
-    cometPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply
+    cometPose(sdt); brassPose();   // the clips pose her; only the lean into turns and the slope pitch below still apply
     // Pitch with her travel up and down (not over the special poses, which set their own body angle)
     var pk = pitchLean * (1 - Math.max(slideBlend, rpBlend, fpBlend));
     body.rotation.x += pk;

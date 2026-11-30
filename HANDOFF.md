@@ -13,12 +13,15 @@ Brass (third runner) and Oceana Crags Act 2 (Level 4, her level), planned with R
 - Rig Editor: every Brass pose/aspect editable (punch charge/strike per arm, climb, armored idle/run, armor shapes).
 - Crags 2: new ground "Oceana Crags Act 2": Crags 1's (`level2`) rock shelf + spikes at the same density, endless in X and -Z; jagged east-west shore averaging Z +100 with 30-100-unit inlets, Crags 1's sea behind; no Sink; paths are decks over the rock (as on Crags 1); open to every runner.
 
+- Stage 2: Punch (`src/characters/brass.js`): Q/E hold to charge (whole seconds up to `brass.punch.cMax` 2: +0.5 heart, +15 Zips knockback, lunge up to 15 Zips each), release punches with that hand; nearest mob or Target within `brass.punch.reach` 2 x Overall scale past her front; knockback is the mob's own `kbx`/`kbz`, run down in `mobWind` at `KB_DEC` 60 Zips/s (15 Zips carries ~4 units; walls stop it); cooldown 0.35 s; no Power. Poses `brass.pc.*` (charging) / `brass.ps.*` (strike), the same CQ_KEYS sets as Comet's throw, applied by `brassPose` (Q mirrors). Mobs touch her at `PLAYER_RADIUS` (min Molly's 0.5). Test `fu/punch1.py`; `mk_test.py` has `__yaw(v, pitch)`; `__brass()` hook.
+
 ## Next steps
-- Stage 2: Punch.
+- Stage 3: Pyrarmor (2) and wall climbing. Punch damage doubles in Pyrarmor (`punchParams` has the multiplier slot `m`).
 - (Rig Editor step 5, corner stretch points, is still open from the last plan.)
 
 ## Gotchas
 - A `//` comment added mid-line in an object literal swallowed the keys after it; the build's swallowed-code check did NOT catch it. Put new keys on their own line.
-- `fu/comet3.py` is flaky on main too; `fu/cam1.py` failed once on "camera back behind her" and passed on rerun.
+- `fu/comet3.py` is flaky on main too; `fu/comet1.py`'s Fly line sometimes says False (passes on rerun); `fu/cam1.py` failed once on "camera back behind her" and passed on rerun.
 - Hair locks follow the head's surface; only ringlets (Ringlet Turns > 0) hang down past the widest line. Brass's mullet relies on that.
 - Game internals aren't globals in tests: use `__dbg()`.
+- Standing still she turns toward the camera's yaw (loop.js), so a test can't face her away with `__hd` alone; give her a little speed or place things behind her.

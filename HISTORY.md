@@ -167,3 +167,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 21:05 | next | Shipped settings: Ricky's Rig Editor export becomes molly-settings.json and comet-settings.json (Drift Arm Swing 0, Comet shares Molly's Faceplant); models re-baked; tests read shipped values instead of pinning old ones
 - 2026-11-29 21:06 | v209 | Published v209: face controls, hair cap weld, new shipped settings
 - 2026-11-29 21:47 | next | Brass, the third runner (stage 1): CHAR 'brass', brassRig/brassGlb, shipped brass settings and model (twice Molly's size, yellow, mullet, 70 Zips/12 s), three cards on Character Select, Rig Editor Brass page, camera scales with runner size; test fu/brass1.py
+- 2026-11-29 22:11 | next | Brass's Punch (stage 2): Q/E charge and punch (brass.js), mob knockback kbx/kbz (mobs.js KB_DEC), mobs touch her at her own radius, punch pose sets brass.pc/ps, test fu/punch1.py, __yaw test hook
