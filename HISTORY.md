@@ -158,3 +158,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 18:41 | v207 | Released v207: label bumped, CHANGELOG entry completed, backlog items done removed
 - 2026-11-29 18:47 | main (docs) | Rules: test hooks and the pe_test.html note in ARCHITECTURE.md; CHANGELOG-vs-label wording in CLAUDE.md (Ricky approved)
 - 2026-11-29 19:25 | next | Rig Editor: part controls fold away in groups (Collapse All / Open All, remembered in rigFold); test fu/fold1.py
+- 2026-11-29 19:45 | next | Rig Editor Drift: Left / Right Arm Swing (dA.swingL / dA.swingR) scale each arm's run swing in the drift clips; test fu/driftarm1.py (mk_test exposes poseFor)

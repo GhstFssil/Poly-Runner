@@ -2,12 +2,13 @@
   {
     "v": "v208",
     "d": "Nov 29, 2026",
-    "t": "Rig Editor: fold away a part's controls",
+    "t": "Rig Editor: fold away a part's controls; Drift arm swing",
     "g": [
       [
         "Added",
         [
-          "Rig Editor: a body part's controls are in groups that fold away (click a group's name), with Collapse All and Open All beside the part's name. Which groups are open is remembered."
+          "Rig Editor: a body part's controls are in groups that fold away (click a group's name), with Collapse All and Open All beside the part's name. Which groups are open is remembered.",
+          "Rig Editor, Drift: Left and Right Arm Swing set how much each arm swings while she drifts (1 is her run, 0 holds it still). Save to game to use it."
         ]
       ]
     ]

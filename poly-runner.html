@@ -4818,7 +4818,7 @@ var DEF={},k,q;
 for(k in GLOBAL)DEF[k]=GLOBAL[k];
 for(k=0;k<=12;k++){DEF['hair.L'+k+'.len']=1;DEF['hair.L'+k+'.curl']=0;DEF['hair.L'+k+'.ang']=0;}DEF['hair.L1.len']=1.3;   /* a hair lock's own changes (hair.L<k>: k counts the pairs from the front lock, 0, to the back; a left lock and its right partner share one) */
 Object.keys(MOVEX).forEach(function(n){DEF['m.'+n+'.dur']=MOVEDUR[n];MOVEX[n].forEach(function(e,i){DEF['m.'+n+'.'+i+'.t']=e[0];for(var f in KD)DEF['m.'+n+'.'+i+'.'+f]=e[1][f];});});
-for(k in KD){if(k!=='fl')DEF['dA.'+k]=0;}   /* Drift: changes laid over her fast run while she drifts (all 0: just the run, as the game has done since v170) */
+for(k in KD){if(k!=='fl')DEF['dA.'+k]=0;}DEF['dA.swingL']=1;DEF['dA.swingR']=1;   /* Drift: how much each arm swings (1 = her run's swing, 0 = still) */   /* Drift: changes laid over her fast run while she drifts (all 0: just the run, as the game has done since v170) */
 DEF['stat.top']=80;DEF['stat.accelT']=7;DEF['stat.brake']=3;DEF['stat.jumpH']=7.2;DEF['stat.grav']=20;DEF['stat.gripZ']=20;DEF['stat.fadeSlope']=0;DEF['stat.fadeWall']=1;DEF['stat.driftGrip']=1;DEF['stat.fall']=50;DEF['stat.hearts']=3;DEF['stat.colH']=3.6;DEF['stat.colW']=1;DEF['stat.wallGrip']=1;DEF['stat.fric']=11.4;var MNE={scale:[1,5],radius:[1,3],headW:[.9,.9],headH:[.9,.9],headD:[.9,.9],torsoW:[.7,.7],torsoH:[1.35,1.35],torsoD:[.45,.45],armW:[.3,.3],armL:[1.35,1.35],legW:[.33,.33,.15],legD:[.4,.4,.2],legL:[1.35,1.35,.4],cHead:['#45484e','#45484e','#5b4b73'],cBody:['#2f3237','#2f3237'],cLimb:['#26282c','#26282c','#3a3148'],cEye:['#ff2a1a','#ff2a1a','#e8a020'],stride:[.9,.9],legSwing:[45.8,45.8,20],armSwing:[13.8,13.8],armRaise:[83.1,83.1],bob:[0,0,.12],top:[10,10,14],acc:[5,5,10],see:[100,100],hearts:[1,3],dmg:[1,2],cool:[1.2,1.2],k1:[20,20],k2:[0,0],k3:[0,0],stomp:[8,17],cWing:['#808080','#808080','#b8aed0'],wing:[1.5,1.5,1.5],flap:[5,5,5],orbit:[10,10,10],range:[30,30,30],fire:[2,2,2],bolt:[40,40,40],bdmg:[.5,.5,.5]};for(var mnk in MNE){DEF['mn.min.'+mnk]=MNE[mnk][0];DEF['mn.big.'+mnk]=MNE[mnk][1];DEF['mn.gaz.'+mnk]=MNE[mnk].length>2?MNE[mnk][2]:MNE[mnk][0];}   /* the minions' own stats (the game's MN_DEF) */DEF['stat.slamAcc']=40;DEF['stat.slamMax']=60;DEF['stat.strafe']=2;DEF['stat.sidestep']=6;DEF['m.drift.lean']=28.6;DEF['m.drift.angle']=15;DEF['m.drift.time']=.15;DEF['m.drift.minZips']=30;DEF['m.drift.cool']=1;DEF['m.drift.rate']=9;DEF['slope.side']=.85;
 var BARRIER_DEF={'barrier.radius':1.76,'barrier.height':1.64,'barrier.spin':1,'barrier.sphereAt':40,'barrier.squeezeAt':75,'barrier.squeezeLen':5,'barrier.squeeze':.2,'barrier.stretch':.12,'barrier.chargeSphere':2,'barrier.chargeSqueeze':3.5,'barrier.glow':.2,'barrier.glowSize':1.14,'barrier.dashLen':.32,'barrier.dashGap':.22,
   'barrier.cBody':'#ff2a1f','barrier.cEmis':'#b3140c','barrier.cEdge':'#ffc7b8','barrier.cDash':'#ff9a88','barrier.cGlow':'#ff3a2a','barrier.preview':0};
@@ -4889,7 +4889,7 @@ var P=JSON.parse(JSON.stringify(DEF));
 var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
  [/\.u[12]w[lr]$/,.5,360],[/\.u[12]w[se]$/,.002,5],[/\.u[12]d$/,-100,100],[/\.u[12]p$/,-1,2],[/\.u[12]k[lrse]$/,-4,4],[/^Foot\.flat$/,0,.98],[/\.band[AL]$|^Shin\.pad$|^Foot\.(heel|sole|ankleH)$/,0,400],
  [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|lash|wing|browW|browT|mouthW|nose)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^rings$/,1,8,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
- [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
+ [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
  [/^barrier\.radius$/,.2,20],[/^barrier\.squeezeLen$/,.5,1e4],[/^barrier\.squeeze$/,-2,.95],[/^barrier\.stretch$/,-.95,10],[/^barrier\.glow$/,0,1],[/^barrier\.glowSize$/,.1,10],[/^barrier\.dash(Len|Gap)$/,.005,20],
  [/^stat\.top$/,1,1e4],[/^stat\.accelT$/,.5,1e4],[/^stat\.(brake|jumpH|wallGrip|fric)$/,0,1e4],[/^stat\.gripZ$/,.5,5e5],[/^stat\.grav$/,1,1e4],[/^stat\.fade(Wall|Slope)$/,0,1,1],[/^stat\.driftGrip$/,0,10],[/^stat\.fall$/,1,1e4],[/^stat\.slam(Acc|Max)$/,1,1e4],[/^mn\.\w+\.(scale|head[WHD]|torso[WHD]|arm[WL]|leg[WDL])$/,.05,100],[/^mn\.\w+\.hearts$/,.5,99,.5],[/^mn\.\w+\.dmg$/,0,99,1],[/^mn\.\w+\.(radius|top|acc|see|cool|k[123]|stomp|stride|bob)$/,0,1e4],[/^mn\.\w+\.(wing|flap|orbit|range|fire|bolt|bdmg)$/,0,1e4],[/^mn\.\w+\.(legSwing|armSwing|armRaise)$/,-180,180],[/^stat\.hearts$/,1,12,1],[/^stat\.colH$/,1.2,100],[/^stat\.colW$/,.2,100]];
 function hold(key,v){
@@ -5716,7 +5716,7 @@ function pickSeg(ray){
 
 /* ================= poses ================= */
 function runP(kind){var p='run'+kind+'.';return {stride:P[p+'stride'],knee:P[p+'knee'],arm:P[p+'arm'],elbow:P[p+'elbow'],lean:P[p+'lean'],bounce:P[p+'bounce']};}
-function poseRun(ph,kind){
+function poseRun(ph,kind,sw){   /* sw: how much each arm swings ({L, R}, 1 = the run's own swing, 0 = held still); left out: 1 */
   var o={},s=Math.sin(ph),hy=hipsBase[1],R=runP(kind);
   o.Hips={pos:[0,hy-.025+R.bounce/100*Math.cos(2*ph),0],q:qy(-7*rad*s)};
   o.Spine={q:qy(8*rad*s).multiply(qx(R.lean*rad))};
@@ -5724,7 +5724,7 @@ function poseRun(ph,kind){
   [['L',0,1],['R',Math.PI,-1]].forEach(function(e){var S=e[0],f=ph+e[1],g=e[2];
     var th=(-R.stride*Math.sin(f)-4)*rad,kn=(18+R.knee*Math.max(0,Math.cos(f)))*rad;
     o['Hip'+S]={q:qx(th)};o['Knee'+S]={q:qx(kn)};o['Ankle'+S]={q:qx(-.7*(th+kn))};
-    o['Shoulder'+S]={q:qx(R.arm*rad*s*g)};o['Elbow'+S]={q:qx(-(R.elbow+10*s*g)*rad)};});
+    var a=sw?sw[S]:1;o['Shoulder'+S]={q:qx(R.arm*rad*s*g*a)};o['Elbow'+S]={q:qx(-(R.elbow+10*s*g*a)*rad)};});
   o.Pony1={q:qx((-14+4*Math.sin(2*ph))*rad)};o.Pony2={q:qx((12+10*Math.sin(2*ph-.6))*rad)};o.Pony3={q:qx((14+14*Math.sin(2*ph-1.2))*rad)};
   return o;
 }
@@ -5787,7 +5787,8 @@ function modeDur(m){
   return 3;
 }
 function poseDrift(ph,right){   /* the game's drift: her fast run cycle, with the Drift stats added on top (right: mirrored, for drifting right) */
-  var o=poseRun(ph,'F'),v={},k;for(k in KD)if(k!=='fl')v[k]=P['dA.'+k]||0;if(right)v=mirrorV(v);
+  var sL=P['dA.swingL'],sR=P['dA.swingR'];if(sL==null)sL=1;if(sR==null)sR=1;   /* Arm Swing: each arm's share of the run's swing (mirrored with the rest when drifting right) */
+  var o=poseRun(ph,'F',right?{L:sR,R:sL}:{L:sL,R:sR}),v={},k;for(k in KD)if(k!=='fl')v[k]=P['dA.'+k]||0;if(right)v=mirrorV(v);
   var H=hipsBase[1],mul=function(n,q){if(!o[n])o[n]={q:new THREE.Quaternion()};if(!o[n].q)o[n].q=new THREE.Quaternion();o[n].q.multiply(q);};
   var hp=(o.Hips&&o.Hips.pos)||hipsBase;o.Hips=o.Hips||{};o.Hips.pos=[hp[0],hp[1]+H*v.hyf,hp[2]+v.hz];
   mul('Hips',qx(v.hp*rad));mul('Spine',qx(v.sp*rad));mul('Head',qx(v.hd*rad));
@@ -6250,6 +6251,8 @@ function renderAnim(){
   }else if(m==='drift'){
     $('#animNote').textContent='What she does while drifting left (A held); drifting right is the same, mirrored. In the game she keeps running, stride for stride, and leans into the corner from her feet. The changes below are added on top of her Fast run (all 0: just the run). Save to game to use them.';
     addRows(rows,[[pre+'lean','Lean Into the Corner','deg',0,60,.5],[pre+'angle','Momentum Shift When It Starts','deg',0,45,.5],[pre+'time','Time to Make the Shift','s',.03,.6,.01],[pre+'minZips','Needs at Least','Zips',0,80,1],[pre+'cool','Cooldown After Release','s',0,5,.1],[pre+'rate','How Fast She Settles Into It','x',2,20,.5],['slope.side','Tilt to Sideways Slopes (all running)','x',0,1.2,.05]],{anim:1});
+    var sh=document.createElement('h3');sh.textContent='Arm Swing While Drifting';kh.appendChild(sh);var sd=document.createElement('div');kh.appendChild(sd);
+    addRows(sd,[['dA.swingL','Left Arm Swing (1 = her run, 0 = still)','x',0,2,.05],['dA.swingR','Right Arm Swing (1 = her run, 0 = still)','x',0,2,.05]],{anim:1});
     KEYGROUPS.forEach(function(g){var h3=document.createElement('h3');h3.textContent=g[0]+' (added to her run)';kh.appendChild(h3);var d=document.createElement('div');kh.appendChild(d);
       addRows(d,g[1].filter(function(r){return r[0]!=='fl';}).map(function(r){var lim=r[0]==='hyf'?.5:r[0]==='hz'?1:90;return ['dA.'+r[0],r[1].replace(' (1 = standing)',' (change)'),r[0]==='hyf'?'x':r[2],-lim,lim,r[5]];}),{anim:1});});
   }else{
@@ -10200,9 +10203,10 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v208', d: 'Nov 29, 2026', t: 'Rig Editor: fold away a part\'s controls', g: [
+  { v: 'v208', d: 'Nov 29, 2026', t: 'Rig Editor: fold away a part\'s controls; Drift arm swing', g: [
     ['Added', [
-      'Rig Editor: a body part\'s controls are in groups that fold away (click a group\'s name), with Collapse All and Open All beside the part\'s name. Which groups are open is remembered.'
+      'Rig Editor: a body part\'s controls are in groups that fold away (click a group\'s name), with Collapse All and Open All beside the part\'s name. Which groups are open is remembered.',
+      'Rig Editor, Drift: Left and Right Arm Swing set how much each arm swings while she drifts (1 is her run, 0 holds it still). Save to game to use it.'
     ]]
   ] },
   { v: 'v207', d: 'Nov 29, 2026', t: 'New level: Sunset Hill, Act 1; Toxic Trees; any mob from Spawners; Comet flies from the top of her jump', g: [

@@ -10,7 +10,6 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-28) Hair volume only increases the size of the single layer, making it float above the character's head. (Ricky, 2026-11-29) Weld the hair's edges to the head so more volume doesn't leave a plane floating round it.
 - [ ] (Ricky, 2026-11-28) I need more facial feature controls, like iris spacing and pupil dimensions, as well as more dimensions for the nose, and independent controls for each side of the mouth.
 - [ ] (Ricky, 2026-11-28) Body parts only have one stretch point. I wanted a point at each facet corner. **Decided (Ricky, 2026-11-28):** drag single corners to reshape freely.
-- [ ] (Ricky, 2026-11-29) Drift: control how much each arm swings while drifting, down to not swinging at all.
 - [ ] (Ricky, 2026-11-29) Comet: three Hover animations for different speeds (0, 20 and 40 Zips by default), blended by her speed.
 - [ ] (Ricky, 2026-11-29) Comet: set her ankle stars' and back/overhead star's turn speeds separately, in each of her animations.
 
