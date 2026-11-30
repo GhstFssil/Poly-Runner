@@ -161,3 +161,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 19:45 | next | Rig Editor Drift: Left / Right Arm Swing (dA.swingL / dA.swingR) scale each arm's run swing in the drift clips; test fu/driftarm1.py (mk_test exposes poseFor)
 - 2026-11-29 20:10 | next | Comet: Hover at three speeds (comet.ho/h2/h3 at hov.zip0/1/2, hovTier) and star turn speeds per Hover speed and Fly (hov.spinA0-2/B0-2, fly.spinA/B); cometUpgrade fills them from older settings; hov.lean and hov.spinS retired; tests fu/hovtier1.py
 - 2026-11-29 20:25 | next | Sunset Hill: leftover Player start removed (sunset-hill.json), she spawns at the origin; fu/lv3.py checks it
+- 2026-11-29 19:40 | v208 | Label v207 -> v208; next merged into main as v208

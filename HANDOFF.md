@@ -1,16 +1,15 @@
 # Handoff
 
 ## Goal
-Rig Editor backlog plus three animation items (Ricky, 2026-11-29), on `next` for v208. Plan: 1 fold part controls, 2 drift arm swing + Comet Hover speeds + star turn speeds, 3 face controls, 4 hair volume (weld the hair's edges to the head), 5 corner stretch points.
+Rig Editor backlog plus three animation items (Ricky, 2026-11-29), v208 shipped 2026-11-29 (steps 1, 2 and the Sunset Hill fix). Plan: 1 fold part controls, 2 drift arm swing + Comet Hover speeds + star turn speeds, 3 face controls, 4 hair volume (weld the hair's edges to the head), 5 corner stretch points.
 
-## Done (on next, not shipped)
+## Done (v208)
 - Step 1: part controls fold (`details.fold`, Collapse All / Open All, localStorage `rigFold`). Test `fu/fold1.py`.
 - Step 2: Drift Arm Swing `dA.swingL` / `dA.swingR` (editor only, baked into the drift clips: Save to game). Test `fu/driftarm1.py`; `mk_test.py` now exposes `poseFor` in `__rigdbg`.
 - Step 2: Comet Hover speeds (`comet.ho` / `h2` / `h3` at `comet.hov.zip0/1/2`, `hovTier`, `hovVals`) and star turn speeds (`comet.hov.spinA0-2` / `spinB0-2`, `comet.fly.spinA/B`); `cometUpgrade` fills them from older settings; `hov.lean`, `hov.spinS` retired (kept for the upgrade). Shipped `comet-settings.json` carries the new stats. Test `fu/hovtier1.py`.
 - Sunset Hill: Player start removed from `sunset-hill.json`, so she spawns at the origin. `fu/lv3.py` checks it.
 
 ## Next steps
-- Ricky: OK to ship v208 (merge next into main, bump label)?
 - Steps 3 to 5.
 
 ## Gotchas
