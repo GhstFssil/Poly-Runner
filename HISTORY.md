@@ -175,3 +175,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 23:48 | v210 | published: Brass (stages 1-4), Oceana Crags Act 2 ground (stage 5), Brass's birthday
 - 2026-11-30 09:37 | next | Path Editor: 3D View replaces Live preview (free camera, Molly hidden, Space mouse lock, WASD/Q/E fly, crosshair, selection rings + F, layout 3D | Shortcuts | Inspector | map); test fu/v3view1.py
 - 2026-11-30 11:35 | main | BACKLOG: Backburner item for a test suite clean-up (flaky/stale tests)
+- 2026-11-30 11:35 | next | BACKLOG: 3D View stage 1 marked done
