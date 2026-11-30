@@ -163,3 +163,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-29 20:25 | next | Sunset Hill: leftover Player start removed (sunset-hill.json), she spawns at the origin; fu/lv3.py checks it
 - 2026-11-29 19:40 | v208 | Label v207 -> v208; next merged into main as v208
 - 2026-11-29 20:34 | next | Rig Editor: face controls (iris spacing/height, pupil size, nose width/length/depth/height, per-side mouth corners); test fu/face2.py
+- 2026-11-29 21:02 | next | Rig Editor: Hair Volume welds the hair cap edge to the head (only the inside swells; locks stay put); test fu/hairvol1.py

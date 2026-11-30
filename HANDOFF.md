@@ -11,9 +11,11 @@ Rig Editor backlog plus three animation items (Ricky, 2026-11-29), v208 shipped 
 
 ## Done (next, for v209)
 - Step 3: face controls `face.irisX/irisY/pupilW/pupilH/noseW/noseL/noseD/noseY/cornerUpL/R/cornerOutL/R` (defaults = old look; canvas +x = her left). Test `fu/face2.py`; `__rigdbg` exposes `faceSheet`.
+- Step 4: hair cap welded (`headFeatures`): patches picked at volume 1, edge points stay at volume 1, full Hair Volume `HAIR_RAMP` (2) grid steps in; locks no longer move with Hair Volume (Ricky OK'd; lock positions to get freer controls later). Test `fu/hairvol1.py`.
 
 ## Next steps
-- Step 4 (hair volume weld), step 5.
+- Step 5: corner stretch points.
+- Later (Ricky): hair locks' positions more freely adjustable.
 
 ## Gotchas
 - A `//` comment added mid-line in an object literal swallowed the keys after it; the build's swallowed-code check did NOT catch it (Fly's stats went undefined, flyBlend NaN). Put new keys on their own line.

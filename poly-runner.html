@@ -5137,17 +5137,27 @@ function headFeatures(Pt){
   var fo=P['face.on'],ns=fo?P['face.nose']:1,nw=ns*(fo?P['face.noseW']:1),nl=ns*(fo?P['face.noseL']:1),nd=ns*(fo?P['face.noseD']:1),ny=(.084+(fo?P['face.noseY']/100:0))*sy,nz=zAt('Head',0,ny,-.004);
   /* the nose: a little pyramid, its point down and out (colour 'nose', so the drawn face is laid over the skin under it, not over it); Nose Width / Length / Depth scale it on top of Nose Size */
   if(nw>0&&nl>0&&nd>0)spike(Pt,[[-.009*sx*nw,ny,nz],[.009*sx*nw,ny,nz],[0,ny+.01*sy*nl,nz+.002*nd]],[0,ny+.008*sy*nl,nz+.02*sz*nd],'nose');
-  var hv=P.hairVol,cen=[0,.10,-.008],rd=[.108*hv,.15*hv,.115*hv],lat=7,lon=12,hs=ringAt('Head',.43,1);
+  /* the hair cap: patches of an ellipsoid over the crown and back, picked at Hair Volume 1. Its edge stays welded to the head (volume 1, where the locks
+     start); Hair Volume swells it from there, reaching full volume HAIR_RAMP grid steps in from the edge, so more volume never lifts the cap off the head */
+  var hv=P.hairVol,cen=[0,.10,-.008],rd=[.108,.15,.115],lat=7,lon=12,hs=ringAt('Head',.43,1);
   function mp(p){return [p[0]*sx+hs.cb,p[1]*sy,p[2]*sz+hs.cc];}
-  function hp(a,b){return [cen[0]+rd[0]*Math.sin(a)*Math.cos(b),cen[1]+rd[1]*Math.cos(a),cen[2]+rd[2]*Math.sin(a)*Math.sin(b)];}
-  var i,j,cm=mp(cen);
-  for(i=0;i<lat;i++)for(j=0;j<lon;j++){
-    var a0=Math.PI*i/lat,a1=Math.PI*(i+1)/lat,b0=2*Math.PI*j/lon+Math.PI/lon,b1=2*Math.PI*(j+1)/lon+Math.PI/lon;
-    var qd=[hp(a0,b0),hp(a0,b1),hp(a1,b1),hp(a1,b0)],x=0,y=0,z=0;qd.forEach(function(v){x+=v[0]/4;y+=v[1]/4;z+=v[2]/4;});
-    if(y>.175||(z<.02&&y>.03)||(Math.abs(x)>.065&&y>.085&&z<.06)){
-      var h0=mp(qd[0]),h1=mp(qd[1]),h2=mp(qd[2]),h3=mp(qd[3]);   /* cut along the diagonal diagPick prefers, so the hair's left and right facets match */
-      if(diagPick(h0,h2,h1,h3)>=0){Pt.add2(h0,h1,h2,'hair',cm);Pt.add2(h0,h2,h3,'hair',cm);}else{Pt.add2(h0,h1,h3,'hair',cm);Pt.add2(h1,h2,h3,'hair',cm);}}
-  }
+  function hp(a,b,f){return [cen[0]+rd[0]*f*Math.sin(a)*Math.cos(b),cen[1]+rd[1]*f*Math.cos(a),cen[2]+rd[2]*f*Math.sin(a)*Math.sin(b)];}
+  function A(i){return Math.PI*i/lat;}function B(j){return 2*Math.PI*j/lon+Math.PI/lon;}function W(j){return (j%lon+lon)%lon;}
+  var i,j,cm=mp(cen),sel=[],dist=[],q=[];
+  for(i=0;i<lat;i++){sel.push([]);for(j=0;j<lon;j++){
+    var qd=[hp(A(i),B(j),1),hp(A(i),B(j+1),1),hp(A(i+1),B(j+1),1),hp(A(i+1),B(j),1)],x=0,y=0,z=0;qd.forEach(function(v){x+=v[0]/4;y+=v[1]/4;z+=v[2]/4;});
+    sel[i].push(y>.175||(z<.02&&y>.03)||(Math.abs(x)>.065&&y>.085&&z<.06));}}
+  function key(i,j){return i===0?0:i*lon+W(j);}   /* grid points; the crown (i 0) is one point */
+  for(i=0;i<=lat;i++)for(j=0;j<lon;j++){var on=0,off=0;[[i-1,j-1],[i-1,j],[i,j-1],[i,j]].forEach(function(c){if(c[0]<0||c[0]>=lat)return;if(sel[c[0]][W(c[1])])on++;else off++;});
+    if(i===0){on=0;off=0;for(var jj=0;jj<lon;jj++){if(sel[0][jj])on++;else off++;}}
+    var k=key(i,j);if(on&&off&&dist[k]===undefined){dist[k]=0;q.push([i,j]);}}
+  for(var n=0;n<q.length;n++){var c=q[n],d0=dist[key(c[0],c[1])],nb=c[0]===0?[]:[[c[0]-1,c[1]],[c[0]+1,c[1]],[c[0],c[1]-1],[c[0],c[1]+1]];   /* steps in from the edge, across the grid */
+    if(c[0]===0||c[0]===1)for(var jb=0;jb<lon;jb++)nb.push(c[0]===0?[1,jb]:[0,jb]);
+    nb.forEach(function(e){if(e[0]<0||e[0]>lat)return;var k=key(e[0],e[1]);if(dist[k]===undefined){dist[k]=d0+1;q.push([e[0],W(e[1])]);}});}
+  function V(i,j){var d=dist[key(i,j)];return mp(hp(A(i),B(j),1+(hv-1)*Math.min(1,(d===undefined?HAIR_RAMP:d)/HAIR_RAMP)));}
+  for(i=0;i<lat;i++)for(j=0;j<lon;j++)if(sel[i][j]){
+    var h0=V(i,j),h1=V(i,j+1),h2=V(i+1,j+1),h3=V(i+1,j);   /* cut along the diagonal diagPick prefers, so the hair's left and right facets match */
+    if(diagPick(h0,h2,h1,h3)>=0){Pt.add2(h0,h1,h2,'hair',cm);Pt.add2(h0,h2,h3,'hair',cm);}else{Pt.add2(h0,h1,h3,'hair',cm);Pt.add2(h1,h2,h3,'hair',cm);}}
   hairLocks(Pt,mp,cen,rd);
 }
 /* ================= hair locks =================
@@ -5157,7 +5167,7 @@ function headFeatures(Pt){
    sits. A left lock and its right partner (i and n-i) share their own changes, hair.L<k>.len / .curl / .ang with k = min(i, n-i), and with no Part Position the
    right one is built as the left one's mirror image, so their facets match. A lock shorter than a quarter of the base length is left out.
    HAIRLOCKS: where each lock's triangles sit in the Head part, for clicking one, and its centre line for trial changes (Draw). */
-var HAIRLOCKS=[],HAIR_LEN=.06;                                    /* HAIR_LEN: a lock's length at 1x, in the head's own units (the old bangs) */
+var HAIRLOCKS=[],HAIR_LEN=.06,HAIR_RAMP=2;   /* HAIR_RAMP: grid steps in from the hair cap's edge to full Hair Volume. HAIR_LEN: a lock's length at 1x, in the head's own units (the old bangs) */
 function hairBlend(f,sd,b,th){var a=Math.abs(th)/rad;if(a<=30)return f;if(a<=60)return f+(sd-f)*smooth((a-30)/30);if(a<=120)return sd;if(a<=150)return sd+(b-sd)*smooth((a-120)/30);return b;}
 function hairPair(i,n){return Math.min(i,n-i);}
 function hairLocks(Pt,mp,cen,rd){
@@ -10259,9 +10269,12 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v209', d: 'Nov 29, 2026', t: 'Rig Editor: more face controls', g: [
+  { v: 'v209', d: 'Nov 29, 2026', t: 'Rig Editor: more face controls; Hair Volume keeps the hair on her head', g: [
     ['Added', [
       'Rig Editor, Face: Iris Spacing and Iris Height move the irises inside the eyes; Pupil Width and Height size the pupils; Nose Width, Length and Depth reshape the nose, and How High the Nose Sits moves it; each mouth corner (her left and her right) has its own Raise and Out.'
+    ]],
+    ['Fixed', [
+      'Rig Editor: Hair Volume no longer lifts the hair off her head. The edge of the hair stays on her head and the crown swells instead; her hair locks stay where they are.'
     ]]
   ] },
   { v: 'v208', d: 'Nov 29, 2026', t: 'Rig Editor: fold away a part\'s controls; Drift arm swing; Comet\'s Hover at three speeds', g: [
