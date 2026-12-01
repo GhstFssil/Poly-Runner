@@ -1,5 +1,25 @@
 [
   {
+    "v": "v212",
+    "d": "Nov 30, 2026",
+    "t": "Rig Editor: getting ready for point editing",
+    "g": [
+      [
+        "New",
+        [
+          "Rig Editor: Hair is its own part in the part list, with all the hair controls (they used to be under Head).",
+          "Rig Editor: See-through, next to Reset This Part. It draws the selected part faint and lets clicks go through it to what's underneath, so you can reach the head under the hair. It's only for the editor: nothing about the model changes, and each part remembers its setting."
+        ]
+      ],
+      [
+        "Removed",
+        [
+          "Rig Editor: Rings per Side of the Max is gone from Faceting (every runner had it at 2, and it stays at 2), and so is the Stretch tool's length dot. Both make way for dragging the model's corners, coming next."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v211",
     "d": "Nov 30, 2026",
     "t": "Path Editor: a 3D View",

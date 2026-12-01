@@ -482,8 +482,6 @@
 #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted)}
 #toolLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #toolLayer svg{position:absolute;inset:0;width:100%;height:100%}
-#toolLayer .hdl{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--accent);border:2px solid var(--panel);box-shadow:0 0 0 1px var(--fg);pointer-events:auto;cursor:grab;touch-action:none}
-#toolLayer .hdl:hover,#toolLayer .hdl.on{transform:scale(1.25)}
 #stage[data-tool=draw]{cursor:crosshair}
 #tri{position:absolute;left:12px;top:10px;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 8px;pointer-events:none}
 .bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px max(16px,env(safe-area-inset-left,0px));
@@ -509,6 +507,7 @@ aside h3{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:up
 aside .sub{color:var(--muted);margin:0 0 8px;font-size:12.5px}
 .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 4px}
 .chip{border:1px solid var(--line);background:var(--chip);color:var(--fg);border-radius:6px;padding:6px 4px;cursor:pointer;font-size:12.5px;line-height:1.2;min-width:0}
+.chip.faint{opacity:.55;border-style:dashed}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
 .editor{border:1px solid var(--line);border-radius:10px;padding:4px 14px 12px;margin:10px 0 6px;background:var(--bg)}
 .editor details.fold{border-top:0;padding:0}.editor details.fold>summary{font-size:11.5px;letter-spacing:.07em;color:var(--muted);padding:12px 0 6px}
@@ -572,7 +571,7 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
       <button class="btn" id="play" aria-pressed="false">Pause</button>
       <label class="phase"><span class="mono" style="color:var(--muted)">cycle</span><input type="range" id="phase" min="0" max="1" step="0.005" value="0.25" aria-label="Animation cycle position"></label>
       <div class="seg"><button id="wire" aria-pressed="false">Wireframe</button></div>
-      <div class="seg" id="tools" role="group" aria-label="Tools"><button data-t="stretch" aria-pressed="false" title="Drag the dot at the selected part's end (or a selected hair lock's tip) to set its length">Stretch</button><button data-t="draw" aria-pressed="false" title="Drag from where a hair lock leaves the cap to draw its shape; right-drag turns the view">Draw</button></div>
+      <div class="seg" id="tools" role="group" aria-label="Tools"><button data-t="draw" aria-pressed="false" title="Drag from where a hair lock leaves the cap to draw its shape; right-drag turns the view">Draw</button></div>
     </div>
   </div>
   <aside>
@@ -645,7 +644,7 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
       <h3>Bulge 2</h3><div id="rB2"></div>
       <p class="note">Each part has two bulges, flat until you give them a depth. Position and direction place a bulge; the four widths set how far it reaches radially (degrees) and along the part (% of length); the four curvatures shape each side, from concave (pinched) to convex (boxy). Narrow bulges need more Sides per ring under Faceting.</p></details>
       <details class="fold" data-f="extra" id="xWrap" open><summary>Extras for This Part</summary><div id="rExtra"></div></details>
-      <div class="actions"><button class="btn" id="resetPart">Reset This Part</button></div>
+      <div class="actions"><button class="btn" id="seeThru" aria-pressed="false" title="Draw this part faint and let clicks go through it to what is under it (editor only: not saved with her)">See-through</button> <button class="btn" id="resetPart">Reset This Part</button></div>
     </section>
     <div id="groups"></div>
     <details open><summary>Colors</summary>
@@ -6785,6 +6784,7 @@ var SEGS=[
  {id:'UpperTorso',label:'Upper Torso',bone:'Spine',kind:'up',ends:['waist','shoulder line']},
  {id:'Neck',label:'Neck',bone:'Spine',kind:'up',ends:['base','top']},
  {id:'Head',label:'Head',bone:'Head',kind:'up',ends:['chin','crown']},
+ {id:'Hair',label:'Hair',bone:'Head',kind:'up',ends:['hairline','lock tips'],of:'Head'},   /* of: built with the Head (its cap and locks sit on the head's shape and follow the Head bone), then kept apart as its own part */
  {id:'UpperArm',label:'Upper Arms',bone:'Shoulder',pair:1,kind:'down',ends:['shoulder','elbow']},
  {id:'Forearm',label:'Forearms',bone:'Elbow',pair:1,kind:'down',ends:['elbow','wrist']},
  {id:'Hand',label:'Hands',bone:'Wrist',pair:1,kind:'down',ends:['wrist','fingertips']},
@@ -6812,7 +6812,7 @@ var SD={
 };
 var GLOBAL={scale:1,pelvisDrop:10,shoulderX:20,shoulderY:31,hipX:6.5,shoulderOver:4,armSpread:9,hairVol:1,'hair.count':14,'hair.thick':1.1,'hair.taper':1,'hair.curl':0,'hair.tight':1,'hair.spread':4,'hair.part':0,'hair.lenF':1,'hair.lenS':0,'hair.lenB':0,'hair.ring':0,'hair.ringW':1,ponyOn:1,ponyAng:118,ponyCurl:50,
   jShoulder:5,jHip:4,jAnkle:3,jPony:2.5,jElbow:8,jWrist:3,jKnee:8,jWaist:6,jNeckBase:4,jNeckTop:4,
-  sides:8,rings:2,ringGap:.8,jit:.18,irr:0,irrC:0,fmt:2,
+  sides:8,ringGap:.8,jit:.18,irr:0,irrC:0,fmt:2,
   cSuit:'#d9232b',cHair:'#e0202a',cSkin:'#f2a978',cBlk:'#2a1f22',cWht:'#f4f1ee',cEye:'#2f8fd0',cBrow:'#3b1d1e',
   'face.on':1,'face.eyeX':4.1,'face.eyeY':10.9,'face.eyeW':4.7,'face.eyeH':3.4,'face.eyeTilt':6,'face.iris':1,'face.lash':.65,'face.wing':1.4,
   'face.browY':14.3,'face.browW':4.8,'face.browT':.9,'face.browTilt':18,'face.browArch':.45,'face.mouthY':5,'face.mouthW':3.6,'face.smile':.3,'face.nose':1,
@@ -6896,7 +6896,7 @@ var EXTRA={
  Foot:[['Foot.heel','Heel Behind the Ankle','cm',0,16,.5],['Foot.sole','Sole Thickness','cm',0,8,.25],['Foot.ankleH','Ankle Height Above Floor','cm',4,18,.5],['Foot.flat','Toe Flattening','pct',0,.9,.01]],
  Shin:[['Shin.pad','Knee Pad Size (0 = none)','cm',0,16,.2]].concat(band('Shin')),
  LowerTorso:band('LowerTorso'),
- Head:[['hairVol','Hair Volume','x',.9,1.5,.01],['hair.count','Lock Count (round the hairline)','n',4,24,1],['hair.thick','Lock Thickness (1 = locks just touch)','x',.3,2.5,.05],['hair.taper','Lock Taper (100% = to a point)','pct',0,1,.01],
+ Hair:[['hairVol','Hair Volume','x',.9,1.5,.01],['hair.count','Lock Count (round the hairline)','n',4,24,1],['hair.thick','Lock Thickness (1 = locks just touch)','x',.3,2.5,.05],['hair.taper','Lock Taper (100% = to a point)','pct',0,1,.01],
   ['hair.curl','Curl Amount (bend out toward the tip)','deg',-90,360,1],['hair.tight','Curl Tightness (higher = bend nearer the tip)','x',.3,4,.05],['hair.spread','Spread (lean out from the head)','deg',-10,60,1],['hair.part','Part Position (turns the ring of locks)','deg',-45,45,1],
   ['hair.lenF','Lock Length at the Front','x',0,4,.05],['hair.lenS','Lock Length at the Sides','x',0,4,.05],['hair.lenB','Lock Length at the Back','x',0,4,.05],
   ['hair.ring','Ringlet Turns (0 = none: each lock winds round this many times, a corkscrew)','x',0,6,.25],['hair.ringW','Ringlet Width (times the lock\'s width)','x',.3,4,.05]],
@@ -6919,7 +6919,7 @@ var GROUPS=[
    ['face.cornerOutL','Left Mouth Corner Out (her left)','cm',-2,2,.01],['face.cornerOutR','Right Mouth Corner Out (her right)','cm',-2,2,.01],
    ['face.nose','Nose Size','x',0,2.5,.01],['face.noseW','Nose Width (x Nose Size)','x',.3,2.5,.01],['face.noseL','Nose Length (x Nose Size)','x',.3,2.5,.01],['face.noseD','Nose Depth, How Far It Sticks Out (x Nose Size)','x',0,2.5,.01],['face.noseY','How High the Nose Sits (+ = up)','cm',-3,3,.05]]],
  ['Ponytail Pose',[['ponyOn','Ponytail (off: no ponytail is built)','tog'],['ponyAng','Rise Angle','deg',70,150,1],['ponyCurl','Droop per Bend','deg',0,90,1]]],
- ['Faceting',[['sides','Sides per Ring','n',5,20,1],['rings','Rings per Side of the Max','n',1,4,1],['ringGap','Thinnest Strip of Facets (rings closer than this are merged)','cm',0,3,.05],['jit','Shading Variation','x',0,.5,.01],['irr','Irregularity of the Ring Sides','x',0,1,.01],['irrC','Contour Shift (up/down along the form)','x',0,1.5,.01]]],
+ ['Faceting',[['sides','Sides per Ring','n',5,20,1],['ringGap','Thinnest Strip of Facets (rings closer than this are merged)','cm',0,3,.05],['jit','Shading Variation','x',0,.5,.01],['irr','Irregularity of the Ring Sides','x',0,1,.01],['irrC','Contour Shift (up/down along the form)','x',0,1.5,.01]]],
 
 ];
 var COLORS=[['cSuit','Jumpsuit'],['cHair','Hair'],['cSkin','Skin'],['cBlk','Belt, Gloves, Pads'],['cWht','Arm Bands, Soles'],['cEye','Eyes'],['cBrow','Brows']];
@@ -6950,7 +6950,7 @@ var P=JSON.parse(JSON.stringify(DEF));
 /* A typed or pasted value can go past its slider, but not to where the build breaks (a part with no length, a loop with no time, a million sides): each stat is held to the nearest value that still works. [pattern, least, most, whole numbers only] */
 var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
  [/\.u[12]w[lr]$/,.5,360],[/\.u[12]w[se]$/,.002,5],[/\.u[12]d$/,-100,100],[/\.u[12]p$/,-1,2],[/\.u[12]k[lrse]$/,-4,4],[/^Foot\.flat$/,0,.98],[/\.band[AL]$|^Shin\.pad$|^Foot\.(heel|sole|ankleH)$/,0,400],
- [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^rings$/,1,8,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
+ [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
  [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\.(hyf|hz)$/,-2,2],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\./,-180,180],[/^brass\.arm\.\w+\.t$/,-180,180],[/^brass\.arm\.\w+\.[yo]$/,-5,5],[/^brass\.arm\.\w+\.s$/,.005,5],[/^brass\.arm\.\w+\.l$/,.05,20],[/^brass\.pyr\.size$/,.05,20],[/^brass\.pyr\.taken$/,0,10],[/^brass\.punch\.cMax$/,0,10,1],[/^brass\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
  [/^barrier\.radius$/,.2,20],[/^barrier\.squeezeLen$/,.5,1e4],[/^barrier\.squeeze$/,-2,.95],[/^barrier\.stretch$/,-.95,10],[/^barrier\.glow$/,0,1],[/^barrier\.glowSize$/,.1,10],[/^barrier\.dash(Len|Gap)$/,.005,20],
  [/^stat\.top$/,1,1e4],[/^stat\.accelT$/,.5,1e4],[/^stat\.(brake|jumpH|wallGrip|fric)$/,0,1e4],[/^stat\.gripZ$/,.5,5e5],[/^stat\.grav$/,1,1e4],[/^stat\.fade(Wall|Slope)$/,0,1,1],[/^stat\.driftGrip$/,0,10],[/^stat\.fall$/,1,1e4],[/^stat\.slam(Acc|Max)$/,1,1e4],[/^mn\.\w+\.(scale|head[WHD]|torso[WHD]|arm[WL]|leg[WDL])$/,.05,100],[/^mn\.\w+\.hearts$/,.5,99,.5],[/^mn\.\w+\.dmg$/,0,99,1],[/^mn\.\w+\.(radius|top|acc|see|cool|k[123]|stomp|stride|bob)$/,0,1e4],[/^mn\.\w+\.(wing|flap|orbit|range|fire|bolt|bdmg)$/,0,1e4],[/^mn\.\w+\.(legSwing|armSwing|armRaise)$/,-180,180],[/^stat\.hearts$/,1,12,1],[/^stat\.colH$/,1.2,100],[/^stat\.colW$/,.2,100]];
@@ -7027,7 +7027,7 @@ function ringPt(s,th,g,id,t){var cs=Math.cos(th),sn=Math.sin(th),o=0;
   if(o){var nx=cs/s.rb,ny=sn/s.rc,nl=Math.sqrt(nx*nx+ny*ny)||1;return [s.cb+s.rb*cs+o*nx/nl,s.cc+s.rc*sn+o*ny/nl];}
   return [s.cb+s.rb*cs,s.cc+s.rc*sn];}
 function tList(id){
-  var n=Math.round(P.rings),pk=P[id+'.peak'],L=P[id+'.len'],c=[],i,B;
+  var n=RINGS,pk=P[id+'.peak'],L=P[id+'.len'],c=[],i,B;
   function add(t,pri){if(t>.004&&t<.996)c.push([t,pri]);}           /* pri 3: must be there (the max diameter, the edges of a trim band); 2: shapes the part (where a blend or a bulge begins and ends); 1: fills in */
   for(i=1;i<=n;i++){add(pk*i/(n+1),1);add(pk+(1-pk)*i/(n+1),1);}
   add(pk,3);
@@ -7045,12 +7045,13 @@ function tList(id){
   c.forEach(function(e){var t=e[0],g=e[1]<3?gap:.004,k;for(k=0;k<out.length;k++)if(Math.abs(out[k]-t)<g)return;out.push(t);});
   out.sort(function(a,b){return a-b;});return out;
 }
+var RINGS=2;   /* fill rings each side of a part's max: fixed (Ricky, 2026-11-30; was the Faceting stat Rings per Side of the Max, `rings`, which every runner had at 2), so a ring keeps its place and its corners their IDs */
 var DOMED={UpperArm:1,Thigh:1,Foot:1,Pony1:1,Pony2:1,Pony3:1};   /* parts whose start is rounded off with a small dome */
 /* Where a part's trim band is drawn, in cm from its start: exactly where its two stats say. Up to v173 that was not true of a domed part (the upper arm): its band was
    drawn two rings nearer the start than the stats said, because the dome's two extra rings were not counted. Settings saved by those builds (they carry no fmt, or one
    below 2) have their two arm band numbers changed, once, to where the band really was, so nothing moves: the old ring list is worked out only to find those two rings. */
 function tListOld(id){
-  var n=Math.round(P.rings),pk=P[id+'.peak'],L=P[id+'.len'],ts=[],i,B;
+  var n=P.rings!==undefined?Math.round(P.rings):RINGS,pk=P[id+'.peak'],L=P[id+'.len'],ts=[],i,B;
   for(i=0;i<=n;i++)ts.push(pk*i/(n+1));
   ts.push(pk);
   for(i=1;i<=n;i++)ts.push(pk+(1-pk)*i/(n+1));
@@ -7181,6 +7182,7 @@ function headFeatures(Pt){
   if(nw>0&&nl>0&&nd>0)spike(Pt,[[-.009*sx*nw,ny,nz],[.009*sx*nw,ny,nz],[0,ny+.01*sy*nl,nz+.002*nd]],[0,ny+.008*sy*nl,nz+.02*sz*nd],'nose');
   /* the hair cap: patches of an ellipsoid over the crown and back, picked at Hair Volume 1. Its edge stays welded to the head (volume 1, where the locks
      start); Hair Volume swells it from there, reaching full volume HAIR_RAMP grid steps in from the edge, so more volume never lifts the cap off the head */
+  Pt.hair0=Pt.t.length;   /* from here on, the Hair part (soupOf keeps it apart) */
   var hv=P.hairVol,cen=[0,.10,-.008],rd=[.108,.15,.115],lat=7,lon=12,hs=ringAt('Head',.43,1);
   function mp(p){return [p[0]*sx+hs.cb,p[1]*sy,p[2]*sz+hs.cc];}
   function hp(a,b,f){return [cen[0]+rd[0]*f*Math.sin(a)*Math.cos(b),cen[1]+rd[1]*f*Math.cos(a),cen[2]+rd[2]*f*Math.sin(a)*Math.sin(b)];}
@@ -7201,6 +7203,7 @@ function headFeatures(Pt){
     var h0=V(i,j),h1=V(i,j+1),h2=V(i+1,j+1),h3=V(i+1,j);   /* cut along the diagonal diagPick prefers, so the hair's left and right facets match */
     if(diagPick(h0,h2,h1,h3)>=0){Pt.add2(h0,h1,h2,'hair',cm);Pt.add2(h0,h2,h3,'hair',cm);}else{Pt.add2(h0,h1,h3,'hair',cm);Pt.add2(h1,h2,h3,'hair',cm);}}
   hairLocks(Pt,mp,cen,rd);
+  HAIRLOCKS.forEach(function(l){l.t0-=Pt.hair0;l.t1-=Pt.hair0;});   /* counted in the Hair part's own triangles */
 }
 /* ================= hair locks =================
    One ring of locks round the hairline, all built alike from the hair. stats (the three old bangs are the front ones). Lock i sits at angle 2πi/n round the head
@@ -7412,6 +7415,22 @@ function weightsFor(pr,x,y,z,outI,outW,o){
 
 var scene,camera,renderer,controls,grid,rigRoot,bones={},rest={},hipsBase=[0,1,0],dirty=true,skMesh=null,hlMesh=null,wireMesh=null,faceMesh=null,skeleton=null,ranges={},raycaster=new THREE.Raycaster();
 var mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:0,skinning:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+var seeMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:0,skinning:true,transparent:true,opacity:.22,depthWrite:false});
+/* See-through (Rig Editor): parts drawn faint and left out of clicks, so what is under them can be reached (the head under the hair). One switch per part, both
+   sides together; the editor's own setting (rigSee in this browser), never a stat, so it is not saved with her or baked into the game's model */
+var seeThru={};try{seeThru=JSON.parse(localStorage.getItem('rigSee')||'{}')||{};}catch(e){seeThru={};}
+function seeOn(id){return !!seeThru[id];}
+function seeApply(){                                                /* the body mesh in runs of opaque and see-through parts (material 0 / 1) */
+  if(!skMesh)return;var gm=skMesh.geometry,list=[],id;gm.clearGroups();
+  for(id in ranges)list.push([ranges[id][0],ranges[id][1],seeOn(id)?1:0]);
+  list.sort(function(a,b){return a[0]-b[0];});
+  list.forEach(function(r){var g=gm.groups[gm.groups.length-1];if(g&&g.materialIndex===r[2]&&g.start+g.count===r[0])g.count+=r[1];else gm.addGroup(r[0],r[1],r[2]);});
+  if(faceMesh)faceMesh.material.opacity=seeOn('Head')?.22:1;
+  var b=$('#seeThru');if(b&&ui.sel){b.setAttribute('aria-pressed',String(seeOn(ui.sel)));}
+  SR.querySelectorAll('#chips .chip').forEach(function(c){c.classList.toggle('faint',seeOn(c.dataset.id));});
+}
+function seeSet(id,on){if(on)seeThru[id]=1;else delete seeThru[id];try{localStorage.setItem('rigSee',JSON.stringify(seeThru));}catch(e){}seeApply();
+  status(SEGBY[id].label+(on?' is see-through: clicks go through it.':' is solid again.'));}
 var hlMat=new THREE.MeshBasicMaterial({color:0xffd23f,wireframe:true,transparent:true,opacity:.95,skinning:true});
 var wireMat=new THREE.MeshBasicMaterial({color:0x111111,wireframe:true,transparent:true,opacity:.5,skinning:true});
 function hex2lin(h){var c=new THREE.Color(h);c.convertSRGBToLinear();return [c.r,c.g,c.b];}
@@ -7618,7 +7637,7 @@ function rebuild(){bulgeMirSync();
   });
   rigRoot.updateMatrixWorld(true);
   var prims=[],byKey={};
-  SEGS.forEach(function(seg){if(P.ponyOn===0&&seg.bone.indexOf('Pony')===0)return;   /* Ponytail off: its parts are not built (its bones stay, so every clip still fits) */
+  SEGS.forEach(function(seg){if(seg.of||(P.ponyOn===0&&seg.bone.indexOf('Pony')===0))return;   /* Ponytail off: its parts are not built (its bones stay, so every clip still fits) */
     sidesOf(seg).forEach(function(s){
     var o=segOffset(seg,rg),M=bones[seg.bone+s.s].matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(o[0],o[1],o[2]));
     var pr=makePrim(seg,s,M);prims.push(pr);byKey[pr.key]=pr;});});
@@ -7636,6 +7655,7 @@ function rebuild(){bulgeMirSync();
   function soupOf(pr){var part=buildSeg(SEGBY[pr.id],pr.g),L=[];
     part.t.forEach(function(t){var tri=[null,null,null,t[3]];for(var i=0;i<3;i++){tmp.set(t[i][0],t[i][1],t[i][2]).applyMatrix4(pr.M);displace(pr,tmp);tri[i]=[tmp.x,tmp.y,tmp.z];if(t[i].kp!==undefined)tri[i].kp=t[i].kp;}L.push(tri);});
     var ext=[];for(var qk=0;qk+1<part.t.length;qk++)if(part.t[qk][4]===1&&part.t[qk+1][4]===2)quadSplit(L,qk,ext);
+    if(part.hair0!==undefined)soups['Hair'+pr.s]=L.splice(part.hair0,part.t.length-part.hair0);   /* the hair cap and locks: the Hair part, apart from the head's skin */
     return ext.length?L.concat(ext):L;}
   prims.forEach(function(pr){soups[pr.key]=soupOf(pr);});
   function bandGuard(pr){var br=BANDCOL[pr.id]?bandRange(pr.id):null;if(!br)return null;var a0=br[0]/100-1e-6;return function(q){return primLocal(pr,q[0],q[1],q[2])[0]>=a0;};}   /* from where a part's trim band starts, onward */
@@ -7700,9 +7720,9 @@ function rebuild(){bulgeMirSync();
   SEGS.forEach(function(seg){
     var start=pos.length/3;
     sidesOf(seg).forEach(function(s){
-      var pr=byKey[seg.id+s.s];if(!pr)return;   /* a part that is not built (Ponytail off) */
-      var sseed=hashStr(seg.id),wc={},slow=!!(pr.weld||pr.kidW),e8=[0,0,0,0,0,0,0,0];
-      soups[pr.key].forEach(function(t){
+      var pr=byKey[(seg.of||seg.id)+s.s];if(!pr||!soups[seg.id+s.s])return;   /* a part that is not built (Ponytail off); the Hair is weighted and shaded as the Head it is built with */
+      var sseed=hashStr(seg.of||seg.id),wc={},slow=!!(pr.weld||pr.kidW),e8=[0,0,0,0,0,0,0,0];
+      soups[seg.id+s.s].forEach(function(t){
         var f=1+(shadeAt((t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3,(t[0][2]+t[1][2]+t[2][2])/3,sseed)-.5)*P.jit,c=pal[t[3]];
         for(var i=0;i<3;i++){var v=t[i],e=e8;
           if(slow){var k=wKey(v)+(v.wp?'p':'');e=wc[k];if(!e)e=wc[k]=vertW(pr,v,[0,0,0,0,0,0,0,0]);}else vertW(pr,v,e);
@@ -7719,7 +7739,7 @@ function rebuild(){bulgeMirSync();
   gm.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));
   gm.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
   gm.computeVertexNormals();
-  skMesh=new THREE.SkinnedMesh(gm,mat);skMesh.name='Runner_body';skMesh.frustumCulled=false;
+  skMesh=new THREE.SkinnedMesh(gm,[mat,seeMat]);skMesh.name='Runner_body';skMesh.frustumCulled=false;
   rigRoot.add(skMesh);rigRoot.updateMatrixWorld(true);
   skeleton=new THREE.Skeleton(NAMES.map(function(n){return bones[n];}));
   skMesh.bind(skeleton,new THREE.Matrix4());
@@ -7730,7 +7750,8 @@ function rebuild(){bulgeMirSync();
   hlMesh=overlay(hlMat,'hl');
   if(P['face.on']&&byKey.Head)faceMesh=buildFace(byKey.Head,soups.Head,vertW);
   if(faceMesh){rigRoot.add(faceMesh);faceMesh.bind(skeleton,new THREE.Matrix4());}
-  if(ui.lock!=null&&!lockOf(ui.lock)){ui.lock=null;if(ui.sel==='Head')setTimeout(renderPart,0);}   /* the clicked lock is gone (fewer locks, or too short) */
+  seeApply();
+  if(ui.lock!=null&&!lockOf(ui.lock)){ui.lock=null;if(ui.sel==='Hair')setTimeout(renderPart,0);}   /* the clicked lock is gone (fewer locks, or too short) */
   hilite();
   hipsBase=[0,rg.bones[0][2][1],0];
   rigRoot.scale.setScalar(P.scale);
@@ -7782,7 +7803,9 @@ function pickSeg(ray){
   var n=skMesh.geometry.attributes.position.count,V=new Array(n),i,tv=new THREE.Vector3();
   var best=1e9,hit=null,tgt=new THREE.Vector3(),A,B,C,id;
   for(i=0;i<n;i++)V[i]=skMesh.boneTransform(i,new THREE.Vector3());
+  var skip=[];for(id in ranges)if(seeOn(id))skip.push(ranges[id]);   /* see-through parts are not picked: the click goes on to what is under them */
   for(i=0;i<n;i+=3){
+    if(skip.length&&skip.some(function(q){return i>=q[0]&&i<q[0]+q[1];}))continue;
     if(r.intersectTriangle(V[i],V[i+1],V[i+2],false,tgt)){var d=r.origin.distanceTo(tgt);if(d<best){best=d;hit=i;}}}
   pickSeg.hit=hit;if(hit===null)return null;
   for(id in ranges){if(hit>=ranges[id][0]&&hit<ranges[id][0]+ranges[id][1])return id;}
@@ -7960,7 +7983,7 @@ function pickAt(e){                                               /* a click on 
   var r=renderer.domElement.getBoundingClientRect();
   raycaster.setFromCamera(new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
   var id=pickSeg(raycaster.ray);if(!id)return;
-  ui.lock=id==='Head'?lockAt((pickSeg.hit-ranges.Head[0])/3):null;select(id);
+  ui.lock=id==='Hair'?lockAt((pickSeg.hit-ranges.Hair[0])/3):null;select(id);
 }
 
 /* ================= Stretch and Draw (the preview's tools) =================
@@ -7969,8 +7992,7 @@ function pickAt(e){                                               /* a click on 
    Length (a lock's own Length, shared with its partner) while you drag; dragging anywhere else still turns the view.
    Draw: a stroke started on a hair lock's root (where it leaves the cap) is fitted with that lock's own Length, Extra Curl and Angle (its partner mirrors it):
    the lock's centre line, tried for many of them, is laid over the stroke and the closest one kept. Right-drag turns the view while Draw is on. */
-var tool=null,toolPrev=null,toolStage=null,stDrag=null,drawPts=null;
-var AXIS={up:[0,1,0],down:[0,-1,0],fwd:[0,0,1]};
+var tool=null,toolPrev=null,toolStage=null,drawPts=null;
 function toolsInit(stage){
   toolStage=stage;
   SR.querySelectorAll('#tools button').forEach(function(b){b.addEventListener('click',function(){toolSet(tool===b.dataset.t?null:b.dataset.t);});});
@@ -7993,48 +8015,11 @@ function toolSet(t){
   if(tool&&ui.mode!=='rest'){if(!toolPrev)toolPrev=ui.mode;setMode('rest');}
   else if(!tool&&toolPrev){var m=toolPrev;toolPrev=null;if(ui.mode==='rest')setMode(m);}
   if(controls)controls.mouseButtons.RIGHT=tool==='draw'?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
-  if(tool==='stretch')status('Stretch: drag a dot to set the length. Click a part or a hair lock to get its dots.',4000);
   if(tool==='draw')status('Draw: drag from where a hair lock leaves the cap to draw its shape. Right-drag turns the view.',4000);
-  toolFrame();
 }
 function toScr(v){var r=toolStage.getBoundingClientRect(),q=v.clone().project(camera);return [(q.x+1)/2*r.width,(1-q.y)/2*r.height,q.z];}
 function headPt(p){return new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(bones.Head.matrixWorld);}   /* a point in the Head part's own space, where she stands now */
 function lockNow(k){return {len:P['hair.L'+k+'.len'],curl:P['hair.L'+k+'.curl'],ang:P['hair.L'+k+'.ang']};}
-function stHandles(){                                             /* the dots Stretch shows: [{key, min, max, step, a: start, b: end (world)}] */
-  var out=[],seg=SEGBY[ui.sel];if(!seg||!rigRoot||PAGE==='mobs')return out;
-  rigRoot.updateMatrixWorld(true);
-  if(seg.id==='Head'&&ui.lock!=null){var lk=lockOf(ui.lock);if(lk){var c=lk.path(lockNow(lk.k));
-    if(c)out.push({key:'hair.L'+lk.k+'.len',min:.05,max:3,step:.05,lock:lk,a:headPt(c[0]),b:headPt(c[c.length-1])});}return out;}
-  var row=null;coreRows(seg).size.forEach(function(r){if(r[0]===seg.id+'.len')row=r;});if(!row)return out;
-  var o=segOffset(seg,rigDef()),ax=AXIS[seg.kind],L=P[seg.id+'.len']/100;
-  sidesOf(seg).forEach(function(s){var b=bones[seg.bone+s.s];if(!b)return;
-    out.push({key:row[0],min:row[3],max:row[4],step:row[5],a:new THREE.Vector3(o[0],o[1],o[2]).applyMatrix4(b.matrixWorld),
-      b:new THREE.Vector3(o[0]+ax[0]*L,o[1]+ax[1]*L,o[2]+ax[2]*L).applyMatrix4(b.matrixWorld)});});
-  return out;
-}
-function toolFrame(){                                             /* each frame: put Stretch's dots where the parts' ends are now */
-  var lay=$('#toolLayer');if(!lay)return;var dots=lay.querySelectorAll('.hdl'),H=tool==='stretch'&&!stDrag?stHandles():null,i;
-  if(stDrag)return;
-  for(i=H?H.length:0;i<dots.length;i++)dots[i].remove();if(!H)return;
-  H.forEach(function(h,j){var d=lay.querySelectorAll('.hdl')[j];
-    if(!d){d=document.createElement('div');d.className='hdl';d.setAttribute('role','slider');d.addEventListener('pointerdown',stStart);lay.appendChild(d);}
-    var a=toScr(h.a),b=toScr(h.b);d.__h=h;d.__a=a;d.__b=b;d.style.left=b[0]+'px';d.style.top=b[1]+'px';d.hidden=b[2]>1;
-    d.setAttribute('aria-label','Length');d.setAttribute('aria-valuenow',String(P[h.key]));});
-}
-function stStart(e){
-  if(e.button!==0)return;e.stopPropagation();e.preventDefault();
-  var d=e.currentTarget,a=d.__a,b=d.__b,dx=b[0]-a[0],dy=b[1]-a[1],dd=dx*dx+dy*dy,h=d.__h;
-  if(dd<144){status('This end points at you: turn the view to stretch it.');return;}   /* under 12 px on screen: no direction to drag along */
-  stDrag={h:h,a:a,dx:dx,dy:dy,dd:dd,v0:P[h.key]};d.classList.add('on');
-  function mv(ev){var m=scr(ev),t=((m[0]-a[0])*dx+(m[1]-a[1])*dy)/dd,v=stDrag.v0*t;
-    v=Math.round(Math.min(h.max,Math.max(h.min,v))/h.step)*h.step;v=+v.toFixed(4);
-    var tt=stDrag.v0>0?v/stDrag.v0:t;d.style.left=(a[0]+dx*tt)+'px';d.style.top=(a[1]+dy*tt)+'px';   /* the dot rides the part's line while you drag */
-    if(h.lock){var o=lockNow(h.lock.k);o.len=v;if(!h.lock.path(o))return;}   /* too short to build: the lock would vanish under the cursor */
-    if(v!==P[h.key]){P[h.key]=v;dirty=true;}}
-  function up(){window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);d.classList.remove('on');
-    var ch=P[stDrag.h.key]!==stDrag.v0;stDrag=null;if(ch){save();renderPart();status('Length set.');}}
-  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
-}
 function drawFit(pts){                                            /* fit a hair lock to the stroke (screen points, in the stage) */
   if(!rigRoot||!HAIRLOCKS.length){status('She has no hair locks to draw.');return;}
   rigRoot.updateMatrixWorld(true);var tf=performance.now();
@@ -8058,7 +8043,7 @@ function drawFit(pts){                                            /* fit a hair 
     for(dl=-2;dl<=2;dl++)for(dc=-2;dc<=2;dc++)for(da=-2;da<=2;da++){var o={len:Math.min(3,Math.max(.05,c0.len+dl*st[0])),curl:Math.min(360,Math.max(-180,c0.curl+dc*st[1])),ang:Math.min(60,Math.max(-60,c0.ang+da*st[2]))},c=cost(o);if(c<bc){bc=c;bo=o;}}});
   var pre='hair.L'+lk.k+'.';P[pre+'len']=+(Math.round(bo.len/.05)*.05).toFixed(2);P[pre+'curl']=Math.round(bo.curl);P[pre+'ang']=Math.round(bo.ang);
   drawFit.last={i:lk.i,k:lk.k,o:bo,rms:Math.sqrt(bc/K),ms:Math.round(performance.now()-tf)};
-  ui.lock=lk.i;dirty=true;save();select('Head');status('Lock '+(lk.k+1)+' drawn.');
+  ui.lock=lk.i;dirty=true;save();select('Hair');status('Lock '+(lk.k+1)+' drawn.');
 }
 function applyTheme(){
   if(!grid)return;grid.material.color.set(css('--line')||'#888');grid.material.needsUpdate=true;
@@ -8139,17 +8124,18 @@ function coreRows(seg){
   };
 }
 function renderPart(){
-  var seg=SEGBY[ui.sel],r=coreRows(seg);
+  var seg=SEGBY[ui.sel],r=coreRows(seg),own=!seg.of;
   $('#partTitle').textContent=seg.label;
-  $('#partNote').textContent=(seg.pair?'Left and right match. ':'')+'Runs from the '+seg.ends[0]+' to the '+seg.ends[1]+'.';
+  $('#partNote').textContent=own?(seg.pair?'Left and right match. ':'')+'Runs from the '+seg.ends[0]+' to the '+seg.ends[1]+'.':'Built on the '+SEGBY[seg.of].label+"'s shape and moves with it.";
+  ['views','size','center','start','end','bulges'].forEach(function(f){var d=SR.querySelector('.editor details.fold[data-f="'+f+'"]');if(d)d.hidden=!own;});   /* the Hair has no shape of its own: only its Extras */
   $('#hStart').textContent='Start Taper and Curve ('+seg.ends[0]+')';
   $('#hEnd').textContent='End Taper and Curve ('+seg.ends[1]+')';
   $('#pvAcap').textContent=seg.lat?seg.lat[0]:'Front View';$('#pvBcap').textContent=seg.lat?seg.lat[1]:'Side View';
-  [['#rSize',r.size],['#rCenter',r.center],['#rStart',r.start],['#rEnd',r.end],['#rB1',r.b1],['#rB2',r.b2]].forEach(function(p){var h=$(p[0]);h.innerHTML='';addRows(h,p[1],{then:function(k){if(k===seg.id+'.umir'){bulgeMirSync();save();renderPart();}}});});
+  [['#rSize',r.size],['#rCenter',r.center],['#rStart',r.start],['#rEnd',r.end],['#rB1',r.b1],['#rB2',r.b2]].forEach(function(p){var h=$(p[0]);h.innerHTML='';if(own)addRows(h,p[1],{then:function(k){if(k===seg.id+'.umir'){bulgeMirSync();save();renderPart();}}});});
   var ex=EXTRA[seg.id],xh=$('#rExtra');xh.innerHTML='';$('#xWrap').hidden=!ex;
   if(ex)addRows(xh,ex);
-  if(seg.id==='Head')lockRows(xh);
-  drawPrev();
+  if(seg.id==='Hair')lockRows(xh);
+  if(own)drawPrev();
 }
 function lockRows(xh){                                            /* the clicked hair lock's own changes (shared with its partner on the other side) */
   var h=document.createElement('h3'),nt=document.createElement('p');nt.className='note';xh.appendChild(h);xh.appendChild(nt);
@@ -8165,6 +8151,7 @@ function lockRows(xh){                                            /* the clicked
   var rw=document.createElement('div');rw.className='row';rw.appendChild(bt);rw.appendChild(bd);xh.appendChild(rw);
 }
 function drawPrev(){
+  if(SEGBY[ui.sel].of)return;   /* the Hair has no outline of its own */
   var seg=SEGBY[ui.sel],id=seg.id,kind=seg.kind,N=36,pk=P[id+'.peak'],i,view;
   function xy(a,lat){return kind==='up'?[lat,-a]:kind==='down'?[lat,a]:[a,-lat];}
   [['A','#pvA'],['B','#pvB']].forEach(function(v){
@@ -8184,13 +8171,14 @@ function drawPrev(){
       '<line x1="'+T(p1).split(',')[0]+'" y1="'+T(p1).split(',')[1]+'" x2="'+T(p2).split(',')[0]+'" y2="'+T(p2).split(',')[1]+'" style="stroke:var(--fg);stroke-width:1.2"/>';
   });
 }
-function lockAt(t){for(var i=0;i<HAIRLOCKS.length;i++)if(t>=HAIRLOCKS[i].t0&&t<HAIRLOCKS[i].t1)return HAIRLOCKS[i].i;return null;}   /* which hair lock a triangle of the Head part belongs to */
+function lockAt(t){for(var i=0;i<HAIRLOCKS.length;i++)if(t>=HAIRLOCKS[i].t0&&t<HAIRLOCKS[i].t1)return HAIRLOCKS[i].i;return null;}   /* which hair lock a triangle of the Hair part belongs to */
 function lockOf(i){for(var j=0;j<HAIRLOCKS.length;j++)if(HAIRLOCKS[j].i===i)return HAIRLOCKS[j];return null;}
 function hilite(){                                                 /* the selected part, or only the selected hair lock */
-  if(!hlMesh||!ranges[ui.sel])return;var r=ranges[ui.sel],lk=ui.sel==='Head'&&ui.lock!=null?lockOf(ui.lock):null;
+  if(!hlMesh||!ranges[ui.sel])return;var r=ranges[ui.sel],lk=ui.sel==='Hair'&&ui.lock!=null?lockOf(ui.lock):null;
   if(lk)hlMesh.geometry.setDrawRange(r[0]+lk.t0*3,(lk.t1-lk.t0)*3);else hlMesh.geometry.setDrawRange(r[0],r[1]);}
 function select(id){
-  ui.sel=id;if(id!=='Head')ui.lock=null;
+  ui.sel=id;if(id!=='Hair')ui.lock=null;
+  var sb=$('#seeThru');if(sb)sb.setAttribute('aria-pressed',String(seeOn(id)));
   SR.querySelectorAll('#chips .chip').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.id===id));});
   hilite();
   renderPart();
@@ -8263,9 +8251,10 @@ SR.querySelectorAll('#modes button,#modes2 button').forEach(function(b){b.addEve
 $('#play').addEventListener('click',function(){ui.playing=!ui.playing;this.textContent=ui.playing?'Pause':'Play';this.setAttribute('aria-pressed',String(!ui.playing));});
 $('#phase').addEventListener('input',function(){ui.phase=parseFloat(this.value);if(ui.playing){ui.playing=false;var p=$('#play');p.textContent='Play';p.setAttribute('aria-pressed','true');}});
 $('#wire').addEventListener('click',function(){ui.wire=!ui.wire;this.setAttribute('aria-pressed',String(ui.wire));if(wireMesh)wireMesh.visible=ui.wire;});
+$('#seeThru').addEventListener('click',function(){seeSet(ui.sel,!seeOn(ui.sel));});
 $('#resetPart').addEventListener('click',function(){
   var id=ui.sel,key;for(key in DEF){if(key.indexOf(id+'.')===0)P[key]=DEF[key];}
-  if(id==='Head'){P.hairVol=DEF.hairVol;for(key in DEF)if(key.indexOf('hair.')===0)P[key]=DEF[key];ui.lock=null;}
+  if(id==='Hair'){P.hairVol=DEF.hairVol;for(key in DEF)if(key.indexOf('hair.')===0)P[key]=DEF[key];ui.lock=null;}
   dirty=true;save();renderPart();status('Part reset.');});
 
 function settingsJson(){   /* all four pages in one block: Molly, Comet, Brass and Mobs, each under its own name */
@@ -8506,20 +8495,21 @@ $('#exportGlb').addEventListener('click',function(){
   if(!skMesh){btn.disabled=false;status('These settings cannot be built, so there is nothing to save.',12000);return;}
   rigRoot.userData={slideHold:P['m.slide.3.t'],fallHold:P['m.fall.6.t'],scale:P.scale,driftRun:1};   /* where the slide and the face-plant are held travels inside the model, so the game holds each clip at the place this build gave it. So does her Overall scale: the game stands every model 3.6 units tall, times this */
   var hid=[wireMesh,hlMesh].map(function(m){var v=m.visible;m.visible=false;return [m,v];});
+  skMesh.material=mat;skMesh.geometry.clearGroups();if(faceMesh)faceMesh.material.opacity=1;   /* See-through is the editor's own: the saved model is always solid, one material */
   var cur=NAMES.map(function(n){return [bones[n].position.clone(),bones[n].quaternion.clone()];});
   NAMES.forEach(function(n){bones[n].quaternion.copy(rest[n]);});bones.Hips.position.set(hipsBase[0],hipsBase[1],hipsBase[2]);
   var clips=[clipFrom('Idle',poseIdle,modeDur('idle'),24),clipFrom('Run_Slow',function(p){return poseRun(p,'S');},modeDur('runS'),20),clipFrom('Run_Mid',function(p){return poseRun(p,'M');},modeDur('run'),16),clipFrom('Run',function(p){return poseRun(p,'M');},modeDur('run'),16),clipFrom('Run_Fast',function(p){return poseRun(p,'F');},modeDur('runF'),12),
     clipFrom('Jump',function(p){return poseFor('jump',p);},modeDur('jump'),40),clipFrom('Slide',function(p){return poseFor('slide',p);},modeDur('slide'),40),clipFrom('Faceplant',function(p){return poseFor('fall',p);},modeDur('fall'),56),clipFrom('Drift_L',function(p){return poseDrift(p,false);},modeDur('drift'),16),clipFrom('Drift_R',function(p){return poseDrift(p,true);},modeDur('drift'),16),clipFrom('Step_L',function(p){return poseStep(p,false);},modeDur('step'),16),clipFrom('Step_R',function(p){return poseStep(p,true);},modeDur('step'),16),clipFrom('RunnersPose',function(p){return poseFor('set',p);},modeDur('set'),24)];
   rigRoot.updateMatrixWorld(true);
   var restore=function(){NAMES.forEach(function(n,i){bones[n].position.copy(cur[i][0]);bones[n].quaternion.copy(cur[i][1]);});
-    hid.forEach(function(h){h[0].visible=h[1];});btn.disabled=false;};
+    hid.forEach(function(h){h[0].visible=h[1];});skMesh.material=[mat,seeMat];seeApply();btn.disabled=false;};
   try{
     new THREE.GLTFExporter().parse(rigRoot,function(buf){
       restore();
       var who=CHARNAME[CHAR];
       try{HOST.__save(buf,settingsJson(),function(r){
         if(r==='ok')status('Saved. '+who+' is updated in the game.');
-        else if(r==='big')status(who+' is updated for now, but this browser could not keep this build (its storage is full or blocked), so the one saved before it will be back next time. A smaller build (fewer Sides per ring or Rings per side, under Faceting) may fit.',20000);
+        else if(r==='big')status(who+' is updated for now, but this browser could not keep this build (its storage is full or blocked), so the one saved before it will be back next time. A smaller build (fewer Sides per Ring, under Faceting) may fit.',20000);
         else status('This build could not be loaded into the game, so the game keeps the '+who+' it had.',12000);});}catch(e){status('Could not save Molly.',12000);}
     },{binary:true,animations:clips,onlyVisible:true,trs:true});
   }catch(e){restore();status('Export failed.');}
@@ -8588,7 +8578,6 @@ function tick(now){
   if(ui.mode!=='rest'&&ui.mode!=='barrier'&&ui.playing){
     var dur=Math.max(.05,modeDur(ui.mode));ui.phase=(ui.phase+dt/dur)%1;$('#phase').value=ui.phase;}
   applyPose(poseFor(ui.mode,2*Math.PI*ui.phase));
-  if(tool)toolFrame();
   if(rigRoot)rigRoot.rotation.z=ui.mode==='drift'?-P['m.drift.lean']*rad:0;   /* the lean the game adds while drifting: the whole of her, tipped from her feet */
   barrierPreview(dt);minPreview(dt);cometPreview(dt);brassPreview();
   controls.update();renderer.render(scene,camera);
@@ -12651,6 +12640,15 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v212', d: 'Nov 30, 2026', t: 'Rig Editor: getting ready for point editing', g: [
+    ['New', [
+      'Rig Editor: Hair is its own part in the part list, with all the hair controls (they used to be under Head).',
+      'Rig Editor: See-through, next to Reset This Part. It draws the selected part faint and lets clicks go through it to what\'s underneath, so you can reach the head under the hair. It\'s only for the editor: nothing about the model changes, and each part remembers its setting.'
+    ]],
+    ['Removed', [
+      'Rig Editor: Rings per Side of the Max is gone from Faceting (every runner had it at 2, and it stays at 2), and so is the Stretch tool\'s length dot. Both make way for dragging the model\'s corners, coming next.'
+    ]]
+  ] },
   { v: 'v211', d: 'Nov 30, 2026', t: 'Path Editor: a 3D View', g: [
     ['Changed', [
       'Path Editor: Live preview is now the 3D View. The layout shows in 3D beside the editor with a free camera instead of Molly. Space locks the mouse to look round (and frees it again for the editor); W, A, S and D fly, Q goes up, E goes down, the wheel sets the speed. A crosshair marks the middle. The selected stamps are ringed in yellow, seen through the ground, and F flies to them. Edits show up a moment after you stop. The Shortcuts and the inspector sit between the 3D View and the map, with the inspector at the top of its column.',

@@ -15,6 +15,7 @@ var SEGS=[
  {id:'UpperTorso',label:'Upper Torso',bone:'Spine',kind:'up',ends:['waist','shoulder line']},
  {id:'Neck',label:'Neck',bone:'Spine',kind:'up',ends:['base','top']},
  {id:'Head',label:'Head',bone:'Head',kind:'up',ends:['chin','crown']},
+ {id:'Hair',label:'Hair',bone:'Head',kind:'up',ends:['hairline','lock tips'],of:'Head'},   /* of: built with the Head (its cap and locks sit on the head's shape and follow the Head bone), then kept apart as its own part */
  {id:'UpperArm',label:'Upper Arms',bone:'Shoulder',pair:1,kind:'down',ends:['shoulder','elbow']},
  {id:'Forearm',label:'Forearms',bone:'Elbow',pair:1,kind:'down',ends:['elbow','wrist']},
  {id:'Hand',label:'Hands',bone:'Wrist',pair:1,kind:'down',ends:['wrist','fingertips']},
@@ -42,7 +43,7 @@ var SD={
 };
 var GLOBAL={scale:1,pelvisDrop:10,shoulderX:20,shoulderY:31,hipX:6.5,shoulderOver:4,armSpread:9,hairVol:1,'hair.count':14,'hair.thick':1.1,'hair.taper':1,'hair.curl':0,'hair.tight':1,'hair.spread':4,'hair.part':0,'hair.lenF':1,'hair.lenS':0,'hair.lenB':0,'hair.ring':0,'hair.ringW':1,ponyOn:1,ponyAng:118,ponyCurl:50,
   jShoulder:5,jHip:4,jAnkle:3,jPony:2.5,jElbow:8,jWrist:3,jKnee:8,jWaist:6,jNeckBase:4,jNeckTop:4,
-  sides:8,rings:2,ringGap:.8,jit:.18,irr:0,irrC:0,fmt:2,
+  sides:8,ringGap:.8,jit:.18,irr:0,irrC:0,fmt:2,
   cSuit:'#d9232b',cHair:'#e0202a',cSkin:'#f2a978',cBlk:'#2a1f22',cWht:'#f4f1ee',cEye:'#2f8fd0',cBrow:'#3b1d1e',
   'face.on':1,'face.eyeX':4.1,'face.eyeY':10.9,'face.eyeW':4.7,'face.eyeH':3.4,'face.eyeTilt':6,'face.iris':1,'face.lash':.65,'face.wing':1.4,
   'face.browY':14.3,'face.browW':4.8,'face.browT':.9,'face.browTilt':18,'face.browArch':.45,'face.mouthY':5,'face.mouthW':3.6,'face.smile':.3,'face.nose':1,
@@ -126,7 +127,7 @@ var EXTRA={
  Foot:[['Foot.heel','Heel Behind the Ankle','cm',0,16,.5],['Foot.sole','Sole Thickness','cm',0,8,.25],['Foot.ankleH','Ankle Height Above Floor','cm',4,18,.5],['Foot.flat','Toe Flattening','pct',0,.9,.01]],
  Shin:[['Shin.pad','Knee Pad Size (0 = none)','cm',0,16,.2]].concat(band('Shin')),
  LowerTorso:band('LowerTorso'),
- Head:[['hairVol','Hair Volume','x',.9,1.5,.01],['hair.count','Lock Count (round the hairline)','n',4,24,1],['hair.thick','Lock Thickness (1 = locks just touch)','x',.3,2.5,.05],['hair.taper','Lock Taper (100% = to a point)','pct',0,1,.01],
+ Hair:[['hairVol','Hair Volume','x',.9,1.5,.01],['hair.count','Lock Count (round the hairline)','n',4,24,1],['hair.thick','Lock Thickness (1 = locks just touch)','x',.3,2.5,.05],['hair.taper','Lock Taper (100% = to a point)','pct',0,1,.01],
   ['hair.curl','Curl Amount (bend out toward the tip)','deg',-90,360,1],['hair.tight','Curl Tightness (higher = bend nearer the tip)','x',.3,4,.05],['hair.spread','Spread (lean out from the head)','deg',-10,60,1],['hair.part','Part Position (turns the ring of locks)','deg',-45,45,1],
   ['hair.lenF','Lock Length at the Front','x',0,4,.05],['hair.lenS','Lock Length at the Sides','x',0,4,.05],['hair.lenB','Lock Length at the Back','x',0,4,.05],
   ['hair.ring','Ringlet Turns (0 = none: each lock winds round this many times, a corkscrew)','x',0,6,.25],['hair.ringW','Ringlet Width (times the lock\'s width)','x',.3,4,.05]],
@@ -149,7 +150,7 @@ var GROUPS=[
    ['face.cornerOutL','Left Mouth Corner Out (her left)','cm',-2,2,.01],['face.cornerOutR','Right Mouth Corner Out (her right)','cm',-2,2,.01],
    ['face.nose','Nose Size','x',0,2.5,.01],['face.noseW','Nose Width (x Nose Size)','x',.3,2.5,.01],['face.noseL','Nose Length (x Nose Size)','x',.3,2.5,.01],['face.noseD','Nose Depth, How Far It Sticks Out (x Nose Size)','x',0,2.5,.01],['face.noseY','How High the Nose Sits (+ = up)','cm',-3,3,.05]]],
  ['Ponytail Pose',[['ponyOn','Ponytail (off: no ponytail is built)','tog'],['ponyAng','Rise Angle','deg',70,150,1],['ponyCurl','Droop per Bend','deg',0,90,1]]],
- ['Faceting',[['sides','Sides per Ring','n',5,20,1],['rings','Rings per Side of the Max','n',1,4,1],['ringGap','Thinnest Strip of Facets (rings closer than this are merged)','cm',0,3,.05],['jit','Shading Variation','x',0,.5,.01],['irr','Irregularity of the Ring Sides','x',0,1,.01],['irrC','Contour Shift (up/down along the form)','x',0,1.5,.01]]],
+ ['Faceting',[['sides','Sides per Ring','n',5,20,1],['ringGap','Thinnest Strip of Facets (rings closer than this are merged)','cm',0,3,.05],['jit','Shading Variation','x',0,.5,.01],['irr','Irregularity of the Ring Sides','x',0,1,.01],['irrC','Contour Shift (up/down along the form)','x',0,1.5,.01]]],
 
 ];
 var COLORS=[['cSuit','Jumpsuit'],['cHair','Hair'],['cSkin','Skin'],['cBlk','Belt, Gloves, Pads'],['cWht','Arm Bands, Soles'],['cEye','Eyes'],['cBrow','Brows']];

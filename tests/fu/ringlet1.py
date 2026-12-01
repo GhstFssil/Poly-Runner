@@ -9,14 +9,14 @@ def chk(name, c, extra=''):
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D="document.getElementById('rigHost').__rigdbg()"
 LOCKS="()=>%s.hairLocks().map(function(l){return [l.i,l.k,l.t1-l.t0]})"%D
-VERTS="""([i,mir])=>{var d=%s,l=d.hairLocks().filter(function(q){return q.i===i})[0];if(!l)return null;var p=d.sk.geometry.attributes.position.array,h=d.ranges.Head[0],o=[];
+VERTS="""([i,mir])=>{var d=%s,l=d.hairLocks().filter(function(q){return q.i===i})[0];if(!l)return null;var p=d.sk.geometry.attributes.position.array,h=d.ranges.Hair[0],o=[];
   for(var t=l.t0;t<l.t1;t++){var tri=[];for(var k=0;k<3;k++){var v=h+3*t+k;tri.push([Math.round((mir?-p[3*v]:p[3*v])*2e3),Math.round(p[3*v+1]*2e3),Math.round(p[3*v+2]*2e3)].join(','));}o.push(tri.sort().join('|'));}
   return o.sort();}"""%D
 PONY="()=>{var r=%s.ranges;return ['Pony1','Pony2','Pony3'].map(function(k){return r[k]?r[k][1]:-1})}"%D
 def setP(k,v,w=900): g.ev("([k,v])=>%s.setP(k,v)"%D,[k,v]); g.pg.wait_for_timeout(w)
 
 g=Rig(w=1000,h=760); g.open()
-g.click('#chips .chip[data-id="Head"]',600)
+g.click('#chips .chip[data-id="Hair"]',600)
 L0=g.ev(LOCKS); v0=g.ev(VERTS,[1,0])
 chk('Molly: Ringlet Turns 0 and Ponytail on by default', g.P('hair.ring')==0 and g.P('ponyOn')==1)
 rows=g.ev("()=>['hair_ring','hair_ringW'].map(function(f){return !!%s.querySelector('#s_'+f)})"%R)

@@ -180,3 +180,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-30 13:41 | next | Path Editor 3D View stage 3: G carries the selection (see-through map copy on the crosshair line, Shift+wheel distance, right-click onto the ground, Esc cancels, one undo step) and a camera readout (X Y Z, facing); test fu/v3carry1.py
 - 2026-11-30 14:08 | v211 | Published: Path Editor 3D View (view, click to select, column handles, G carry, camera readout); label v210 -> v211
 - 2026-11-30 20:52 | main (docs) | BACKLOG.md: Rig Editor point-editing plan (six stages) decided by Ricky; HANDOFF for stage 1
+- 2026-11-30 21:40 | next | Rig Editor point editing stage 1: Rings per Side of the Max removed (fixed at 2), Stretch tool removed, Hair its own part, See-through switch per part; test fu/points1.py; docs
