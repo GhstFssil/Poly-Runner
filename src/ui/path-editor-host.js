@@ -68,6 +68,7 @@
     for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }
     level = 3; TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; sbMakeMeshes(); sbRampInit(); sbBoostZones();
     builtAtZ = 1e9; builtAtX = 1e9; segBuiltX = 1e9; segGot = {}; V3.idKey = '';
+    if (mobsReady) resetMobs();                                   // this layout's mobs on their stamps (none left over from the last Sandbox run)
     updateChunks(V3.x, V3.z, 12); updateTrees(V3.x, V3.z); updateSegs(V3.x, V3.z);   // what's near the camera is there at once, so a click straight after an edit finds it
   }
   function v3Rebuild(j) {                                         // an edit: rebuild the layout round the camera, which stays where it is

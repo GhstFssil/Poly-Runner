@@ -18,6 +18,12 @@
           "Rig Editor: the old flat eye and mouth patches, and the Drawn Face switch that brought them back. The drawn face is the only face now.",
           "Rig Editor: Rings per Side of the Max is gone from Faceting (every runner had it at 2, and it stays at 2), and so is the Stretch tool's length dot. Both make way for dragging the model's corners, coming next."
         ]
+      ],
+      [
+        "Fixed",
+        [
+          "Path Editor: the 3D View shows the layout's own minions, Big Minions and Roost Gazers where they're stamped. It used to leave out the layout's mobs and show the ones from the last layout played in the Sandbox instead, so in Oceana Crags some floated under the sea and couldn't be selected."
+        ]
       ]
     ]
   },

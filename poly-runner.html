@@ -12740,6 +12740,9 @@ var CHANGELOG = [
     ['Removed', [
       'Rig Editor: the old flat eye and mouth patches, and the Drawn Face switch that brought them back. The drawn face is the only face now.',
       'Rig Editor: Rings per Side of the Max is gone from Faceting (every runner had it at 2, and it stays at 2), and so is the Stretch tool\'s length dot. Both make way for dragging the model\'s corners, coming next.'
+    ]],
+    ['Fixed', [
+      'Path Editor: the 3D View shows the layout\'s own minions, Big Minions and Roost Gazers where they\'re stamped. It used to leave out the layout\'s mobs and show the ones from the last layout played in the Sandbox instead, so in Oceana Crags some floated under the sea and couldn\'t be selected.'
     ]]
   ] },
   { v: 'v211', d: 'Nov 30, 2026', t: 'Path Editor: a 3D View', g: [
@@ -14015,6 +14018,7 @@ var CHANGELOG = [
     for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }
     level = 3; TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; sbMakeMeshes(); sbRampInit(); sbBoostZones();
     builtAtZ = 1e9; builtAtX = 1e9; segBuiltX = 1e9; segGot = {}; V3.idKey = '';
+    if (mobsReady) resetMobs();                                   // this layout's mobs on their stamps (none left over from the last Sandbox run)
     updateChunks(V3.x, V3.z, 12); updateTrees(V3.x, V3.z); updateSegs(V3.x, V3.z);   // what's near the camera is there at once, so a click straight after an edit finds it
   }
   function v3Rebuild(j) {                                         // an edit: rebuild the layout round the camera, which stays where it is
