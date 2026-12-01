@@ -179,3 +179,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-30 12:26 | next | Path Editor 3D View stage 2: click / crosshair click selects a stamp (Shift adds or removes), Delete and Ctrl+Z reach the editor after a pick; drag bars set the 3D | Shortcuts | inspector | map widths (polyrunner-pe-cols); test fu/v3pick1.py
 - 2026-11-30 13:41 | next | Path Editor 3D View stage 3: G carries the selection (see-through map copy on the crosshair line, Shift+wheel distance, right-click onto the ground, Esc cancels, one undo step) and a camera readout (X Y Z, facing); test fu/v3carry1.py
 - 2026-11-30 14:08 | v211 | Published: Path Editor 3D View (view, click to select, column handles, G carry, camera readout); label v210 -> v211
+- 2026-11-30 20:52 | main (docs) | BACKLOG.md: Rig Editor point-editing plan (six stages) decided by Ricky; HANDOFF for stage 1

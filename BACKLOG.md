@@ -9,7 +9,13 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-29) Paths should accept any slope value up to 360 degrees. 180 would be fully upside down.
 
 ## Rig Editor (characters/rig-editor.html, rig-editor-start.html)
-- [ ] (Ricky, 2026-11-28) Body parts only have one stretch point. I wanted a point at each facet corner. **Decided (Ricky, 2026-11-28):** drag single corners to reshape freely.
+- [ ] (Ricky, 2026-11-28/30) Point editing in the Rig Editor (replaces "one stretch point per part"). **Decided (Ricky, 2026-11-30)**, six stages on `next`:
+  1. Rings per Side of the Max removed (fixed at 2); Stretch's Length dots removed; Hair its own part (rides the Head bone, keeps its weld; `hair.*` names unchanged); a See-through switch per part (translucent, its points hidden, clicks pass through; editor-only).
+  2. Points tool (replaces Stretch): a dot on every corner of every part, hair cap and hair locks included. Lasting IDs (part, side, ring named by the feature that makes it, place round the ring; cap row/column; lock ID, step, corner). Saved as surface coordinates (along, round, out) on the part's own surface, so they follow the stats; only edited points are saved, per character and side. Left click selects (panel: ID, numbers, Reset), left-drag slides along the surface, wheel in/out (Shift finer). Corner edits apply before the welds; you see and drag them on the welded skin.
+  3. Right-click on an edge adds a point there (the two facets split); right-click on a facet adds a point with edges to its corners. Ctrl+Right-click deletes any point and its edges, the hole filled flat. No guardrails.
+  4. No automatic mirroring; Ctrl+R: right side mirrors the left, Ctrl+L: left mirrors the right (paired parts, halves of middle parts, hair locks, welds). Desktop app Reload moves to F5.
+  5. Hair: Lock Count, Part Position, Front/Sides/Back lengths and partners removed; Thickness in cm. Add Lock button places a lock by clicking on the hair cap (like a Path Editor stamp); each lock has a lasting ID, its own Length (cm), Extra Curl, Angle and corner edits; a root dot drags it across the cap, wheel lifts/sinks it, Ctrl+Right-click deletes it. Old saves converted once with no change in look; rebake the three models. Also: Ctrl+Z / Ctrl+Y undo, and a Controls column on the left listing every control and shortcut (like the Path Editor's).
+  6. Welds: Body Cut Back, Limb Cut Back, Cut Tilt, Bridge Bulge, Bridge Rows (defaults change nothing); cut-edge and bridge points (IDs by weld, row, angle round the joint) with the same tools.
 
 ## Path Editor (path-editor.html, then tools/mk_pe_embed.py)
 
