@@ -36,7 +36,7 @@ To go back to the version built into the app, use **Game > Use built-in version*
 Your saved settings (Rig Editor and so on) are kept by the app, not in the game folder, so updating does not touch them.
 
 ## Keys
-F11 full screen, Ctrl+R reload.
+F11 full screen, F5 reload (Ctrl+R and Ctrl+L are the Rig Editor's mirror copies).
 
 ## One copy at a time, and automatic backups (1.1)
 - Opening the app a second time just brings the first window forward. (Two copies sharing one storage folder can corrupt it.)

@@ -71,7 +71,8 @@ function buildMenu() {
     { label: 'Game', submenu: [
       { label: 'Open game folder', click: openGameFolder },
       { label: 'Open backups folder', click: () => { const d = backupDir(); try { fs.mkdirSync(d, { recursive: true }); } catch (e) {} shell.openPath(d); } },
-      { label: 'Reload', accelerator: 'CmdOrCtrl+R', click: () => win && win.loadFile(path.join(gameDir(), 'index.html')) },
+      { label: 'Reload', accelerator: 'F5',   // (Ctrl+R and Ctrl+L belong to the Rig Editor's mirror copies)
+        click: () => win && win.loadFile(path.join(gameDir(), 'index.html')) },
       { label: 'Use built-in version', click: () => {
           const r = dialog.showMessageBoxSync(win, { type: 'question', buttons: ['Cancel', 'Rename update folder'], defaultId: 0, message: 'Rename the update folder so the game falls back to the built-in version?' });
           if (r === 1 && fs.existsSync(userGame())) { fs.renameSync(userGame(), userGame() + '-old-' + Date.now()); win.loadFile(path.join(bundled, 'index.html')); }

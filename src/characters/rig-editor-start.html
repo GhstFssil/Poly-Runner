@@ -15,6 +15,7 @@ var SEGS=[
  {id:'UpperTorso',label:'Upper Torso',bone:'Spine',kind:'up',ends:['waist','shoulder line']},
  {id:'Neck',label:'Neck',bone:'Spine',kind:'up',ends:['base','top']},
  {id:'Head',label:'Head',bone:'Head',kind:'up',ends:['chin','crown']},
+ {id:'Hair',label:'Hair',bone:'Head',kind:'up',ends:['hairline','lock tips'],of:'Head'},   /* of: built with the Head (its cap and locks sit on the head's shape and follow the Head bone), then kept apart as its own part */
  {id:'UpperArm',label:'Upper Arms',bone:'Shoulder',pair:1,kind:'down',ends:['shoulder','elbow']},
  {id:'Forearm',label:'Forearms',bone:'Elbow',pair:1,kind:'down',ends:['elbow','wrist']},
  {id:'Hand',label:'Hands',bone:'Wrist',pair:1,kind:'down',ends:['wrist','fingertips']},
@@ -40,11 +41,12 @@ var SD={
  Pony2:{len:15,dia:19,depth:.58,peak:.47,tS:.95,tE:.74,cS:1,cE:1},
  Pony3:{len:17,dia:14,depth:.64,peak:.1,tS:1,tE:.05,cS:1,cE:2}
 };
-var GLOBAL={scale:1,pelvisDrop:10,shoulderX:20,shoulderY:31,hipX:6.5,shoulderOver:4,armSpread:9,hairVol:1,'hair.count':14,'hair.thick':1.1,'hair.taper':1,'hair.curl':0,'hair.tight':1,'hair.spread':4,'hair.part':0,'hair.lenF':1,'hair.lenS':0,'hair.lenB':0,'hair.ring':0,'hair.ringW':1,ponyOn:1,ponyAng:118,ponyCurl:50,
+var GLOBAL={scale:1,pelvisDrop:10,shoulderX:20,shoulderY:31,hipX:6.5,shoulderOver:4,armSpread:9,hairVol:1,'hair.taper':1,'hair.curl':0,'hair.tight':1,'hair.spread':4,'hair.ring':0,'hair.ringW':1,ponyOn:1,ponyAng:118,ponyCurl:50,
   jShoulder:5,jHip:4,jAnkle:3,jPony:2.5,jElbow:8,jWrist:3,jKnee:8,jWaist:6,jNeckBase:4,jNeckTop:4,
-  sides:8,rings:2,ringGap:.8,jit:.18,irr:0,irrC:0,fmt:2,
+  'wHip.cutBody':0,'wHip.cutLimb':0,'wHip.tilt':0,'wHip.bulge':0,'wHip.rows':0,'wShoulder.cutBody':0,'wShoulder.cutLimb':0,'wShoulder.tilt':0,'wShoulder.bulge':0,'wShoulder.rows':0,
+  sides:8,ringGap:.8,jit:.18,irr:0,irrC:0,fmt:2,
   cSuit:'#d9232b',cHair:'#e0202a',cSkin:'#f2a978',cBlk:'#2a1f22',cWht:'#f4f1ee',cEye:'#2f8fd0',cBrow:'#3b1d1e',
-  'face.on':1,'face.eyeX':4.1,'face.eyeY':10.9,'face.eyeW':4.7,'face.eyeH':3.4,'face.eyeTilt':6,'face.iris':1,'face.lash':.65,'face.wing':1.4,
+  'face.eyeX':4.1,'face.eyeY':10.9,'face.eyeW':4.7,'face.eyeH':3.4,'face.eyeTilt':6,'face.iris':1,'face.lash':.65,'face.wing':1.4,
   'face.browY':14.3,'face.browW':4.8,'face.browT':.9,'face.browTilt':18,'face.browArch':.45,'face.mouthY':5,'face.mouthW':3.6,'face.smile':.3,'face.nose':1,
   'face.irisX':0,'face.irisY':0,'face.pupilW':.34,'face.pupilH':.62,'face.noseW':1,'face.noseL':1,'face.noseD':1,'face.noseY':0,
   'face.cornerUpL':0,'face.cornerUpR':0,'face.cornerOutL':0,'face.cornerOutR':0};
@@ -100,7 +102,11 @@ Object.keys(MOVES).forEach(function(n){var cur={},k;for(k in KD)cur[k]=KD[k];
   MOVEX[n]=MOVES[n].map(function(e){var v={};for(k in cur)v[k]=cur[k];for(k in e[1])v[k]=e[1][k];cur=v;return [e[0],v];});});
 var DEF={},k,q;
 for(k in GLOBAL)DEF[k]=GLOBAL[k];
-for(k=0;k<=12;k++){DEF['hair.L'+k+'.len']=1;DEF['hair.L'+k+'.curl']=0;DEF['hair.L'+k+'.ang']=0;}DEF['hair.L1.len']=1.3;   /* a hair lock's own changes (hair.L<k>: k counts the pairs from the front lock, 0, to the back; a left lock and its right partner share one) */
+DEF.pts={};   /* point edits (the Points tool): moved points only, by point ID */
+DEF.ptOps=[];   /* added and deleted points, in order (the Points tool's right-clicks) */
+DEF.locks=[];   /* the hair locks, one by one (hairConvert makes Molly's from HAIR_OLD in the Rig Editor) */
+/* the ring-of-locks hair stats before 2026-12-01 (Lock Count, Thickness, Part Position, the three lengths, each pair's own changes hair.L<k>): what an old save left out meant these. Read only by hairConvert */
+var HAIR_OLD={'hair.count':14,'hair.thick':1.1,'hair.part':0,'hair.lenF':1,'hair.lenS':0,'hair.lenB':0,'hair.curl':0,'hair.ring':0,'hair.L1.len':1.3};
 Object.keys(MOVEX).forEach(function(n){DEF['m.'+n+'.dur']=MOVEDUR[n];MOVEX[n].forEach(function(e,i){DEF['m.'+n+'.'+i+'.t']=e[0];for(var f in KD)DEF['m.'+n+'.'+i+'.'+f]=e[1][f];});});
 for(k in KD){if(k!=='fl')DEF['dA.'+k]=0;}DEF['dA.swingL']=1;DEF['dA.swingR']=1;   /* Drift: how much each arm swings (1 = her run's swing, 0 = still) */   /* Drift: changes laid over her fast run while she drifts (all 0: just the run, as the game has done since v170) */
 DEF['stat.top']=80;DEF['stat.accelT']=7;DEF['stat.brake']=3;DEF['stat.jumpH']=7.2;DEF['stat.grav']=20;DEF['stat.gripZ']=20;DEF['stat.fadeSlope']=0;DEF['stat.fadeWall']=1;DEF['stat.driftGrip']=1;DEF['stat.fall']=50;DEF['stat.hearts']=3;DEF['stat.colH']=3.6;DEF['stat.colW']=1;DEF['stat.wallGrip']=1;DEF['stat.fric']=11.4;var MNE={scale:[1,5],radius:[1,3],headW:[.9,.9],headH:[.9,.9],headD:[.9,.9],torsoW:[.7,.7],torsoH:[1.35,1.35],torsoD:[.45,.45],armW:[.3,.3],armL:[1.35,1.35],legW:[.33,.33,.15],legD:[.4,.4,.2],legL:[1.35,1.35,.4],cHead:['#45484e','#45484e','#5b4b73'],cBody:['#2f3237','#2f3237'],cLimb:['#26282c','#26282c','#3a3148'],cEye:['#ff2a1a','#ff2a1a','#e8a020'],stride:[.9,.9],legSwing:[45.8,45.8,20],armSwing:[13.8,13.8],armRaise:[83.1,83.1],bob:[0,0,.12],top:[10,10,14],acc:[5,5,10],see:[100,100],hearts:[1,3],dmg:[1,2],cool:[1.2,1.2],k1:[20,20],k2:[0,0],k3:[0,0],stomp:[8,17],cWing:['#808080','#808080','#b8aed0'],wing:[1.5,1.5,1.5],flap:[5,5,5],orbit:[10,10,10],range:[30,30,30],fire:[2,2,2],bolt:[40,40,40],bdmg:[.5,.5,.5]};for(var mnk in MNE){DEF['mn.min.'+mnk]=MNE[mnk][0];DEF['mn.big.'+mnk]=MNE[mnk][1];DEF['mn.gaz.'+mnk]=MNE[mnk].length>2?MNE[mnk][2]:MNE[mnk][0];}   /* the minions' own stats (the game's MN_DEF) */DEF['stat.slamAcc']=40;DEF['stat.slamMax']=60;DEF['stat.strafe']=2;DEF['stat.sidestep']=6;DEF['m.drift.lean']=28.6;DEF['m.drift.angle']=15;DEF['m.drift.time']=.15;DEF['m.drift.minZips']=30;DEF['m.drift.cool']=1;DEF['m.drift.rate']=9;DEF['slope.side']=.85;
@@ -126,9 +132,8 @@ var EXTRA={
  Foot:[['Foot.heel','Heel Behind the Ankle','cm',0,16,.5],['Foot.sole','Sole Thickness','cm',0,8,.25],['Foot.ankleH','Ankle Height Above Floor','cm',4,18,.5],['Foot.flat','Toe Flattening','pct',0,.9,.01]],
  Shin:[['Shin.pad','Knee Pad Size (0 = none)','cm',0,16,.2]].concat(band('Shin')),
  LowerTorso:band('LowerTorso'),
- Head:[['hairVol','Hair Volume','x',.9,1.5,.01],['hair.count','Lock Count (round the hairline)','n',4,24,1],['hair.thick','Lock Thickness (1 = locks just touch)','x',.3,2.5,.05],['hair.taper','Lock Taper (100% = to a point)','pct',0,1,.01],
-  ['hair.curl','Curl Amount (bend out toward the tip)','deg',-90,360,1],['hair.tight','Curl Tightness (higher = bend nearer the tip)','x',.3,4,.05],['hair.spread','Spread (lean out from the head)','deg',-10,60,1],['hair.part','Part Position (turns the ring of locks)','deg',-45,45,1],
-  ['hair.lenF','Lock Length at the Front','x',0,4,.05],['hair.lenS','Lock Length at the Sides','x',0,4,.05],['hair.lenB','Lock Length at the Back','x',0,4,.05],
+ Hair:[['hairVol','Hair Volume','x',.9,1.5,.01],['hair.taper','Lock Taper (100% = to a point)','pct',0,1,.01],
+  ['hair.curl','Curl Amount (every lock: bend out toward the tip)','deg',-90,360,1],['hair.tight','Curl Tightness (higher = bend nearer the tip)','x',.3,4,.05],['hair.spread','Spread (lean out from the head)','deg',-10,60,1],
   ['hair.ring','Ringlet Turns (0 = none: each lock winds round this many times, a corkscrew)','x',0,6,.25],['hair.ringW','Ringlet Width (times the lock\'s width)','x',.3,4,.05]],
  UpperArm:band('UpperArm'),
  Forearm:band('Forearm')
@@ -138,8 +143,11 @@ var GROUPS=[
    ['jShoulder','Shoulder Blend Into Torso','cm',0,12,.5],['jHip','Hip Blend Into Torso','cm',0,12,.5],['jAnkle','Ankle Blend Into Foot','cm',0,8,.5],['jPony','Hair Blend (head and ponytail)','cm',0,6,.5],
    ['jElbow','Elbow Blend Length','cm',0,16,.5],['jWrist','Wrist Blend Length','cm',0,8,.5],['jKnee','Knee Blend Length','cm',0,16,.5],
    ['jWaist','Waist Blend Length','cm',0,14,.5],['jNeckBase','Neck Base Blend Length','cm',0,10,.5],['jNeckTop','Neck Top Blend Length','cm',0,10,.5]]],
+ ['Welds (hip and shoulder; 0 changes nothing)',[
+   ['wHip.cutBody','Hip Weld: Body Cut Back (more = the body is cut further from the limb)','cm',-2,6,.1],['wHip.cutLimb','Hip Weld: Limb Cut Back (more = the limb is cut further from the body)','cm',-2,6,.1],['wHip.tilt','Hip Weld: Cut Tilt (+ = cut further back at the front, less at the back)','deg',-45,45,1],['wHip.bulge','Hip Weld: Bridge Bulge (+ = the bridge bows out; needs Bridge Rows)','cm',-3,5,.1],['wHip.rows','Hip Weld: Bridge Rows (points across the bridge; 0 = one strip)','n',0,6,1],
+   ['wShoulder.cutBody','Shoulder Weld: Body Cut Back (more = the body is cut further from the limb)','cm',-2,6,.1],['wShoulder.cutLimb','Shoulder Weld: Limb Cut Back (more = the limb is cut further from the body)','cm',-2,6,.1],['wShoulder.tilt','Shoulder Weld: Cut Tilt (+ = cut further back at the front, less at the back)','deg',-45,45,1],['wShoulder.bulge','Shoulder Weld: Bridge Bulge (+ = the bridge bows out; needs Bridge Rows)','cm',-3,5,.1],['wShoulder.rows','Shoulder Weld: Bridge Rows (points across the bridge; 0 = one strip)','n',0,6,1]]],
  ['Skeleton and Joints',[['scale','Overall Scale (her size in the game too, after Save to game)','x',.8,1.25,.01],['pelvisDrop','Pelvis Below Hip Joint','cm',0,30,.5],['shoulderX','Shoulder Joint X','cm',8,40,.5],['shoulderY','Shoulder Joint Height on Torso','cm',15,42,.5],['hipX','Hip Joint X','cm',4,16,.5],['shoulderOver','Shoulder Overlap Into Torso','cm',-3,5,.5],['armSpread','Arm Spread','deg',0,40,1]]],
- ['Face (eyes, brows and mouth are drawn on, the nose is built)',[['face.on','Drawn Face (off: the old flat eyes and mouth)','tog'],['face.eyeX','Eye Spacing (centre from the middle)','cm',1,7,.05],['face.eyeY','How High the Eyes Sit','cm',6,17,.05],
+ ['Face (eyes, brows and mouth are drawn on, the nose is built)',[['face.eyeX','Eye Spacing (centre from the middle)','cm',1,7,.05],['face.eyeY','How High the Eyes Sit','cm',6,17,.05],
    ['face.eyeW','Eye Width','cm',1,6,.05],['face.eyeH','Eye Height (how open)','cm',.6,5,.05],['face.eyeTilt','Eye Tilt (+ = outer corners up)','deg',-30,30,1],['face.iris','Iris Size (x the eye\'s height)','x',.3,1.5,.01],
    ['face.irisX','Iris Spacing (+ = toward the outer corners)','cm',-1.5,1.5,.01],['face.irisY','Iris Height in the Eye','cm',-1.5,1.5,.01],['face.pupilW','Pupil Width (x the iris)','x',.05,.9,.01],['face.pupilH','Pupil Height (x the iris)','x',.05,.95,.01],
    ['face.lash','Lash Line Thickness','cm',0,1.5,.01],['face.wing','Lash Wing Length','cm',0,3,.05],
@@ -149,7 +157,7 @@ var GROUPS=[
    ['face.cornerOutL','Left Mouth Corner Out (her left)','cm',-2,2,.01],['face.cornerOutR','Right Mouth Corner Out (her right)','cm',-2,2,.01],
    ['face.nose','Nose Size','x',0,2.5,.01],['face.noseW','Nose Width (x Nose Size)','x',.3,2.5,.01],['face.noseL','Nose Length (x Nose Size)','x',.3,2.5,.01],['face.noseD','Nose Depth, How Far It Sticks Out (x Nose Size)','x',0,2.5,.01],['face.noseY','How High the Nose Sits (+ = up)','cm',-3,3,.05]]],
  ['Ponytail Pose',[['ponyOn','Ponytail (off: no ponytail is built)','tog'],['ponyAng','Rise Angle','deg',70,150,1],['ponyCurl','Droop per Bend','deg',0,90,1]]],
- ['Faceting',[['sides','Sides per Ring','n',5,20,1],['rings','Rings per Side of the Max','n',1,4,1],['ringGap','Thinnest Strip of Facets (rings closer than this are merged)','cm',0,3,.05],['jit','Shading Variation','x',0,.5,.01],['irr','Irregularity of the Ring Sides','x',0,1,.01],['irrC','Contour Shift (up/down along the form)','x',0,1.5,.01]]],
+ ['Faceting',[['sides','Sides per Ring','n',5,20,1],['ringGap','Thinnest Strip of Facets (rings closer than this are merged)','cm',0,3,.05],['jit','Shading Variation','x',0,.5,.01],['irr','Irregularity of the Ring Sides','x',0,1,.01],['irrC','Contour Shift (up/down along the form)','x',0,1.5,.01]]],
 
 ];
 var COLORS=[['cSuit','Jumpsuit'],['cHair','Hair'],['cSkin','Skin'],['cBlk','Belt, Gloves, Pads'],['cWht','Arm Bands, Soles'],['cEye','Eyes'],['cBrow','Brows']];

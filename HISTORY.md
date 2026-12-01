@@ -180,3 +180,14 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-30 13:41 | next | Path Editor 3D View stage 3: G carries the selection (see-through map copy on the crosshair line, Shift+wheel distance, right-click onto the ground, Esc cancels, one undo step) and a camera readout (X Y Z, facing); test fu/v3carry1.py
 - 2026-11-30 14:08 | v211 | Published: Path Editor 3D View (view, click to select, column handles, G carry, camera readout); label v210 -> v211
 - 2026-11-30 20:52 | main (docs) | BACKLOG.md: Rig Editor point-editing plan (six stages) decided by Ricky; HANDOFF for stage 1
+- 2026-11-30 21:40 | next | Rig Editor point editing stage 1: Rings per Side of the Max removed (fixed at 2), Stretch tool removed, Hair its own part, See-through switch per part; test fu/points1.py; docs
+- 2026-11-30 21:58 | next | Rig Editor point editing stage 2: Points tool (dots, select, surface drag, wheel, point box), lasting point IDs on every corner incl. hair and extra shapes, point edits saved as pts; old flat eye/mouth patches and Drawn Face switch removed
+- 2026-11-30 21:58 | next (v212) | Path Editor 3D View: places the layout's own mobs on their stamps; no leftover minions from the last Sandbox run (fu/v3mobs1.py)
+- 2026-11-30 22:34 | next | Rig Editor point editing stage 3: right-click adds a point on an edge or facet, Ctrl+Right-click deletes a point (hole filled flat); saved as ptOps; quad centre points get IDs
+- 2026-11-30 23:31 | next | Rig Editor point editing stage 4: Ctrl+R / Ctrl+L mirror copies of point edits and added/deleted points on the selected part; desktop app Reload moved to F5
+- 2026-12-01 09:36 | next | Rig Editor point editing stage 5 step 1: hair locks one by one (Add Lock, root dots, own Length/Thickness in cm, Lift, Wind the Other Way, Keep Out of Mirroring), Ctrl+R / Ctrl+L mirror whole locks, old ring of locks converted with no change in look; test fu/hair1.py rewritten
+- 2026-12-01 09:40 | next | Rig Editor stage 5 step 2: shipped Molly / Comet / Brass settings carry their hair as locks (old hair stats dropped); three models rebaked (same look)
+- 2026-12-01 09:45 | next | Rig Editor stage 5 step 3: Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) undo and redo, each runner's own history, one slider drag one step; test fu/undo1.py
+- 2026-12-01 10:01 | next | Rig Editor stage 5 step 4: Controls column left of the preview listing every control and shortcut; test fu/keys1.py
+- 2026-12-01 10:32 | next (v212) | Rig Editor point editing stage 6: weld stats (Body/Limb Cut Back, Cut Tilt, Bridge Rows, Bridge Bulge) and weld points (IDs, edits, add/delete, mirror); test fu/points5.py
+- 2026-12-01 11:34 | v212 | Published v212 (Rig Editor point editing, stages 1 to 6; Path Editor 3D View mobs fix)

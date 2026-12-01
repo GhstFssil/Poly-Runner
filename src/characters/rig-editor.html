@@ -4,14 +4,39 @@ if(USERDEF.stride!==undefined)RB.stride=USERDEF.stride;if(USERDEF.kneeLift!==und
 var RMUL={S:{stride:.7,knee:.6,arm:.7,elbow:1.05,lean:.45,bounce:.75},M:{stride:1,knee:1,arm:1,elbow:1,lean:1,bounce:1},F:{stride:1.45,knee:1.45,arm:1.55,elbow:1.1,lean:1.9,bounce:1.3}},RDUR={S:1.0,M:.8,F:.55};
 ['S','M','F'].forEach(function(kd){for(var f in RB)DEF['run'+kd+'.'+f]=Math.round(RB[f]*RMUL[kd][f]*10)/10;DEF['run'+kd+'.dur']=RDUR[kd];});
 for(k in USERDEF){if(DEF[k]!==undefined&&typeof DEF[k]===typeof USERDEF[k])DEF[k]=USERDEF[k];}
+/* ================= hair locks, one by one (2026-12-01) =================
+   P.locks: each lock {id:'lock<n>' (lasting: its points are Hair:lock<n>.<step>.<corner>), a: its root, degrees down from the crown, b: degrees round the head
+   (90 = the middle of her forehead, 0 = her left), up: cm lifted off the cap (below 0 sinks), len: Length in cm, thick: Thickness in cm, curl: Extra Curl, ang: Angle,
+   flip: Wind the Other Way (1: built as the mirror image of the other side's build, so a ringlet winds the other way), solo: Keep Out of Mirroring (1),
+   mi: the id of its mirror copy on the other side (mirror copies keep to it)}. cm count at the head's size: HAIR_U head units a cm at Head stats 21 / 18.5 / 0.97 or so. */
+var HAIR_LEN=.06,HAIR_RD=[.108,.15,.115];   /* HAIR_LEN: an old lock's length at 1x, in the head's own units (the old bangs); HAIR_RD: the cap's ellipsoid */
+function hairS(o){var g=function(k){return typeof o[k]==='number'?o[k]:DEF[k];};var sx=g('Head.dia')/17.2,sy=g('Head.len')/23.5,sz=sx*g('Head.depth')/1.04;return Math.cbrt(Math.max(1e-6,sx*sy*sz));}   /* the head's own units to its size (cm = units x 100 x this) */
+function hairConvert(o){                                            /* the old ring of locks (Lock Count, Part Position, the three lengths, each pair's own changes) as locks one by one, with no change in look */
+  function g(k){return typeof o[k]==='number'?o[k]:HAIR_OLD[k]!==undefined?HAIR_OLD[k]:/\.len$/.test(k)?1:0;}
+  var n=Math.max(1,Math.min(24,Math.round(g('hair.count')))),pt=g('hair.part'),part=pt*rad,cm=100*hairS(o),out=[],by={},i;
+  for(i=0;i<n;i++){var th=2*Math.PI*i/n;if(th>Math.PI+1e-9)th-=2*Math.PI;var k=Math.min(i,n-i),t=th+part,sgo=th<-1e-9?-1:1;
+    var lm=hairBlend(g('hair.lenF'),g('hair.lenS'),g('hair.lenB'),t)*g('hair.L'+k+'.len');if(lm<.25)continue;   /* the old build left out a lock shorter than a quarter */
+    var a0=hairBlend(.898,1.795,2.244,t),b0=Math.PI/2-t,cb=Math.cos(b0),side=cb<-1e-9?-1:1;
+    var L={id:'lock'+i,a:a0/rad,b:b0/rad,up:0,len:HAIR_LEN*lm*cm,thick:g('hair.thick')*2*Math.PI*((HAIR_RD[0]+HAIR_RD[2])/2)*Math.sin(a0)/n*cm,
+      curl:g('hair.L'+k+'.curl'),ang:g('hair.L'+k+'.ang')*sgo*side,flip:pt&&side<0?1:0,solo:0};   /* with a Part Position the right side's locks were built as they are, not as mirror images */
+    out.push(L);by[i]=L;}
+  for(i=1;i<n;i++)if(by[i]&&by[n-i]&&i!==n-i)by[i].mi='lock'+(n-i);   /* the old partners are each other's mirror copies */
+  return out;}
+function locksClean(a){var seen={},N=function(x,lo,hi,d){return typeof x==='number'&&isFinite(x)?Math.max(lo,Math.min(hi,x)):d;};   /* hair locks as saved: only well-formed ones, each number held to a working value */
+  return Array.isArray(a)?a.filter(function(l){if(!l||typeof l.id!=='string'||!/^lock\d+$/.test(l.id)||seen[l.id])return false;seen[l.id]=1;return true;}).map(function(l){
+    var r={id:l.id,a:N(l.a,0,180,60),b:N(l.b,-720,720,90),up:N(l.up,-20,20,0),len:N(l.len,.2,200,6),thick:N(l.thick,.05,50,4),curl:N(l.curl,-720,720,0),ang:N(l.ang,-90,90,0),flip:l.flip?1:0,solo:l.solo?1:0};
+    if(typeof l.mi==='string'&&/^lock\d+$/.test(l.mi)&&l.mi!==l.id)r.mi=l.mi;return r;}):[];}
+function hairOld(o){for(var k in o)if(/^hair\.(count|thick|part|len[FSB]|L\d+\.(len|curl|ang))$/.test(k))return true;return false;}
 /* Settings written by an older build are brought up to this one's meanings before they are read (the shipped Molly's, this browser's saved stats, anything pasted in). */
 function upgrade(o){
   if(!o||typeof o!=='object')return {};
   if(o['stat.gripZ']===undefined&&typeof o['stat.grip']==='number')o['stat.gripZ']=o['stat.grip']/2;   /* her grip used to be kept in units/s²: 1 Zip = 2 units */
   if(o['hair.lenF']===undefined&&typeof o.bangL==='number')o['hair.lenF']=o.bangL;
+  if(o.locks===undefined&&hairOld(o))o.locks=hairConvert(o);   /* the ring of locks became locks one by one (2026-12-01): converted once, looking the same */
   if(window.__cometUpgrade)window.__cometUpgrade(o);   /* one Hover pose with a lean, and one star speed, became three Hover speeds and per-animation star speeds (v208; the game's cometUpgrade) */   /* the three bangs became the front hair locks: Bang Length is now the Lock Length at the Front */
   return o;
 }
+DEF.locks=hairConvert(hairOld(USERDEF)?USERDEF:{});   /* Molly's locks with no shipped settings: the old ring of locks' defaults */
 var defOld=true;                                                    /* the defaults' arm band stats are in the old meaning (see bandLegacy) until the shipped settings say otherwise */
 var bandOld=false,bandReady=false;                                  /* bandOld: the arm band stats in P are still in the old meaning (they are converted as soon as the part tables exist) */
 try{var gs=upgrade(JSON.parse(HOST.__init||'{}'));for(k in DEF){if(gs[k]!==undefined&&typeof gs[k]===typeof DEF[k])DEF[k]=gs[k];}defOld=!(gs.fmt>=2);}catch(e){}   /* the settings the shipped Molly was built from are the defaults, so every Reset button goes back to her and not to an older build */
@@ -24,7 +49,7 @@ var P=JSON.parse(JSON.stringify(DEF));
 /* A typed or pasted value can go past its slider, but not to where the build breaks (a part with no length, a loop with no time, a million sides): each stat is held to the nearest value that still works. [pattern, least, most, whole numbers only] */
 var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
  [/\.u[12]w[lr]$/,.5,360],[/\.u[12]w[se]$/,.002,5],[/\.u[12]d$/,-100,100],[/\.u[12]p$/,-1,2],[/\.u[12]k[lrse]$/,-4,4],[/^Foot\.flat$/,0,.98],[/\.band[AL]$|^Shin\.pad$|^Foot\.(heel|sole|ankleH)$/,0,400],
- [/^face\.on$/,0,1,1],[/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^rings$/,1,8,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
+ [/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^w(Hip|Shoulder)\.rows$/,0,12,1],[/^w(Hip|Shoulder)\.tilt$/,-80,80],[/^w(Hip|Shoulder)\.(cutBody|cutLimb|bulge)$/,-50,50],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
  [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\.(hyf|hz)$/,-2,2],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\./,-180,180],[/^brass\.arm\.\w+\.t$/,-180,180],[/^brass\.arm\.\w+\.[yo]$/,-5,5],[/^brass\.arm\.\w+\.s$/,.005,5],[/^brass\.arm\.\w+\.l$/,.05,20],[/^brass\.pyr\.size$/,.05,20],[/^brass\.pyr\.taken$/,0,10],[/^brass\.punch\.cMax$/,0,10,1],[/^brass\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
  [/^barrier\.radius$/,.2,20],[/^barrier\.squeezeLen$/,.5,1e4],[/^barrier\.squeeze$/,-2,.95],[/^barrier\.stretch$/,-.95,10],[/^barrier\.glow$/,0,1],[/^barrier\.glowSize$/,.1,10],[/^barrier\.dash(Len|Gap)$/,.005,20],
  [/^stat\.top$/,1,1e4],[/^stat\.accelT$/,.5,1e4],[/^stat\.(brake|jumpH|wallGrip|fric)$/,0,1e4],[/^stat\.gripZ$/,.5,5e5],[/^stat\.grav$/,1,1e4],[/^stat\.fade(Wall|Slope)$/,0,1,1],[/^stat\.driftGrip$/,0,10],[/^stat\.fall$/,1,1e4],[/^stat\.slam(Acc|Max)$/,1,1e4],[/^mn\.\w+\.(scale|head[WHD]|torso[WHD]|arm[WL]|leg[WDL])$/,.05,100],[/^mn\.\w+\.hearts$/,.5,99,.5],[/^mn\.\w+\.dmg$/,0,99,1],[/^mn\.\w+\.(radius|top|acc|see|cool|k[123]|stomp|stride|bob)$/,0,1e4],[/^mn\.\w+\.(wing|flap|orbit|range|fire|bolt|bdmg)$/,0,1e4],[/^mn\.\w+\.(legSwing|armSwing|armRaise)$/,-180,180],[/^stat\.hearts$/,1,12,1],[/^stat\.colH$/,1.2,100],[/^stat\.colW$/,.2,100]];
@@ -43,11 +68,14 @@ function holdT(key,v){
 }
 function orderTimes(){Object.keys(MOVEX).forEach(function(name){var n=MOVEX[name].length,pre='m.'+name+'.',i;P[pre+'0.t']=0;P[pre+(n-1)+'.t']=1;
   for(i=1;i<n-1;i++){var lo=(i===1?0:P[pre+(i-1)+'.t'])+.01,hi=1-.01*(n-1-i);P[pre+i+'.t']=Math.min(hi,Math.max(lo,P[pre+i+'.t']));}});}
-function takeSettings(o){var n=0,key;o=upgrade(o);for(key in DEF){if(o[key]!==undefined&&typeof o[key]===typeof DEF[key]){P[key]=hold(key,o[key]);n++;}}
+function ptsClean(o){var r={},k,e;if(o&&typeof o==='object')for(k in o){e=o[k];if(Array.isArray(e)&&e.length===3&&e.every(function(x){return typeof x==='number'&&isFinite(x);})&&(e[0]||e[1]||e[2]))r[k]=e.map(function(x){return Math.max(-400,Math.min(400,x));});}return r;}   /* point edits as saved: only well-formed, moved ones */
+function ptOpsClean(a){var S=function(x){return typeof x==='string'&&x.length<80&&x.indexOf(':')>0;},N=function(x){return typeof x==='number'&&isFinite(x);};   /* added and deleted points as saved: only well-formed ones */
+  return Array.isArray(a)?a.filter(function(o){return o&&S(o.id)&&(o.k==='d'||o.k==='e'&&S(o.a)&&S(o.b)&&N(o.f)||o.k==='f'&&Array.isArray(o.c)&&o.c.length===3&&o.c.every(S)&&Array.isArray(o.w)&&o.w.length===3&&o.w.every(N));}).map(function(o){return JSON.parse(JSON.stringify(o));}):[];}
+function takeSettings(o){var n=0,key;o=upgrade(o);if(o.pts!==undefined){P.pts=ptsClean(o.pts);n++;}if(o.locks!==undefined){P.locks=locksClean(o.locks);n++;}if(o.ptOps!==undefined){P.ptOps=ptOpsClean(o.ptOps);n++;}for(key in DEF){if(key!=='pts'&&key!=='ptOps'&&key!=='locks'&&o[key]!==undefined&&typeof o[key]===typeof DEF[key]){P[key]=hold(key,o[key]);n++;}}
   if(o['UpperArm.bandA']!==undefined||o['UpperArm.bandL']!==undefined)bandOld=!(o.fmt>=2);   /* arm band numbers from a build up to v173: changed to where that build drew the band */
   if(bandOld&&bandReady){bandFix();bandOld=false;}
   P.fmt=2;orderTimes();return n;}   /* settings from outside (this browser's saved stats, pasted JSON): only the stats that exist, each held to a working value */
-var ui={mode:'run',playing:true,phase:.25,wire:false,sel:'UpperArm',lock:null};   /* lock: the clicked hair lock (its index round the head), or null */
+var ui={mode:'run',playing:true,phase:.25,wire:false,sel:'UpperArm',lock:null,adding:false,root:false};   /* lock: the clicked hair lock (its id, lock<n>), or null; adding: Add Lock is on; root: its root dot is selected (the wheel lifts it) */
 bandOld=defOld;                                                     /* P starts as a copy of the defaults */
 var hadSaved=false;
 try{var sv=localStorage.getItem('runnerRig2');if(sv){var o=JSON.parse(sv);hadSaved=true;
@@ -101,30 +129,31 @@ function ringPt(s,th,g,id,t){var cs=Math.cos(th),sn=Math.sin(th),o=0;
   if(o){var nx=cs/s.rb,ny=sn/s.rc,nl=Math.sqrt(nx*nx+ny*ny)||1;return [s.cb+s.rb*cs+o*nx/nl,s.cc+s.rc*sn+o*ny/nl];}
   return [s.cb+s.rb*cs,s.cc+s.rc*sn];}
 function tList(id){
-  var n=Math.round(P.rings),pk=P[id+'.peak'],L=P[id+'.len'],c=[],i,B;
-  function add(t,pri){if(t>.004&&t<.996)c.push([t,pri]);}           /* pri 3: must be there (the max diameter, the edges of a trim band); 2: shapes the part (where a blend or a bulge begins and ends); 1: fills in */
-  for(i=1;i<=n;i++){add(pk*i/(n+1),1);add(pk+(1-pk)*i/(n+1),1);}
-  add(pk,3);
+  var n=RINGS,pk=P[id+'.peak'],L=P[id+'.len'],c=[],i,B;
+  function add(t,pri,nm){if(t>.004&&t<.996)c.push([t,pri,nm]);}           /* pri 3: must be there (the max diameter, the edges of a trim band); 2: shapes the part (where a blend or a bulge begins and ends); 1: fills in */
+  for(i=1;i<=n;i++){add(pk*i/(n+1),1,'pre'+i);add(pk+(1-pk)*i/(n+1),1,'post'+i);}   /* each ring keeps the name of the feature that makes it (its corners' point IDs) */
+  add(pk,3,'max');
   var br=bandRange(id);
-  if(br){add(br[0]/L,3);add(br[1]/L,3);}
+  if(br){add(br[0]/L,3,'bandS');add(br[1]/L,3,'bandE');}
   [1,2].forEach(function(nn){var bb=id+'.u'+nn,dd=P[bb+'d'];if(dd>-.005&&dd<.005)return;var pp=P[bb+'p'],ws2=P[bb+'ws'],we2=P[bb+'we'];
-    add(pp,2);add(pp-ws2,2);add(pp+we2,2);add(pp-ws2*.5,1);add(pp+we2*.5,1);});
-  if(id==='UpperTorso'){[-6,-3,0,3,6].forEach(function(dd){add((P.shoulderY+dd)/L,dd?1:2);});}
-  if(id==='UpperArm'){var Kk=Math.max(.5,P.jShoulder);[.25,.6,1,1.5].forEach(function(f){add(Kk*f/L,1);});}
-  B=blendLen(id,0);if(B){add(B/L,2);add(B/L/2,1);}
-  B=blendLen(id,1);if(B){add(1-B/L,2);add(1-B/L/2,1);}
+    var u='u'+nn;add(pp,2,u+'p');add(pp-ws2,2,u+'s');add(pp+we2,2,u+'e');add(pp-ws2*.5,1,u+'sh');add(pp+we2*.5,1,u+'eh');});
+  if(id==='UpperTorso'){[-6,-3,0,3,6].forEach(function(dd){add((P.shoulderY+dd)/L,dd?1:2,'sh'+dd);});}
+  if(id==='UpperArm'){var Kk=Math.max(.5,P.jShoulder);[.25,.6,1,1.5].forEach(function(f,fi){add(Kk*f/L,1,'pit'+(fi+1));});}
+  B=blendLen(id,0);if(B){add(B/L,2,'blendS');add(B/L/2,1,'blendSh');}
+  B=blendLen(id,1);if(B){add(1-B/L,2,'blendE');add(1-B/L/2,1,'blendEh');}
   /* a ring that would land within a few millimetres of a more important one is left out: a strip that thin does not read as a facet, it shows as a scratch across the part (the upper torso had 25 rings, some 1.5 mm apart) */
-  var gap=Math.max(.004,Math.min(P.ringGap,.06*L)/L),out=[0,1];
+  var gap=Math.max(.004,Math.min(P.ringGap,.06*L)/L),out=[[0,'start'],[1,'end']];
   c.sort(function(a,b){return b[1]-a[1]||a[0]-b[0];});
-  c.forEach(function(e){var t=e[0],g=e[1]<3?gap:.004,k;for(k=0;k<out.length;k++)if(Math.abs(out[k]-t)<g)return;out.push(t);});
-  out.sort(function(a,b){return a-b;});return out;
+  c.forEach(function(e){var t=e[0],g=e[1]<3?gap:.004,k;for(k=0;k<out.length;k++)if(Math.abs(out[k][0]-t)<g)return;out.push([t,e[2]]);});
+  out.sort(function(a,b){return a[0]-b[0];});var ts=out.map(function(e){return e[0];});ts.names=out.map(function(e){return e[1];});return ts;   /* ts.names: each ring's name */
 }
+var RINGS=2;   /* fill rings each side of a part's max: fixed (Ricky, 2026-11-30; was the Faceting stat Rings per Side of the Max, `rings`, which every runner had at 2), so a ring keeps its place and its corners their IDs */
 var DOMED={UpperArm:1,Thigh:1,Foot:1,Pony1:1,Pony2:1,Pony3:1};   /* parts whose start is rounded off with a small dome */
 /* Where a part's trim band is drawn, in cm from its start: exactly where its two stats say. Up to v173 that was not true of a domed part (the upper arm): its band was
    drawn two rings nearer the start than the stats said, because the dome's two extra rings were not counted. Settings saved by those builds (they carry no fmt, or one
    below 2) have their two arm band numbers changed, once, to where the band really was, so nothing moves: the old ring list is worked out only to find those two rings. */
 function tListOld(id){
-  var n=Math.round(P.rings),pk=P[id+'.peak'],L=P[id+'.len'],ts=[],i,B;
+  var n=P.rings!==undefined?Math.round(P.rings):RINGS,pk=P[id+'.peak'],L=P[id+'.len'],ts=[],i,B;
   for(i=0;i<=n;i++)ts.push(pk*i/(n+1));
   ts.push(pk);
   for(i=1;i<=n;i++)ts.push(pk+(1-pk)*i/(n+1));
@@ -167,6 +196,56 @@ Part.prototype.add=function(a,b,c,col,ctr,dir){
   this.t.push([a,b,c,col]);
 };
 Part.prototype.add2=function(a,b,c,col,ctr){this.add(a,b,c,col,ctr);var t=this.t[this.t.length-1];this.t.push([t[0],t[2],t[1],col]);};   /* both faces of a shell that can be seen from its inside too (her hair, from the front): without the inner face the far side of it simply is not there */
+/* ================= points (the Points tool) =================
+   Every corner of every part has a lasting ID, '<part key>:<name>' (part key: the part and its side, ThighL; the hair cap and locks belong to Hair). A ring corner is named by
+   its ring (the feature that makes it: tList's names, max, pre1, post2, bandS, u1p, sh-3, pit2, blendS, start, end; the dome's dome1 / dome2) and its place round the ring
+   (max.3); the end centres are startC / endC; the hair cap cap.<row>.<column> (the crown cap.0); a hair lock lock<i>.<step>.<corner> and lock<i>.tip; every other shape
+   <shape>.<n> (earL, earR, nose, chest, tie, pad; corners at one place share one ID). Only moved points are saved: P.pts[ID] = [along (cm), round (degrees), out (cm)].
+   A ring corner moves over the part's own surface (its place along and round is read again from the profile, so it follows the stats) and then out along its normal;
+   every other point moves the same three ways round the part's own axis. Edits apply as the part is built, before the welds. */
+function ptEd(id){var e=P.pts&&P.pts[id];return e&&(e[0]||e[1]||e[2])?e:null;}
+function ptKeyOf(id,g){return id+(SEGBY[id]&&SEGBY[id].pair?(g<0?'R':'L'):'');}
+var IMAP={up:function(p){return [p[1],p[0],p[2]];},down:function(p){return [-p[1],p[0],p[2]];},fwd:function(p){return [p[2],p[0],p[1]];}};   /* MAP undone: a point in the part's space as [along, b, c] */
+function ptTag(Pt,t0,key,name){var n=0,at={},k,i,v,w;for(k=t0;k<Pt.t.length;k++)for(i=0;i<3;i++){v=Pt.t[k][i];if(v.pid)continue;w=wKey(v);if(at[w]===undefined)at[w]=n++;v.pid=key+':'+name+'.'+at[w];v.pc=1;}}
+function ptCyl(Pt,kind){var m=MAP[kind],im=IMAP[kind],seen=new Set();   /* every edited point that is not a ring corner, round the part's axis */
+  Pt.t.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(!v.pc||seen.has(v))continue;seen.add(v);var e=ptEd(v.pid);if(!e)continue;
+    var q=im(v),r=Math.hypot(q[1],q[2]),th=r>1e-9?Math.atan2(q[2],q[1]):0;r=Math.max(0,r+e[2]/100);th+=e[1]*rad;var o=m(q[0]+e[0]/100,r*Math.cos(th),r*Math.sin(th));v[0]=o[0];v[1]=o[1];v[2]=o[2];}});}
+/* Added and deleted points (P.ptOps, in the order they were made). {k:'e', id, a, b, f}: a point on the edge a-b, f of the way from a, splitting the facets either side;
+   {k:'f', id, c:[3 IDs], w:[3 weights]}: a point on that facet, joined to its three corners; {k:'d', id}: the point and its edges deleted, the hole filled flat
+   (a fan over the ring of its neighbours). A new point's ID is <part key>:n<k>; it sits where its parents put it (so it follows them and the stats), then its
+   own edit moves it round the part's axis. They run on each part's facets as they are seen (after quadSplit), before the welds: no guardrails. */
+function ptFig(v,pr,e){var q=new THREE.Vector3(v[0],v[1],v[2]).applyMatrix4(pr.inv),a=IMAP[pr.kind]([q.x,q.y,q.z]),r=Math.hypot(a[1],a[2]),th=r>1e-9?Math.atan2(a[2],a[1]):0;   /* a point edit on a point in the figure's space */
+  r=Math.max(0,r+e[2]/100);th+=e[1]*Math.PI/180;var l=MAP[pr.kind](a[0]+e[0]/100,r*Math.cos(th),r*Math.sin(th));q.set(l[0],l[1],l[2]).applyMatrix4(pr.M);v[0]=q.x;v[1]=q.y;v[2]=q.z;}
+function ptNew(id,p,par,pr){var v=[p[0],p[1],p[2]],kp=0,nk=0;v.pid=id;par.forEach(function(q){if(q[0].kp!==undefined){kp+=q[0].kp*q[1];nk++;}});if(nk)v.kp=kp;
+  var e=ptEd(id);if(e)ptFig(v,pr,e);return v;}
+function ptOf(t,id){for(var i=0;i<3;i++)if(t[i].pid===id)return i;return -1;}
+function ptSplitE(T,o,pr){var nv=null,out=[];T.forEach(function(t){var i=ptOf(t,o.a),j=ptOf(t,o.b),k;
+    if(i<0||j<0){out.push(t);return;}
+    if(!nv){var A=t[i],B=t[j],f=o.f;nv=ptNew(o.id,[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f],[[A,1-f],[B,f]],pr);}
+    k=(j===(i+1)%3)?i:j;var p=t[k],q=t[(k+1)%3],r=t[(k+2)%3];out.push([p,nv,r,t[3]],[nv,q,r,t[3]]);});return out;}
+function ptSplitF(T,o,pr){var nv=null,out=[];T.forEach(function(t){var ix=o.c.map(function(c){return ptOf(t,c);});
+    if(ix.some(function(x){return x<0;})){out.push(t);return;}
+    if(!nv){var p=[0,0,0],par=[];ix.forEach(function(x,n){var w=o.w[n];p[0]+=t[x][0]*w;p[1]+=t[x][1]*w;p[2]+=t[x][2]*w;par.push([t[x],w]);});nv=ptNew(o.id,p,par,pr);}
+    out.push([t[0],t[1],nv,t[3]],[t[1],t[2],nv,t[3]],[t[2],t[0],nv,t[3]]);});return out;}
+function ptDel(T,id){var out=[],E=[],at=-1;
+  T.forEach(function(t){var i=ptOf(t,id);if(i<0){out.push(t);return;}if(at<0)at=out.length;
+    var a=t[(i+1)%3],b=t[(i+2)%3],n=cross(sub(t[1],t[0]),sub(t[2],t[0]));E.push({a:a,b:b,col:t[3],n:n,used:false});});
+  if(at<0)return T;
+  var fill=[];function K(v){return wKey(v);}
+  function next(e){var best=null,bd=-2;E.forEach(function(x){if(x.used||K(x.a)!==K(e.b))return;var l=Math.hypot(x.n[0],x.n[1],x.n[2])*Math.hypot(e.n[0],e.n[1],e.n[2])||1,d=dot(x.n,e.n)/l;if(d>bd){bd=d;best=x;}});return best;}   /* the edge that goes on round the same side of the surface (a two-sided shell has a loop each side) */
+  for(;;){var st=null;E.forEach(function(e){if(st||e.used)return;if(!E.some(function(x){return !x.used&&K(x.b)===K(e.a)&&dot(x.n,e.n)>0;}))st=e;});   /* an open run starts where nothing leads in */
+    if(!st)E.forEach(function(e){if(!st&&!e.used)st=e;});if(!st)break;
+    var ch=[st.a],e=st;e.used=true;ch.push(e.b);
+    while((e=next(e))){e.used=true;if(K(e.b)===K(ch[0]))break;ch.push(e.b);}
+    for(var i=1;i+1<ch.length;i++)fill.push([ch[0],ch[i],ch[i+1],st.col]);}
+  out.splice.apply(out,[at,0].concat(fill));return out;}
+function ptOpsRun(T,pr,key){var seen=new Set();
+  T.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(v.pid&&v.pid.indexOf(':mid@')>0&&!seen.has(v)){seen.add(v);var e=ptEd(v.pid);if(e)ptFig(v,pr,e);}}});   /* a quad centre's own edit */
+  (P.ptOps||[]).forEach(function(o){if(o.id.split(':')[0]!==key)return;T=o.k==='d'?ptDel(T,o.id):o.k==='e'?ptSplitE(T,o,pr):o.k==='f'?ptSplitF(T,o,pr):T;});
+  return T;}
+function hairLockRanges(T){HAIRLOCKS.forEach(function(l){var pre='Hair:'+l.i+'.',t0=-1,t1=-1;   /* after added or deleted points, where each lock's triangles now are */
+  T.forEach(function(t,k){if(t[0].pid&&t[0].pid.indexOf(pre)===0||t[1].pid&&t[1].pid.indexOf(pre)===0||t[2].pid&&t[2].pid.indexOf(pre)===0){if(t0<0)t0=k;t1=k+1;}});
+  if(t0>=0){l.t0=t0;l.t1=t1;}else{l.t0=l.t1=0;}});}
 function sphere(Pt,c,r,col,lat,lon){
   var rings=[],off=Math.PI/lon,i,k,ph,s,ring,a,cx=c[0],cy=c[1],cz=c[2];
   for(k=0;k<=lat;k++){ph=Math.PI*k/lat;s=Math.max(Math.sin(ph),.001);ring=[];
@@ -240,22 +319,17 @@ function faceSheet(){
 }
 function headFeatures(Pt){
   var L=P['Head.len']/100,D=P['Head.dia']/100,dep=P['Head.depth'],sx=D/.172,sy=L/.235,sz=sx*dep/1.04;
-  function fq(pts,col){var v=pts.map(function(p){return [p[0],p[1],zAt('Head',p[0],p[1])];});
-    Pt.add(v[0],v[1],v[2],col,null,[0,0,1]);Pt.add(v[0],v[2],v[3],col,null,[0,0,1]);}
-  [1,-1].forEach(function(s){
-    var x=s*.036*sx,y=.115*sy,inn=x-s*.016*sx,out=x+s*.016*sx,h=sy;
-    if(!P['face.on']){fq([[inn,y-.012*h],[out,y-.012*h],[out,y+.013*h],[inn,y+.005*h]],'eye');
-      fq([[inn,y+.018*h],[out,y+.028*h],[out,y+.035*h],[inn,y+.025*h]],'blk');}   /* the drawn face (faceSheet) takes their place */
-    var er=ringAt('Head',.105*sy/L,1);
-    sphere(Pt,[er.cb+s*(er.rb+.003),.105*sy,-.005*sz+er.cc],[.012*sx,.022*sy,.016*sx],'skin',2,4);
+  [1,-1].forEach(function(s){                                     /* the ears (the eyes, brows and mouth are the drawn face, faceSheet: the old flat eye and mouth patches are gone) */
+    var er=ringAt('Head',.105*sy/L,1),te=Pt.t.length;
+    sphere(Pt,[er.cb+s*(er.rb+.003),.105*sy,-.005*sz+er.cc],[.012*sx,.022*sy,.016*sx],'skin',2,4);ptTag(Pt,te,Pt.pk,s>0?'earL':'earR');
   });
-  if(!P['face.on'])fq([[-.016*sx,.050*sy],[.016*sx,.048*sy],[.022*sx,.058*sy],[.016*sx,.054*sy]],'mouth');
-  var fo=P['face.on'],ns=fo?P['face.nose']:1,nw=ns*(fo?P['face.noseW']:1),nl=ns*(fo?P['face.noseL']:1),nd=ns*(fo?P['face.noseD']:1),ny=(.084+(fo?P['face.noseY']/100:0))*sy,nz=zAt('Head',0,ny,-.004);
+  var ns=P['face.nose'],nw=ns*P['face.noseW'],nl=ns*P['face.noseL'],nd=ns*P['face.noseD'],ny=(.084+P['face.noseY']/100)*sy,nz=zAt('Head',0,ny,-.004),tn=Pt.t.length;
   /* the nose: a little pyramid, its point down and out (colour 'nose', so the drawn face is laid over the skin under it, not over it); Nose Width / Length / Depth scale it on top of Nose Size */
-  if(nw>0&&nl>0&&nd>0)spike(Pt,[[-.009*sx*nw,ny,nz],[.009*sx*nw,ny,nz],[0,ny+.01*sy*nl,nz+.002*nd]],[0,ny+.008*sy*nl,nz+.02*sz*nd],'nose');
+  if(nw>0&&nl>0&&nd>0)spike(Pt,[[-.009*sx*nw,ny,nz],[.009*sx*nw,ny,nz],[0,ny+.01*sy*nl,nz+.002*nd]],[0,ny+.008*sy*nl,nz+.02*sz*nd],'nose');ptTag(Pt,tn,Pt.pk,'nose');
   /* the hair cap: patches of an ellipsoid over the crown and back, picked at Hair Volume 1. Its edge stays welded to the head (volume 1, where the locks
      start); Hair Volume swells it from there, reaching full volume HAIR_RAMP grid steps in from the edge, so more volume never lifts the cap off the head */
-  var hv=P.hairVol,cen=[0,.10,-.008],rd=[.108,.15,.115],lat=7,lon=12,hs=ringAt('Head',.43,1);
+  Pt.hair0=Pt.t.length;   /* from here on, the Hair part (soupOf keeps it apart) */
+  var hv=P.hairVol,cen=[0,.10,-.008],rd=HAIR_RD,lat=7,lon=12,hs=ringAt('Head',.43,1);
   function mp(p){return [p[0]*sx+hs.cb,p[1]*sy,p[2]*sz+hs.cc];}
   function hp(a,b,f){return [cen[0]+rd[0]*f*Math.sin(a)*Math.cos(b),cen[1]+rd[1]*f*Math.cos(a),cen[2]+rd[2]*f*Math.sin(a)*Math.sin(b)];}
   function A(i){return Math.PI*i/lat;}function B(j){return 2*Math.PI*j/lon+Math.PI/lon;}function W(j){return (j%lon+lon)%lon;}
@@ -270,35 +344,35 @@ function headFeatures(Pt){
   for(var n=0;n<q.length;n++){var c=q[n],d0=dist[key(c[0],c[1])],nb=c[0]===0?[]:[[c[0]-1,c[1]],[c[0]+1,c[1]],[c[0],c[1]-1],[c[0],c[1]+1]];   /* steps in from the edge, across the grid */
     if(c[0]===0||c[0]===1)for(var jb=0;jb<lon;jb++)nb.push(c[0]===0?[1,jb]:[0,jb]);
     nb.forEach(function(e){if(e[0]<0||e[0]>lat)return;var k=key(e[0],e[1]);if(dist[k]===undefined){dist[k]=d0+1;q.push([e[0],W(e[1])]);}});}
-  function V(i,j){var d=dist[key(i,j)];return mp(hp(A(i),B(j),1+(hv-1)*Math.min(1,(d===undefined?HAIR_RAMP:d)/HAIR_RAMP)));}
+  function V(i,j){var d=dist[key(i,j)],v=mp(hp(A(i),B(j),1+(hv-1)*Math.min(1,(d===undefined?HAIR_RAMP:d)/HAIR_RAMP)));v.pid='Hair:cap.'+(i===0?'0':i+'.'+W(j));v.pc=1;return v;}
   for(i=0;i<lat;i++)for(j=0;j<lon;j++)if(sel[i][j]){
     var h0=V(i,j),h1=V(i,j+1),h2=V(i+1,j+1),h3=V(i+1,j);   /* cut along the diagonal diagPick prefers, so the hair's left and right facets match */
     if(diagPick(h0,h2,h1,h3)>=0){Pt.add2(h0,h1,h2,'hair',cm);Pt.add2(h0,h2,h3,'hair',cm);}else{Pt.add2(h0,h1,h3,'hair',cm);Pt.add2(h1,h2,h3,'hair',cm);}}
-  hairLocks(Pt,mp,cen,rd);
+  HAIRMAP={sx:sx,sy:sy,sz:sz,cb:hs.cb,cc:hs.cc,cen:cen,rd:rd};
+  hairLocks(Pt,mp,cen,rd,Math.cbrt(Math.max(1e-6,sx*sy*sz)));
+  HAIRLOCKS.forEach(function(l){l.t0-=Pt.hair0;l.t1-=Pt.hair0;});   /* counted in the Hair part's own triangles */
 }
 /* ================= hair locks =================
-   One ring of locks round the hairline, all built alike from the hair. stats (the three old bangs are the front ones). Lock i sits at angle 2πi/n round the head
-   (0 = the middle of her forehead) plus Part Position, starts where the cap ends and runs down over the cap's own ellipsoid, leaning out by Spread and bending
-   out more toward its tip by Curl (Curl Tightness: how near the tip the bend gathers). Its length is blended from the front, side and back lengths by where it
-   sits. A left lock and its right partner (i and n-i) share their own changes, hair.L<k>.len / .curl / .ang with k = min(i, n-i), and with no Part Position the
-   right one is built as the left one's mirror image, so their facets match. A lock shorter than a quarter of the base length is left out.
-   HAIRLOCKS: where each lock's triangles sit in the Head part, for clicking one, and its centre line for trial changes (Draw). */
-var HAIRLOCKS=[],HAIR_LEN=.06,HAIR_RAMP=2;   /* HAIR_RAMP: grid steps in from the hair cap's edge to full Hair Volume. HAIR_LEN: a lock's length at 1x, in the head's own units (the old bangs) */
-function hairBlend(f,sd,b,th){var a=Math.abs(th)/rad;if(a<=30)return f;if(a<=60)return f+(sd-f)*smooth((a-30)/30);if(a<=120)return sd;if(a<=150)return sd+(b-sd)*smooth((a-120)/30);return b;}
-function hairPair(i,n){return Math.min(i,n-i);}
-function hairLocks(Pt,mp,cen,rd){
+   Each lock in P.locks (see hairConvert) starts at its root on the cap's ellipsoid (Hair Volume 1, where the cap meets the head) and runs down over it, leaning
+   out by Spread and bending out more toward its tip by Curl Amount plus its own Extra Curl (Curl Tightness: how near the tip the bend gathers), swept sideways by
+   its own Angle. A lock on her right (x < 0) is built as the mirror image of one on her left, so a lock and its mirror copy have matching facets; Wind the Other Way
+   (flip) swaps that, so a ringlet winds the other way. Length and Thickness are in cm at the head's size.
+   HAIRLOCKS: where each lock's triangles sit in the Hair part, for clicking one, its root (the Head part's space) and its centre line for trial changes (Draw). */
+var HAIRLOCKS=[],HAIR_RAMP=2,HAIRMAP=null;   /* HAIR_RAMP: grid steps in from the hair cap's edge to full Hair Volume. HAIRMAP: the cap's ellipsoid in the Head part's space (placing and dragging roots) */
+function hairBlend(f,sd,b,th){var a=Math.abs(th)/rad;if(a<=30)return f;if(a<=60)return f+(sd-f)*smooth((a-30)/30);if(a<=120)return sd;if(a<=150)return sd+(b-sd)*smooth((a-120)/30);return b;}   /* the old front / sides / back blend (hairConvert) */
+function lockSide(L){var c=Math.cos(L.b*rad);return c>1e-9?'L':c<-1e-9?'R':'C';}   /* her left (+x), right, or on the centre line */
+function hairLocks(Pt,mp,cen,rd,S){
   HAIRLOCKS=[];
-  var n=Math.max(1,Math.round(P['hair.count'])),part=P['hair.part']*rad,RT=Math.max(0,P['hair.ring']||0),K=RT>0?Math.max(6,Math.round(RT*8)):6,done={},i;   /* ringlets: 8 stretches a turn */
+  var RT=Math.max(0,P['hair.ring']||0),K=RT>0?Math.max(6,Math.round(RT*8)):6,U=100*S;   /* ringlets: 8 stretches a turn; U: cm to the head's own units */
   function E(a,b){return [cen[0]+rd[0]*Math.sin(a)*Math.cos(b),cen[1]+rd[1]*Math.cos(a),cen[2]+rd[2]*Math.sin(a)*Math.sin(b)];}
   function Ea(a,b){return [rd[0]*Math.cos(a)*Math.cos(b),-rd[1]*Math.sin(a),rd[2]*Math.cos(a)*Math.sin(b)];}
   function Eb(a,b){return [-rd[0]*Math.sin(a)*Math.sin(b),0,rd[2]*Math.sin(a)*Math.cos(b)];}
   function nrm(v){var l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l];}
   function N(a,b){var p=E(a,b);return nrm([(p[0]-cen[0])/(rd[0]*rd[0]),(p[1]-cen[1])/(rd[1]*rd[1]),(p[2]-cen[2])/(rd[2]*rd[2])]);}
-  function lock(th,k,sg,o){                                       /* one lock's cross-sections (triangles) from root to tip, in the head's own units; null if it is too short.
-                                                                     o ({len,curl,ang}): try these in place of its own changes and give only its centre line (Draw fits a stroke with it) */
-    var oL=o?o.len:P['hair.L'+k+'.len'],oC=o?o.curl:P['hair.L'+k+'.curl'],oA=o?o.ang:P['hair.L'+k+'.ang'];
-    var len=hairBlend(P['hair.lenF'],P['hair.lenS'],P['hair.lenB'],th)*oL;if(len<.25)return null;
-    var a=hairBlend(.898,1.795,2.244,th),b=Math.PI/2-th,a0=a,off=0,L=HAIR_LEN*len,ds=L/K,j,path=[];
+  function lock(Lk,b0,sg,o){                                      /* one lock's cross-sections (triangles) from root to tip, in the head's own units, built with its root at b0.
+                                                                     o ({len,curl,ang}): try these in place of its own and give only its centre line (Draw fits a stroke with it) */
+    var oL=o?o.len:Lk.len,oC=o?o.curl:Lk.curl,oA=o?o.ang:Lk.ang;
+    var a=Lk.a*rad,b=b0,a0=a,off=Lk.up/U,L=Math.max(.002,oL/U),ds=L/K,j,path=[];
     var sp=P['hair.spread']*rad,cu=(P['hair.curl']+oC)*rad,tg=Math.max(.2,P['hair.tight']),ps=sg*oA*rad;
     path.push([a,b,off]);
     for(j=0;j<K;j++){var s=(j+.5)/K,ph=sp+cu*Math.pow(s,tg),dm=Math.cos(ph)*Math.cos(ps),dt=Math.cos(ph)*Math.sin(ps),dn=Math.sin(ph);
@@ -306,38 +380,40 @@ function hairLocks(Pt,mp,cen,rd){
       a=Math.min(Math.PI-.05,Math.max(.05,a+dm*ds/la));b-=dt*ds/lb;off+=dn*ds;path.push([a,b,off]);}
     var P3=path.map(function(q){var e=E(q[0],q[1]),m=N(q[0],q[1]);return [e[0]+m[0]*q[2],e[1]+m[1]*q[2],e[2]+m[2]*q[2]];});
     if(o)return P3;
-    var w0=P['hair.thick']*2*Math.PI*((rd[0]+rd[2])/2)*Math.sin(a0)/n,tp=P['hair.taper'],rings=[],tip=null;
+    var w0=Lk.thick/U,tp=P['hair.taper'],rings=[],tip=null;void a0;
     function frame(j,Q){var q=path[j],T=nrm(sub(Q[Math.min(K,j+1)],Q[Math.max(0,j-1)])),Lb=nrm(Eb(q[0],q[1])),d=dot(Lb,T);
-      var Lt=nrm([Lb[0]-T[0]*d,Lb[1]-T[1]*d,Lb[2]-T[2]*d]),U=nrm(cross(T,Lt));if(dot(U,N(q[0],q[1]))<0)U=[-U[0],-U[1],-U[2]];return [T,Lt,U];}
+      var Lt=nrm([Lb[0]-T[0]*d,Lb[1]-T[1]*d,Lb[2]-T[2]*d]),Uv=nrm(cross(T,Lt));if(dot(Uv,N(q[0],q[1]))<0)Uv=[-Uv[0],-Uv[1],-Uv[2]];return [T,Lt,Uv];}
     var C3=P3;
     if(RT>0){for(j=1;j<=K;j++)if(path[j-1][0]>=Math.PI/2)P3[j]=[P3[j-1][0],P3[j-1][1]-ds,P3[j-1][2]];   /* ringlets hang: past the head's widest line a lock falls straight down instead of wrapping under */
-      var Rw=P['hair.ringW']*w0,solo=Math.abs(Math.sin(th))<1e-9;   /* a lock on the centre line (front or back) is its own mirror image, and a corkscrew never is: it waves to and fro in the centre plane instead, so it stays its own mirror image */
+      var Rw=P['hair.ringW']*w0,solo=Math.abs(Math.cos(b0))<1e-9;   /* a lock on the centre line (front or back) is its own mirror image, and a corkscrew never is: it waves to and fro in the centre plane instead, so it stays its own mirror image */
       C3=P3.map(function(c,j){var s3=j/K,f=frame(j,P3),ph2=2*Math.PI*RT*s3,r=Rw*smooth(Math.min(1,s3*3))*(1-.5*tp*s3);if(solo){r*=Math.sin(ph2)*1.4;ph2=Math.PI/2;}   /* ringlet: the strand winds round the lock's centre line, starting at the root */
       return [c[0]+r*(Math.cos(ph2)*f[1][0]+Math.sin(ph2)*f[2][0]),c[1]+r*(Math.cos(ph2)*f[1][1]+Math.sin(ph2)*f[2][1]),c[2]+r*(Math.cos(ph2)*f[1][2]+Math.sin(ph2)*f[2][2])];});
       w0*=.6;}   /* a ringlet's strand is thinner than a straight lock */
-    for(j=0;j<=K;j++){var s2=j/K,w=w0*(1-tp*s2),fr=frame(j,C3),T=fr[0],Lt=fr[1],U=fr[2],c=C3[j];
-      if(RT>0){var rv=sub(c,P3[j]),rl=Math.hypot(rv[0],rv[1],rv[2]);if(rl>1e-6){rv=[rv[0]/rl,rv[1]/rl,rv[2]/rl];var dr=dot(rv,T);Lt=nrm([rv[0]-T[0]*dr,rv[1]-T[1]*dr,rv[2]-T[2]*dr]);U=nrm(cross(T,Lt));}   /* a ringlet's strand: a round-ish three-sided tube, one side facing out */
+    for(j=0;j<=K;j++){var s2=j/K,w=w0*(1-tp*s2),fr=frame(j,C3),T=fr[0],Lt=fr[1],Uu=fr[2],c=C3[j];
+      if(RT>0){var rv=sub(c,P3[j]),rl=Math.hypot(rv[0],rv[1],rv[2]);if(rl>1e-6){rv=[rv[0]/rl,rv[1]/rl,rv[2]/rl];var dr=dot(rv,T);Lt=nrm([rv[0]-T[0]*dr,rv[1]-T[1]*dr,rv[2]-T[2]*dr]);Uu=nrm(cross(T,Lt));}   /* a ringlet's strand: a round-ish three-sided tube, one side facing out */
         if(j===K&&tp>.999){tip=c;break;}
-        rings.push([0,1,2].map(function(m){var an=2*Math.PI*m/3,ca=Math.cos(an)*w*.45,sa=Math.sin(an)*w*.45;return [c[0]+Lt[0]*ca+U[0]*sa,c[1]+Lt[1]*ca+U[1]*sa,c[2]+Lt[2]*ca+U[2]*sa];}));continue;}
+        rings.push([0,1,2].map(function(m){var an=2*Math.PI*m/3,ca=Math.cos(an)*w*.45,sa=Math.sin(an)*w*.45;return [c[0]+Lt[0]*ca+Uu[0]*sa,c[1]+Lt[1]*ca+Uu[1]*sa,c[2]+Lt[2]*ca+Uu[2]*sa];}));continue;}
       if(j===K&&tp>.999){tip=c;break;}
-      rings.push([[c[0]+Lt[0]*w/2-U[0]*w*.12,c[1]+Lt[1]*w/2-U[1]*w*.12,c[2]+Lt[2]*w/2-U[2]*w*.12],[c[0]-Lt[0]*w/2-U[0]*w*.12,c[1]-Lt[1]*w/2-U[1]*w*.12,c[2]-Lt[2]*w/2-U[2]*w*.12],[c[0]+U[0]*w*.38,c[1]+U[1]*w*.38,c[2]+U[2]*w*.38]]);}
-    return {rings:rings,tip:tip,fn:function(o2){return lock(th,k,sg,o2);}};
+      rings.push([[c[0]+Lt[0]*w/2-Uu[0]*w*.12,c[1]+Lt[1]*w/2-Uu[1]*w*.12,c[2]+Lt[2]*w/2-Uu[2]*w*.12],[c[0]-Lt[0]*w/2-Uu[0]*w*.12,c[1]-Lt[1]*w/2-Uu[1]*w*.12,c[2]-Lt[2]*w/2-Uu[2]*w*.12],[c[0]+Uu[0]*w*.38,c[1]+Uu[1]*w*.38,c[2]+Uu[2]*w*.38]]);}
+    return {rings:rings,tip:tip};
   }
   function ctrOf(pts){var c=[0,0,0];pts.forEach(function(p){c[0]+=p[0]/pts.length;c[1]+=p[1]/pts.length;c[2]+=p[2]/pts.length;});return c;}
-  function emit(g,mir,idx){                                       /* a lock's triangles into the Head part (mir: as the mirror image, x to -x) */
-    var t0=Pt.t.length,f=function(p){return mp(mir?[-p[0],p[1],p[2]]:p);},R=g.rings.map(function(r){return r.map(f);}),tip=g.tip?f(g.tip):null,j,q;
-    Pt.add(R[0][0],R[0][1],R[0][2],'hair',ctrOf(R[1]||R[0].concat([tip])));
-    for(j=0;j+1<R.length;j++){var A=R[j],B=R[j+1],cm=ctrOf(A.concat(B));
-      for(q=0;q<3;q++){var q1=(q+1)%3,h0=A[q],h1=A[q1],h2=B[q1],h3=B[q];   /* cut along the diagonal diagPick prefers, so partners' facets match */
-        if(diagPick(h0,h2,h1,h3)>=0){Pt.add(h0,h1,h2,'hair',cm);Pt.add(h0,h2,h3,'hair',cm);}else{Pt.add(h0,h1,h3,'hair',cm);Pt.add(h1,h2,h3,'hair',cm);}}}
-    var Z=R[R.length-1];
-    if(tip){var ct=ctrOf(Z.concat([tip]));for(q=0;q<3;q++)Pt.add(Z[q],Z[(q+1)%3],tip,'hair',ct);}
-    else Pt.add(Z[0],Z[1],Z[2],'hair',ctrOf(R[Math.max(0,R.length-2)]));
-    HAIRLOCKS.push({i:idx,k:hairPair(idx,n),t0:t0,t1:Pt.t.length,path:function(o){var c=g.fn(o);return c&&c.map(f);}});   /* path: its centre line in the Head part's space for trial changes (Draw) */
-  }
-  for(i=0;i<n;i++){var th=2*Math.PI*i/n;if(th>Math.PI+1e-9)th-=2*Math.PI;var sg=th<-1e-9?-1:1,k=hairPair(i,n);
-    if(!part&&th<-1e-9&&done[n-i]!==undefined){if(done[n-i])emit(done[n-i],true,i);continue;}   /* the right one of a pair: the left one's mirror image */
-    var g=lock(th+part,k,sg);done[i]=g;if(g&&g.rings.length)emit(g,false,i);}
+  (P.locks||[]).forEach(function(Lk){
+    var b=Lk.b*rad,mir=(lockSide(Lk)==='R')!==!!Lk.flip,sg=Lk.flip?-1:1,b0=mir?Math.PI-b:b;   /* mir: built on the other side and mirrored over */
+    var f=function(p){return mp(mir?[-p[0],p[1],p[2]]:p);},g=lock(Lk,b0,sg),idx=Lk.id;
+    var e0=E(Lk.a*rad,b),n0=N(Lk.a*rad,b),root=mp([e0[0]+n0[0]*Lk.up/U,e0[1]+n0[1]*Lk.up/U,e0[2]+n0[2]*Lk.up/U]);
+    var t0=Pt.t.length,R=g.rings.map(function(r){return r.map(f);}),tip=g.tip?f(g.tip):null,j,q;
+    if(R.length){
+      R.forEach(function(r,rj){r.forEach(function(v,c){v.pid='Hair:'+idx+'.'+rj+'.'+c;v.pc=1;});});if(tip){tip.pid='Hair:'+idx+'.tip';tip.pc=1;}
+      Pt.add(R[0][0],R[0][1],R[0][2],'hair',ctrOf(R[1]||R[0].concat([tip])));
+      for(j=0;j+1<R.length;j++){var A=R[j],B=R[j+1],cm=ctrOf(A.concat(B));
+        for(q=0;q<3;q++){var q1=(q+1)%3,h0=A[q],h1=A[q1],h2=B[q1],h3=B[q];   /* cut along the diagonal diagPick prefers, so mirror copies' facets match */
+          if(diagPick(h0,h2,h1,h3)>=0){Pt.add(h0,h1,h2,'hair',cm);Pt.add(h0,h2,h3,'hair',cm);}else{Pt.add(h0,h1,h3,'hair',cm);Pt.add(h1,h2,h3,'hair',cm);}}}
+      var Z=R[R.length-1];
+      if(tip){var ct=ctrOf(Z.concat([tip]));for(q=0;q<3;q++)Pt.add(Z[q],Z[(q+1)%3],tip,'hair',ct);}
+      else Pt.add(Z[0],Z[1],Z[2],'hair',ctrOf(R[Math.max(0,R.length-2)]));}
+    HAIRLOCKS.push({i:idx,t0:t0,t1:Pt.t.length,root:root,path:function(o){var c=lock(Lk,b0,sg,o);return c&&c.map(f);}});   /* path: its centre line in the Head part's space for trial changes (Draw) */
+  });
 }
 function chestPatch(Pt){
   var L=P['UpperTorso.len']/100,sc=P['UpperTorso.dia']/37.6,pts=[[-.045*sc,.895*L],[.045*sc,.895*L],[0,.465*L]];
@@ -347,7 +423,7 @@ function chestPatch(Pt){
 
 /* one lofted part from its profile, in the part's own local space */
 function buildSeg(seg,g){
-  var id=seg.id,n=Math.max(5,Math.round(P.sides)),Pt=new Part(),m=MAP[seg.kind],L=P[id+'.len'],ts=tList(id),i,j,k;
+  var id=seg.id,n=Math.max(5,Math.round(P.sides)),Pt=new Part(),m=MAP[seg.kind],L=P[id+'.len'],ts=tList(id),i,j,k,pk=ptKeyOf(id,g);Pt.pk=pk;
   var irr=P.irr||0,irrC=P.irrC||0,hseed=hashStr(id)%1000;                    /* irregularity: vertices slide round their ring and along the part, but always along the real contour (the profile is re-read at the new position), so the surface never bulges out or in; the slides are mirrored left-to-right about the centre line */
   function ihr(a,b,w){var x=Math.sin(a*127.1+b*311.7+w*74.7+hseed*.37)*43758.5453;return x-Math.floor(x);}
   var rings=ts.map(function(t,ki){
@@ -358,16 +434,22 @@ function buildSeg(seg,g){
           if(irrC){var dd=Math.max(dTf,.01),rA=ringAt(id,Math.max(0,t-dd),g),rB=ringAt(id,Math.min(1,t+dd),g),rad=function(q){return (q.rb+q.rc)/2;},kn=Math.min(1,Math.abs(rad(rA)-2*rad(s)+rad(rB))/(.06*rad(s)+1e-6));   /* how sharply the profile bends here: 0 on a straight run, 1 at a shoulder, knee or ankle */
             sh+=irrC*dTf*(((pr+ki)%2)?1:-1)*(.3+.7*kn)*(.6+.8*ihr(ki,pr,3));}   /* neighbouring vertices go opposite ways, more where the form bends, so the side edges zigzag with the contour; mirrored left to right like the rest */
           var lim=.46*dTf;sh=Math.max(-lim,Math.min(lim,sh));tt=t+sh;sI=ringAt(id,tt,g);}}
-      var q2=ringPt(sI,th,g,id,tt);pts.push(m(tt*L/100,q2[0],q2[1]));}
+      var pid=pk+':'+ts.names[ki]+'.'+i,pe=ptEd(pid);
+      if(pe){tt=Math.max(0,Math.min(1,tt+pe[0]/L));th+=pe[1]*Math.PI/180;   /* (not rad: buildSeg has its own rad) */
+        sI=ringAt(id,tt,g);}
+      var q2=ringPt(sI,th,g,id,tt);
+      if(pe&&pe[2]){var nx=Math.cos(th)/sI.rb,ny=Math.sin(th)/sI.rc,nl=Math.hypot(nx,ny)||1;q2=[q2[0]+pe[2]/100*nx/nl,q2[1]+pe[2]/100*ny/nl];}
+      var vp=m(tt*L/100,q2[0],q2[1]);vp.pid=pid;pts.push(vp);}
     return {pts:pts,c:m(a,s.cb,s.cc)};});
   if(DOMED[id]){
     var s0d=ringAt(id,0,g),hd=(id==='UpperArm'?.1:.4)*Math.min(s0d.rb,s0d.rc),dm=[];
-    [[.866,.5],[.5,.866]].forEach(function(q){var sc=q[0],a2=-hd*q[1],pts2=[],th2;
-      for(i=0;i<n;i++){th2=2*Math.PI*i/n+Math.PI/n;pts2.push(m(a2,s0d.cb+s0d.rb*sc*Math.cos(th2),s0d.cc+s0d.rc*sc*Math.sin(th2)));}
+    [[.866,.5],[.5,.866]].forEach(function(q,qi){var sc=q[0],a2=-hd*q[1],pts2=[],th2;
+      for(i=0;i<n;i++){th2=2*Math.PI*i/n+Math.PI/n;var dv=m(a2,s0d.cb+s0d.rb*sc*Math.cos(th2),s0d.cc+s0d.rc*sc*Math.sin(th2));dv.pid=pk+':dome'+(qi+1)+'.'+i;dv.pc=1;pts2.push(dv);}
       dm.push({pts:pts2,c:m(a2,s0d.cb,s0d.cc)});});
     var capc=m(-hd,s0d.cb,s0d.cc);
     rings=dm.reverse().concat(rings);rings[0].c=capc;
   }
+  rings[0].c.pid=pk+':startC';rings[0].c.pc=1;rings[rings.length-1].c.pid=pk+':endC';rings[rings.length-1].c.pc=1;
   var base=BASECOL[id],bc=BANDCOL[id],br=bc?bandRange(id):null,off=rings.length-ts.length,sk=[],vote=0;   /* off: the dome's rings come before the part's own first ring */
   function vt(a,b,c,ctr){var u=sub(b,a),v=sub(c,a),nn=cross(u,v);return dot(nn,sub([(a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3,(a[2]+b[2]+c[2])/3],ctr));}
   for(k=0;k<rings.length-1;k++){
@@ -387,10 +469,12 @@ function buildSeg(seg,g){
   }
   if(id==='Shin'&&P['Shin.pad']>0){var r=P['Shin.pad']/200,s0=ringAt('Shin',0,1),t0p=Pt.t.length,hy=r*1.43;sphere(Pt,[0,0,s0.rc+s0.cc],[r,hy,r*.48],'blk',2,4);
     /* the knee pad sits across the knee, half on the thigh: its top follows the thigh, its bottom the shin, its middle both (kp = the thigh's share). Following the shin alone, its top stood out from a bent knee as a spike */
-    for(k=t0p;k<Pt.t.length;k++)for(i=0;i<3;i++){var pv=Pt.t[k][i];pv.kp=smooth((pv[1]/hy+1)/2);}}
-  if(id==='UpperTorso')chestPatch(Pt);
+    for(k=t0p;k<Pt.t.length;k++)for(i=0;i<3;i++){var pv=Pt.t[k][i];pv.kp=smooth((pv[1]/hy+1)/2);}ptTag(Pt,t0p,pk,'pad');}
+  var tx=Pt.t.length;
+  if(id==='UpperTorso'){chestPatch(Pt);ptTag(Pt,tx,pk,'chest');}
   if(id==='Head')headFeatures(Pt);
-  if(id==='Pony1')tieLoft(Pt,P['Pony1.dia']/18);
+  if(id==='Pony1'){tieLoft(Pt,P['Pony1.dia']/18);ptTag(Pt,tx,pk,'tie');}
+  ptCyl(Pt,seg.kind);
   return Pt;
 }
 
@@ -484,8 +568,28 @@ function weightsFor(pr,x,y,z,outI,outW,o){
   for(i=0;i<4;i++){outI[o+i]=list[i]?BIDX[list[i][0]]:0;outW[o+i]=list[i]?list[i][1]/sum:0;}
 }
 
+var PTV={},PRIMS={},PIDV=[],PTPOS={};   /* PTPOS[ID]: each point's place before the welds (the figure's own space), weld-cut points too */
+function ptPosRec(T){T.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(v.pid&&!PTPOS[v.pid])PTPOS[v.pid]=[v[0],v[1],v[2]];}});}
+   /* PIDV: each mesh vertex's point ID, whichever part's it is (null where it has none) */
+   /* PTV[part][point ID]: that point's vertex in the mesh; PRIMS: the built parts by key (rebuild) */
 var scene,camera,renderer,controls,grid,rigRoot,bones={},rest={},hipsBase=[0,1,0],dirty=true,skMesh=null,hlMesh=null,wireMesh=null,faceMesh=null,skeleton=null,ranges={},raycaster=new THREE.Raycaster();
 var mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:0,skinning:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+var seeMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:0,skinning:true,transparent:true,opacity:.22,depthWrite:false});
+/* See-through (Rig Editor): parts drawn faint and left out of clicks, so what is under them can be reached (the head under the hair). One switch per part, both
+   sides together; the editor's own setting (rigSee in this browser), never a stat, so it is not saved with her or baked into the game's model */
+var seeThru={};try{seeThru=JSON.parse(localStorage.getItem('rigSee')||'{}')||{};}catch(e){seeThru={};}
+function seeOn(id){return !!seeThru[id];}
+function seeApply(){                                                /* the body mesh in runs of opaque and see-through parts (material 0 / 1) */
+  if(!skMesh)return;var gm=skMesh.geometry,list=[],id;gm.clearGroups();
+  for(id in ranges)list.push([ranges[id][0],ranges[id][1],seeOn(id)?1:0]);
+  list.sort(function(a,b){return a[0]-b[0];});
+  list.forEach(function(r){var g=gm.groups[gm.groups.length-1];if(g&&g.materialIndex===r[2]&&g.start+g.count===r[0])g.count+=r[1];else gm.addGroup(r[0],r[1],r[2]);});
+  if(faceMesh)faceMesh.material.opacity=seeOn('Head')?.22:1;
+  var b=$('#seeThru');if(b&&ui.sel){b.setAttribute('aria-pressed',String(seeOn(ui.sel)));}
+  SR.querySelectorAll('#chips .chip').forEach(function(c){c.classList.toggle('faint',seeOn(c.dataset.id));});
+}
+function seeSet(id,on){if(on)seeThru[id]=1;else delete seeThru[id];try{localStorage.setItem('rigSee',JSON.stringify(seeThru));}catch(e){}seeApply();
+  status(SEGBY[id].label+(on?' is see-through: clicks go through it.':' is solid again.'));}
 var hlMat=new THREE.MeshBasicMaterial({color:0xffd23f,wireframe:true,transparent:true,opacity:.95,skinning:true});
 var wireMat=new THREE.MeshBasicMaterial({color:0x111111,wireframe:true,transparent:true,opacity:.5,skinning:true});
 function hex2lin(h){var c=new THREE.Color(h);c.convertSRGBToLinear();return [c.r,c.g,c.b];}
@@ -496,7 +600,7 @@ function quadSplit(L,k,extra){var t1=L[k],t2=L[k+1],fl=t1[1]===t2[2]||(t1[1][0]=
   var a=t1[0],b=fl?t1[2]:t1[1],c=fl?t1[1]:t1[2],d=fl?t2[1]:t2[2],col=t1[3];
   var xl=Math.min(a[0],b[0],c[0],d[0]),xh=Math.max(a[0],b[0],c[0],d[0]);
   if(extra&&xl<-1e-6&&xh>1e-6){                                   /* across the centre plane: no diagonal can be its own mirror image, so the quad is fanned into four round its middle (its edges are untouched, so its neighbours still meet it exactly) */
-    var m=[(a[0]+b[0]+c[0]+d[0])/4,(a[1]+b[1]+c[1]+d[1])/4,(a[2]+b[2]+c[2]+d[2])/4];if(m[0]>-.002&&m[0]<.002)m[0]=0;   /* a hair off the centre plane (the corners are mirrored only to rounding): put it on it, or the welds' cut along the plane leaves a sliver beside it */
+    var m=[(a[0]+b[0]+c[0]+d[0])/4,(a[1]+b[1]+c[1]+d[1])/4,(a[2]+b[2]+c[2]+d[2])/4];if(m[0]>-.002&&m[0]<.002)m[0]=0;if(a.pid)m.pid=a.pid.replace(':',':mid@');   /* a point too (its ID from the quad's first corner) */   /* a hair off the centre plane (the corners are mirrored only to rounding): put it on it, or the welds' cut along the plane leaves a sliver beside it */
     if(fl){L[k]=[b,a,m,col];L[k+1]=[c,b,m,col];extra.push([d,c,m,col],[a,d,m,col]);}
     else{L[k]=[a,b,m,col];L[k+1]=[b,c,m,col];extra.push([c,d,m,col],[d,a,m,col]);}
     return;}
@@ -626,7 +730,7 @@ function weldMirror(ws,par0,soups){
   var snap={};function addS(T){T.forEach(function(t){for(var i=0;i<3;i++){var q=t[i];if(q[0]<-1e-9)snap[ck(q[0],q[1],q[2])]=q;}});}addS(par0);addS(chR);
   var made={};
   function pt(q){if(q[0]>-1e-9&&q[0]<1e-9)return q;var k=ck(-q[0],q[1],q[2]),o=snap[k];if(o){if(q.wp)o.wp=1;return o;}
-    var m=made[k];if(!m){m=made[k]=[-q[0],q[1],q[2]];if(q.kp!==undefined)m.kp=q.kp;if(q.wp)m.wp=q.wp;}return m;}
+    var m=made[k];if(!m){m=made[k]=[-q[0],q[1],q[2]];if(q.kp!==undefined)m.kp=q.kp;if(q.wp)m.wp=q.wp;if(q.cut)m.cut=1;if(q.wr!==undefined)m.wr=q.wr;}return m;}
   function tri(t){var n=t.slice();n[0]=pt(t[0]);n[1]=pt(t[2]);n[2]=pt(t[1]);return n;}   /* mirrored, so wound the other way round */
   function side(t){var lo=Math.min(t[0][0],t[1][0],t[2][0]),hi=Math.max(t[0][0],t[1][0],t[2][0]);return lo>=-1e-9&&hi>1e-9?1:hi<=1e-9&&lo<-1e-9?-1:0;}
   function body(T){var out=[];T.forEach(function(t){var sd=side(t);if(sd>=0)out.push(t);if(sd>0)out.push(tri(t));});return out;}   /* the left half and its mirror; what lies across the plane (untouched by the cut, so its own mirror) stays */
@@ -677,8 +781,53 @@ function bridgeLoops(A,B,col){
     else{c=B.pts[bi(jb+1)];jb++;if(wKey(a)!==wKey(b)&&wKey(a)!==wKey(c))T.push([b,c,a,col]);}}
   return T;
 }
+/* Bridge Rows: the bridge as rows of points between the two cut edges instead of one strip. The two edges are walked together as bridgeLoops walks them; each step
+   is a rung from a point of the body's cut edge to one of the limb's, and every rung gets n points evenly across it (row 1 next to the body). Bridge Bulge moves
+   them out from the limb's axis, most in the middle of the bridge. With no rows bridgeLoops makes the bridge as before. */
+function bridgeRows(A,B,col,n,bulge,ch){
+  function d2(a,b){var x=a[0]-b[0],y=a[1]-b[1],z=a[2]-b[2];return x*x+y*y+z*z;}
+  var P=A.pts.length,Q=B.pts.length,i,j,best=1e18,i0=0,j0=0,closed=!A.open&&!B.open;
+  if(closed){for(i=0;i<P;i++)for(j=0;j<Q;j++){var d=d2(A.pts[i],B.pts[j]);if(d<best){best=d;i0=i;j0=j;}}}
+  else if(d2(A.pts[0],B.pts[Q-1])+d2(A.pts[P-1],B.pts[0])>d2(A.pts[0],B.pts[0])+d2(A.pts[P-1],B.pts[Q-1]))return null;
+  var ia=0,jb=0,na=closed?P:P-1,nb=closed?Q:Q-1,rungs=[[0,0]];
+  function ai(k){return closed?(i0+k)%P:k;}
+  function bi(k){return closed?(((j0-k)%Q)+Q)%Q:Q-1-k;}
+  while(ia<na||jb<nb){var a=A.pts[ai(ia)],b=B.pts[bi(jb)],da=ia<na?d2(A.pts[ai(ia+1)],b):1e18,db=jb<nb?d2(a,B.pts[bi(jb+1)]):1e18;
+    if(da<=db)ia++;else jb++;rungs.push([ia,jb]);}
+  var inv=ch.inv,im=IMAP[ch.kind],mp=MAP[ch.kind],q=new THREE.Vector3();
+  function across(a,b,k){var t=k/(n+1),p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],o=bulge*Math.sin(Math.PI*t);
+    if(o){q.set(p[0],p[1],p[2]).applyMatrix4(inv);var l=im([q.x,q.y,q.z]),r=Math.hypot(l[1],l[2]);if(r>1e-9){var f=Math.max(0,r+o)/r,g=mp(l[0],l[1]*f,l[2]*f);q.set(g[0],g[1],g[2]).applyMatrix4(ch.M);p=[q.x,q.y,q.z];}}
+    p.wr=k;return p;}
+  var R0=null,T=[],R=rungs.map(function(r,ri){var a=A.pts[ai(r[0])],b=B.pts[bi(r[1])],row=[a],k;
+    if(closed&&ri===rungs.length-1)return R0;
+    for(k=1;k<=n;k++)row.push(across(a,b,k));row.push(b);if(ri===0)R0=row;return row;});
+  function tri(x,y,z){var kx=wKey(x),ky=wKey(y),kz=wKey(z);if(kx!==ky&&ky!==kz&&kx!==kz)T.push([x,y,z,col]);}
+  for(i=0;i+1<R.length;i++)for(j=0;j<=n;j++){var x0=R[i][j],x1=R[i][j+1],y0=R[i+1][j],y1=R[i+1][j+1];tri(y0,x0,x1);tri(y0,x1,y1);}
+  return T;
+}
+/* The welds' own points (stage 6): every point a weld makes gets a lasting ID under the limb, <limb key>:weld.<row>@<angle>: row b is the body's cut edge, l the limb's,
+   r1, r2 .. the Bridge Rows (r1 next to the body); angle: whole degrees round the limb's axis (where two round to the same degree, the second gets a tenth, then .2, .3).
+   Then, as for every other point: their places before any edit (PTPOS), their edits (round the limb's axis, after the welds) and the added and deleted points that
+   build on them (and on points added on them), on the body's facets and the limb's alike. */
+function weldPoints(work,done,byKey){
+  var byK={},used={},lists=[work].concat(done.map(function(d){return d.t;})),q=new THREE.Vector3();
+  done.forEach(function(d){var ch=d.w.ch,seen=new Set(),L=[];
+    d.t.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(v.pid||seen.has(v))continue;var row=v.wp?'b':v.wr!==undefined?'r'+v.wr:v.cut?'l':null;if(!row)continue;seen.add(v);
+      var k=wKey(v);if(byK[k]){v.pid=byK[k];continue;}q.set(v[0],v[1],v[2]).applyMatrix4(ch.inv);var a=IMAP[ch.kind]([q.x,q.y,q.z]),g=Math.atan2(a[2],a[1])/rad;g=((g%360)+360)%360;L.push({v:v,row:row,g:g,k:k});}});
+    L.sort(function(x,y){return x.row<y.row?-1:x.row>y.row?1:x.g-y.g;});
+    L.forEach(function(o){if(byK[o.k]){o.v.pid=byK[o.k];return;}var pre=ch.key+':weld.'+o.row+'@',id=pre+(Math.round(o.g)%360),n=1;
+      if(used[id])id=pre+(Math.round(o.g*10)/10%360);while(used[id])id=pre+(Math.round(o.g*10)/10%360)+'.'+(n++);used[id]=1;byK[o.k]=id;o.v.pid=id;});});
+  lists.forEach(function(T){T.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(!v.pid){var id=byK[wKey(v)];if(id)v.pid=id;}}});ptPosRec(T);});
+  function prOf(id){return byKey[id.split(':')[0]];}
+  var mv=[],seen=new Set();lists.forEach(function(T){T.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(seen.has(v)||!v.pid||v.pid.indexOf(':weld.')<0)continue;seen.add(v);var e=ptEd(v.pid),pr=prOf(v.pid);if(e&&pr)mv.push([v,pr,e]);}});});
+  mv.forEach(function(m){ptFig(m[0],m[1],m[2]);});
+  var W={},ops=(P.ptOps||[]).filter(function(o){var r=[o.id,o.a,o.b].concat(o.c||[]),hit=r.some(function(x){return x&&(x.indexOf(':weld.')>0||W[x]);});if(hit&&o.k!=='d')W[o.id]=1;return hit;});
+  if(ops.length){function run(T){ops.forEach(function(o){var pr=prOf(o.id);if(!pr)return;T=o.k==='d'?ptDel(T,o.id):o.k==='e'?ptSplitE(T,o,pr):o.k==='f'?ptSplitF(T,o,pr):T;});ptPosRec(T);return T;}
+    work=run(work);done.forEach(function(d){d.t=run(d.t);});}
+  return work;
+}
 /* which side joints are welded, and whether the weld is kept to the stretch of the joint near its pivot (an arm lies against the torso far below the shoulder: welded all the way down, raising it would stretch a web of skin from her ribs) */
-var WELDJ={'LowerTorso>Thigh':{gate:0,soft:3},'UpperTorso>UpperArm':{gate:1,soft:1.5}};   /* soft: how far, in blend sizes, the hand-over from body to limb reaches each side of the weld. Wide at the hip, where the leg swings far and her belt marks where the pelvis must stay rigid; tighter at the shoulder, so a raised arm does not drag the collar off the neck */
+var WELDJ={'LowerTorso>Thigh':{gate:0,soft:3,st:'wHip'},'UpperTorso>UpperArm':{gate:1,soft:1.5,st:'wShoulder'}};   /* st: the weld's own stats (<st>.cutBody, .cutLimb, .tilt, .bulge, .rows) */   /* soft: how far, in blend sizes, the hand-over from body to limb reaches each side of the weld. Wide at the hip, where the leg swings far and her belt marks where the pelvis must stay rigid; tighter at the shoulder, so a raised arm does not drag the collar off the neck */
 function rebuild(){bulgeMirSync();
   var t0=performance.now();
   disposeRig();
@@ -691,8 +840,8 @@ function rebuild(){bulgeMirSync();
     if(r[1])bones[r[1]].add(b);else rigRoot.add(b);
   });
   rigRoot.updateMatrixWorld(true);
-  var prims=[],byKey={};
-  SEGS.forEach(function(seg){if(P.ponyOn===0&&seg.bone.indexOf('Pony')===0)return;   /* Ponytail off: its parts are not built (its bones stay, so every clip still fits) */
+  var prims=[],byKey={};PTPOS={};
+  SEGS.forEach(function(seg){if(seg.of||(P.ponyOn===0&&seg.bone.indexOf('Pony')===0))return;   /* Ponytail off: its parts are not built (its bones stay, so every clip still fits) */
     sidesOf(seg).forEach(function(s){
     var o=segOffset(seg,rg),M=bones[seg.bone+s.s].matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(o[0],o[1],o[2]));
     var pr=makePrim(seg,s,M);prims.push(pr);byKey[pr.key]=pr;});});
@@ -700,7 +849,7 @@ function rebuild(){bulgeMirSync();
   var welds=[];
   LATERAL.forEach(function(j){var K=Math.max(0,P[j[2]])/100,wj=WELDJ[j[0]+'>'+j[1]];if(K<.0005&&!wj)return;
     prims.forEach(function(a){if(a.id!==j[0])return;prims.forEach(function(b){if(b.id!==j[1]||!compat(a,b))return;var ch=(j[1]==='UpperArm'||j[1]==='Thigh')?b:null,la={pr:b,K:K,ch:ch},lb={pr:a,K:K,ch:ch};
-      if(wj)welds.push({par:a,ch:b,K:K,la:la,lb:lb,gate:wj.gate,soft:wj.soft});else{a.lat.push(la);b.lat.push(lb);}});});});
+      if(wj)welds.push({par:a,ch:b,K:K,la:la,lb:lb,gate:wj.gate,soft:wj.soft,st:wj.st});else{a.lat.push(la);b.lat.push(lb);}});});});
   INLINE.forEach(function(j){
     prims.forEach(function(a){if(a.id!==j[0])return;prims.forEach(function(b){if(b.id!==j[1]||!compat(a,b))return;
       var Ba=blendLen(a.id,1)/100,Bb=blendLen(b.id,0)/100;if(Ba>0)a.inC={pr:b,B:Ba};if(Bb>0)b.inP={pr:a,B:Bb};});});});
@@ -708,9 +857,13 @@ function rebuild(){bulgeMirSync();
   /* every part as triangles in the figure's own space */
   var tmp=new THREE.Vector3(),soups={};
   function soupOf(pr){var part=buildSeg(SEGBY[pr.id],pr.g),L=[];
-    part.t.forEach(function(t){var tri=[null,null,null,t[3]];for(var i=0;i<3;i++){tmp.set(t[i][0],t[i][1],t[i][2]).applyMatrix4(pr.M);displace(pr,tmp);tri[i]=[tmp.x,tmp.y,tmp.z];if(t[i].kp!==undefined)tri[i].kp=t[i].kp;}L.push(tri);});
+    part.t.forEach(function(t){var tri=[null,null,null,t[3]];for(var i=0;i<3;i++){tmp.set(t[i][0],t[i][1],t[i][2]).applyMatrix4(pr.M);displace(pr,tmp);tri[i]=[tmp.x,tmp.y,tmp.z];if(t[i].kp!==undefined)tri[i].kp=t[i].kp;if(t[i].pid)tri[i].pid=t[i].pid;}L.push(tri);});
     var ext=[];for(var qk=0;qk+1<part.t.length;qk++)if(part.t[qk][4]===1&&part.t[qk+1][4]===2)quadSplit(L,qk,ext);
-    return ext.length?L.concat(ext):L;}
+    var hairL=part.hair0!==undefined?L.splice(part.hair0,part.t.length-part.hair0):null;   /* the hair cap and locks: the Hair part, apart from the head's skin */
+    if(ext.length)L=L.concat(ext);
+    L=ptOpsRun(L,pr,pr.key);ptPosRec(L);                                        /* added and deleted points: on the facets as you see them (after the diagonals are picked), before the welds */
+    if(hairL){hairL=ptOpsRun(hairL,pr,'Hair'+pr.s);ptPosRec(hairL);soups['Hair'+pr.s]=hairL;hairLockRanges(hairL);}
+    return L;}
   prims.forEach(function(pr){soups[pr.key]=soupOf(pr);});
   function bandGuard(pr){var br=BANDCOL[pr.id]?bandRange(pr.id):null;if(!br)return null;var a0=br[0]/100-1e-6;return function(q){return primLocal(pr,q[0],q[1],q[2])[0]>=a0;};}   /* from where a part's trim band starts, onward */
   /* the welds: the body is cut back from each limb and the limb from the body, by half the joint's blend size, and the gap between the two cut edges is bridged */
@@ -722,11 +875,14 @@ function rebuild(){bulgeMirSync();
       if(ws.length===2)fMid=function(x,y,z){return Math.min(fKid[ws[0].ch.key](x,y,z),fKid[ws[1].ch.key](x,y,z));};
       var mir=weldMirror(ws,par0,soups);                           /* a left and right pair on a body that is its own mirror image: only the left weld is made, and the right is its mirror (weldMirror) */
       (mir?[mir.wL]:ws).forEach(function(w){if(!ok)return;          /* first every cut is made */
-        var ch=w.ch,ch0=soups[ch.key],fCh=fKid[ch.key],m=Math.max(.0025,w.K/2),sx=ch.s==='L'?1:ch.s==='R'?-1:0,Kg=Math.max(.02,w.K);
+        var ch=w.ch,ch0=soups[ch.key],fCh=fKid[ch.key],sx=ch.s==='L'?1:ch.s==='R'?-1:0,Kg=Math.max(.02,w.K);
+        var tz=Math.tan(P[w.st+'.tilt']*Math.PI/180),z0=new THREE.Vector3().setFromMatrixPosition(ch.M).z,mB0=w.K/2+P[w.st+'.cutBody']/100,mL0=w.K/2+P[w.st+'.cutLimb']/100;
+        function mOf(m0){return tz?function(p){return Math.max(.0025,m0+tz*(p[2]-z0));}:function(){return Math.max(.0025,m0);};}   /* how far each cut stays from the other part: half the blend size, plus the weld's own Cut Back, tilted front to back by its Cut Tilt (0: as before) */
         function gate(p){if(!w.gate)return 1;var a=primLocal(ch,p[0],p[1],p[2])[0],t=(a-.2*Kg)/(1.6*Kg);return t<=0?1:t>=1?0:1-smooth(t);}
-        function thr(p){var G=gate(p);return G>=1?m:G<=1e-4?-Infinity:m-.01*(1-G)/G;}   /* away from the pivot the cut backs off, through the surface and then to nothing: there the two parts simply overlap as they always did */
+        function thrOf(mf){return function(p){var m=mf(p),G=gate(p);return G>=1?m:G<=1e-4?-Infinity:m-.01*(1-G)/G;};}   /* away from the pivot the cut backs off, through the surface and then to nothing: there the two parts simply overlap as they always did */
+        var thrB=thrOf(mOf(mB0)),thrL=thrOf(mOf(mL0));
         var bp=bandGuard(par),bk=bandGuard(ch);                     /* a weld never cuts into a trim band (her belt): a wide blend stops at the band's edge instead of biting a ragged piece out of it */
-        var cp=clipSoup(work,fCh,bp?function(q){return bp(q)?-Infinity:thr(q);}:thr,sx,fMid),cc=clipSoup(ch0,fPar,bk?function(q){return bk(q)?-Infinity:thr(q);}:thr,0),la=chainLoops(cp.segs),lb=chainLoops(cc.segs);
+        var cp=clipSoup(work,fCh,bp?function(q){return bp(q)?-Infinity:thrB(q);}:thrB,sx,fMid),cc=clipSoup(ch0,fPar,bk?function(q){return bk(q)?-Infinity:thrL(q);}:thrL,0),la=chainLoops(cp.segs),lb=chainLoops(cc.segs);
         if(la.length!==1||lb.length!==1||la[0].open||lb[0].open||la[0].pts.length<3||lb[0].pts.length<3){ok=false;return;}
         work=cp.t;done.push({w:w,A:la[0],B:lb[0],ct:cc.t,gate:gate,fCh:fCh});});
       if(ok){                                                       /* then the cut edges are tidied: the stretch of the centre line that the left and right welds share first, by one rule for both, so they still share it afterwards */
@@ -741,10 +897,11 @@ function rebuild(){bulgeMirSync();
             if(np.length>1&&wKey(np[0])===wKey(np[np.length-1])){np.pop();nn.pop();}d.A.pts=np;d.A.nrm=nn;});}
         done.forEach(function(d){if(!ok)return;                     /* and each gap is bridged: the whole of both cut edges, the stretch that lies hidden inside the other part too. When the limb swings away from the body that stretch is what closes the gap (her armpit) */
           work=tidyLoop(d.A,work,.01);d.ct=tidyLoop(d.B,d.ct,.01);
-          var br=d.A.pts.length>2&&d.B.pts.length>2?bridgeLoops(d.A,d.B,BASECOL[d.w.ch.id]):null;if(!br){ok=false;return;}
+          var nr=P[d.w.st+'.rows'],br=d.A.pts.length>2&&d.B.pts.length>2?(nr>0?bridgeRows(d.A,d.B,BASECOL[d.w.ch.id],nr,P[d.w.st+'.bulge']/100,d.w.ch):bridgeLoops(d.A,d.B,BASECOL[d.w.ch.id])):null;if(!br){ok=false;return;}
           d.A.pts.forEach(function(q){q.wp=1;});d.t=d.ct.concat(br);});
         if(ok&&mir){var dL=done[0];work=mir.body(work);
-          done.push({w:mir.wR,A:{pts:dL.A.pts.map(mir.pt)},t:dL.t.map(mir.tri),gate:function(p){return dL.gate([-p[0],p[1],p[2]]);},fCh:fKid[mir.wR.ch.key]});}}
+          done.push({w:mir.wR,A:{pts:dL.A.pts.map(mir.pt)},t:dL.t.map(mir.tri),gate:function(p){return dL.gate([-p[0],p[1],p[2]]);},fCh:fKid[mir.wR.ch.key]});}
+        if(ok)work=weldPoints(work,done,byKey);}
     }catch(e){ok=false;}
     if(ok){soups[pk]=work;par.kidW=[];var bg0=BANDCOL[par.id]?bandRange(par.id):null;
       done.forEach(function(d){var R=Math.max(.06,d.w.soft*d.w.K),ch=d.w.ch;soups[ch.key]=d.t;
@@ -771,16 +928,18 @@ function rebuild(){bulgeMirSync();
     for(q=0;q<4;q++){e[q]=q<ks.length?+ks[q]:0;e[4+q]=q<ks.length?acc[ks[q]]/tot:0;}
     return e;
   }
+  PTV={};PIDV=[];PRIMS=byKey;
   SEGS.forEach(function(seg){
-    var start=pos.length/3;
+    var start=pos.length/3,pv=PTV[seg.id]={};
     sidesOf(seg).forEach(function(s){
-      var pr=byKey[seg.id+s.s];if(!pr)return;   /* a part that is not built (Ponytail off) */
-      var sseed=hashStr(seg.id),wc={},slow=!!(pr.weld||pr.kidW),e8=[0,0,0,0,0,0,0,0];
-      soups[pr.key].forEach(function(t){
+      var pr=byKey[(seg.of||seg.id)+s.s];if(!pr||!soups[seg.id+s.s])return;   /* a part that is not built (Ponytail off); the Hair is weighted and shaded as the Head it is built with */
+      var sseed=hashStr(seg.of||seg.id),wc={},slow=!!(pr.weld||pr.kidW),e8=[0,0,0,0,0,0,0,0];
+      soups[seg.id+s.s].forEach(function(t){
         var f=1+(shadeAt((t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3,(t[0][2]+t[1][2]+t[2][2])/3,sseed)-.5)*P.jit,c=pal[t[3]];
         for(var i=0;i<3;i++){var v=t[i],e=e8;
           if(slow){var k=wKey(v)+(v.wp?'p':'');e=wc[k];if(!e)e=wc[k]=vertW(pr,v,[0,0,0,0,0,0,0,0]);}else vertW(pr,v,e);
           si.push(e[0],e[1],e[2],e[3]);sw.push(e[4],e[5],e[6],e[7]);
+          var own=v.pid&&ptSegOf(v.pid)===seg.id?v.pid:null;PIDV.push(v.pid||null);if(own&&pv[own]===undefined)pv[own]=pos.length/3;   /* where each point is in the mesh (its dot); a weld's bridge carries the body's cut-edge points, which stay the body's */
           pos.push(v[0],v[1],v[2]);
           col.push(Math.min(1,c[0]*f),Math.min(1,c[1]*f),Math.min(1,c[2]*f));
         }});
@@ -793,7 +952,7 @@ function rebuild(){bulgeMirSync();
   gm.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));
   gm.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
   gm.computeVertexNormals();
-  skMesh=new THREE.SkinnedMesh(gm,mat);skMesh.name='Runner_body';skMesh.frustumCulled=false;
+  skMesh=new THREE.SkinnedMesh(gm,[mat,seeMat]);skMesh.name='Runner_body';skMesh.frustumCulled=false;
   rigRoot.add(skMesh);rigRoot.updateMatrixWorld(true);
   skeleton=new THREE.Skeleton(NAMES.map(function(n){return bones[n];}));
   skMesh.bind(skeleton,new THREE.Matrix4());
@@ -802,9 +961,10 @@ function rebuild(){bulgeMirSync();
     var m=new THREE.SkinnedMesh(g2,material);m.name=name;m.frustumCulled=false;rigRoot.add(m);m.bind(skeleton,new THREE.Matrix4());return m;}
   wireMesh=overlay(wireMat,'wire');wireMesh.visible=ui.wire;
   hlMesh=overlay(hlMat,'hl');
-  if(P['face.on']&&byKey.Head)faceMesh=buildFace(byKey.Head,soups.Head,vertW);
+  if(byKey.Head)faceMesh=buildFace(byKey.Head,soups.Head,vertW);
   if(faceMesh){rigRoot.add(faceMesh);faceMesh.bind(skeleton,new THREE.Matrix4());}
-  if(ui.lock!=null&&!lockOf(ui.lock)){ui.lock=null;if(ui.sel==='Head')setTimeout(renderPart,0);}   /* the clicked lock is gone (fewer locks, or too short) */
+  seeApply();
+  if(ui.lock!=null&&!lockOf(ui.lock)){ui.lock=null;if(ui.sel==='Hair')setTimeout(renderPart,0);}   /* the clicked lock is gone (fewer locks, or too short) */
   hilite();
   hipsBase=[0,rg.bones[0][2][1],0];
   rigRoot.scale.setScalar(P.scale);
@@ -856,7 +1016,9 @@ function pickSeg(ray){
   var n=skMesh.geometry.attributes.position.count,V=new Array(n),i,tv=new THREE.Vector3();
   var best=1e9,hit=null,tgt=new THREE.Vector3(),A,B,C,id;
   for(i=0;i<n;i++)V[i]=skMesh.boneTransform(i,new THREE.Vector3());
+  var skip=[];for(id in ranges)if(seeOn(id))skip.push(ranges[id]);   /* see-through parts are not picked: the click goes on to what is under them */
   for(i=0;i<n;i+=3){
+    if(skip.length&&skip.some(function(q){return i>=q[0]&&i<q[0]+q[1];}))continue;
     if(r.intersectTriangle(V[i],V[i+1],V[i+2],false,tgt)){var d=r.origin.distanceTo(tgt);if(d<best){best=d;hit=i;}}}
   pickSeg.hit=hit;if(hit===null)return null;
   for(id in ranges){if(hit>=ranges[id][0]&&hit<ranges[id][0]+ranges[id][1])return id;}
@@ -1031,24 +1193,28 @@ function initScene(){
 }
 function pickAt(e){                                               /* a click on the model selects the part (or hair lock) under it */
   if(ui.mode==='barrier')return;                                  /* she is hidden behind the Barrier preview: a click must not pick a part nobody can see */
+  if(ui.adding)return;                                            /* Add Lock places locks instead */
   var r=renderer.domElement.getBoundingClientRect();
   raycaster.setFromCamera(new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1),camera);
   var id=pickSeg(raycaster.ray);if(!id)return;
-  ui.lock=id==='Head'?lockAt((pickSeg.hit-ranges.Head[0])/3):null;select(id);
+  ui.lock=id==='Hair'?lockAt((pickSeg.hit-ranges.Hair[0])/3):null;ui.root=false;select(id);
 }
 
-/* ================= Stretch and Draw (the preview's tools) =================
-   Turning either on poses her at Rest (the pose she had comes back when it is turned off).
-   Stretch: a dot at the selected part's far end (both sides for a pair), and at the tip of the selected hair lock. Dragging a dot along the part sets its
-   Length (a lock's own Length, shared with its partner) while you drag; dragging anywhere else still turns the view.
-   Draw: a stroke started on a hair lock's root (where it leaves the cap) is fitted with that lock's own Length, Extra Curl and Angle (its partner mirrors it):
+/* ================= Draw (a preview tool; Points is below) =================
+   Turning a tool on poses her at Rest (the pose she had comes back when it is turned off).
+   Draw: a stroke started on a hair lock's root (where it leaves the cap) is fitted with that lock's own Length (cm), Extra Curl and Angle (that lock alone):
    the lock's centre line, tried for many of them, is laid over the stroke and the closest one kept. Right-drag turns the view while Draw is on. */
-var tool=null,toolPrev=null,toolStage=null,stDrag=null,drawPts=null;
-var AXIS={up:[0,1,0],down:[0,-1,0],fwd:[0,0,1]};
+var tool=null,toolPrev=null,toolStage=null,drawPts=null;
 function toolsInit(stage){
-  toolStage=stage;
+  toolStage=stage;ptInit(stage);
   SR.querySelectorAll('#tools button').forEach(function(b){b.addEventListener('click',function(){toolSet(tool===b.dataset.t?null:b.dataset.t);});});
+  stage.addEventListener('pointerdown',function(e){                /* Add Lock: a left click places a lock (a drag still turns the view) */
+    if(!ui.adding||e.button!==0||ui.mode==='barrier'||PAGE==='mobs')return;var d0=scr(e);e.stopPropagation();
+    function up(ev){window.removeEventListener('pointerup',up);var d1=scr(ev);if(Math.hypot(d1[0]-d0[0],d1[1]-d0[1])<=5)lockPlace(d1);}
+    window.addEventListener('pointerup',up);},true);
+  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.adding&&!HOST.hidden){lockAdding(false);}});
   stage.addEventListener('pointerdown',function(e){                /* capture: ahead of the view's own drag */
+    if(ui.adding)return;
     if(tool!=='draw'||e.button!==0||ui.mode==='barrier'||PAGE==='mobs')return;
     e.stopPropagation();e.preventDefault();drawPts=[scr(e)];strokeShow();
     function mv(ev){drawPts.push(scr(ev));strokeShow();}
@@ -1067,56 +1233,226 @@ function toolSet(t){
   if(tool&&ui.mode!=='rest'){if(!toolPrev)toolPrev=ui.mode;setMode('rest');}
   else if(!tool&&toolPrev){var m=toolPrev;toolPrev=null;if(ui.mode==='rest')setMode(m);}
   if(controls)controls.mouseButtons.RIGHT=tool==='draw'?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
-  if(tool==='stretch')status('Stretch: drag a dot to set the length. Click a part or a hair lock to get its dots.',4000);
+  ptPanel();
+  if(tool==='points')status('Points: click a dot to select it, drag it over the surface, wheel to move it out or in (Shift: finer). Right-click adds a point, Ctrl+Right-click on a dot deletes it.',5000);
   if(tool==='draw')status('Draw: drag from where a hair lock leaves the cap to draw its shape. Right-drag turns the view.',4000);
-  toolFrame();
 }
 function toScr(v){var r=toolStage.getBoundingClientRect(),q=v.clone().project(camera);return [(q.x+1)/2*r.width,(1-q.y)/2*r.height,q.z];}
 function headPt(p){return new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(bones.Head.matrixWorld);}   /* a point in the Head part's own space, where she stands now */
-function lockNow(k){return {len:P['hair.L'+k+'.len'],curl:P['hair.L'+k+'.curl'],ang:P['hair.L'+k+'.ang']};}
-function stHandles(){                                             /* the dots Stretch shows: [{key, min, max, step, a: start, b: end (world)}] */
-  var out=[],seg=SEGBY[ui.sel];if(!seg||!rigRoot||PAGE==='mobs')return out;
-  rigRoot.updateMatrixWorld(true);
-  if(seg.id==='Head'&&ui.lock!=null){var lk=lockOf(ui.lock);if(lk){var c=lk.path(lockNow(lk.k));
-    if(c)out.push({key:'hair.L'+lk.k+'.len',min:.05,max:3,step:.05,lock:lk,a:headPt(c[0]),b:headPt(c[c.length-1])});}return out;}
-  var row=null;coreRows(seg).size.forEach(function(r){if(r[0]===seg.id+'.len')row=r;});if(!row)return out;
-  var o=segOffset(seg,rigDef()),ax=AXIS[seg.kind],L=P[seg.id+'.len']/100;
-  sidesOf(seg).forEach(function(s){var b=bones[seg.bone+s.s];if(!b)return;
-    out.push({key:row[0],min:row[3],max:row[4],step:row[5],a:new THREE.Vector3(o[0],o[1],o[2]).applyMatrix4(b.matrixWorld),
-      b:new THREE.Vector3(o[0]+ax[0]*L,o[1]+ax[1]*L,o[2]+ax[2]*L).applyMatrix4(b.matrixWorld)});});
-  return out;
+/* ================= Points (the preview's tool) =================
+   A dot on every corner of the selected part (both sides of a pair), where it sits on the welded skin; none on a see-through part, and none for a corner a weld
+   cut away. Left click on a dot selects it (#ptBox: its ID, its three numbers, Reset); left-drag slides it over the surface (along the part and round it);
+   the wheel moves the selected point out or in, 1 mm a notch (Shift: 0.2 mm). Left-drag off a dot still turns the view. Right-click on an edge adds a point there
+   (within PT_EDGE pixels of it), anywhere else on a facet adds one joined to its corners; Ctrl+Right-click on a dot deletes it (P.ptOps). Right-drag still pans. 
+   The hip and shoulder welds' own points (weldPoints: cut edges and Bridge Rows) are dots on the Thighs / Upper Arms, with the same tools. */
+var PT_PICK=9,PT_EDGE=8,ptGeo=new THREE.BufferGeometry(),ptObj=new THREE.Points(ptGeo,new THREE.PointsMaterial({size:8,sizeAttenuation:false,vertexColors:true,depthTest:true})),ptList=[];
+ptObj.name='pointDots';ptObj.frustumCulled=false;ptObj.renderOrder=2;
+function ptSegOf(pid){var k=pid.split(':')[0];return SEGBY[k]?k:k.replace(/[LR]$/,'');}   /* the part (as selected) a point belongs to */
+function ptPrimOf(pid){var k=pid.split(':')[0];return PRIMS[k==='Hair'?'Head':k];}
+function ptShown(){return tool==='points'&&PAGE!=='mobs'&&ui.mode!=='barrier'&&skMesh&&PTV[ui.sel]&&!seeOn(ui.sel);}
+function ptFrame(){                                                 /* the dots, where she is now */
+  rootFrame();
+  if(!ptShown()){ptObj.visible=false;ptList=[];return;}
+  if(ui.pt&&ptSegOf(ui.pt)!==ui.sel)ptSel(null);
+  if(ptObj.parent!==rigRoot)rigRoot.add(ptObj);
+  var pv=PTV[ui.sel],ids=Object.keys(pv),pos=new Float32Array(ids.length*3),col=new Float32Array(ids.length*3),v=new THREE.Vector3();
+  ptList=ids.map(function(id,i){skMesh.boneTransform(pv[id],v);pos[i*3]=v.x;pos[i*3+1]=v.y;pos[i*3+2]=v.z;var on=id===ui.pt,e=!!ptEd(id);
+    col[i*3]=on?1:e?.3:1;col[i*3+1]=on?.35:e?.85:1;col[i*3+2]=on?.2:e?1:1;return {id:id,p:v.clone()};});   /* selected: orange; moved: light blue; the rest white */
+  ptGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));ptGeo.setAttribute('color',new THREE.BufferAttribute(col,3));ptObj.visible=true;
 }
-function toolFrame(){                                             /* each frame: put Stretch's dots where the parts' ends are now */
-  var lay=$('#toolLayer');if(!lay)return;var dots=lay.querySelectorAll('.hdl'),H=tool==='stretch'&&!stDrag?stHandles():null,i;
-  if(stDrag)return;
-  for(i=H?H.length:0;i<dots.length;i++)dots[i].remove();if(!H)return;
-  H.forEach(function(h,j){var d=lay.querySelectorAll('.hdl')[j];
-    if(!d){d=document.createElement('div');d.className='hdl';d.setAttribute('role','slider');d.addEventListener('pointerdown',stStart);lay.appendChild(d);}
-    var a=toScr(h.a),b=toScr(h.b);d.__h=h;d.__a=a;d.__b=b;d.style.left=b[0]+'px';d.style.top=b[1]+'px';d.hidden=b[2]>1;
-    d.setAttribute('aria-label','Length');d.setAttribute('aria-valuenow',String(P[h.key]));});
+function ptWorld(p){return p.clone().applyMatrix4(rigRoot.matrixWorld);}
+function ptHidden(w,V){                                             /* is the skin in front of this point, from the camera? (see-through parts never are) */
+  var o=camera.position,d=w.clone().sub(o),L=d.length(),r=new THREE.Ray(o.clone(),d.normalize()),inv=new THREE.Matrix4().copy(skMesh.matrixWorld).invert(),tgt=new THREE.Vector3(),i;
+  r.applyMatrix4(inv);var Ll=w.clone().applyMatrix4(inv).distanceTo(r.origin),skip=[];for(var id in ranges)if(seeOn(id))skip.push(ranges[id]);
+  for(i=0;i<V.length;i+=3){if(skip.length&&skip.some(function(q){return i>=q[0]&&i<q[0]+q[1];}))continue;
+    if(r.intersectTriangle(V[i],V[i+1],V[i+2],false,tgt)&&r.origin.distanceTo(tgt)<Ll-.004)return true;}
+  void L;return false;}
+function ptAt(sp){                                                  /* the nearest dot under a screen point that is not hidden, or null */
+  if(!ptList.length)return null;rigRoot.updateMatrixWorld(true);
+  var c=ptList.map(function(q){var w=ptWorld(q.p),s=toScr(w);return {id:q.id,w:w,d:Math.hypot(s[0]-sp[0],s[1]-sp[1])};}).filter(function(q){return q.d<=PT_PICK;}).sort(function(a,b){return a.d-b.d;});
+  if(!c.length)return null;var n=skMesh.geometry.attributes.position.count,V=new Array(n),i;for(i=0;i<n;i++)V[i]=skMesh.boneTransform(i,new THREE.Vector3());
+  for(i=0;i<c.length&&i<8;i++)if(!ptHidden(c[i].w,V))return c[i].id;return null;}
+function ptSel(id){ui.pt=id;ptPanel();}
+function ptPanel(){var b=$('#ptBox');if(!b)return;b.hidden=!ui.pt||tool!=='points';if(b.hidden)return;
+  var e=(P.pts&&P.pts[ui.pt])||[0,0,0];$('#ptId').textContent=ui.pt;
+  ['ptA','ptR','ptO'].forEach(function(k,i){var inp=$('#'+k);if(SR.activeElement!==inp)inp.value=String(Math.round(e[i]*1000)/1000);});}
+function ptSet(id,e){if(!P.pts)P.pts={};e=e.map(function(x){return Math.max(-400,Math.min(400,Math.round(x*1e4)/1e4));});
+  if(e[0]||e[1]||e[2])P.pts[id]=e;else delete P.pts[id];dirty=true;ptPanel();}
+function ptJac(id){                                                 /* screen pixels per cm along the part and per degree round it, at the point as it is now */
+  var pr=ptPrimOf(id),q=null;for(var i=0;i<ptList.length;i++)if(ptList[i].id===id)q=ptList[i];if(!pr||!q)return null;
+  var Mw=new THREE.Matrix4().multiplyMatrices(rigRoot.matrixWorld,pr.M),Mi=Mw.clone().invert(),pw=ptWorld(q.p),pl=pw.clone().applyMatrix4(Mi),im=IMAP[pr.kind],m=MAP[pr.kind];
+  var a=im([pl.x,pl.y,pl.z]),cb=0,cc=0;
+  if(!/^Hair:|:(?:dome\d|startC|endC|earL|earR|nose|chest|tie|pad|n\d|mid@|weld\.)/.test(id)){var s=ringAt(pr.id,Math.max(0,Math.min(1,a[0]*100/P[pr.id+'.len'])),pr.g);cb=s.cb;cc=s.cc;}   /* a ring corner turns round its ring's own centre */
+  var b=a[1]-cb,c=a[2]-cc;
+  function sc(d){var l=m(a[0]+d[0],a[1]+d[1],a[2]+d[2]);return toScr(new THREE.Vector3(l[0],l[1],l[2]).applyMatrix4(Mw));}
+  var s0=toScr(pw),sA=sc([.001,0,0]),sR=sc([0,-c*rad,b*rad]);
+  return [[(sA[0]-s0[0])*10,(sR[0]-s0[0])],[(sA[1]-s0[1])*10,(sR[1]-s0[1])]];}   /* columns: per cm along (a 1 mm step x 10), per degree round */
+function ptDrag(id,dx,dy){var J=ptJac(id);if(!J)return;var a=J[0][0],b=J[0][1],c=J[1][0],d=J[1][1],det=a*d-b*c,u,w;
+  if(Math.abs(det)>1e-6*(a*a+b*b+c*c+d*d)){u=(d*dx-b*dy)/det;w=(-c*dx+a*dy)/det;}
+  else{var na=a*a+c*c,nr=b*b+d*d;u=na>nr?(a*dx+c*dy)/(na||1):0;w=na>nr?0:(b*dx+d*dy)/(nr||1);}   /* seen edge-on: only the way that shows */
+  u=Math.max(-3,Math.min(3,u));w=Math.max(-30,Math.min(30,w));
+  var e=((P.pts&&P.pts[id])||[0,0,0]).slice();e[0]+=u;e[1]+=w;ptSet(id,e);}
+function ptNewId(key,list){var n=0;(list||P.ptOps||[]).forEach(function(o){var m=new RegExp('^'+key+':n(\\d+)$').exec(o.id);if(m)n=Math.max(n,+m[1]);});return key+':n'+(n+1);}
+function ptOpAdd(o){P.ptOps=(P.ptOps||[]).concat([o]);dirty=true;save();}
+function ptHit(sp){                                                 /* the selected part's facet under a screen point: its vertex index and the hit (the mesh's own space), or null */
+  var r=renderer.domElement.getBoundingClientRect(),rg=ranges[ui.sel];if(!rg)return null;
+  raycaster.setFromCamera(new THREE.Vector2(sp[0]/r.width*2-1,-sp[1]/r.height*2+1),camera);skMesh.updateMatrixWorld(true);
+  var ray=raycaster.ray.clone().applyMatrix4(new THREE.Matrix4().copy(skMesh.matrixWorld).invert()),n=skMesh.geometry.attributes.position.count,V=new Array(n),i,tgt=new THREE.Vector3(),best=1e9,hit=null,hp=null;
+  for(i=0;i<n;i++)V[i]=skMesh.boneTransform(i,new THREE.Vector3());
+  var skip=[];for(var id in ranges)if(seeOn(id))skip.push(ranges[id]);
+  for(i=0;i<n;i+=3){if(skip.length&&skip.some(function(q){return i>=q[0]&&i<q[0]+q[1];}))continue;
+    if(ray.intersectTriangle(V[i],V[i+1],V[i+2],false,tgt)){var d=ray.origin.distanceTo(tgt);if(d<best){best=d;hit=i;hp=tgt.clone();}}}
+  if(hit===null||hit<rg[0]||hit>=rg[0]+rg[1])return null;          /* nothing there, or another part is in front */
+  return {i:hit,p:hp,V:[V[hit],V[hit+1],V[hit+2]]};}
+function ptRight(sp,ctrl){
+  if(ctrl){var rid=rootAt(sp);if(rid){lockDelete(rid);return;}var id=ptAt(sp);if(!id){status('Ctrl+Right-click on a dot to delete that point.');return;}
+    if(P.pts)delete P.pts[id];if(ui.pt===id)ptSel(null);ptOpAdd({k:'d',id:id});status('Point '+id+' deleted.');return;}
+  var h=ptHit(sp);if(!h){status('Right-click on the selected part to add a point.');return;}
+  var ids=[PIDV[h.i],PIDV[h.i+1],PIDV[h.i+2]];
+  if(ids.some(function(x){return !x;})){status('That facet has a corner with no point ID, so there is nothing to build on.');return;}
+  var key=ids[0].split(':')[0],m=skMesh.matrixWorld,S=h.V.map(function(v){return toScr(v.clone().applyMatrix4(m));}),best=null,k,nid=ptNewId(key);
+  for(k=0;k<3;k++){var a=S[k],b=S[(k+1)%3],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((sp[0]-a[0])*dx+(sp[1]-a[1])*dy)/L2)),d=Math.hypot(a[0]+dx*t-sp[0],a[1]+dy*t-sp[1]);
+    if(!best||d<best.d)best={d:d,k:k,t:t};}
+  var ar=Math.abs((S[1][0]-S[0][0])*(S[2][1]-S[0][1])-(S[2][0]-S[0][0])*(S[1][1]-S[0][1])),ml=Math.max(Math.hypot(S[1][0]-S[0][0],S[1][1]-S[0][1]),Math.hypot(S[2][0]-S[1][0],S[2][1]-S[1][1]),Math.hypot(S[0][0]-S[2][0],S[0][1]-S[2][1]))||1;
+  if(best.d<=Math.min(PT_EDGE,.5*ar/(3*ml))){                                /* the edge zone narrows on a thin facet, so its middle is always the facet (ar/(3*ml): its middle's distance to its longest edge) */var f=Math.max(.02,Math.min(.98,best.t));ptOpAdd({k:'e',id:nid,a:ids[best.k],b:ids[(best.k+1)%3],f:Math.round(f*1e4)/1e4});}
+  else{var bc=new THREE.Vector3();THREE.Triangle.getBarycoord(h.p,h.V[0],h.V[1],h.V[2],bc);var w=[bc.x,bc.y,bc.z].map(function(x){return Math.max(0,x);}),sw=w[0]+w[1]+w[2]||1;
+    ptOpAdd({k:'f',id:nid,c:ids,w:w.map(function(x){return Math.round(x/sw*1e4)/1e4;})});}
+  ptSel(nid);status('Point '+nid+' added.');}
+/* ================= hair locks one by one: Add Lock, root dots, mirror copies =================
+   Add Lock (ui.adding): each left click on the cap's ellipsoid places a lock there, like a Path Editor stamp (the selected lock's stats, or LOCK_NEW's); Esc stops.
+   With Points on and the Hair selected, each lock has a root dot (green; the selected lock's orange): left-drag slides the root over the cap, the wheel lifts or sinks it
+   (1 mm a notch, Shift 0.2 mm), Ctrl+Right-click deletes the lock. */
+var LOCK_NEW={len:6,thick:4,curl:0,ang:0},rootGeo=new THREE.BufferGeometry(),rootObj=new THREE.Points(rootGeo,new THREE.PointsMaterial({size:12,sizeAttenuation:false,vertexColors:true,depthTest:false})),rootList=[];
+rootObj.name="lockRoots";rootObj.frustumCulled=false;rootObj.renderOrder=10;
+function capHit(sp){                                                /* a screen point on the cap's ellipsoid (Hair Volume 1): its root angles {a, b} in degrees, or null */
+  var H=HAIRMAP;if(!H||!bones||!bones.Head||!renderer)return null;
+  var r=renderer.domElement.getBoundingClientRect();raycaster.setFromCamera(new THREE.Vector2(sp[0]/r.width*2-1,-sp[1]/r.height*2+1),camera);
+  bones.Head.updateMatrixWorld(true);var ray=raycaster.ray.clone().applyMatrix4(new THREE.Matrix4().copy(bones.Head.matrixWorld).invert());
+  function Un(p){return [((p.x-H.cb)/H.sx-H.cen[0])/H.rd[0],(p.y/H.sy-H.cen[1])/H.rd[1],((p.z-H.cc)/H.sz-H.cen[2])/H.rd[2]];}   /* the Head part's space to the unit sphere */
+  var o=Un(ray.origin),q=Un(ray.origin.clone().add(ray.direction)),d=[q[0]-o[0],q[1]-o[1],q[2]-o[2]];
+  var A=d[0]*d[0]+d[1]*d[1]+d[2]*d[2],B=2*(o[0]*d[0]+o[1]*d[1]+o[2]*d[2]),C=o[0]*o[0]+o[1]*o[1]+o[2]*o[2]-1,D=B*B-4*A*C;if(D<0||A<1e-12)return null;
+  var t=(-B-Math.sqrt(D))/(2*A);if(t<0)return null;var x=o[0]+d[0]*t,y=o[1]+d[1]*t,z=o[2]+d[2]*t;
+  return {a:Math.round(Math.acos(Math.max(-1,Math.min(1,y)))/rad*10)/10,b:Math.round(Math.atan2(z,x)/rad*10)/10};}
+function lockNewId(){var n=-1;(P.locks||[]).forEach(function(l){n=Math.max(n,+l.id.slice(4));});return 'lock'+(n+1);}
+function lockForget(id){var k,pre='Hair:'+id+'.';for(k in P.pts||{})if(k.indexOf(pre)===0)delete P.pts[k];   /* a lock gone: its point edits and added / deleted points go with it */
+  P.ptOps=(P.ptOps||[]).filter(function(o){return [o.id,o.a,o.b].concat(o.c||[]).every(function(x){return !x||x.indexOf(pre)!==0;});});
+  (P.locks||[]).forEach(function(l){if(l.mi===id)delete l.mi;});}
+function lockDelete(id){P.locks=(P.locks||[]).filter(function(l){return l.id!==id;});lockForget(id);if(ui.lock===id){ui.lock=null;ui.root=false;}dirty=true;save();renderPart();status('Lock '+id+' deleted.');}
+function lockAdding(on){ui.adding=!!on;if(toolStage){if(on)toolStage.dataset.adding='1';else delete toolStage.dataset.adding;}var b=$('#addLock');
+  if(b){b.textContent=on?'Stop Adding Locks':'Add Lock';b.setAttribute('aria-pressed',String(!!on));}
+  if(on&&ui.sel!=='Hair')select('Hair');status(on?'Add Lock: click on the hair cap to place a lock. Esc stops.':'Add Lock off.',on?4000:1500);}
+function lockPlace(sp){var h=capHit(sp);if(!h){status('Click on the hair cap to place a lock.');return;}
+  var src=ui.lock!=null&&lockData(ui.lock)||LOCK_NEW,L={id:lockNewId(),a:h.a,b:h.b,up:0,len:src.len,thick:src.thick,curl:src.curl,ang:src.ang,flip:0,solo:0};
+  P.locks=(P.locks||[]).concat([L]);ui.lock=L.id;dirty=true;save();select('Hair');status('Lock '+L.id+' added.');}
+function rootShown(){return tool==='points'&&ui.sel==='Hair'&&PAGE!=='mobs'&&ui.mode!=='barrier'&&skMesh&&bones&&bones.Head&&HAIRLOCKS.length>0;}
+function rootFrame(){
+  if(!rootShown()){rootObj.visible=false;rootList=[];return;}
+  if(rootObj.parent!==scene)scene.add(rootObj);bones.Head.updateMatrixWorld(true);
+  var pos=new Float32Array(HAIRLOCKS.length*3),col=new Float32Array(HAIRLOCKS.length*3);
+  rootList=HAIRLOCKS.map(function(lk,i){var w=headPt(lk.root),on=lk.i===ui.lock;pos[i*3]=w.x;pos[i*3+1]=w.y;pos[i*3+2]=w.z;
+    col[i*3]=on?1:.25;col[i*3+1]=on?.35:.9;col[i*3+2]=on?.2:.35;return {id:lk.i,w:w};});   /* selected: orange; the rest green */
+  rootGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));rootGeo.setAttribute('color',new THREE.BufferAttribute(col,3));rootObj.visible=true;}
+function rootAt(sp){                                                /* the nearest root dot under a screen point whose root faces the camera, or null */
+  if(!rootList.length||!HAIRMAP)return null;var best=null,bd=PT_PICK+2;
+  rootList.forEach(function(q){var s2=toScr(q.w),d=Math.hypot(s2[0]-sp[0],s2[1]-sp[1]);if(d>=bd||s2[2]>=1)return;
+    var L=lockData(q.id);if(!L)return;var H=HAIRMAP,a=L.a*rad,b=L.b*rad,n=new THREE.Vector3(H.sy*H.sz*Math.sin(a)*Math.cos(b)/H.rd[0],H.sx*H.sz*Math.cos(a)/H.rd[1],H.sx*H.sy*Math.sin(a)*Math.sin(b)/H.rd[2]);
+    n.transformDirection(bones.Head.matrixWorld);if(n.dot(camera.position.clone().sub(q.w))<=0)return;   /* on the far side of the head */
+    bd=d;best=q.id;});
+  return best;}
+function rootDrag(id,sp){var L=lockData(id),h=capHit(sp);if(!L||!h)return;L.a=Math.min(170,h.a);L.b=h.b;dirty=true;}
+function lockMirror(toRight){                                       /* Ctrl+R / Ctrl+L on the Hair: the target side's locks become mirror copies of the source side's (Keep Out of Mirroring: left alone, and no copy made) */
+  var src=toRight?'L':'R',tgt=toRight?'R':'L',all=P.locks||[],S=all.filter(function(l){return !l.solo&&lockSide(l)===src;}),T=all.filter(function(l){return !l.solo&&lockSide(l)===tgt;}),used={},made=0,gone=0;
+  function mb(b){var v=180-b;return v>270?v-360:v<-180?v+360:v;}
+  S.forEach(function(l){var t=null;
+    if(all.some(function(c){return c.solo&&(c.id===l.mi||c.mi===l.id||lockSide(c)===tgt&&Math.abs(c.a-l.a)<.5&&Math.abs(((c.b-mb(l.b))%360+540)%360-180)<.5);}))return;   /* its copy is kept out of mirroring: no second copy beside it */
+    T.forEach(function(c){if(!t&&!used[c.id]&&(c.id===l.mi||c.mi===l.id))t=c;});
+    if(!t)T.forEach(function(c){if(!t&&!used[c.id]&&Math.abs(c.a-l.a)<.5&&Math.abs(((c.b-mb(l.b))%360+540)%360-180)<.5)t=c;});
+    if(!t){t={id:lockNewId()};all.push(t);P.locks=all;made++;}
+    used[t.id]=1;t.a=l.a;t.b=mb(l.b);t.up=l.up;t.len=l.len;t.thick=l.thick;t.curl=l.curl;t.ang=l.ang;t.flip=l.flip;t.solo=0;t.mi=l.id;l.mi=t.id;});
+  T.forEach(function(c){if(!used[c.id]){gone++;P.locks=P.locks.filter(function(l){return l!==c;});lockForget(c.id);}});
+  if(ui.lock!=null&&!lockData(ui.lock))ui.lock=null;
+  return {made:made,gone:gone};}
+/* ================= Mirror copies (Ctrl+R / Ctrl+L) =================
+   On the selected part, Ctrl+R makes her right side the mirror image of her left, Ctrl+L her left of her right (her left is +x): a pair's other part, or the other half
+   of a middle part (the hair cap and locks included). Points are matched by where they sit with no edits (each one's mirror image, x to -x, finds the nearest point on
+   the other side, within PT_MIR). The target side's edits and added / deleted points are replaced by mirrored copies of the source side's, in order; points on the
+   centre line are left as they are. Nothing mirrors by itself. */
+var PT_MIR=.003;
+function ptHome(seg){var keep=[P.pts,P.ptOps],out={},id;P.pts={};P.ptOps=[];   /* every point's place with no edits (one rebuild) */
+  try{rebuild();for(id in PTPOS)if(ptSegOf(id)===seg)out[id]=PTPOS[id];}finally{P.pts=keep[0];P.ptOps=keep[1];dirty=true;}return out;}
+function ptDirs(id,p){var pr=ptPrimOf(id);if(!pr)return null;var q=new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(pr.inv),a=IMAP[pr.kind]([q.x,q.y,q.z]),m=MAP[pr.kind];   /* which way along and round go there, in the figure's space */
+  function at(d){var l=m(a[0]+d[0],a[1]+d[1],a[2]+d[2]);return new THREE.Vector3(l[0],l[1],l[2]).applyMatrix4(pr.M);}var o=at([0,0,0]);
+  return [at([.001,0,0]).sub(o),at([0,-a[2]*.01,a[1]*.01]).sub(o)];}
+function ptMirror(toRight){
+  var lm=ui.sel==='Hair'&&PAGE!=='mobs'?lockMirror(toRight):null;
+  var seg=ui.sel,sd=SEGBY[seg],pair=!!(sd&&sd.pair),src=toRight?'L':'R',tgt=toRight?'R':'L',home=ptHome(seg),ops=P.ptOps||[],side={},M={},id;
+  if(!sd||PAGE==='mobs')return;
+  function sideOf(id){if(side[id]!==undefined)return side[id];var k=id.split(':')[0];if(pair)return side[id]=k.slice(-1);var lm2=/^Hair:(lock\d+)\./.exec(id),ld=lm2&&lockData(lm2[1]);if(ld&&ld.solo)return side[id]='X';var p=home[id];return side[id]=!p?'':p[0]>1e-4?'L':p[0]<-1e-4?'R':'C';}
+  var tIds=Object.keys(home).filter(function(i){return sideOf(i)===tgt;}),sA=0,sR=0;
+  Object.keys(home).forEach(function(i){var s=sideOf(i);if(s==='C')M[i]=i;if(s!==src)return;var p=home[i],q=[-p[0],p[1],p[2]],best=null,bd=PT_MIR;
+    tIds.forEach(function(j){var r=home[j],d=Math.hypot(r[0]-q[0],r[1]-q[1],r[2]-q[2]);if(d<bd){bd=d;best=j;}});
+    if(best){M[i]=best;var a=ptDirs(i,p),b=ptDirs(best,home[best]);if(a&&b){[a[0],a[1]].forEach(function(v){v.x=-v.x;});sA+=Math.sign(a[0].dot(b[0]));if(a[1].length()>1e-7&&b[1].length()>1e-7)sR+=Math.sign(a[1].dot(b[1]));}}});
+  sA=sA<0?-1:1;sR=sR<0?-1:1;                                        /* how along and round turn over in the mirror (the same for every point of a part) */
+  function ofSeg(o){return ptSegOf(o.id)===seg;}
+  function opSide(o){if(o.k==='d')return sideOf(o.id);var par=o.k==='e'?[o.a,o.b]:o.c,s=par.map(sideOf).filter(function(x){return x==='L'||x==='R';});   /* an added point is on its parents' side */
+    return side[o.id]=pair?o.id.split(':')[0].slice(-1):s.length?s[0]:'C';}
+  ops.forEach(function(o){if(ofSeg(o))opSide(o);});
+  var out=ops.filter(function(o){return !ofSeg(o)||side[o.id]!==tgt;}),skipped=0,n=0;
+  ops.forEach(function(o){if(!ofSeg(o)||side[o.id]!==src)return;
+    function mp(x){return M[x];}
+    var c,nid;if(o.k==='d'){if(!mp(o.id)){skipped++;return;}out.push({k:'d',id:mp(o.id)});return;}
+    var par=o.k==='e'?[o.a,o.b]:o.c;if(par.some(function(x){return !mp(x);})){skipped++;return;}
+    var key=pair?seg+tgt:o.id.split(':')[0];nid=ptNewId(key,out);M[o.id]=nid;side[nid]=tgt;
+    c=o.k==='e'?{k:'e',id:nid,a:mp(o.a),b:mp(o.b),f:o.f}:{k:'f',id:nid,c:o.c.map(mp),w:o.w.slice()};out.push(c);n++;});
+  var pts={},k;for(k in P.pts||{}){if(ptSegOf(k)===seg&&sideOf(k)===tgt)continue;pts[k]=P.pts[k];}
+  for(k in P.pts||{}){if(ptSegOf(k)!==seg||sideOf(k)!==src)continue;var t=M[k];if(!t||t===k)continue;var e=P.pts[k];pts[t]=[e[0]*sA,e[1]*sR,e[2]];}
+  P.pts=pts;P.ptOps=out;dirty=true;save();if(ui.pt&&(side[ui.pt]===tgt))ptSel(null);
+  status((toRight?'Right side now mirrors the left':'Left side now mirrors the right')+' ('+(sd.label||seg)+').'+(lm&&(lm.made||lm.gone)?' Locks: '+lm.made+' made, '+lm.gone+' removed.':'')+(skipped?' '+skipped+' added or deleted point'+(skipped>1?'s':'')+' had no match and were left out.':''));
+  if(lm)renderPart();
+  ptMirror.last={map:M,sA:sA,sR:sR,skipped:skipped,added:n,locks:lm};
 }
-function stStart(e){
-  if(e.button!==0)return;e.stopPropagation();e.preventDefault();
-  var d=e.currentTarget,a=d.__a,b=d.__b,dx=b[0]-a[0],dy=b[1]-a[1],dd=dx*dx+dy*dy,h=d.__h;
-  if(dd<144){status('This end points at you: turn the view to stretch it.');return;}   /* under 12 px on screen: no direction to drag along */
-  stDrag={h:h,a:a,dx:dx,dy:dy,dd:dd,v0:P[h.key]};d.classList.add('on');
-  function mv(ev){var m=scr(ev),t=((m[0]-a[0])*dx+(m[1]-a[1])*dy)/dd,v=stDrag.v0*t;
-    v=Math.round(Math.min(h.max,Math.max(h.min,v))/h.step)*h.step;v=+v.toFixed(4);
-    var tt=stDrag.v0>0?v/stDrag.v0:t;d.style.left=(a[0]+dx*tt)+'px';d.style.top=(a[1]+dy*tt)+'px';   /* the dot rides the part's line while you drag */
-    if(h.lock){var o=lockNow(h.lock.k);o.len=v;if(!h.lock.path(o))return;}   /* too short to build: the lock would vanish under the cursor */
-    if(v!==P[h.key]){P[h.key]=v;dirty=true;}}
-  function up(){window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);d.classList.remove('on');
-    var ch=P[stDrag.h.key]!==stDrag.v0;stDrag=null;if(ch){save();renderPart();status('Length set.');}}
-  window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+window.addEventListener('keydown',function(e){                       /* ahead of the game's keys and the browser's own Ctrl+R / Ctrl+L (the desktop app's Reload is F5) */
+  if(HOST.hidden||PAGE==='mobs'||!e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||(e.code!=='KeyR'&&e.code!=='KeyL'))return;
+  e.preventDefault();e.stopPropagation();if(!e.repeat)ptMirror(e.code==='KeyR');},true);
+function ptInit(stage){
+  var rdown=null;
+  stage.addEventListener('contextmenu',function(e){if(tool==='points')e.preventDefault();},true);
+  stage.addEventListener('pointerdown',function(e){if(e.button===2&&tool==='points'&&ptShown())rdown=[e.clientX,e.clientY];},true);
+  stage.addEventListener('pointerup',function(e){if(e.button!==2||!rdown)return;var d=Math.hypot(e.clientX-rdown[0],e.clientY-rdown[1]);rdown=null;
+    if(d<=5&&tool==='points'&&ptShown()){e.stopPropagation();ptRight(scr(e),e.ctrlKey||e.metaKey);}},true);
+  stage.addEventListener('pointerdown',function(e){                /* capture: ahead of the view's own drag */
+    if(tool!=='points'||e.button!==0||!ptShown())return;
+    var rid=rootAt(scr(e));
+    if(rid){e.stopPropagation();e.preventDefault();ptSel(null);ui.root=true;var was=ui.lock;ui.lock=rid;if(was!==rid)renderPart();hilite();var rm=false;
+      var rmv=function(ev){rootDrag(rid,scr(ev));rm=true;},rup=function(){window.removeEventListener('pointermove',rmv);window.removeEventListener('pointerup',rup);if(rm){save();renderPart();}};
+      window.addEventListener('pointermove',rmv);window.addEventListener('pointerup',rup);return;}
+    var id=ptAt(scr(e));if(!id)return;ui.root=false;
+    e.stopPropagation();e.preventDefault();ptSel(id);var last=scr(e),moved=false;
+    function mv(ev){var s=scr(ev);ptDrag(id,s[0]-last[0],s[1]-last[1]);last=s;moved=true;}
+    function up(){window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);if(moved)save();}
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+  },true);
+  stage.addEventListener('wheel',function(e){
+    if(tool==='points'&&ui.root&&!ui.pt&&ui.lock!=null&&rootShown()){var L=lockData(ui.lock);if(!L)return;e.preventDefault();e.stopPropagation();var dl0=e.deltaY||e.deltaX;if(!dl0)return;
+      L.up=Math.max(-20,Math.min(20,Math.round((L.up+(dl0<0?1:-1)*(e.shiftKey?.02:.1))*1000)/1000));dirty=true;clearTimeout(ptInit.t);ptInit.t=setTimeout(function(){save();renderPart();},400);return;}
+    if(tool!=='points'||!ui.pt||!ptShown())return;
+    e.preventDefault();e.stopPropagation();var dl=e.deltaY||e.deltaX;if(!dl)return;
+    var ev=((P.pts&&P.pts[ui.pt])||[0,0,0]).slice();ev[2]+=(dl<0?1:-1)*(e.shiftKey?.02:.1);ptSet(ui.pt,ev);clearTimeout(ptInit.t);ptInit.t=setTimeout(save,400);
+  },{capture:true,passive:false});
+  ['ptA','ptR','ptO'].forEach(function(k,i){$('#'+k).addEventListener('change',function(){if(!ui.pt)return;var v=parseFloat(this.value);if(!isFinite(v))v=0;
+    var e=((P.pts&&P.pts[ui.pt])||[0,0,0]).slice();e[i]=v;ptSet(ui.pt,e);save();});});
+  $('#ptReset').addEventListener('click',function(){if(!ui.pt)return;ptSet(ui.pt,[0,0,0]);save();status('Point '+ui.pt+' reset.');});
 }
+function lockData(id){var a=P.locks||[];for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null;}   /* a hair lock's saved entry in P.locks */
+function lockNow(lk){var L=lockData(lk.i);return {len:L.len,curl:L.curl,ang:L.ang};}
 function drawFit(pts){                                            /* fit a hair lock to the stroke (screen points, in the stage) */
   if(!rigRoot||!HAIRLOCKS.length){status('She has no hair locks to draw.');return;}
   rigRoot.updateMatrixWorld(true);var tf=performance.now();
   var best=null,bd=40*40;                                          /* the stroke must start within 40 px of a lock's root; the selected lock wins a near tie */
-  HAIRLOCKS.forEach(function(lk){var c=lk.path(lockNow(lk.k));if(!c)return;var r=toScr(headPt(c[0])),d=(r[0]-pts[0][0])*(r[0]-pts[0][0])+(r[1]-pts[0][1])*(r[1]-pts[0][1]);
+  HAIRLOCKS.forEach(function(lk){var c=lk.path(lockNow(lk));if(!c)return;var r=toScr(headPt(c[0])),d=(r[0]-pts[0][0])*(r[0]-pts[0][0])+(r[1]-pts[0][1])*(r[1]-pts[0][1]);
     if(lk.i===ui.lock)d*=.5;if(r[2]<1&&d<bd){bd=d;best={lk:lk,r:r};}});
   if(!best){status('Start the stroke where a hair lock leaves the cap.');return;}
-  var lk=best.lk,K=lk.path(lockNow(lk.k)).length-1,cum=[0],i,j;
+  var lk=best.lk,K=lk.path(lockNow(lk)).length-1,cum=[0],i,j;
   for(i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
   var T=[],tot=cum[cum.length-1],ox=best.r[0]-pts[0][0],oy=best.r[1]-pts[0][1];   /* the stroke at K+1 even steps along it, moved to start on the root */
   for(j=0,i=0;j<=K;j++){var w=tot*j/K;while(i<cum.length-2&&cum[i+1]<w)i++;var f=cum[i+1]>cum[i]?(w-cum[i])/(cum[i+1]-cum[i]):0;
@@ -1126,13 +1462,13 @@ function drawFit(pts){                                            /* fit a hair 
     for(var q=1;q<=K;q++){var p=c[q],x=pv[0]*p[0]+pv[4]*p[1]+pv[8]*p[2]+pv[12],y=pv[1]*p[0]+pv[5]*p[1]+pv[9]*p[2]+pv[13],ww=pv[3]*p[0]+pv[7]*p[1]+pv[11]*p[2]+pv[15];
       var sx=(x/ww+1)/2*W-T[q][0],sy=(1-y/ww)/2*Hh-T[q][1];s+=sx*sx+sy*sy;}return s;}
   var bo=null,bc=1e18,len,cu,an;
-  for(len=.1;len<=3.001;len+=.1)for(cu=-180;cu<=360;cu+=15)for(an=-60;an<=60;an+=6){var o={len:len,curl:cu,ang:an},c=cost(o);if(c<bc){bc=c;bo=o;}}
+  for(len=.5;len<=24.001;len+=.75)for(cu=-180;cu<=360;cu+=15)for(an=-60;an<=60;an+=6){var o={len:len,curl:cu,ang:an},c=cost(o);if(c<bc){bc=c;bo=o;}}
   if(!bo){status('Could not fit that stroke.');return;}
-  [[.05,5,3],[.025,2,1]].forEach(function(st){var c0=bo,dl,dc,da;   /* finer, round the best so far */
-    for(dl=-2;dl<=2;dl++)for(dc=-2;dc<=2;dc++)for(da=-2;da<=2;da++){var o={len:Math.min(3,Math.max(.05,c0.len+dl*st[0])),curl:Math.min(360,Math.max(-180,c0.curl+dc*st[1])),ang:Math.min(60,Math.max(-60,c0.ang+da*st[2]))},c=cost(o);if(c<bc){bc=c;bo=o;}}});
-  var pre='hair.L'+lk.k+'.';P[pre+'len']=+(Math.round(bo.len/.05)*.05).toFixed(2);P[pre+'curl']=Math.round(bo.curl);P[pre+'ang']=Math.round(bo.ang);
-  drawFit.last={i:lk.i,k:lk.k,o:bo,rms:Math.sqrt(bc/K),ms:Math.round(performance.now()-tf)};
-  ui.lock=lk.i;dirty=true;save();select('Head');status('Lock '+(lk.k+1)+' drawn.');
+  [[.25,5,3],[.1,2,1]].forEach(function(st){var c0=bo,dl,dc,da;   /* finer, round the best so far */
+    for(dl=-2;dl<=2;dl++)for(dc=-2;dc<=2;dc++)for(da=-2;da<=2;da++){var o={len:Math.min(40,Math.max(.2,c0.len+dl*st[0])),curl:Math.min(360,Math.max(-180,c0.curl+dc*st[1])),ang:Math.min(60,Math.max(-60,c0.ang+da*st[2]))},c=cost(o);if(c<bc){bc=c;bo=o;}}});
+  var Ld=lockData(lk.i);Ld.len=+(Math.round(bo.len*10)/10).toFixed(1);Ld.curl=Math.round(bo.curl);Ld.ang=Math.round(bo.ang);
+  drawFit.last={i:lk.i,o:bo,rms:Math.sqrt(bc/K),ms:Math.round(performance.now()-tf)};
+  ui.lock=lk.i;dirty=true;save();select('Hair');status('Lock '+lk.i+' drawn.');
 }
 function applyTheme(){
   if(!grid)return;grid.material.color.set(css('--line')||'#888');grid.material.needsUpdate=true;
@@ -1171,12 +1507,12 @@ function moveScenBuild(){var host=SR.querySelector('#moveScen');if(!host||host.f
 
 function addRows(host,list,opts){   /* every stat: a slider over a sensible range, and a box to type any value at all (the slider simply sits at its end for a value past its range) */
   list.forEach(function(c){
-    var key=c[0],id='s_'+key.replace(/\./g,'_'),row=document.createElement('div'),pc=c[2]==='pct',un=pc?'%':c[2]==='n'?'':c[2]==='x'?'×':c[2];row.className='row';
+    var O=opts&&opts.obj||P,HD=opts&&opts.hold||function(k,v){return holdT(k,hold(k,v));},key=c[0],id=(opts&&opts.pre||'s_')+key.replace(/\./g,'_'),row=document.createElement('div'),pc=c[2]==='pct',un=pc?'%':c[2]==='n'?'':c[2]==='x'?'×':c[2];row.className='row';
     if(c[2]==='tog'){   /* an on / off stat (kept as 1 or 0) */
       row.innerHTML='<label id="'+id+'">'+c[1]+'</label><span class="seg" role="group" aria-labelledby="'+id+'"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></span>';
       host.appendChild(row);
-      var tb=row.querySelectorAll('button'),paint=function(){for(var i=0;i<tb.length;i++)tb[i].setAttribute('aria-pressed',String((P[key]?1:0)===+tb[i].getAttribute('data-v')));};
-      for(var ti=0;ti<tb.length;ti++)tb[ti].addEventListener('click',function(){P[key]=+this.getAttribute('data-v');paint();after();});
+      var tb=row.querySelectorAll('button'),paint=function(){for(var i=0;i<tb.length;i++)tb[i].setAttribute('aria-pressed',String((O[key]?1:0)===+tb[i].getAttribute('data-v')));};
+      for(var ti=0;ti<tb.length;ti++)tb[ti].addEventListener('click',function(){O[key]=+this.getAttribute('data-v');paint();after();});
       paint();return;
     }
     row.innerHTML='<label for="'+id+'">'+c[1]+'</label><span class="numbox"><input type="number" class="num" step="any" aria-label="'+c[1]+' (type any value)"><span class="mono unit">'+un+'</span></span><input type="range" id="'+id+'" min="'+c[3]+'" max="'+c[4]+'" step="'+c[5]+'">';
@@ -1184,9 +1520,9 @@ function addRows(host,list,opts){   /* every stat: a slider over a sensible rang
     var inp=row.querySelector('input[type=range]'),nb=row.querySelector('input.num');
     function shown(v){return pc?Math.round(v*10000)/100:Math.round(v*10000)/10000;}
     function after(){save();if(opts&&opts.barrier&&key!=='barrier.preview')barrierDirty=true;if((opts&&opts.stat)||/^m\.drift\.|^slope\.side$|^scale$/.test(key))statCardRefresh();if(opts&&opts.then)opts.then(key);if(!(opts&&opts.anim)){dirty=true;drawPrev();}}
-    inp.value=P[key];nb.value=shown(P[key]);
-    inp.addEventListener('input',function(){var v=holdT(key,parseFloat(inp.value));P[key]=v;if(parseFloat(inp.value)!==v)inp.value=v;nb.value=shown(v);after();});
-    nb.addEventListener('change',function(){var v=parseFloat(nb.value);if(!isFinite(v)){nb.value=shown(P[key]);return;}P[key]=holdT(key,hold(key,pc?v/100:v));inp.value=P[key];nb.value=shown(P[key]);after();});
+    inp.value=O[key];nb.value=shown(O[key]);
+    inp.addEventListener('input',function(){var v=O===P?holdT(key,parseFloat(inp.value)):HD(key,parseFloat(inp.value));O[key]=v;if(parseFloat(inp.value)!==v)inp.value=v;nb.value=shown(v);after();});
+    nb.addEventListener('change',function(){var v=parseFloat(nb.value);if(!isFinite(v)){nb.value=shown(O[key]);return;}O[key]=HD(key,pc?v/100:v);inp.value=O[key];nb.value=shown(O[key]);after();});
   });
 }
 function bulgeRows(seg,n){
@@ -1213,32 +1549,42 @@ function coreRows(seg){
   };
 }
 function renderPart(){
-  var seg=SEGBY[ui.sel],r=coreRows(seg);
+  var seg=SEGBY[ui.sel],r=coreRows(seg),own=!seg.of;
   $('#partTitle').textContent=seg.label;
-  $('#partNote').textContent=(seg.pair?'Left and right match. ':'')+'Runs from the '+seg.ends[0]+' to the '+seg.ends[1]+'.';
+  $('#partNote').textContent=own?(seg.pair?'Left and right match. ':'')+'Runs from the '+seg.ends[0]+' to the '+seg.ends[1]+'.':'Built on the '+SEGBY[seg.of].label+"'s shape and moves with it.";
+  ['views','size','center','start','end','bulges'].forEach(function(f){var d=SR.querySelector('.editor details.fold[data-f="'+f+'"]');if(d)d.hidden=!own;});   /* the Hair has no shape of its own: only its Extras */
   $('#hStart').textContent='Start Taper and Curve ('+seg.ends[0]+')';
   $('#hEnd').textContent='End Taper and Curve ('+seg.ends[1]+')';
   $('#pvAcap').textContent=seg.lat?seg.lat[0]:'Front View';$('#pvBcap').textContent=seg.lat?seg.lat[1]:'Side View';
-  [['#rSize',r.size],['#rCenter',r.center],['#rStart',r.start],['#rEnd',r.end],['#rB1',r.b1],['#rB2',r.b2]].forEach(function(p){var h=$(p[0]);h.innerHTML='';addRows(h,p[1],{then:function(k){if(k===seg.id+'.umir'){bulgeMirSync();save();renderPart();}}});});
+  [['#rSize',r.size],['#rCenter',r.center],['#rStart',r.start],['#rEnd',r.end],['#rB1',r.b1],['#rB2',r.b2]].forEach(function(p){var h=$(p[0]);h.innerHTML='';if(own)addRows(h,p[1],{then:function(k){if(k===seg.id+'.umir'){bulgeMirSync();save();renderPart();}}});});
   var ex=EXTRA[seg.id],xh=$('#rExtra');xh.innerHTML='';$('#xWrap').hidden=!ex;
   if(ex)addRows(xh,ex);
-  if(seg.id==='Head')lockRows(xh);
-  drawPrev();
+  if(seg.id==='Hair')lockRows(xh);
+  if(own)drawPrev();
 }
-function lockRows(xh){                                            /* the clicked hair lock's own changes (shared with its partner on the other side) */
+function lockRows(xh){                                            /* Add Lock, and the clicked hair lock's own stats */
   var h=document.createElement('h3'),nt=document.createElement('p');nt.className='note';xh.appendChild(h);xh.appendChild(nt);
-  if(ui.lock==null){h.textContent='One Lock';nt.textContent='Click a hair lock on the model to change it alone (its partner on the other side changes with it).';return;}
-  var n=Math.round(P['hair.count']),k=hairPair(ui.lock,n),pre='hair.L'+k+'.',solo=ui.lock===n-ui.lock||ui.lock===0;
-  h.textContent='Lock '+(k+1)+(k===0?' (front middle)':2*k===n?' (back middle)':' and its partner');
-  nt.textContent=(k+1)+' counted from the front. '+(solo?'It has no partner.':'Its partner on the other side mirrors it.');
-  addRows(xh,[[pre+'len','Length (times the blended length)','x',0,3,.05],[pre+'curl','Extra Curl','deg',-180,360,1],[pre+'ang','Angle (sweeps it sideways)','deg',-60,60,1]]);
-  var bt=document.createElement('button');bt.type='button';bt.textContent='Reset This Lock';
-  bt.addEventListener('click',function(){['len','curl','ang'].forEach(function(f){P[pre+f]=DEF[pre+f];});dirty=true;save();renderPart();status('Lock reset.');});
+  var ad=document.createElement('button');ad.type='button';ad.id='addLock';ad.textContent=ui.adding?'Stop Adding Locks':'Add Lock';ad.setAttribute('aria-pressed',String(!!ui.adding));
+  ad.addEventListener('click',function(){lockAdding(!ui.adding);});
+  var rw0=document.createElement('div');rw0.className='row';rw0.appendChild(ad);
+  var L=ui.lock!=null?lockData(ui.lock):null;
+  if(!L){h.textContent='Locks';nt.textContent='Click a hair lock on the model to change it. Add Lock: click on the hair cap to place one (Esc stops). With Points on, drag a lock’s root dot (green) across the cap, wheel lifts or sinks it, Ctrl+Right-click on it deletes the lock.';xh.appendChild(rw0);return;}
+  var sd=lockSide(L),mc=L.mi&&lockData(L.mi);
+  h.textContent='Lock '+L.id;
+  nt.textContent=(sd==='C'?'On the centre line. ':sd==='L'?'On her left. ':'On her right. ')+(L.solo?'Kept out of mirroring.':mc?'Its mirror copy is '+L.mi+'.':'No mirror copy yet (Ctrl+R / Ctrl+L makes one).');
+  function after(k){if(k==='a'||k==='b'){L.b=Math.round(L.b*10)/10;}dirty=true;save();if(k==='solo'||k==='b')renderPart();}
+  function hd(k,v){var lim={a:[0,180],b:[-720,720],up:[-20,20],len:[.2,200],thick:[.05,50],curl:[-720,720],ang:[-90,90]}[k];return lim?Math.max(lim[0],Math.min(lim[1],v)):v;}
+  addRows(xh,[['len','Length','cm',.5,30,.1],['thick','Thickness','cm',.2,12,.05],['curl','Extra Curl','deg',-180,360,1],['ang','Angle (sweeps it sideways)','deg',-60,60,1],
+    ['up','Lift (above 0: off the cap; below 0: sunk in)','cm',-3,3,.02],['a','Root: Down From the Crown','deg',0,170,.5],['b','Root: Round the Head (90 = front, 0 = her left)','deg',-180,270,.5],
+    ['flip','Wind the Other Way (ringlets)','tog'],['solo','Keep Out of Mirroring','tog']],{obj:L,hold:hd,then:after,pre:'lk_'});
+  var bt=document.createElement('button');bt.type='button';bt.textContent='Delete This Lock';
+  bt.addEventListener('click',function(){lockDelete(L.id);});
   var bd=document.createElement('button');bd.type='button';bd.textContent='Done With This Lock';
   bd.addEventListener('click',function(){ui.lock=null;hilite();renderPart();});
-  var rw=document.createElement('div');rw.className='row';rw.appendChild(bt);rw.appendChild(bd);xh.appendChild(rw);
+  rw0.appendChild(bt);rw0.appendChild(bd);xh.appendChild(rw0);
 }
 function drawPrev(){
+  if(SEGBY[ui.sel].of)return;   /* the Hair has no outline of its own */
   var seg=SEGBY[ui.sel],id=seg.id,kind=seg.kind,N=36,pk=P[id+'.peak'],i,view;
   function xy(a,lat){return kind==='up'?[lat,-a]:kind==='down'?[lat,a]:[a,-lat];}
   [['A','#pvA'],['B','#pvB']].forEach(function(v){
@@ -1258,13 +1604,14 @@ function drawPrev(){
       '<line x1="'+T(p1).split(',')[0]+'" y1="'+T(p1).split(',')[1]+'" x2="'+T(p2).split(',')[0]+'" y2="'+T(p2).split(',')[1]+'" style="stroke:var(--fg);stroke-width:1.2"/>';
   });
 }
-function lockAt(t){for(var i=0;i<HAIRLOCKS.length;i++)if(t>=HAIRLOCKS[i].t0&&t<HAIRLOCKS[i].t1)return HAIRLOCKS[i].i;return null;}   /* which hair lock a triangle of the Head part belongs to */
+function lockAt(t){for(var i=0;i<HAIRLOCKS.length;i++)if(t>=HAIRLOCKS[i].t0&&t<HAIRLOCKS[i].t1)return HAIRLOCKS[i].i;return null;}   /* which hair lock a triangle of the Hair part belongs to */
 function lockOf(i){for(var j=0;j<HAIRLOCKS.length;j++)if(HAIRLOCKS[j].i===i)return HAIRLOCKS[j];return null;}
 function hilite(){                                                 /* the selected part, or only the selected hair lock */
-  if(!hlMesh||!ranges[ui.sel])return;var r=ranges[ui.sel],lk=ui.sel==='Head'&&ui.lock!=null?lockOf(ui.lock):null;
+  if(!hlMesh||!ranges[ui.sel])return;var r=ranges[ui.sel],lk=ui.sel==='Hair'&&ui.lock!=null?lockOf(ui.lock):null;
   if(lk)hlMesh.geometry.setDrawRange(r[0]+lk.t0*3,(lk.t1-lk.t0)*3);else hlMesh.geometry.setDrawRange(r[0],r[1]);}
 function select(id){
-  ui.sel=id;if(id!=='Head')ui.lock=null;
+  ui.sel=id;if(id!=='Hair')ui.lock=null;
+  var sb=$('#seeThru');if(sb)sb.setAttribute('aria-pressed',String(seeOn(id)));
   SR.querySelectorAll('#chips .chip').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.id===id));});
   hilite();
   renderPart();
@@ -1304,10 +1651,30 @@ function syncAll(){
 /* Pages: Molly, Comet and Brass each have their own copy of every stat (kept in runnerRig2, cometRig and brassRig); Mobs are kept with Molly's. Comet and Brass start as copies of Molly. */
 var PAGE='molly',CHAR='molly',CHARKEY={molly:'runnerRig2',comet:'cometRig',brass:'brassRig'},CHARNAME={molly:'Molly',comet:'Comet',brass:'Brass'};HOST.__char='molly';
 function noMobs(o){var r={},k;for(k in o)if(k.indexOf('mn.')!==0)r[k]=o[k];return r;}   /* Comet's and Brass's stats never carry the mobs' (they live with Molly's) */
-function save(){bulgeMirSync();try{localStorage.setItem(CHARKEY[CHAR],JSON.stringify(CHAR!=='molly'?noMobs(P):P));}catch(e){}}
+function save(){bulgeMirSync();var t=histNow();try{localStorage.setItem(CHARKEY[CHAR],t);}catch(e){}histPush(t);}
+/* Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z): every saved change, each runner's own (HIST, up to UNDO_MAX steps). A change saved within UNDO_JOIN ms of
+   the one before joins it, so one slider drag or one spin of the wheel is one step. Mobs are undone with Molly. */
+var HIST={},UNDO_MAX=200,UNDO_JOIN=600,histT=0;
+function histNow(){return JSON.stringify(CHAR!=='molly'?noMobs(P):P);}
+function histOf(){return HIST[CHAR]||(HIST[CHAR]={s:[histNow()],i:0,join:false});}   /* the runner's history, started from her stats as they stand */
+function histPush(t){var h=HIST[CHAR],now=performance.now();if(!h){histOf();return;}if(h.s[h.i]===t)return;
+  if(h.join&&now-histT<UNDO_JOIN&&h.i>0&&h.i===h.s.length-1)h.s[h.i]=t;
+  else{h.s.splice(h.i+1);h.s.push(t);if(h.s.length>UNDO_MAX)h.s.shift();h.i=h.s.length-1;}
+  h.join=true;histT=now;}
+function histStep(d){var h=histOf(),j=h.i+d;
+  if(j<0||j>=h.s.length){status(d<0?'Nothing to undo.':'Nothing to redo.');return false;}
+  h.i=j;h.join=false;var keep=P,o=JSON.parse(h.s[j]);
+  if(CHAR!=='molly')for(var k in keep)if(k.indexOf('mn.')===0)o[k]=keep[k];   /* (Comet's and Brass's pages carry Molly's mob stats, unused) */
+  P=o;try{localStorage.setItem(CHARKEY[CHAR],h.s[j]);}catch(e){}
+  if(ui.lock!=null&&!lockData(ui.lock)){ui.lock=null;ui.root=false;}if(ui.pt)ptSel(null);
+  dirty=true;syncAll();status(d<0?'Undone ('+j+' more to undo).':'Redone.');return true;}
+window.addEventListener('keydown',function(e){                       /* ahead of the game's keys; typing in the JSON box keeps the box's own undo */
+  if(HOST.hidden||!(e.ctrlKey||e.metaKey)||e.altKey)return;var undo=e.code==='KeyZ'&&!e.shiftKey,redo=e.code==='KeyY'&&!e.shiftKey||e.code==='KeyZ'&&e.shiftKey;if(!undo&&!redo)return;
+  var a=SR.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&/^(text|search)$/.test(a.type)))return;
+  e.preventDefault();e.stopPropagation();histStep(undo?-1:1);},true);
 function loadChar(c){CHAR=c;HOST.__char=c;DEF=defOf(c);P=JSON.parse(JSON.stringify(DEF));var sv=null;try{sv=localStorage.getItem(CHARKEY[c]);}catch(e){}
   if(sv){try{takeSettings(c!=='molly'?noMobs(JSON.parse(sv)):JSON.parse(sv));}catch(e){}}
-  if(c!=='molly'){var m=pageOf('molly');for(var k in m)if(k.indexOf('mn.')===0)P[k]=m[k];}}   /* (the mob stats on Comet's and Brass's pages are Molly's, unused) */
+  if(c!=='molly'){var m=pageOf('molly');for(var k in m)if(k.indexOf('mn.')===0)P[k]=m[k];}if(HIST[c]){HIST[c].join=false;histPush(histNow());}else histOf();}   /* (the mob stats on Comet's and Brass's pages are Molly's, unused) */
 function pageOf(c){   /* a runner's stats as they stand: the page open now, or that runner's defaults with what this browser saved */
   if(c===CHAR)return JSON.parse(JSON.stringify(P));
   var d=defOf(c),o=JSON.parse(JSON.stringify(d)),sv=null,k;try{sv=upgrade(JSON.parse(localStorage.getItem(CHARKEY[c])||'null'));}catch(e){}
@@ -1337,9 +1704,10 @@ SR.querySelectorAll('#modes button,#modes2 button').forEach(function(b){b.addEve
 $('#play').addEventListener('click',function(){ui.playing=!ui.playing;this.textContent=ui.playing?'Pause':'Play';this.setAttribute('aria-pressed',String(!ui.playing));});
 $('#phase').addEventListener('input',function(){ui.phase=parseFloat(this.value);if(ui.playing){ui.playing=false;var p=$('#play');p.textContent='Play';p.setAttribute('aria-pressed','true');}});
 $('#wire').addEventListener('click',function(){ui.wire=!ui.wire;this.setAttribute('aria-pressed',String(ui.wire));if(wireMesh)wireMesh.visible=ui.wire;});
+$('#seeThru').addEventListener('click',function(){seeSet(ui.sel,!seeOn(ui.sel));});
 $('#resetPart').addEventListener('click',function(){
   var id=ui.sel,key;for(key in DEF){if(key.indexOf(id+'.')===0)P[key]=DEF[key];}
-  if(id==='Head'){P.hairVol=DEF.hairVol;for(key in DEF)if(key.indexOf('hair.')===0)P[key]=DEF[key];ui.lock=null;}
+  if(id==='Hair'){P.hairVol=DEF.hairVol;for(key in DEF)if(key.indexOf('hair.')===0)P[key]=DEF[key];P.locks=JSON.parse(JSON.stringify(DEF.locks||[]));for(key in P.pts||{})if(key.indexOf('Hair:lock')===0)delete P.pts[key];ui.lock=null;}
   dirty=true;save();renderPart();status('Part reset.');});
 
 function settingsJson(){   /* all four pages in one block: Molly, Comet, Brass and Mobs, each under its own name */
@@ -1579,21 +1947,22 @@ $('#exportGlb').addEventListener('click',function(){
   if(dirty){try{rebuild();}catch(e){dirty=false;}}
   if(!skMesh){btn.disabled=false;status('These settings cannot be built, so there is nothing to save.',12000);return;}
   rigRoot.userData={slideHold:P['m.slide.3.t'],fallHold:P['m.fall.6.t'],scale:P.scale,driftRun:1};   /* where the slide and the face-plant are held travels inside the model, so the game holds each clip at the place this build gave it. So does her Overall scale: the game stands every model 3.6 units tall, times this */
-  var hid=[wireMesh,hlMesh].map(function(m){var v=m.visible;m.visible=false;return [m,v];});
+  var hid=[wireMesh,hlMesh,ptObj].map(function(m){var v=m.visible;m.visible=false;return [m,v];});
+  skMesh.material=mat;skMesh.geometry.clearGroups();if(faceMesh)faceMesh.material.opacity=1;   /* See-through is the editor's own: the saved model is always solid, one material */
   var cur=NAMES.map(function(n){return [bones[n].position.clone(),bones[n].quaternion.clone()];});
   NAMES.forEach(function(n){bones[n].quaternion.copy(rest[n]);});bones.Hips.position.set(hipsBase[0],hipsBase[1],hipsBase[2]);
   var clips=[clipFrom('Idle',poseIdle,modeDur('idle'),24),clipFrom('Run_Slow',function(p){return poseRun(p,'S');},modeDur('runS'),20),clipFrom('Run_Mid',function(p){return poseRun(p,'M');},modeDur('run'),16),clipFrom('Run',function(p){return poseRun(p,'M');},modeDur('run'),16),clipFrom('Run_Fast',function(p){return poseRun(p,'F');},modeDur('runF'),12),
     clipFrom('Jump',function(p){return poseFor('jump',p);},modeDur('jump'),40),clipFrom('Slide',function(p){return poseFor('slide',p);},modeDur('slide'),40),clipFrom('Faceplant',function(p){return poseFor('fall',p);},modeDur('fall'),56),clipFrom('Drift_L',function(p){return poseDrift(p,false);},modeDur('drift'),16),clipFrom('Drift_R',function(p){return poseDrift(p,true);},modeDur('drift'),16),clipFrom('Step_L',function(p){return poseStep(p,false);},modeDur('step'),16),clipFrom('Step_R',function(p){return poseStep(p,true);},modeDur('step'),16),clipFrom('RunnersPose',function(p){return poseFor('set',p);},modeDur('set'),24)];
   rigRoot.updateMatrixWorld(true);
   var restore=function(){NAMES.forEach(function(n,i){bones[n].position.copy(cur[i][0]);bones[n].quaternion.copy(cur[i][1]);});
-    hid.forEach(function(h){h[0].visible=h[1];});btn.disabled=false;};
+    hid.forEach(function(h){h[0].visible=h[1];});skMesh.material=[mat,seeMat];seeApply();btn.disabled=false;};
   try{
     new THREE.GLTFExporter().parse(rigRoot,function(buf){
       restore();
       var who=CHARNAME[CHAR];
       try{HOST.__save(buf,settingsJson(),function(r){
         if(r==='ok')status('Saved. '+who+' is updated in the game.');
-        else if(r==='big')status(who+' is updated for now, but this browser could not keep this build (its storage is full or blocked), so the one saved before it will be back next time. A smaller build (fewer Sides per ring or Rings per side, under Faceting) may fit.',20000);
+        else if(r==='big')status(who+' is updated for now, but this browser could not keep this build (its storage is full or blocked), so the one saved before it will be back next time. A smaller build (fewer Sides per Ring, under Faceting) may fit.',20000);
         else status('This build could not be loaded into the game, so the game keeps the '+who+' it had.',12000);});}catch(e){status('Could not save Molly.',12000);}
     },{binary:true,animations:clips,onlyVisible:true,trs:true});
   }catch(e){restore();status('Export failed.');}
@@ -1662,13 +2031,13 @@ function tick(now){
   if(ui.mode!=='rest'&&ui.mode!=='barrier'&&ui.playing){
     var dur=Math.max(.05,modeDur(ui.mode));ui.phase=(ui.phase+dt/dur)%1;$('#phase').value=ui.phase;}
   applyPose(poseFor(ui.mode,2*Math.PI*ui.phase));
-  if(tool)toolFrame();
   if(rigRoot)rigRoot.rotation.z=ui.mode==='drift'?-P['m.drift.lean']*rad:0;   /* the lean the game adds while drifting: the whole of her, tipped from her feet */
   barrierPreview(dt);minPreview(dt);cometPreview(dt);brassPreview();
-  controls.update();renderer.render(scene,camera);
+  controls.update();ptFrame();renderer.render(scene,camera);
 }
 bandReady=true;                                                     /* the part tables exist now: any arm band numbers still in the old meaning are converted, the defaults' and the stats' each against their own other stats */
 try{if(defOld){var keepP=P;P=DEF;try{bandFix();}finally{P=keepP;}}if(bandOld){bandFix();bandOld=false;if(hadSaved)save();}}catch(e){}
+histOf();
 initScene();buildStatic();renderPart();setMode('run');applyTheme();$('aside').setAttribute('data-page','molly');$('#app').setAttribute('data-page','molly');
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);}catch(e){}
 

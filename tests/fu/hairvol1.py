@@ -6,10 +6,10 @@ ok=True
 def chk(name, c, extra=''):
     global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
-# the Head part's triangles before the first hair lock (skin, face and hair cap), as rounded corner keys
-TRIS="""()=>{var d=%s,p=d.sk.geometry.attributes.position.array,h=d.ranges.Head[0],t1=d.hairLocks()[0].t0,o=[];
+# the Hair part's triangles before the first hair lock (the hair cap), as rounded corner keys
+TRIS="""()=>{var d=%s,p=d.sk.geometry.attributes.position.array,h=d.ranges.Hair[0],t1=d.hairLocks()[0].t0,o=[];
   for(var t=0;t<t1;t++){var tri=[];for(var k=0;k<3;k++){var v=h+3*t+k;tri.push([Math.round(p[3*v]*2e3),Math.round(p[3*v+1]*2e3),Math.round(p[3*v+2]*2e3)].join(','));}o.push(tri);}return o;}"""%D
-LOCK="()=>{var d=%s,p=d.sk.geometry.attributes.position.array,h=d.ranges.Head[0],l=d.hairLocks()[0],o=[];for(var v=h+3*l.t0;v<h+3*l.t1;v++)o.push(Math.round(p[3*v]*2e3),Math.round(p[3*v+1]*2e3),Math.round(p[3*v+2]*2e3));return o;}"%D
+LOCK="()=>{var d=%s,p=d.sk.geometry.attributes.position.array,h=d.ranges.Hair[0],l=d.hairLocks()[0],o=[];for(var v=h+3*l.t0;v<h+3*l.t1;v++)o.push(Math.round(p[3*v]*2e3),Math.round(p[3*v+1]*2e3),Math.round(p[3*v+2]*2e3));return o;}"%D
 def setP(k,v,w=900): g.ev("([k,v])=>%s.setP(k,v)"%D,[k,v]); g.pg.wait_for_timeout(w)
 g=Rig(w=900,h=700); g.open()
 t1=g.ev(TRIS); l1=g.ev(LOCK)
