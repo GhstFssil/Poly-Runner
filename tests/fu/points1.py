@@ -29,7 +29,7 @@ g.click('#pages button[data-pg="molly"]',2500)
 chk('no Rings per Side of the Max row', g.ev("()=>!%s.querySelector('#s_rings')"%R) and g.P('rings') is None)
 chk('Hair has its own chip and mesh range', g.ev("()=>!!%s.querySelector('#chips .chip[data-id=\"Hair\"]')"%R) and g.ev(D+".ranges.Hair")[1]>0, g.ev(D+".ranges.Hair"))
 g.click('#chips .chip[data-id="Hair"]',800)
-chk('the Hair panel holds the hair stats and no shape boxes', g.ev("()=>!!%s.querySelector('#s_hair_thick')&&%s.querySelector('details.fold[data-f=\"size\"]').hidden"%(R,R)))
+chk('the Hair panel holds the hair stats and no shape boxes', g.ev("()=>!!%s.querySelector('#s_hairVol')&&!!%s.querySelector('#addLock')&&%s.querySelector('details.fold[data-f=\"size\"]').hidden"%(R,R,R)))
 g.click('#chips .chip[data-id="Head"]',800)
 chk('the Head panel has no hair stats', g.ev("()=>!%s.querySelector('#s_hair_thick')"%R))
 # See-through

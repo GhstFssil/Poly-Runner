@@ -8,13 +8,12 @@ Rig Editor point editing (Ricky 2026-11-30): six stages, full plan in BACKLOG.md
 - Rebaking gives the same geometry in a different triangle order (head extras now before the hair): models not rebaked, not needed.
 - Stage 2: Points tool (button before Draw; `ptFrame`/`ptAt`/`ptDrag`/`ptInit`, `#ptBox`). IDs on vertices as `pid` (ring names from `tList(..).names`; extras via `ptTag`), carried through `soupOf`, clips and `weldMirror`'s snap; `PTV[seg][ID]` = mesh vertex. Edits `P.pts` (`DEF.pts={}`, `ptsClean` in `takeSettings`): ring corners in `buildSeg`, everything else `ptCyl`. Old eye/mouth patches and `face.on` removed (drawn face only). Test `fu/points2.py`; points1 unchanged.
 - Path Editor fix (also v212): the 3D View places the layout's own mobs (`v3Build` calls `resetMobs`); minions left from the last Sandbox run no longer float under Oceana's sea. Test `fu/v3mobs1.py`.
-
 - Stage 3: right-click adds (edge within min(8 px, a thin facet's half middle distance) else facet), Ctrl+Right-click on a dot deletes; `P.ptOps` (`DEF.ptOps=[]`, `ptOpsClean`) run by `ptOpsRun` in `soupOf` after `quadSplit` (centre-plane quad centres got IDs `mid@`), before welds; `hairLockRanges` re-finds lock ranges; `PIDV` = point ID per mesh vertex for picking. Test `fu/points3.py`.
-
 - Stage 4: Ctrl+R / Ctrl+L on the selected part (`ptMirror`): `ptHome` rebuilds once with no edits to read `PTPOS` (every point's pre-weld place, cut ones too), matches mirrored places within `PT_MIR`, copies pts (along/round signs from `ptDirs`) and ptOps (sides: by key for pairs, by x / parents for middle parts), replacing the target side's. Desktop Reload on F5 (desktop version not bumped: Ricky's call). Test `fu/points4.py`.
+- Stage 5, step 1 (hair rework): locks one by one in `P.locks` ({id lock<n>, a, b (root degrees), up, len, thick (cm), curl, ang, flip, solo, mi}); old ring converted in `upgrade` by `hairConvert` (`HAIR_OLD` = old defaults); Lock Count / Thickness / Part / three lengths / `hair.L<k>` gone. Right-side locks built as mirror images (flip swaps). Add Lock (`ui.adding`, `capHit`), root dots with Points on (drag, wheel = Lift, Ctrl+Right-click deletes), lock rows via `addRows` opts `obj`/`hold`/`pre`. `lockMirror` runs first in `ptMirror` on Hair; solo locks and their points ('X' side) untouched, no copy beside a solo copy. All three models unchanged (points1). Tests: hair1 (rewritten), rigtool1, mirror1, points1 updated.
 
 ## In progress
-- Nothing. Next is stage 5.
+- Stage 5 step 2: rebake the three models (shipped settings JSON still in the old format; converted on load).
 
 ## Decisions (Ricky, 2026-11-30)
 - Rings per Side of the Max frozen at 2 (all three runners already use 2).
@@ -23,9 +22,10 @@ Rig Editor point editing (Ricky 2026-11-30): six stages, full plan in BACKLOG.md
 - No automatic left/right mirroring; Ctrl+R / Ctrl+L copy; desktop Reload moves to F5.
 - Hair locks are placed one by one (Add Lock); count, part and the three lengths go; old hair converted with no change in look.
 - Undo and the Controls column come in stage 5.
+- (2026-12-01) Each lock has its own Thickness; Ctrl+R / Ctrl+L mirror whole locks; Keep Out of Mirroring per lock (not changed, no counterpart made).
 
 ## Next steps
-- Stage 5: hair rework (Add Lock, lasting lock IDs, convert old saves, rebake), Ctrl+Z / Ctrl+Y undo, the Controls column; then 6 (weld points must join the mirror copies).
+- Stage 5: step 2 rebake, step 3 Ctrl+Z / Ctrl+Y undo, step 4 the Controls column; then 6 (weld points must join the mirror copies).
 
 ## Gotchas
 - Added/deleted points work on facets after `quadSplit`, in figure space (`ptFig` undoes `pr.M`, not `displace`). Ops whose points are gone do nothing.
