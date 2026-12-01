@@ -9,8 +9,10 @@ Rig Editor point editing (Ricky 2026-11-30): six stages, full plan in BACKLOG.md
 - Stage 2: Points tool (button before Draw; `ptFrame`/`ptAt`/`ptDrag`/`ptInit`, `#ptBox`). IDs on vertices as `pid` (ring names from `tList(..).names`; extras via `ptTag`), carried through `soupOf`, clips and `weldMirror`'s snap; `PTV[seg][ID]` = mesh vertex. Edits `P.pts` (`DEF.pts={}`, `ptsClean` in `takeSettings`): ring corners in `buildSeg`, everything else `ptCyl`. Old eye/mouth patches and `face.on` removed (drawn face only). Test `fu/points2.py`; points1 unchanged.
 - Path Editor fix (also v212): the 3D View places the layout's own mobs (`v3Build` calls `resetMobs`); minions left from the last Sandbox run no longer float under Oceana's sea. Test `fu/v3mobs1.py`.
 
+- Stage 3: right-click adds (edge within min(8 px, a thin facet's half middle distance) else facet), Ctrl+Right-click on a dot deletes; `P.ptOps` (`DEF.ptOps=[]`, `ptOpsClean`) run by `ptOpsRun` in `soupOf` after `quadSplit` (centre-plane quad centres got IDs `mid@`), before welds; `hairLockRanges` re-finds lock ranges; `PIDV` = point ID per mesh vertex for picking. Test `fu/points3.py`.
+
 ## In progress
-- Nothing. Next is stage 3.
+- Nothing. Next is stage 4.
 
 ## Decisions (Ricky, 2026-11-30)
 - Rings per Side of the Max frozen at 2 (all three runners already use 2).
@@ -21,9 +23,10 @@ Rig Editor point editing (Ricky 2026-11-30): six stages, full plan in BACKLOG.md
 - Undo and the Controls column come in stage 5.
 
 ## Next steps
-- Stage 3: right-click adds a point on an edge / facet, Ctrl+Right-click deletes (BACKLOG.md), then 4 to 6.
+- Stage 4: Ctrl+R / Ctrl+L mirror copies (pts and ptOps: IDs map L<->R, and round places / x flip for middle parts and hair), desktop Reload to F5; then 5, 6.
 
 ## Gotchas
+- Added/deleted points work on facets after `quadSplit`, in figure space (`ptFig` undoes `pr.M`, not `displace`). Ops whose points are gone do nothing.
 - `buildSeg` has its own local `rad` (a function): use `Math.PI/180` there.
 - Welds cut many corners near joints (thigh tops): those IDs have no dot. A weld's bridge holds the body's cut-edge points; `PTV` keeps them under the body only.
 - Fill rings come and go by the ring spacing rule as stats change; their edits wait until the ring is back.

@@ -44,7 +44,9 @@ function holdT(key,v){
 function orderTimes(){Object.keys(MOVEX).forEach(function(name){var n=MOVEX[name].length,pre='m.'+name+'.',i;P[pre+'0.t']=0;P[pre+(n-1)+'.t']=1;
   for(i=1;i<n-1;i++){var lo=(i===1?0:P[pre+(i-1)+'.t'])+.01,hi=1-.01*(n-1-i);P[pre+i+'.t']=Math.min(hi,Math.max(lo,P[pre+i+'.t']));}});}
 function ptsClean(o){var r={},k,e;if(o&&typeof o==='object')for(k in o){e=o[k];if(Array.isArray(e)&&e.length===3&&e.every(function(x){return typeof x==='number'&&isFinite(x);})&&(e[0]||e[1]||e[2]))r[k]=e.map(function(x){return Math.max(-400,Math.min(400,x));});}return r;}   /* point edits as saved: only well-formed, moved ones */
-function takeSettings(o){var n=0,key;o=upgrade(o);if(o.pts!==undefined){P.pts=ptsClean(o.pts);n++;}for(key in DEF){if(key!=='pts'&&o[key]!==undefined&&typeof o[key]===typeof DEF[key]){P[key]=hold(key,o[key]);n++;}}
+function ptOpsClean(a){var S=function(x){return typeof x==='string'&&x.length<80&&x.indexOf(':')>0;},N=function(x){return typeof x==='number'&&isFinite(x);};   /* added and deleted points as saved: only well-formed ones */
+  return Array.isArray(a)?a.filter(function(o){return o&&S(o.id)&&(o.k==='d'||o.k==='e'&&S(o.a)&&S(o.b)&&N(o.f)||o.k==='f'&&Array.isArray(o.c)&&o.c.length===3&&o.c.every(S)&&Array.isArray(o.w)&&o.w.length===3&&o.w.every(N));}).map(function(o){return JSON.parse(JSON.stringify(o));}):[];}
+function takeSettings(o){var n=0,key;o=upgrade(o);if(o.pts!==undefined){P.pts=ptsClean(o.pts);n++;}if(o.ptOps!==undefined){P.ptOps=ptOpsClean(o.ptOps);n++;}for(key in DEF){if(key!=='pts'&&key!=='ptOps'&&o[key]!==undefined&&typeof o[key]===typeof DEF[key]){P[key]=hold(key,o[key]);n++;}}
   if(o['UpperArm.bandA']!==undefined||o['UpperArm.bandL']!==undefined)bandOld=!(o.fmt>=2);   /* arm band numbers from a build up to v173: changed to where that build drew the band */
   if(bandOld&&bandReady){bandFix();bandOld=false;}
   P.fmt=2;orderTimes();return n;}   /* settings from outside (this browser's saved stats, pasted JSON): only the stats that exist, each held to a working value */
@@ -183,6 +185,42 @@ function ptTag(Pt,t0,key,name){var n=0,at={},k,i,v,w;for(k=t0;k<Pt.t.length;k++)
 function ptCyl(Pt,kind){var m=MAP[kind],im=IMAP[kind],seen=new Set();   /* every edited point that is not a ring corner, round the part's axis */
   Pt.t.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(!v.pc||seen.has(v))continue;seen.add(v);var e=ptEd(v.pid);if(!e)continue;
     var q=im(v),r=Math.hypot(q[1],q[2]),th=r>1e-9?Math.atan2(q[2],q[1]):0;r=Math.max(0,r+e[2]/100);th+=e[1]*rad;var o=m(q[0]+e[0]/100,r*Math.cos(th),r*Math.sin(th));v[0]=o[0];v[1]=o[1];v[2]=o[2];}});}
+/* Added and deleted points (P.ptOps, in the order they were made). {k:'e', id, a, b, f}: a point on the edge a-b, f of the way from a, splitting the facets either side;
+   {k:'f', id, c:[3 IDs], w:[3 weights]}: a point on that facet, joined to its three corners; {k:'d', id}: the point and its edges deleted, the hole filled flat
+   (a fan over the ring of its neighbours). A new point's ID is <part key>:n<k>; it sits where its parents put it (so it follows them and the stats), then its
+   own edit moves it round the part's axis. They run on each part's facets as they are seen (after quadSplit), before the welds: no guardrails. */
+function ptFig(v,pr,e){var q=new THREE.Vector3(v[0],v[1],v[2]).applyMatrix4(pr.inv),a=IMAP[pr.kind]([q.x,q.y,q.z]),r=Math.hypot(a[1],a[2]),th=r>1e-9?Math.atan2(a[2],a[1]):0;   /* a point edit on a point in the figure's space */
+  r=Math.max(0,r+e[2]/100);th+=e[1]*Math.PI/180;var l=MAP[pr.kind](a[0]+e[0]/100,r*Math.cos(th),r*Math.sin(th));q.set(l[0],l[1],l[2]).applyMatrix4(pr.M);v[0]=q.x;v[1]=q.y;v[2]=q.z;}
+function ptNew(id,p,par,pr){var v=[p[0],p[1],p[2]],kp=0,nk=0;v.pid=id;par.forEach(function(q){if(q[0].kp!==undefined){kp+=q[0].kp*q[1];nk++;}});if(nk)v.kp=kp;
+  var e=ptEd(id);if(e)ptFig(v,pr,e);return v;}
+function ptOf(t,id){for(var i=0;i<3;i++)if(t[i].pid===id)return i;return -1;}
+function ptSplitE(T,o,pr){var nv=null,out=[];T.forEach(function(t){var i=ptOf(t,o.a),j=ptOf(t,o.b),k;
+    if(i<0||j<0){out.push(t);return;}
+    if(!nv){var A=t[i],B=t[j],f=o.f;nv=ptNew(o.id,[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f],[[A,1-f],[B,f]],pr);}
+    k=(j===(i+1)%3)?i:j;var p=t[k],q=t[(k+1)%3],r=t[(k+2)%3];out.push([p,nv,r,t[3]],[nv,q,r,t[3]]);});return out;}
+function ptSplitF(T,o,pr){var nv=null,out=[];T.forEach(function(t){var ix=o.c.map(function(c){return ptOf(t,c);});
+    if(ix.some(function(x){return x<0;})){out.push(t);return;}
+    if(!nv){var p=[0,0,0],par=[];ix.forEach(function(x,n){var w=o.w[n];p[0]+=t[x][0]*w;p[1]+=t[x][1]*w;p[2]+=t[x][2]*w;par.push([t[x],w]);});nv=ptNew(o.id,p,par,pr);}
+    out.push([t[0],t[1],nv,t[3]],[t[1],t[2],nv,t[3]],[t[2],t[0],nv,t[3]]);});return out;}
+function ptDel(T,id){var out=[],E=[],at=-1;
+  T.forEach(function(t){var i=ptOf(t,id);if(i<0){out.push(t);return;}if(at<0)at=out.length;
+    var a=t[(i+1)%3],b=t[(i+2)%3],n=cross(sub(t[1],t[0]),sub(t[2],t[0]));E.push({a:a,b:b,col:t[3],n:n,used:false});});
+  if(at<0)return T;
+  var fill=[];function K(v){return wKey(v);}
+  function next(e){var best=null,bd=-2;E.forEach(function(x){if(x.used||K(x.a)!==K(e.b))return;var l=Math.hypot(x.n[0],x.n[1],x.n[2])*Math.hypot(e.n[0],e.n[1],e.n[2])||1,d=dot(x.n,e.n)/l;if(d>bd){bd=d;best=x;}});return best;}   /* the edge that goes on round the same side of the surface (a two-sided shell has a loop each side) */
+  for(;;){var st=null;E.forEach(function(e){if(st||e.used)return;if(!E.some(function(x){return !x.used&&K(x.b)===K(e.a)&&dot(x.n,e.n)>0;}))st=e;});   /* an open run starts where nothing leads in */
+    if(!st)E.forEach(function(e){if(!st&&!e.used)st=e;});if(!st)break;
+    var ch=[st.a],e=st;e.used=true;ch.push(e.b);
+    while((e=next(e))){e.used=true;if(K(e.b)===K(ch[0]))break;ch.push(e.b);}
+    for(var i=1;i+1<ch.length;i++)fill.push([ch[0],ch[i],ch[i+1],st.col]);}
+  out.splice.apply(out,[at,0].concat(fill));return out;}
+function ptOpsRun(T,pr,key){var seen=new Set();
+  T.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(v.pid&&v.pid.indexOf(':mid@')>0&&!seen.has(v)){seen.add(v);var e=ptEd(v.pid);if(e)ptFig(v,pr,e);}}});   /* a quad centre's own edit */
+  (P.ptOps||[]).forEach(function(o){if(o.id.split(':')[0]!==key)return;T=o.k==='d'?ptDel(T,o.id):o.k==='e'?ptSplitE(T,o,pr):o.k==='f'?ptSplitF(T,o,pr):T;});
+  return T;}
+function hairLockRanges(T){HAIRLOCKS.forEach(function(l){var pre='Hair:lock'+l.i+'.',t0=-1,t1=-1;   /* after added or deleted points, where each lock's triangles now are */
+  T.forEach(function(t,k){if(t[0].pid&&t[0].pid.indexOf(pre)===0||t[1].pid&&t[1].pid.indexOf(pre)===0||t[2].pid&&t[2].pid.indexOf(pre)===0){if(t0<0)t0=k;t1=k+1;}});
+  if(t0>=0){l.t0=t0;l.t1=t1;}else{l.t0=l.t1=0;}});}
 function sphere(Pt,c,r,col,lat,lon){
   var rings=[],off=Math.PI/lon,i,k,ph,s,ring,a,cx=c[0],cy=c[1],cz=c[2];
   for(k=0;k<=lat;k++){ph=Math.PI*k/lat;s=Math.max(Math.sin(ph),.001);ring=[];
@@ -505,7 +543,8 @@ function weightsFor(pr,x,y,z,outI,outW,o){
   for(i=0;i<4;i++){outI[o+i]=list[i]?BIDX[list[i][0]]:0;outW[o+i]=list[i]?list[i][1]/sum:0;}
 }
 
-var PTV={},PRIMS={};   /* PTV[part][point ID]: that point's vertex in the mesh; PRIMS: the built parts by key (rebuild) */
+var PTV={},PRIMS={},PIDV=[];   /* PIDV: each mesh vertex's point ID (null where it has none: a weld's cut and bridge) */
+   /* PTV[part][point ID]: that point's vertex in the mesh; PRIMS: the built parts by key (rebuild) */
 var scene,camera,renderer,controls,grid,rigRoot,bones={},rest={},hipsBase=[0,1,0],dirty=true,skMesh=null,hlMesh=null,wireMesh=null,faceMesh=null,skeleton=null,ranges={},raycaster=new THREE.Raycaster();
 var mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:0,skinning:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
 var seeMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:0,skinning:true,transparent:true,opacity:.22,depthWrite:false});
@@ -534,7 +573,7 @@ function quadSplit(L,k,extra){var t1=L[k],t2=L[k+1],fl=t1[1]===t2[2]||(t1[1][0]=
   var a=t1[0],b=fl?t1[2]:t1[1],c=fl?t1[1]:t1[2],d=fl?t2[1]:t2[2],col=t1[3];
   var xl=Math.min(a[0],b[0],c[0],d[0]),xh=Math.max(a[0],b[0],c[0],d[0]);
   if(extra&&xl<-1e-6&&xh>1e-6){                                   /* across the centre plane: no diagonal can be its own mirror image, so the quad is fanned into four round its middle (its edges are untouched, so its neighbours still meet it exactly) */
-    var m=[(a[0]+b[0]+c[0]+d[0])/4,(a[1]+b[1]+c[1]+d[1])/4,(a[2]+b[2]+c[2]+d[2])/4];if(m[0]>-.002&&m[0]<.002)m[0]=0;   /* a hair off the centre plane (the corners are mirrored only to rounding): put it on it, or the welds' cut along the plane leaves a sliver beside it */
+    var m=[(a[0]+b[0]+c[0]+d[0])/4,(a[1]+b[1]+c[1]+d[1])/4,(a[2]+b[2]+c[2]+d[2])/4];if(m[0]>-.002&&m[0]<.002)m[0]=0;if(a.pid)m.pid=a.pid.replace(':',':mid@');   /* a point too (its ID from the quad's first corner) */   /* a hair off the centre plane (the corners are mirrored only to rounding): put it on it, or the welds' cut along the plane leaves a sliver beside it */
     if(fl){L[k]=[b,a,m,col];L[k+1]=[c,b,m,col];extra.push([d,c,m,col],[a,d,m,col]);}
     else{L[k]=[a,b,m,col];L[k+1]=[b,c,m,col];extra.push([c,d,m,col],[d,a,m,col]);}
     return;}
@@ -748,8 +787,11 @@ function rebuild(){bulgeMirSync();
   function soupOf(pr){var part=buildSeg(SEGBY[pr.id],pr.g),L=[];
     part.t.forEach(function(t){var tri=[null,null,null,t[3]];for(var i=0;i<3;i++){tmp.set(t[i][0],t[i][1],t[i][2]).applyMatrix4(pr.M);displace(pr,tmp);tri[i]=[tmp.x,tmp.y,tmp.z];if(t[i].kp!==undefined)tri[i].kp=t[i].kp;if(t[i].pid)tri[i].pid=t[i].pid;}L.push(tri);});
     var ext=[];for(var qk=0;qk+1<part.t.length;qk++)if(part.t[qk][4]===1&&part.t[qk+1][4]===2)quadSplit(L,qk,ext);
-    if(part.hair0!==undefined)soups['Hair'+pr.s]=L.splice(part.hair0,part.t.length-part.hair0);   /* the hair cap and locks: the Hair part, apart from the head's skin */
-    return ext.length?L.concat(ext):L;}
+    var hairL=part.hair0!==undefined?L.splice(part.hair0,part.t.length-part.hair0):null;   /* the hair cap and locks: the Hair part, apart from the head's skin */
+    if(ext.length)L=L.concat(ext);
+    L=ptOpsRun(L,pr,pr.key);                                        /* added and deleted points: on the facets as you see them (after the diagonals are picked), before the welds */
+    if(hairL){hairL=ptOpsRun(hairL,pr,'Hair'+pr.s);soups['Hair'+pr.s]=hairL;hairLockRanges(hairL);}
+    return L;}
   prims.forEach(function(pr){soups[pr.key]=soupOf(pr);});
   function bandGuard(pr){var br=BANDCOL[pr.id]?bandRange(pr.id):null;if(!br)return null;var a0=br[0]/100-1e-6;return function(q){return primLocal(pr,q[0],q[1],q[2])[0]>=a0;};}   /* from where a part's trim band starts, onward */
   /* the welds: the body is cut back from each limb and the limb from the body, by half the joint's blend size, and the gap between the two cut edges is bridged */
@@ -810,7 +852,7 @@ function rebuild(){bulgeMirSync();
     for(q=0;q<4;q++){e[q]=q<ks.length?+ks[q]:0;e[4+q]=q<ks.length?acc[ks[q]]/tot:0;}
     return e;
   }
-  PTV={};PRIMS=byKey;
+  PTV={};PIDV=[];PRIMS=byKey;
   SEGS.forEach(function(seg){
     var start=pos.length/3,pv=PTV[seg.id]={};
     sidesOf(seg).forEach(function(s){
@@ -821,7 +863,7 @@ function rebuild(){bulgeMirSync();
         for(var i=0;i<3;i++){var v=t[i],e=e8;
           if(slow){var k=wKey(v)+(v.wp?'p':'');e=wc[k];if(!e)e=wc[k]=vertW(pr,v,[0,0,0,0,0,0,0,0]);}else vertW(pr,v,e);
           si.push(e[0],e[1],e[2],e[3]);sw.push(e[4],e[5],e[6],e[7]);
-          if(v.pid&&pv[v.pid]===undefined&&ptSegOf(v.pid)===seg.id)pv[v.pid]=pos.length/3;   /* where each point is in the mesh (its dot); a weld's bridge carries the body's cut-edge points, which stay the body's */
+          var own=v.pid&&ptSegOf(v.pid)===seg.id?v.pid:null;PIDV.push(own);if(own&&pv[own]===undefined)pv[own]=pos.length/3;   /* where each point is in the mesh (its dot); a weld's bridge carries the body's cut-edge points, which stay the body's */
           pos.push(v[0],v[1],v[2]);
           col.push(Math.min(1,c[0]*f),Math.min(1,c[1]*f),Math.min(1,c[2]*f));
         }});
@@ -1111,7 +1153,7 @@ function toolSet(t){
   else if(!tool&&toolPrev){var m=toolPrev;toolPrev=null;if(ui.mode==='rest')setMode(m);}
   if(controls)controls.mouseButtons.RIGHT=tool==='draw'?THREE.MOUSE.ROTATE:THREE.MOUSE.PAN;
   ptPanel();
-  if(tool==='points')status('Points: click a dot to select it, drag it over the surface, wheel to move it out or in (Shift: finer).',4000);
+  if(tool==='points')status('Points: click a dot to select it, drag it over the surface, wheel to move it out or in (Shift: finer). Right-click adds a point, Ctrl+Right-click on a dot deletes it.',5000);
   if(tool==='draw')status('Draw: drag from where a hair lock leaves the cap to draw its shape. Right-drag turns the view.',4000);
 }
 function toScr(v){var r=toolStage.getBoundingClientRect(),q=v.clone().project(camera);return [(q.x+1)/2*r.width,(1-q.y)/2*r.height,q.z];}
@@ -1119,8 +1161,9 @@ function headPt(p){return new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(bones.H
 /* ================= Points (the preview's tool) =================
    A dot on every corner of the selected part (both sides of a pair), where it sits on the welded skin; none on a see-through part, and none for a corner a weld
    cut away. Left click on a dot selects it (#ptBox: its ID, its three numbers, Reset); left-drag slides it over the surface (along the part and round it);
-   the wheel moves the selected point out or in, 1 mm a notch (Shift: 0.2 mm). Left-drag off a dot still turns the view. */
-var PT_PICK=9,ptGeo=new THREE.BufferGeometry(),ptObj=new THREE.Points(ptGeo,new THREE.PointsMaterial({size:8,sizeAttenuation:false,vertexColors:true,depthTest:true})),ptList=[];
+   the wheel moves the selected point out or in, 1 mm a notch (Shift: 0.2 mm). Left-drag off a dot still turns the view. Right-click on an edge adds a point there
+   (within PT_EDGE pixels of it), anywhere else on a facet adds one joined to its corners; Ctrl+Right-click on a dot deletes it (P.ptOps). Right-drag still pans. */
+var PT_PICK=9,PT_EDGE=8,ptGeo=new THREE.BufferGeometry(),ptObj=new THREE.Points(ptGeo,new THREE.PointsMaterial({size:8,sizeAttenuation:false,vertexColors:true,depthTest:true})),ptList=[];
 ptObj.name='pointDots';ptObj.frustumCulled=false;ptObj.renderOrder=2;
 function ptSegOf(pid){var k=pid.split(':')[0];return SEGBY[k]?k:k.replace(/[LR]$/,'');}   /* the part (as selected) a point belongs to */
 function ptPrimOf(pid){var k=pid.split(':')[0];return PRIMS[k==='Hair'?'Head':k];}
@@ -1156,7 +1199,7 @@ function ptJac(id){                                                 /* screen pi
   var pr=ptPrimOf(id),q=null;for(var i=0;i<ptList.length;i++)if(ptList[i].id===id)q=ptList[i];if(!pr||!q)return null;
   var Mw=new THREE.Matrix4().multiplyMatrices(rigRoot.matrixWorld,pr.M),Mi=Mw.clone().invert(),pw=ptWorld(q.p),pl=pw.clone().applyMatrix4(Mi),im=IMAP[pr.kind],m=MAP[pr.kind];
   var a=im([pl.x,pl.y,pl.z]),cb=0,cc=0;
-  if(!/^Hair:|:(?:dome\d|startC|endC|earL|earR|nose|chest|tie|pad)\b/.test(id)){var s=ringAt(pr.id,Math.max(0,Math.min(1,a[0]*100/P[pr.id+'.len'])),pr.g);cb=s.cb;cc=s.cc;}   /* a ring corner turns round its ring's own centre */
+  if(!/^Hair:|:(?:dome\d|startC|endC|earL|earR|nose|chest|tie|pad|n\d|mid@)/.test(id)){var s=ringAt(pr.id,Math.max(0,Math.min(1,a[0]*100/P[pr.id+'.len'])),pr.g);cb=s.cb;cc=s.cc;}   /* a ring corner turns round its ring's own centre */
   var b=a[1]-cb,c=a[2]-cc;
   function sc(d){var l=m(a[0]+d[0],a[1]+d[1],a[2]+d[2]);return toScr(new THREE.Vector3(l[0],l[1],l[2]).applyMatrix4(Mw));}
   var s0=toScr(pw),sA=sc([.001,0,0]),sR=sc([0,-c*rad,b*rad]);
@@ -1166,7 +1209,38 @@ function ptDrag(id,dx,dy){var J=ptJac(id);if(!J)return;var a=J[0][0],b=J[0][1],c
   else{var na=a*a+c*c,nr=b*b+d*d;u=na>nr?(a*dx+c*dy)/(na||1):0;w=na>nr?0:(b*dx+d*dy)/(nr||1);}   /* seen edge-on: only the way that shows */
   u=Math.max(-3,Math.min(3,u));w=Math.max(-30,Math.min(30,w));
   var e=((P.pts&&P.pts[id])||[0,0,0]).slice();e[0]+=u;e[1]+=w;ptSet(id,e);}
+function ptNewId(key){var n=0;(P.ptOps||[]).forEach(function(o){var m=new RegExp('^'+key+':n(\\d+)$').exec(o.id);if(m)n=Math.max(n,+m[1]);});return key+':n'+(n+1);}
+function ptOpAdd(o){P.ptOps=(P.ptOps||[]).concat([o]);dirty=true;save();}
+function ptHit(sp){                                                 /* the selected part's facet under a screen point: its vertex index and the hit (the mesh's own space), or null */
+  var r=renderer.domElement.getBoundingClientRect(),rg=ranges[ui.sel];if(!rg)return null;
+  raycaster.setFromCamera(new THREE.Vector2(sp[0]/r.width*2-1,-sp[1]/r.height*2+1),camera);skMesh.updateMatrixWorld(true);
+  var ray=raycaster.ray.clone().applyMatrix4(new THREE.Matrix4().copy(skMesh.matrixWorld).invert()),n=skMesh.geometry.attributes.position.count,V=new Array(n),i,tgt=new THREE.Vector3(),best=1e9,hit=null,hp=null;
+  for(i=0;i<n;i++)V[i]=skMesh.boneTransform(i,new THREE.Vector3());
+  var skip=[];for(var id in ranges)if(seeOn(id))skip.push(ranges[id]);
+  for(i=0;i<n;i+=3){if(skip.length&&skip.some(function(q){return i>=q[0]&&i<q[0]+q[1];}))continue;
+    if(ray.intersectTriangle(V[i],V[i+1],V[i+2],false,tgt)){var d=ray.origin.distanceTo(tgt);if(d<best){best=d;hit=i;hp=tgt.clone();}}}
+  if(hit===null||hit<rg[0]||hit>=rg[0]+rg[1])return null;          /* nothing there, or another part is in front */
+  return {i:hit,p:hp,V:[V[hit],V[hit+1],V[hit+2]]};}
+function ptRight(sp,ctrl){
+  if(ctrl){var id=ptAt(sp);if(!id){status('Ctrl+Right-click on a dot to delete that point.');return;}
+    if(P.pts)delete P.pts[id];if(ui.pt===id)ptSel(null);ptOpAdd({k:'d',id:id});status('Point '+id+' deleted.');return;}
+  var h=ptHit(sp);if(!h){status('Right-click on the selected part to add a point.');return;}
+  var ids=[PIDV[h.i],PIDV[h.i+1],PIDV[h.i+2]];
+  if(ids.some(function(x){return !x;})){status('That facet was made by a weld, so it has no points to build on yet.');return;}
+  var key=ids[0].split(':')[0],m=skMesh.matrixWorld,S=h.V.map(function(v){return toScr(v.clone().applyMatrix4(m));}),best=null,k,nid=ptNewId(key);
+  for(k=0;k<3;k++){var a=S[k],b=S[(k+1)%3],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((sp[0]-a[0])*dx+(sp[1]-a[1])*dy)/L2)),d=Math.hypot(a[0]+dx*t-sp[0],a[1]+dy*t-sp[1]);
+    if(!best||d<best.d)best={d:d,k:k,t:t};}
+  var ar=Math.abs((S[1][0]-S[0][0])*(S[2][1]-S[0][1])-(S[2][0]-S[0][0])*(S[1][1]-S[0][1])),ml=Math.max(Math.hypot(S[1][0]-S[0][0],S[1][1]-S[0][1]),Math.hypot(S[2][0]-S[1][0],S[2][1]-S[1][1]),Math.hypot(S[0][0]-S[2][0],S[0][1]-S[2][1]))||1;
+  if(best.d<=Math.min(PT_EDGE,.5*ar/(3*ml))){                                /* the edge zone narrows on a thin facet, so its middle is always the facet (ar/(3*ml): its middle's distance to its longest edge) */var f=Math.max(.02,Math.min(.98,best.t));ptOpAdd({k:'e',id:nid,a:ids[best.k],b:ids[(best.k+1)%3],f:Math.round(f*1e4)/1e4});}
+  else{var bc=new THREE.Vector3();THREE.Triangle.getBarycoord(h.p,h.V[0],h.V[1],h.V[2],bc);var w=[bc.x,bc.y,bc.z].map(function(x){return Math.max(0,x);}),sw=w[0]+w[1]+w[2]||1;
+    ptOpAdd({k:'f',id:nid,c:ids,w:w.map(function(x){return Math.round(x/sw*1e4)/1e4;})});}
+  ptSel(nid);status('Point '+nid+' added.');}
 function ptInit(stage){
+  var rdown=null;
+  stage.addEventListener('contextmenu',function(e){if(tool==='points')e.preventDefault();},true);
+  stage.addEventListener('pointerdown',function(e){if(e.button===2&&tool==='points'&&ptShown())rdown=[e.clientX,e.clientY];},true);
+  stage.addEventListener('pointerup',function(e){if(e.button!==2||!rdown)return;var d=Math.hypot(e.clientX-rdown[0],e.clientY-rdown[1]);rdown=null;
+    if(d<=5&&tool==='points'&&ptShown()){e.stopPropagation();ptRight(scr(e),e.ctrlKey||e.metaKey);}},true);
   stage.addEventListener('pointerdown',function(e){                /* capture: ahead of the view's own drag */
     if(tool!=='points'||e.button!==0||!ptShown())return;
     var id=ptAt(scr(e));if(!id)return;
