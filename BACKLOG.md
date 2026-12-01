@@ -8,10 +8,6 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-29) The check for slopes that the character can't walk up should be done relative to the slope they're currently on, not as an absolute value.
 - [ ] (Ricky, 2026-11-29) Paths should accept any slope value up to 360 degrees. 180 would be fully upside down.
 
-## Rig Editor (characters/rig-editor.html, rig-editor-start.html)
-
-## Path Editor (path-editor.html, then tools/mk_pe_embed.py)
-
 ## Backburner
 Parked by Ricky. Not part of backlog reviews: skip this section and never bring these up unless Ricky does first.
 - [ ] (Ricky, 2026-11-29) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
