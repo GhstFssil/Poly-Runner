@@ -9,6 +9,7 @@
         [
           "Rig Editor: the Points tool (Points, under the preview). It puts a dot on every corner of the selected part: the rings, the ends, the hair cap, each hair lock, the ears, nose, chest patch, ponytail tie and knee pads. Click a dot to pick it, drag it to slide it over the surface, and scroll to push it out or in (hold Shift for finer steps). The box at the bottom left shows the point's name and how far it has moved along, round and out, and has a Reset. Moved points are saved with the runner and follow her other stats.",
           "Rig Editor, Points tool: right-click on an edge to add a point there (the facets on both sides split), or anywhere else on a facet to add a point joined to its three corners. Ctrl+Right-click on a dot deletes that point and its edges, and the hole is filled flat. Added points follow the points they were made from when you change her stats, and can be dragged and scrolled like any other. Right-drag still pans the view.",
+          "Rig Editor: Ctrl+R makes the selected part's right side a mirror image of its left, and Ctrl+L the left of the right. It works on the other part of a pair (the right forearm from the left), on the other half of a middle part like the head, and on the hair cap and locks. Moved, added and deleted points all copy over, replacing that side's own. Nothing ever mirrors by itself.",
           "Rig Editor: Hair is its own part in the part list, with all the hair controls (they used to be under Head).",
           "Rig Editor: See-through, next to Reset This Part. It draws the selected part faint and lets clicks go through it to what's underneath, so you can reach the head under the hair. It's only for the editor: nothing about the model changes, and each part remembers its setting."
         ]
@@ -24,6 +25,12 @@
         "Fixed",
         [
           "Path Editor: the 3D View shows the layout's own minions, Big Minions and Roost Gazers where they're stamped. It used to leave out the layout's mobs and show the ones from the last layout played in the Sandbox instead, so in Oceana Crags some floated under the sea and couldn't be selected."
+        ]
+      ],
+      [
+        "Changed",
+        [
+          "Desktop app: Reload is now F5 (Game > Reload), so Ctrl+R and Ctrl+L are free for the Rig Editor's mirror copies."
         ]
       ]
     ]

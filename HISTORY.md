@@ -184,3 +184,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-11-30 21:58 | next | Rig Editor point editing stage 2: Points tool (dots, select, surface drag, wheel, point box), lasting point IDs on every corner incl. hair and extra shapes, point edits saved as pts; old flat eye/mouth patches and Drawn Face switch removed
 - 2026-11-30 21:58 | next (v212) | Path Editor 3D View: places the layout's own mobs on their stamps; no leftover minions from the last Sandbox run (fu/v3mobs1.py)
 - 2026-11-30 22:34 | next | Rig Editor point editing stage 3: right-click adds a point on an edge or facet, Ctrl+Right-click deletes a point (hole filled flat); saved as ptOps; quad centre points get IDs
+- 2026-11-30 23:31 | next | Rig Editor point editing stage 4: Ctrl+R / Ctrl+L mirror copies of point edits and added/deleted points on the selected part; desktop app Reload moved to F5

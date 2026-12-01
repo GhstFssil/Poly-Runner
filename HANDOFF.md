@@ -11,8 +11,10 @@ Rig Editor point editing (Ricky 2026-11-30): six stages, full plan in BACKLOG.md
 
 - Stage 3: right-click adds (edge within min(8 px, a thin facet's half middle distance) else facet), Ctrl+Right-click on a dot deletes; `P.ptOps` (`DEF.ptOps=[]`, `ptOpsClean`) run by `ptOpsRun` in `soupOf` after `quadSplit` (centre-plane quad centres got IDs `mid@`), before welds; `hairLockRanges` re-finds lock ranges; `PIDV` = point ID per mesh vertex for picking. Test `fu/points3.py`.
 
+- Stage 4: Ctrl+R / Ctrl+L on the selected part (`ptMirror`): `ptHome` rebuilds once with no edits to read `PTPOS` (every point's pre-weld place, cut ones too), matches mirrored places within `PT_MIR`, copies pts (along/round signs from `ptDirs`) and ptOps (sides: by key for pairs, by x / parents for middle parts), replacing the target side's. Desktop Reload on F5 (desktop version not bumped: Ricky's call). Test `fu/points4.py`.
+
 ## In progress
-- Nothing. Next is stage 4.
+- Nothing. Next is stage 5.
 
 ## Decisions (Ricky, 2026-11-30)
 - Rings per Side of the Max frozen at 2 (all three runners already use 2).
@@ -23,7 +25,7 @@ Rig Editor point editing (Ricky 2026-11-30): six stages, full plan in BACKLOG.md
 - Undo and the Controls column come in stage 5.
 
 ## Next steps
-- Stage 4: Ctrl+R / Ctrl+L mirror copies (pts and ptOps: IDs map L<->R, and round places / x flip for middle parts and hair), desktop Reload to F5; then 5, 6.
+- Stage 5: hair rework (Add Lock, lasting lock IDs, convert old saves, rebake), Ctrl+Z / Ctrl+Y undo, the Controls column; then 6 (weld points must join the mirror copies).
 
 ## Gotchas
 - Added/deleted points work on facets after `quadSplit`, in figure space (`ptFig` undoes `pr.M`, not `displace`). Ops whose points are gone do nothing.

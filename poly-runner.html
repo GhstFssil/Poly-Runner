@@ -7470,7 +7470,9 @@ function weightsFor(pr,x,y,z,outI,outW,o){
   for(i=0;i<4;i++){outI[o+i]=list[i]?BIDX[list[i][0]]:0;outW[o+i]=list[i]?list[i][1]/sum:0;}
 }
 
-var PTV={},PRIMS={},PIDV=[];   /* PIDV: each mesh vertex's point ID (null where it has none: a weld's cut and bridge) */
+var PTV={},PRIMS={},PIDV=[],PTPOS={};   /* PTPOS[ID]: each point's place before the welds (the figure's own space), weld-cut points too */
+function ptPosRec(T){T.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(v.pid&&!PTPOS[v.pid])PTPOS[v.pid]=[v[0],v[1],v[2]];}});}
+   /* PIDV: each mesh vertex's point ID (null where it has none: a weld's cut and bridge) */
    /* PTV[part][point ID]: that point's vertex in the mesh; PRIMS: the built parts by key (rebuild) */
 var scene,camera,renderer,controls,grid,rigRoot,bones={},rest={},hipsBase=[0,1,0],dirty=true,skMesh=null,hlMesh=null,wireMesh=null,faceMesh=null,skeleton=null,ranges={},raycaster=new THREE.Raycaster();
 var mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:0,skinning:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
@@ -7695,7 +7697,7 @@ function rebuild(){bulgeMirSync();
     if(r[1])bones[r[1]].add(b);else rigRoot.add(b);
   });
   rigRoot.updateMatrixWorld(true);
-  var prims=[],byKey={};
+  var prims=[],byKey={};PTPOS={};
   SEGS.forEach(function(seg){if(seg.of||(P.ponyOn===0&&seg.bone.indexOf('Pony')===0))return;   /* Ponytail off: its parts are not built (its bones stay, so every clip still fits) */
     sidesOf(seg).forEach(function(s){
     var o=segOffset(seg,rg),M=bones[seg.bone+s.s].matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(o[0],o[1],o[2]));
@@ -7716,8 +7718,8 @@ function rebuild(){bulgeMirSync();
     var ext=[];for(var qk=0;qk+1<part.t.length;qk++)if(part.t[qk][4]===1&&part.t[qk+1][4]===2)quadSplit(L,qk,ext);
     var hairL=part.hair0!==undefined?L.splice(part.hair0,part.t.length-part.hair0):null;   /* the hair cap and locks: the Hair part, apart from the head's skin */
     if(ext.length)L=L.concat(ext);
-    L=ptOpsRun(L,pr,pr.key);                                        /* added and deleted points: on the facets as you see them (after the diagonals are picked), before the welds */
-    if(hairL){hairL=ptOpsRun(hairL,pr,'Hair'+pr.s);soups['Hair'+pr.s]=hairL;hairLockRanges(hairL);}
+    L=ptOpsRun(L,pr,pr.key);ptPosRec(L);                                        /* added and deleted points: on the facets as you see them (after the diagonals are picked), before the welds */
+    if(hairL){hairL=ptOpsRun(hairL,pr,'Hair'+pr.s);ptPosRec(hairL);soups['Hair'+pr.s]=hairL;hairLockRanges(hairL);}
     return L;}
   prims.forEach(function(pr){soups[pr.key]=soupOf(pr);});
   function bandGuard(pr){var br=BANDCOL[pr.id]?bandRange(pr.id):null;if(!br)return null;var a0=br[0]/100-1e-6;return function(q){return primLocal(pr,q[0],q[1],q[2])[0]>=a0;};}   /* from where a part's trim band starts, onward */
@@ -8136,7 +8138,7 @@ function ptDrag(id,dx,dy){var J=ptJac(id);if(!J)return;var a=J[0][0],b=J[0][1],c
   else{var na=a*a+c*c,nr=b*b+d*d;u=na>nr?(a*dx+c*dy)/(na||1):0;w=na>nr?0:(b*dx+d*dy)/(nr||1);}   /* seen edge-on: only the way that shows */
   u=Math.max(-3,Math.min(3,u));w=Math.max(-30,Math.min(30,w));
   var e=((P.pts&&P.pts[id])||[0,0,0]).slice();e[0]+=u;e[1]+=w;ptSet(id,e);}
-function ptNewId(key){var n=0;(P.ptOps||[]).forEach(function(o){var m=new RegExp('^'+key+':n(\\d+)$').exec(o.id);if(m)n=Math.max(n,+m[1]);});return key+':n'+(n+1);}
+function ptNewId(key,list){var n=0;(list||P.ptOps||[]).forEach(function(o){var m=new RegExp('^'+key+':n(\\d+)$').exec(o.id);if(m)n=Math.max(n,+m[1]);});return key+':n'+(n+1);}
 function ptOpAdd(o){P.ptOps=(P.ptOps||[]).concat([o]);dirty=true;save();}
 function ptHit(sp){                                                 /* the selected part's facet under a screen point: its vertex index and the hit (the mesh's own space), or null */
   var r=renderer.domElement.getBoundingClientRect(),rg=ranges[ui.sel];if(!rg)return null;
@@ -8162,6 +8164,46 @@ function ptRight(sp,ctrl){
   else{var bc=new THREE.Vector3();THREE.Triangle.getBarycoord(h.p,h.V[0],h.V[1],h.V[2],bc);var w=[bc.x,bc.y,bc.z].map(function(x){return Math.max(0,x);}),sw=w[0]+w[1]+w[2]||1;
     ptOpAdd({k:'f',id:nid,c:ids,w:w.map(function(x){return Math.round(x/sw*1e4)/1e4;})});}
   ptSel(nid);status('Point '+nid+' added.');}
+/* ================= Mirror copies (Ctrl+R / Ctrl+L) =================
+   On the selected part, Ctrl+R makes her right side the mirror image of her left, Ctrl+L her left of her right (her left is +x): a pair's other part, or the other half
+   of a middle part (the hair cap and locks included). Points are matched by where they sit with no edits (each one's mirror image, x to -x, finds the nearest point on
+   the other side, within PT_MIR). The target side's edits and added / deleted points are replaced by mirrored copies of the source side's, in order; points on the
+   centre line are left as they are. Nothing mirrors by itself. */
+var PT_MIR=.003;
+function ptHome(seg){var keep=[P.pts,P.ptOps],out={},id;P.pts={};P.ptOps=[];   /* every point's place with no edits (one rebuild) */
+  try{rebuild();for(id in PTPOS)if(ptSegOf(id)===seg)out[id]=PTPOS[id];}finally{P.pts=keep[0];P.ptOps=keep[1];dirty=true;}return out;}
+function ptDirs(id,p){var pr=ptPrimOf(id);if(!pr)return null;var q=new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(pr.inv),a=IMAP[pr.kind]([q.x,q.y,q.z]),m=MAP[pr.kind];   /* which way along and round go there, in the figure's space */
+  function at(d){var l=m(a[0]+d[0],a[1]+d[1],a[2]+d[2]);return new THREE.Vector3(l[0],l[1],l[2]).applyMatrix4(pr.M);}var o=at([0,0,0]);
+  return [at([.001,0,0]).sub(o),at([0,-a[2]*.01,a[1]*.01]).sub(o)];}
+function ptMirror(toRight){
+  var seg=ui.sel,sd=SEGBY[seg],pair=!!(sd&&sd.pair),src=toRight?'L':'R',tgt=toRight?'R':'L',home=ptHome(seg),ops=P.ptOps||[],side={},M={},id;
+  if(!sd||PAGE==='mobs')return;
+  function sideOf(id){if(side[id]!==undefined)return side[id];var k=id.split(':')[0];if(pair)return side[id]=k.slice(-1);var p=home[id];return side[id]=!p?'':p[0]>1e-4?'L':p[0]<-1e-4?'R':'C';}
+  var tIds=Object.keys(home).filter(function(i){return sideOf(i)===tgt;}),sA=0,sR=0;
+  Object.keys(home).forEach(function(i){var s=sideOf(i);if(s==='C')M[i]=i;if(s!==src)return;var p=home[i],q=[-p[0],p[1],p[2]],best=null,bd=PT_MIR;
+    tIds.forEach(function(j){var r=home[j],d=Math.hypot(r[0]-q[0],r[1]-q[1],r[2]-q[2]);if(d<bd){bd=d;best=j;}});
+    if(best){M[i]=best;var a=ptDirs(i,p),b=ptDirs(best,home[best]);if(a&&b){[a[0],a[1]].forEach(function(v){v.x=-v.x;});sA+=Math.sign(a[0].dot(b[0]));if(a[1].length()>1e-7&&b[1].length()>1e-7)sR+=Math.sign(a[1].dot(b[1]));}}});
+  sA=sA<0?-1:1;sR=sR<0?-1:1;                                        /* how along and round turn over in the mirror (the same for every point of a part) */
+  function ofSeg(o){return ptSegOf(o.id)===seg;}
+  function opSide(o){if(o.k==='d')return sideOf(o.id);var par=o.k==='e'?[o.a,o.b]:o.c,s=par.map(sideOf).filter(function(x){return x==='L'||x==='R';});   /* an added point is on its parents' side */
+    return side[o.id]=pair?o.id.split(':')[0].slice(-1):s.length?s[0]:'C';}
+  ops.forEach(function(o){if(ofSeg(o))opSide(o);});
+  var out=ops.filter(function(o){return !ofSeg(o)||side[o.id]!==tgt;}),skipped=0,n=0;
+  ops.forEach(function(o){if(!ofSeg(o)||side[o.id]!==src)return;
+    function mp(x){return M[x];}
+    var c,nid;if(o.k==='d'){if(!mp(o.id)){skipped++;return;}out.push({k:'d',id:mp(o.id)});return;}
+    var par=o.k==='e'?[o.a,o.b]:o.c;if(par.some(function(x){return !mp(x);})){skipped++;return;}
+    var key=pair?seg+tgt:o.id.split(':')[0];nid=ptNewId(key,out);M[o.id]=nid;side[nid]=tgt;
+    c=o.k==='e'?{k:'e',id:nid,a:mp(o.a),b:mp(o.b),f:o.f}:{k:'f',id:nid,c:o.c.map(mp),w:o.w.slice()};out.push(c);n++;});
+  var pts={},k;for(k in P.pts||{}){if(ptSegOf(k)===seg&&sideOf(k)===tgt)continue;pts[k]=P.pts[k];}
+  for(k in P.pts||{}){if(ptSegOf(k)!==seg||sideOf(k)!==src)continue;var t=M[k];if(!t||t===k)continue;var e=P.pts[k];pts[t]=[e[0]*sA,e[1]*sR,e[2]];}
+  P.pts=pts;P.ptOps=out;dirty=true;save();if(ui.pt&&(side[ui.pt]===tgt))ptSel(null);
+  status((toRight?'Right side now mirrors the left':'Left side now mirrors the right')+' ('+(sd.label||seg)+').'+(skipped?' '+skipped+' added or deleted point'+(skipped>1?'s':'')+' had no match and were left out.':''));
+  ptMirror.last={map:M,sA:sA,sR:sR,skipped:skipped,added:n};
+}
+window.addEventListener('keydown',function(e){                       /* ahead of the game's keys and the browser's own Ctrl+R / Ctrl+L (the desktop app's Reload is F5) */
+  if(HOST.hidden||PAGE==='mobs'||!e.ctrlKey||e.shiftKey||e.altKey||e.metaKey||(e.code!=='KeyR'&&e.code!=='KeyL'))return;
+  e.preventDefault();e.stopPropagation();if(!e.repeat)ptMirror(e.code==='KeyR');},true);
 function ptInit(stage){
   var rdown=null;
   stage.addEventListener('contextmenu',function(e){if(tool==='points')e.preventDefault();},true);
@@ -12810,6 +12852,7 @@ var CHANGELOG = [
     ['New', [
       'Rig Editor: the Points tool (Points, under the preview). It puts a dot on every corner of the selected part: the rings, the ends, the hair cap, each hair lock, the ears, nose, chest patch, ponytail tie and knee pads. Click a dot to pick it, drag it to slide it over the surface, and scroll to push it out or in (hold Shift for finer steps). The box at the bottom left shows the point\'s name and how far it has moved along, round and out, and has a Reset. Moved points are saved with the runner and follow her other stats.',
       'Rig Editor, Points tool: right-click on an edge to add a point there (the facets on both sides split), or anywhere else on a facet to add a point joined to its three corners. Ctrl+Right-click on a dot deletes that point and its edges, and the hole is filled flat. Added points follow the points they were made from when you change her stats, and can be dragged and scrolled like any other. Right-drag still pans the view.',
+      'Rig Editor: Ctrl+R makes the selected part\'s right side a mirror image of its left, and Ctrl+L the left of the right. It works on the other part of a pair (the right forearm from the left), on the other half of a middle part like the head, and on the hair cap and locks. Moved, added and deleted points all copy over, replacing that side\'s own. Nothing ever mirrors by itself.',
       'Rig Editor: Hair is its own part in the part list, with all the hair controls (they used to be under Head).',
       'Rig Editor: See-through, next to Reset This Part. It draws the selected part faint and lets clicks go through it to what\'s underneath, so you can reach the head under the hair. It\'s only for the editor: nothing about the model changes, and each part remembers its setting.'
     ]],
@@ -12819,6 +12862,9 @@ var CHANGELOG = [
     ]],
     ['Fixed', [
       'Path Editor: the 3D View shows the layout\'s own minions, Big Minions and Roost Gazers where they\'re stamped. It used to leave out the layout\'s mobs and show the ones from the last layout played in the Sandbox instead, so in Oceana Crags some floated under the sea and couldn\'t be selected.'
+    ]],
+    ['Changed', [
+      'Desktop app: Reload is now F5 (Game > Reload), so Ctrl+R and Ctrl+L are free for the Rig Editor\'s mirror copies.'
     ]]
   ] },
   { v: 'v211', d: 'Nov 30, 2026', t: 'Path Editor: a 3D View', g: [
