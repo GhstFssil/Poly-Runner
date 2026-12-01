@@ -6,9 +6,10 @@ Rig Editor point editing (Ricky 2026-11-30): six stages, full plan in BACKLOG.md
 ## Done (on next, unpublished: v212)
 - Stage 1: `RINGS` = 2 replaces the `rings` stat (HOLDS row gone; `tListOld` still reads an old save's value). Stretch tool and its dots removed (Draw stays). Hair is its own part (`SEGS` entry `of:'Head'`: built in `headFeatures` from `Pt.hair0`, split off in `soupOf` into `soups.Hair`, weighted and shaded as the Head; `HAIRLOCKS[].t0/t1` count in the Hair's own triangles; `EXTRA.Hair`; its panel hides the shape boxes). See-through: `#seeThru` button, `seeThru` in localStorage `rigSee`, `seeMat` via geometry groups (`seeApply`), skipped by `pickSeg`; export swaps back to `mat` with no groups. Test `fu/points1.py` (+ `points1_base.json`, order-free fingerprints of all three models: unchanged). Updated hair1, ringlet1, hairvol1, rigtool1, mk_test hooks (`seeThru`, `groups`, `pickRay`; `pickLock` selects Hair).
 - Rebaking gives the same geometry in a different triangle order (head extras now before the hair): models not rebaked, not needed.
+- Stage 2: Points tool (button before Draw; `ptFrame`/`ptAt`/`ptDrag`/`ptInit`, `#ptBox`). IDs on vertices as `pid` (ring names from `tList(..).names`; extras via `ptTag`), carried through `soupOf`, clips and `weldMirror`'s snap; `PTV[seg][ID]` = mesh vertex. Edits `P.pts` (`DEF.pts={}`, `ptsClean` in `takeSettings`): ring corners in `buildSeg`, everything else `ptCyl`. Old eye/mouth patches and `face.on` removed (drawn face only). Test `fu/points2.py`; points1 unchanged.
 
 ## In progress
-- Nothing. Next is stage 2.
+- Nothing. Next is stage 3.
 
 ## Decisions (Ricky, 2026-11-30)
 - Rings per Side of the Max frozen at 2 (all three runners already use 2).
@@ -19,9 +20,12 @@ Rig Editor point editing (Ricky 2026-11-30): six stages, full plan in BACKLOG.md
 - Undo and the Controls column come in stage 5.
 
 ## Next steps
-- Stage 2: the Points tool (corner dots on every part, hair included; select, surface drag, wheel; IDs and surface coordinates), then stages 3 to 6.
+- Stage 3: right-click adds a point on an edge / facet, Ctrl+Right-click deletes (BACKLOG.md), then 4 to 6.
 
 ## Gotchas
+- `buildSeg` has its own local `rad` (a function): use `Math.PI/180` there.
+- Welds cut many corners near joints (thigh tops): those IDs have no dot. A weld's bridge holds the body's cut-edge points; `PTV` keeps them under the body only.
+- Fill rings come and go by the ring spacing rule as stats change; their edits wait until the ring is back.
 - `tests/mk_test.py` hooks on the exact line `    renderer.render(scene, camera);`: keep other render calls off a line of their own.
 - Headless: `Rig(draw=False)` draws nothing; use `draw=True` for screenshots.
 - A `//` comment mid-line in an object literal swallowed the keys after it; put new keys on their own line.

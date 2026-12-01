@@ -2,11 +2,12 @@
   {
     "v": "v212",
     "d": "Nov 30, 2026",
-    "t": "Rig Editor: getting ready for point editing",
+    "t": "Rig Editor: the Points tool",
     "g": [
       [
         "New",
         [
+          "Rig Editor: the Points tool (Points, under the preview). It puts a dot on every corner of the selected part: the rings, the ends, the hair cap, each hair lock, the ears, nose, chest patch, ponytail tie and knee pads. Click a dot to pick it, drag it to slide it over the surface, and scroll to push it out or in (hold Shift for finer steps). The box at the bottom left shows the point's name and how far it has moved along, round and out, and has a Reset. Moved points are saved with the runner and follow her other stats.",
           "Rig Editor: Hair is its own part in the part list, with all the hair controls (they used to be under Head).",
           "Rig Editor: See-through, next to Reset This Part. It draws the selected part faint and lets clicks go through it to what's underneath, so you can reach the head under the hair. It's only for the editor: nothing about the model changes, and each part remembers its setting."
         ]
@@ -14,6 +15,7 @@
       [
         "Removed",
         [
+          "Rig Editor: the old flat eye and mouth patches, and the Drawn Face switch that brought them back. The drawn face is the only face now.",
           "Rig Editor: Rings per Side of the Max is gone from Faceting (every runner had it at 2, and it stays at 2), and so is the Stretch tool's length dot. Both make way for dragging the model's corners, coming next."
         ]
       ]

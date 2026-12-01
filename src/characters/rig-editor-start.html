@@ -45,7 +45,7 @@ var GLOBAL={scale:1,pelvisDrop:10,shoulderX:20,shoulderY:31,hipX:6.5,shoulderOve
   jShoulder:5,jHip:4,jAnkle:3,jPony:2.5,jElbow:8,jWrist:3,jKnee:8,jWaist:6,jNeckBase:4,jNeckTop:4,
   sides:8,ringGap:.8,jit:.18,irr:0,irrC:0,fmt:2,
   cSuit:'#d9232b',cHair:'#e0202a',cSkin:'#f2a978',cBlk:'#2a1f22',cWht:'#f4f1ee',cEye:'#2f8fd0',cBrow:'#3b1d1e',
-  'face.on':1,'face.eyeX':4.1,'face.eyeY':10.9,'face.eyeW':4.7,'face.eyeH':3.4,'face.eyeTilt':6,'face.iris':1,'face.lash':.65,'face.wing':1.4,
+  'face.eyeX':4.1,'face.eyeY':10.9,'face.eyeW':4.7,'face.eyeH':3.4,'face.eyeTilt':6,'face.iris':1,'face.lash':.65,'face.wing':1.4,
   'face.browY':14.3,'face.browW':4.8,'face.browT':.9,'face.browTilt':18,'face.browArch':.45,'face.mouthY':5,'face.mouthW':3.6,'face.smile':.3,'face.nose':1,
   'face.irisX':0,'face.irisY':0,'face.pupilW':.34,'face.pupilH':.62,'face.noseW':1,'face.noseL':1,'face.noseD':1,'face.noseY':0,
   'face.cornerUpL':0,'face.cornerUpR':0,'face.cornerOutL':0,'face.cornerOutR':0};
@@ -101,6 +101,7 @@ Object.keys(MOVES).forEach(function(n){var cur={},k;for(k in KD)cur[k]=KD[k];
   MOVEX[n]=MOVES[n].map(function(e){var v={};for(k in cur)v[k]=cur[k];for(k in e[1])v[k]=e[1][k];cur=v;return [e[0],v];});});
 var DEF={},k,q;
 for(k in GLOBAL)DEF[k]=GLOBAL[k];
+DEF.pts={};   /* point edits (the Points tool): moved points only, by point ID */
 for(k=0;k<=12;k++){DEF['hair.L'+k+'.len']=1;DEF['hair.L'+k+'.curl']=0;DEF['hair.L'+k+'.ang']=0;}DEF['hair.L1.len']=1.3;   /* a hair lock's own changes (hair.L<k>: k counts the pairs from the front lock, 0, to the back; a left lock and its right partner share one) */
 Object.keys(MOVEX).forEach(function(n){DEF['m.'+n+'.dur']=MOVEDUR[n];MOVEX[n].forEach(function(e,i){DEF['m.'+n+'.'+i+'.t']=e[0];for(var f in KD)DEF['m.'+n+'.'+i+'.'+f]=e[1][f];});});
 for(k in KD){if(k!=='fl')DEF['dA.'+k]=0;}DEF['dA.swingL']=1;DEF['dA.swingR']=1;   /* Drift: how much each arm swings (1 = her run's swing, 0 = still) */   /* Drift: changes laid over her fast run while she drifts (all 0: just the run, as the game has done since v170) */
@@ -140,7 +141,7 @@ var GROUPS=[
    ['jElbow','Elbow Blend Length','cm',0,16,.5],['jWrist','Wrist Blend Length','cm',0,8,.5],['jKnee','Knee Blend Length','cm',0,16,.5],
    ['jWaist','Waist Blend Length','cm',0,14,.5],['jNeckBase','Neck Base Blend Length','cm',0,10,.5],['jNeckTop','Neck Top Blend Length','cm',0,10,.5]]],
  ['Skeleton and Joints',[['scale','Overall Scale (her size in the game too, after Save to game)','x',.8,1.25,.01],['pelvisDrop','Pelvis Below Hip Joint','cm',0,30,.5],['shoulderX','Shoulder Joint X','cm',8,40,.5],['shoulderY','Shoulder Joint Height on Torso','cm',15,42,.5],['hipX','Hip Joint X','cm',4,16,.5],['shoulderOver','Shoulder Overlap Into Torso','cm',-3,5,.5],['armSpread','Arm Spread','deg',0,40,1]]],
- ['Face (eyes, brows and mouth are drawn on, the nose is built)',[['face.on','Drawn Face (off: the old flat eyes and mouth)','tog'],['face.eyeX','Eye Spacing (centre from the middle)','cm',1,7,.05],['face.eyeY','How High the Eyes Sit','cm',6,17,.05],
+ ['Face (eyes, brows and mouth are drawn on, the nose is built)',[['face.eyeX','Eye Spacing (centre from the middle)','cm',1,7,.05],['face.eyeY','How High the Eyes Sit','cm',6,17,.05],
    ['face.eyeW','Eye Width','cm',1,6,.05],['face.eyeH','Eye Height (how open)','cm',.6,5,.05],['face.eyeTilt','Eye Tilt (+ = outer corners up)','deg',-30,30,1],['face.iris','Iris Size (x the eye\'s height)','x',.3,1.5,.01],
    ['face.irisX','Iris Spacing (+ = toward the outer corners)','cm',-1.5,1.5,.01],['face.irisY','Iris Height in the Eye','cm',-1.5,1.5,.01],['face.pupilW','Pupil Width (x the iris)','x',.05,.9,.01],['face.pupilH','Pupil Height (x the iris)','x',.05,.95,.01],
    ['face.lash','Lash Line Thickness','cm',0,1.5,.01],['face.wing','Lash Wing Length','cm',0,3,.05],
