@@ -571,7 +571,7 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
     <h2>Controls</h2>
     <h3>View</h3><div class="k"><span><kbd>Left-drag</kbd></span> Turn the view</div><div class="k"><span><kbd>Right-drag</kbd></span> Pan</div><div class="k"><span><kbd>Wheel</kbd></span> Zoom</div><div class="k"><span><kbd>Click</kbd></span> Select the part (or hair lock) under it</div>
     <div class="kRig"><h3>Keys</h3><div class="k"><span><kbd>Ctrl</kbd><kbd>Z</kbd></span> Undo</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Y</kbd></span> Redo (also <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd>)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>R</kbd></span> Right side mirrors the left (selected part)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>L</kbd></span> Left side mirrors the right</div><div class="k"><span><kbd>Esc</kbd></span> Stop Add Lock</div><div class="k"><span><kbd>F5</kbd></span> Reload (desktop app)</div>
-    <h3>Points tool</h3><div class="k"><span><kbd>Click</kbd></span> a dot: select it</div><div class="k"><span><kbd>Drag</kbd></span> a dot: slide it over the surface</div><div class="k"><span><kbd>Wheel</kbd></span> Move the selected point out or in (1 mm)</div><div class="k"><span><kbd>Shift</kbd><kbd>Wheel</kbd></span> Finer (0.2 mm)</div><div class="k"><span><kbd>Right-click</kbd></span> on an edge: add a point there; on a facet: add one joined to its corners</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a dot: delete it</div>
+    <h3>Points tool</h3><div class="k"><span><kbd>Click</kbd></span> a dot: select it</div><div class="k"><span><kbd>Drag</kbd></span> a dot: slide it over the surface</div><div class="k"><span><kbd>Wheel</kbd></span> Move the selected point out or in (1 mm)</div><div class="k"><span><kbd>Shift</kbd><kbd>Wheel</kbd></span> Finer (0.2 mm)</div><div class="k"><span><kbd>Right-click</kbd></span> on an edge: add a point there; on a facet: add one joined to its corners</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a dot: delete it</div><div class="k">The hip and shoulder welds' points (cut edges, Bridge Rows) are dots on the Thighs and Upper Arms.</div>
     <h3>Hair locks</h3><div class="k"><span><kbd>Add Lock</kbd></span> then click on the hair cap to place locks</div><div class="k"><span><kbd>Drag</kbd></span> a root dot (green, Points on): slide the lock over the cap</div><div class="k"><span><kbd>Wheel</kbd></span> the selected root: lift or sink it (Shift: finer)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a root dot: delete the lock</div>
     <h3>Draw tool</h3><div class="k"><span><kbd>Drag</kbd></span> from where a lock leaves the cap: draw its shape</div><div class="k"><span><kbd>Right-drag</kbd></span> Turn the view</div></div>
     <div class="note">On a Mac, ⌘ also works for undo, redo and Ctrl+Right-click.</div>
@@ -7150,6 +7150,7 @@ var SD={
 };
 var GLOBAL={scale:1,pelvisDrop:10,shoulderX:20,shoulderY:31,hipX:6.5,shoulderOver:4,armSpread:9,hairVol:1,'hair.taper':1,'hair.curl':0,'hair.tight':1,'hair.spread':4,'hair.ring':0,'hair.ringW':1,ponyOn:1,ponyAng:118,ponyCurl:50,
   jShoulder:5,jHip:4,jAnkle:3,jPony:2.5,jElbow:8,jWrist:3,jKnee:8,jWaist:6,jNeckBase:4,jNeckTop:4,
+  'wHip.cutBody':0,'wHip.cutLimb':0,'wHip.tilt':0,'wHip.bulge':0,'wHip.rows':0,'wShoulder.cutBody':0,'wShoulder.cutLimb':0,'wShoulder.tilt':0,'wShoulder.bulge':0,'wShoulder.rows':0,
   sides:8,ringGap:.8,jit:.18,irr:0,irrC:0,fmt:2,
   cSuit:'#d9232b',cHair:'#e0202a',cSkin:'#f2a978',cBlk:'#2a1f22',cWht:'#f4f1ee',cEye:'#2f8fd0',cBrow:'#3b1d1e',
   'face.eyeX':4.1,'face.eyeY':10.9,'face.eyeW':4.7,'face.eyeH':3.4,'face.eyeTilt':6,'face.iris':1,'face.lash':.65,'face.wing':1.4,
@@ -7249,6 +7250,9 @@ var GROUPS=[
    ['jShoulder','Shoulder Blend Into Torso','cm',0,12,.5],['jHip','Hip Blend Into Torso','cm',0,12,.5],['jAnkle','Ankle Blend Into Foot','cm',0,8,.5],['jPony','Hair Blend (head and ponytail)','cm',0,6,.5],
    ['jElbow','Elbow Blend Length','cm',0,16,.5],['jWrist','Wrist Blend Length','cm',0,8,.5],['jKnee','Knee Blend Length','cm',0,16,.5],
    ['jWaist','Waist Blend Length','cm',0,14,.5],['jNeckBase','Neck Base Blend Length','cm',0,10,.5],['jNeckTop','Neck Top Blend Length','cm',0,10,.5]]],
+ ['Welds (hip and shoulder; 0 changes nothing)',[
+   ['wHip.cutBody','Hip Weld: Body Cut Back (more = the body is cut further from the limb)','cm',-2,6,.1],['wHip.cutLimb','Hip Weld: Limb Cut Back (more = the limb is cut further from the body)','cm',-2,6,.1],['wHip.tilt','Hip Weld: Cut Tilt (+ = cut further back at the front, less at the back)','deg',-45,45,1],['wHip.bulge','Hip Weld: Bridge Bulge (+ = the bridge bows out; needs Bridge Rows)','cm',-3,5,.1],['wHip.rows','Hip Weld: Bridge Rows (points across the bridge; 0 = one strip)','n',0,6,1],
+   ['wShoulder.cutBody','Shoulder Weld: Body Cut Back (more = the body is cut further from the limb)','cm',-2,6,.1],['wShoulder.cutLimb','Shoulder Weld: Limb Cut Back (more = the limb is cut further from the body)','cm',-2,6,.1],['wShoulder.tilt','Shoulder Weld: Cut Tilt (+ = cut further back at the front, less at the back)','deg',-45,45,1],['wShoulder.bulge','Shoulder Weld: Bridge Bulge (+ = the bridge bows out; needs Bridge Rows)','cm',-3,5,.1],['wShoulder.rows','Shoulder Weld: Bridge Rows (points across the bridge; 0 = one strip)','n',0,6,1]]],
  ['Skeleton and Joints',[['scale','Overall Scale (her size in the game too, after Save to game)','x',.8,1.25,.01],['pelvisDrop','Pelvis Below Hip Joint','cm',0,30,.5],['shoulderX','Shoulder Joint X','cm',8,40,.5],['shoulderY','Shoulder Joint Height on Torso','cm',15,42,.5],['hipX','Hip Joint X','cm',4,16,.5],['shoulderOver','Shoulder Overlap Into Torso','cm',-3,5,.5],['armSpread','Arm Spread','deg',0,40,1]]],
  ['Face (eyes, brows and mouth are drawn on, the nose is built)',[['face.eyeX','Eye Spacing (centre from the middle)','cm',1,7,.05],['face.eyeY','How High the Eyes Sit','cm',6,17,.05],
    ['face.eyeW','Eye Width','cm',1,6,.05],['face.eyeH','Eye Height (how open)','cm',.6,5,.05],['face.eyeTilt','Eye Tilt (+ = outer corners up)','deg',-30,30,1],['face.iris','Iris Size (x the eye\'s height)','x',.3,1.5,.01],
@@ -7316,7 +7320,7 @@ var P=JSON.parse(JSON.stringify(DEF));
 /* A typed or pasted value can go past its slider, but not to where the build breaks (a part with no length, a loop with no time, a million sides): each stat is held to the nearest value that still works. [pattern, least, most, whole numbers only] */
 var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
  [/\.u[12]w[lr]$/,.5,360],[/\.u[12]w[se]$/,.002,5],[/\.u[12]d$/,-100,100],[/\.u[12]p$/,-1,2],[/\.u[12]k[lrse]$/,-4,4],[/^Foot\.flat$/,0,.98],[/\.band[AL]$|^Shin\.pad$|^Foot\.(heel|sole|ankleH)$/,0,400],
- [/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
+ [/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^w(Hip|Shoulder)\.rows$/,0,12,1],[/^w(Hip|Shoulder)\.tilt$/,-80,80],[/^w(Hip|Shoulder)\.(cutBody|cutLimb|bulge)$/,-50,50],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
  [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\.(hyf|hz)$/,-2,2],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\./,-180,180],[/^brass\.arm\.\w+\.t$/,-180,180],[/^brass\.arm\.\w+\.[yo]$/,-5,5],[/^brass\.arm\.\w+\.s$/,.005,5],[/^brass\.arm\.\w+\.l$/,.05,20],[/^brass\.pyr\.size$/,.05,20],[/^brass\.pyr\.taken$/,0,10],[/^brass\.punch\.cMax$/,0,10,1],[/^brass\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
  [/^barrier\.radius$/,.2,20],[/^barrier\.squeezeLen$/,.5,1e4],[/^barrier\.squeeze$/,-2,.95],[/^barrier\.stretch$/,-.95,10],[/^barrier\.glow$/,0,1],[/^barrier\.glowSize$/,.1,10],[/^barrier\.dash(Len|Gap)$/,.005,20],
  [/^stat\.top$/,1,1e4],[/^stat\.accelT$/,.5,1e4],[/^stat\.(brake|jumpH|wallGrip|fric)$/,0,1e4],[/^stat\.gripZ$/,.5,5e5],[/^stat\.grav$/,1,1e4],[/^stat\.fade(Wall|Slope)$/,0,1,1],[/^stat\.driftGrip$/,0,10],[/^stat\.fall$/,1,1e4],[/^stat\.slam(Acc|Max)$/,1,1e4],[/^mn\.\w+\.(scale|head[WHD]|torso[WHD]|arm[WL]|leg[WDL])$/,.05,100],[/^mn\.\w+\.hearts$/,.5,99,.5],[/^mn\.\w+\.dmg$/,0,99,1],[/^mn\.\w+\.(radius|top|acc|see|cool|k[123]|stomp|stride|bob)$/,0,1e4],[/^mn\.\w+\.(wing|flap|orbit|range|fire|bolt|bdmg)$/,0,1e4],[/^mn\.\w+\.(legSwing|armSwing|armRaise)$/,-180,180],[/^stat\.hearts$/,1,12,1],[/^stat\.colH$/,1.2,100],[/^stat\.colW$/,.2,100]];
@@ -7837,7 +7841,7 @@ function weightsFor(pr,x,y,z,outI,outW,o){
 
 var PTV={},PRIMS={},PIDV=[],PTPOS={};   /* PTPOS[ID]: each point's place before the welds (the figure's own space), weld-cut points too */
 function ptPosRec(T){T.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(v.pid&&!PTPOS[v.pid])PTPOS[v.pid]=[v[0],v[1],v[2]];}});}
-   /* PIDV: each mesh vertex's point ID (null where it has none: a weld's cut and bridge) */
+   /* PIDV: each mesh vertex's point ID, whichever part's it is (null where it has none) */
    /* PTV[part][point ID]: that point's vertex in the mesh; PRIMS: the built parts by key (rebuild) */
 var scene,camera,renderer,controls,grid,rigRoot,bones={},rest={},hipsBase=[0,1,0],dirty=true,skMesh=null,hlMesh=null,wireMesh=null,faceMesh=null,skeleton=null,ranges={},raycaster=new THREE.Raycaster();
 var mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85,metalness:0,skinning:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
@@ -7997,7 +8001,7 @@ function weldMirror(ws,par0,soups){
   var snap={};function addS(T){T.forEach(function(t){for(var i=0;i<3;i++){var q=t[i];if(q[0]<-1e-9)snap[ck(q[0],q[1],q[2])]=q;}});}addS(par0);addS(chR);
   var made={};
   function pt(q){if(q[0]>-1e-9&&q[0]<1e-9)return q;var k=ck(-q[0],q[1],q[2]),o=snap[k];if(o){if(q.wp)o.wp=1;return o;}
-    var m=made[k];if(!m){m=made[k]=[-q[0],q[1],q[2]];if(q.kp!==undefined)m.kp=q.kp;if(q.wp)m.wp=q.wp;}return m;}
+    var m=made[k];if(!m){m=made[k]=[-q[0],q[1],q[2]];if(q.kp!==undefined)m.kp=q.kp;if(q.wp)m.wp=q.wp;if(q.cut)m.cut=1;if(q.wr!==undefined)m.wr=q.wr;}return m;}
   function tri(t){var n=t.slice();n[0]=pt(t[0]);n[1]=pt(t[2]);n[2]=pt(t[1]);return n;}   /* mirrored, so wound the other way round */
   function side(t){var lo=Math.min(t[0][0],t[1][0],t[2][0]),hi=Math.max(t[0][0],t[1][0],t[2][0]);return lo>=-1e-9&&hi>1e-9?1:hi<=1e-9&&lo<-1e-9?-1:0;}
   function body(T){var out=[];T.forEach(function(t){var sd=side(t);if(sd>=0)out.push(t);if(sd>0)out.push(tri(t));});return out;}   /* the left half and its mirror; what lies across the plane (untouched by the cut, so its own mirror) stays */
@@ -8048,8 +8052,53 @@ function bridgeLoops(A,B,col){
     else{c=B.pts[bi(jb+1)];jb++;if(wKey(a)!==wKey(b)&&wKey(a)!==wKey(c))T.push([b,c,a,col]);}}
   return T;
 }
+/* Bridge Rows: the bridge as rows of points between the two cut edges instead of one strip. The two edges are walked together as bridgeLoops walks them; each step
+   is a rung from a point of the body's cut edge to one of the limb's, and every rung gets n points evenly across it (row 1 next to the body). Bridge Bulge moves
+   them out from the limb's axis, most in the middle of the bridge. With no rows bridgeLoops makes the bridge as before. */
+function bridgeRows(A,B,col,n,bulge,ch){
+  function d2(a,b){var x=a[0]-b[0],y=a[1]-b[1],z=a[2]-b[2];return x*x+y*y+z*z;}
+  var P=A.pts.length,Q=B.pts.length,i,j,best=1e18,i0=0,j0=0,closed=!A.open&&!B.open;
+  if(closed){for(i=0;i<P;i++)for(j=0;j<Q;j++){var d=d2(A.pts[i],B.pts[j]);if(d<best){best=d;i0=i;j0=j;}}}
+  else if(d2(A.pts[0],B.pts[Q-1])+d2(A.pts[P-1],B.pts[0])>d2(A.pts[0],B.pts[0])+d2(A.pts[P-1],B.pts[Q-1]))return null;
+  var ia=0,jb=0,na=closed?P:P-1,nb=closed?Q:Q-1,rungs=[[0,0]];
+  function ai(k){return closed?(i0+k)%P:k;}
+  function bi(k){return closed?(((j0-k)%Q)+Q)%Q:Q-1-k;}
+  while(ia<na||jb<nb){var a=A.pts[ai(ia)],b=B.pts[bi(jb)],da=ia<na?d2(A.pts[ai(ia+1)],b):1e18,db=jb<nb?d2(a,B.pts[bi(jb+1)]):1e18;
+    if(da<=db)ia++;else jb++;rungs.push([ia,jb]);}
+  var inv=ch.inv,im=IMAP[ch.kind],mp=MAP[ch.kind],q=new THREE.Vector3();
+  function across(a,b,k){var t=k/(n+1),p=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],o=bulge*Math.sin(Math.PI*t);
+    if(o){q.set(p[0],p[1],p[2]).applyMatrix4(inv);var l=im([q.x,q.y,q.z]),r=Math.hypot(l[1],l[2]);if(r>1e-9){var f=Math.max(0,r+o)/r,g=mp(l[0],l[1]*f,l[2]*f);q.set(g[0],g[1],g[2]).applyMatrix4(ch.M);p=[q.x,q.y,q.z];}}
+    p.wr=k;return p;}
+  var R0=null,T=[],R=rungs.map(function(r,ri){var a=A.pts[ai(r[0])],b=B.pts[bi(r[1])],row=[a],k;
+    if(closed&&ri===rungs.length-1)return R0;
+    for(k=1;k<=n;k++)row.push(across(a,b,k));row.push(b);if(ri===0)R0=row;return row;});
+  function tri(x,y,z){var kx=wKey(x),ky=wKey(y),kz=wKey(z);if(kx!==ky&&ky!==kz&&kx!==kz)T.push([x,y,z,col]);}
+  for(i=0;i+1<R.length;i++)for(j=0;j<=n;j++){var x0=R[i][j],x1=R[i][j+1],y0=R[i+1][j],y1=R[i+1][j+1];tri(y0,x0,x1);tri(y0,x1,y1);}
+  return T;
+}
+/* The welds' own points (stage 6): every point a weld makes gets a lasting ID under the limb, <limb key>:weld.<row>@<angle>: row b is the body's cut edge, l the limb's,
+   r1, r2 .. the Bridge Rows (r1 next to the body); angle: whole degrees round the limb's axis (where two round to the same degree, the second gets a tenth, then .2, .3).
+   Then, as for every other point: their places before any edit (PTPOS), their edits (round the limb's axis, after the welds) and the added and deleted points that
+   build on them (and on points added on them), on the body's facets and the limb's alike. */
+function weldPoints(work,done,byKey){
+  var byK={},used={},lists=[work].concat(done.map(function(d){return d.t;})),q=new THREE.Vector3();
+  done.forEach(function(d){var ch=d.w.ch,seen=new Set(),L=[];
+    d.t.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(v.pid||seen.has(v))continue;var row=v.wp?'b':v.wr!==undefined?'r'+v.wr:v.cut?'l':null;if(!row)continue;seen.add(v);
+      var k=wKey(v);if(byK[k]){v.pid=byK[k];continue;}q.set(v[0],v[1],v[2]).applyMatrix4(ch.inv);var a=IMAP[ch.kind]([q.x,q.y,q.z]),g=Math.atan2(a[2],a[1])/rad;g=((g%360)+360)%360;L.push({v:v,row:row,g:g,k:k});}});
+    L.sort(function(x,y){return x.row<y.row?-1:x.row>y.row?1:x.g-y.g;});
+    L.forEach(function(o){if(byK[o.k]){o.v.pid=byK[o.k];return;}var pre=ch.key+':weld.'+o.row+'@',id=pre+(Math.round(o.g)%360),n=1;
+      if(used[id])id=pre+(Math.round(o.g*10)/10%360);while(used[id])id=pre+(Math.round(o.g*10)/10%360)+'.'+(n++);used[id]=1;byK[o.k]=id;o.v.pid=id;});});
+  lists.forEach(function(T){T.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(!v.pid){var id=byK[wKey(v)];if(id)v.pid=id;}}});ptPosRec(T);});
+  function prOf(id){return byKey[id.split(':')[0]];}
+  var mv=[],seen=new Set();lists.forEach(function(T){T.forEach(function(t){for(var i=0;i<3;i++){var v=t[i];if(seen.has(v)||!v.pid||v.pid.indexOf(':weld.')<0)continue;seen.add(v);var e=ptEd(v.pid),pr=prOf(v.pid);if(e&&pr)mv.push([v,pr,e]);}});});
+  mv.forEach(function(m){ptFig(m[0],m[1],m[2]);});
+  var W={},ops=(P.ptOps||[]).filter(function(o){var r=[o.id,o.a,o.b].concat(o.c||[]),hit=r.some(function(x){return x&&(x.indexOf(':weld.')>0||W[x]);});if(hit&&o.k!=='d')W[o.id]=1;return hit;});
+  if(ops.length){function run(T){ops.forEach(function(o){var pr=prOf(o.id);if(!pr)return;T=o.k==='d'?ptDel(T,o.id):o.k==='e'?ptSplitE(T,o,pr):o.k==='f'?ptSplitF(T,o,pr):T;});ptPosRec(T);return T;}
+    work=run(work);done.forEach(function(d){d.t=run(d.t);});}
+  return work;
+}
 /* which side joints are welded, and whether the weld is kept to the stretch of the joint near its pivot (an arm lies against the torso far below the shoulder: welded all the way down, raising it would stretch a web of skin from her ribs) */
-var WELDJ={'LowerTorso>Thigh':{gate:0,soft:3},'UpperTorso>UpperArm':{gate:1,soft:1.5}};   /* soft: how far, in blend sizes, the hand-over from body to limb reaches each side of the weld. Wide at the hip, where the leg swings far and her belt marks where the pelvis must stay rigid; tighter at the shoulder, so a raised arm does not drag the collar off the neck */
+var WELDJ={'LowerTorso>Thigh':{gate:0,soft:3,st:'wHip'},'UpperTorso>UpperArm':{gate:1,soft:1.5,st:'wShoulder'}};   /* st: the weld's own stats (<st>.cutBody, .cutLimb, .tilt, .bulge, .rows) */   /* soft: how far, in blend sizes, the hand-over from body to limb reaches each side of the weld. Wide at the hip, where the leg swings far and her belt marks where the pelvis must stay rigid; tighter at the shoulder, so a raised arm does not drag the collar off the neck */
 function rebuild(){bulgeMirSync();
   var t0=performance.now();
   disposeRig();
@@ -8071,7 +8120,7 @@ function rebuild(){bulgeMirSync();
   var welds=[];
   LATERAL.forEach(function(j){var K=Math.max(0,P[j[2]])/100,wj=WELDJ[j[0]+'>'+j[1]];if(K<.0005&&!wj)return;
     prims.forEach(function(a){if(a.id!==j[0])return;prims.forEach(function(b){if(b.id!==j[1]||!compat(a,b))return;var ch=(j[1]==='UpperArm'||j[1]==='Thigh')?b:null,la={pr:b,K:K,ch:ch},lb={pr:a,K:K,ch:ch};
-      if(wj)welds.push({par:a,ch:b,K:K,la:la,lb:lb,gate:wj.gate,soft:wj.soft});else{a.lat.push(la);b.lat.push(lb);}});});});
+      if(wj)welds.push({par:a,ch:b,K:K,la:la,lb:lb,gate:wj.gate,soft:wj.soft,st:wj.st});else{a.lat.push(la);b.lat.push(lb);}});});});
   INLINE.forEach(function(j){
     prims.forEach(function(a){if(a.id!==j[0])return;prims.forEach(function(b){if(b.id!==j[1]||!compat(a,b))return;
       var Ba=blendLen(a.id,1)/100,Bb=blendLen(b.id,0)/100;if(Ba>0)a.inC={pr:b,B:Ba};if(Bb>0)b.inP={pr:a,B:Bb};});});});
@@ -8097,11 +8146,14 @@ function rebuild(){bulgeMirSync();
       if(ws.length===2)fMid=function(x,y,z){return Math.min(fKid[ws[0].ch.key](x,y,z),fKid[ws[1].ch.key](x,y,z));};
       var mir=weldMirror(ws,par0,soups);                           /* a left and right pair on a body that is its own mirror image: only the left weld is made, and the right is its mirror (weldMirror) */
       (mir?[mir.wL]:ws).forEach(function(w){if(!ok)return;          /* first every cut is made */
-        var ch=w.ch,ch0=soups[ch.key],fCh=fKid[ch.key],m=Math.max(.0025,w.K/2),sx=ch.s==='L'?1:ch.s==='R'?-1:0,Kg=Math.max(.02,w.K);
+        var ch=w.ch,ch0=soups[ch.key],fCh=fKid[ch.key],sx=ch.s==='L'?1:ch.s==='R'?-1:0,Kg=Math.max(.02,w.K);
+        var tz=Math.tan(P[w.st+'.tilt']*Math.PI/180),z0=new THREE.Vector3().setFromMatrixPosition(ch.M).z,mB0=w.K/2+P[w.st+'.cutBody']/100,mL0=w.K/2+P[w.st+'.cutLimb']/100;
+        function mOf(m0){return tz?function(p){return Math.max(.0025,m0+tz*(p[2]-z0));}:function(){return Math.max(.0025,m0);};}   /* how far each cut stays from the other part: half the blend size, plus the weld's own Cut Back, tilted front to back by its Cut Tilt (0: as before) */
         function gate(p){if(!w.gate)return 1;var a=primLocal(ch,p[0],p[1],p[2])[0],t=(a-.2*Kg)/(1.6*Kg);return t<=0?1:t>=1?0:1-smooth(t);}
-        function thr(p){var G=gate(p);return G>=1?m:G<=1e-4?-Infinity:m-.01*(1-G)/G;}   /* away from the pivot the cut backs off, through the surface and then to nothing: there the two parts simply overlap as they always did */
+        function thrOf(mf){return function(p){var m=mf(p),G=gate(p);return G>=1?m:G<=1e-4?-Infinity:m-.01*(1-G)/G;};}   /* away from the pivot the cut backs off, through the surface and then to nothing: there the two parts simply overlap as they always did */
+        var thrB=thrOf(mOf(mB0)),thrL=thrOf(mOf(mL0));
         var bp=bandGuard(par),bk=bandGuard(ch);                     /* a weld never cuts into a trim band (her belt): a wide blend stops at the band's edge instead of biting a ragged piece out of it */
-        var cp=clipSoup(work,fCh,bp?function(q){return bp(q)?-Infinity:thr(q);}:thr,sx,fMid),cc=clipSoup(ch0,fPar,bk?function(q){return bk(q)?-Infinity:thr(q);}:thr,0),la=chainLoops(cp.segs),lb=chainLoops(cc.segs);
+        var cp=clipSoup(work,fCh,bp?function(q){return bp(q)?-Infinity:thrB(q);}:thrB,sx,fMid),cc=clipSoup(ch0,fPar,bk?function(q){return bk(q)?-Infinity:thrL(q);}:thrL,0),la=chainLoops(cp.segs),lb=chainLoops(cc.segs);
         if(la.length!==1||lb.length!==1||la[0].open||lb[0].open||la[0].pts.length<3||lb[0].pts.length<3){ok=false;return;}
         work=cp.t;done.push({w:w,A:la[0],B:lb[0],ct:cc.t,gate:gate,fCh:fCh});});
       if(ok){                                                       /* then the cut edges are tidied: the stretch of the centre line that the left and right welds share first, by one rule for both, so they still share it afterwards */
@@ -8116,10 +8168,11 @@ function rebuild(){bulgeMirSync();
             if(np.length>1&&wKey(np[0])===wKey(np[np.length-1])){np.pop();nn.pop();}d.A.pts=np;d.A.nrm=nn;});}
         done.forEach(function(d){if(!ok)return;                     /* and each gap is bridged: the whole of both cut edges, the stretch that lies hidden inside the other part too. When the limb swings away from the body that stretch is what closes the gap (her armpit) */
           work=tidyLoop(d.A,work,.01);d.ct=tidyLoop(d.B,d.ct,.01);
-          var br=d.A.pts.length>2&&d.B.pts.length>2?bridgeLoops(d.A,d.B,BASECOL[d.w.ch.id]):null;if(!br){ok=false;return;}
+          var nr=P[d.w.st+'.rows'],br=d.A.pts.length>2&&d.B.pts.length>2?(nr>0?bridgeRows(d.A,d.B,BASECOL[d.w.ch.id],nr,P[d.w.st+'.bulge']/100,d.w.ch):bridgeLoops(d.A,d.B,BASECOL[d.w.ch.id])):null;if(!br){ok=false;return;}
           d.A.pts.forEach(function(q){q.wp=1;});d.t=d.ct.concat(br);});
         if(ok&&mir){var dL=done[0];work=mir.body(work);
-          done.push({w:mir.wR,A:{pts:dL.A.pts.map(mir.pt)},t:dL.t.map(mir.tri),gate:function(p){return dL.gate([-p[0],p[1],p[2]]);},fCh:fKid[mir.wR.ch.key]});}}
+          done.push({w:mir.wR,A:{pts:dL.A.pts.map(mir.pt)},t:dL.t.map(mir.tri),gate:function(p){return dL.gate([-p[0],p[1],p[2]]);},fCh:fKid[mir.wR.ch.key]});}
+        if(ok)work=weldPoints(work,done,byKey);}
     }catch(e){ok=false;}
     if(ok){soups[pk]=work;par.kidW=[];var bg0=BANDCOL[par.id]?bandRange(par.id):null;
       done.forEach(function(d){var R=Math.max(.06,d.w.soft*d.w.K),ch=d.w.ch;soups[ch.key]=d.t;
@@ -8157,7 +8210,7 @@ function rebuild(){bulgeMirSync();
         for(var i=0;i<3;i++){var v=t[i],e=e8;
           if(slow){var k=wKey(v)+(v.wp?'p':'');e=wc[k];if(!e)e=wc[k]=vertW(pr,v,[0,0,0,0,0,0,0,0]);}else vertW(pr,v,e);
           si.push(e[0],e[1],e[2],e[3]);sw.push(e[4],e[5],e[6],e[7]);
-          var own=v.pid&&ptSegOf(v.pid)===seg.id?v.pid:null;PIDV.push(own);if(own&&pv[own]===undefined)pv[own]=pos.length/3;   /* where each point is in the mesh (its dot); a weld's bridge carries the body's cut-edge points, which stay the body's */
+          var own=v.pid&&ptSegOf(v.pid)===seg.id?v.pid:null;PIDV.push(v.pid||null);if(own&&pv[own]===undefined)pv[own]=pos.length/3;   /* where each point is in the mesh (its dot); a weld's bridge carries the body's cut-edge points, which stay the body's */
           pos.push(v[0],v[1],v[2]);
           col.push(Math.min(1,c[0]*f),Math.min(1,c[1]*f),Math.min(1,c[2]*f));
         }});
@@ -8461,7 +8514,8 @@ function headPt(p){return new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(bones.H
    A dot on every corner of the selected part (both sides of a pair), where it sits on the welded skin; none on a see-through part, and none for a corner a weld
    cut away. Left click on a dot selects it (#ptBox: its ID, its three numbers, Reset); left-drag slides it over the surface (along the part and round it);
    the wheel moves the selected point out or in, 1 mm a notch (Shift: 0.2 mm). Left-drag off a dot still turns the view. Right-click on an edge adds a point there
-   (within PT_EDGE pixels of it), anywhere else on a facet adds one joined to its corners; Ctrl+Right-click on a dot deletes it (P.ptOps). Right-drag still pans. */
+   (within PT_EDGE pixels of it), anywhere else on a facet adds one joined to its corners; Ctrl+Right-click on a dot deletes it (P.ptOps). Right-drag still pans. 
+   The hip and shoulder welds' own points (weldPoints: cut edges and Bridge Rows) are dots on the Thighs / Upper Arms, with the same tools. */
 var PT_PICK=9,PT_EDGE=8,ptGeo=new THREE.BufferGeometry(),ptObj=new THREE.Points(ptGeo,new THREE.PointsMaterial({size:8,sizeAttenuation:false,vertexColors:true,depthTest:true})),ptList=[];
 ptObj.name='pointDots';ptObj.frustumCulled=false;ptObj.renderOrder=2;
 function ptSegOf(pid){var k=pid.split(':')[0];return SEGBY[k]?k:k.replace(/[LR]$/,'');}   /* the part (as selected) a point belongs to */
@@ -8499,7 +8553,7 @@ function ptJac(id){                                                 /* screen pi
   var pr=ptPrimOf(id),q=null;for(var i=0;i<ptList.length;i++)if(ptList[i].id===id)q=ptList[i];if(!pr||!q)return null;
   var Mw=new THREE.Matrix4().multiplyMatrices(rigRoot.matrixWorld,pr.M),Mi=Mw.clone().invert(),pw=ptWorld(q.p),pl=pw.clone().applyMatrix4(Mi),im=IMAP[pr.kind],m=MAP[pr.kind];
   var a=im([pl.x,pl.y,pl.z]),cb=0,cc=0;
-  if(!/^Hair:|:(?:dome\d|startC|endC|earL|earR|nose|chest|tie|pad|n\d|mid@)/.test(id)){var s=ringAt(pr.id,Math.max(0,Math.min(1,a[0]*100/P[pr.id+'.len'])),pr.g);cb=s.cb;cc=s.cc;}   /* a ring corner turns round its ring's own centre */
+  if(!/^Hair:|:(?:dome\d|startC|endC|earL|earR|nose|chest|tie|pad|n\d|mid@|weld\.)/.test(id)){var s=ringAt(pr.id,Math.max(0,Math.min(1,a[0]*100/P[pr.id+'.len'])),pr.g);cb=s.cb;cc=s.cc;}   /* a ring corner turns round its ring's own centre */
   var b=a[1]-cb,c=a[2]-cc;
   function sc(d){var l=m(a[0]+d[0],a[1]+d[1],a[2]+d[2]);return toScr(new THREE.Vector3(l[0],l[1],l[2]).applyMatrix4(Mw));}
   var s0=toScr(pw),sA=sc([.001,0,0]),sR=sc([0,-c*rad,b*rad]);
@@ -8526,7 +8580,7 @@ function ptRight(sp,ctrl){
     if(P.pts)delete P.pts[id];if(ui.pt===id)ptSel(null);ptOpAdd({k:'d',id:id});status('Point '+id+' deleted.');return;}
   var h=ptHit(sp);if(!h){status('Right-click on the selected part to add a point.');return;}
   var ids=[PIDV[h.i],PIDV[h.i+1],PIDV[h.i+2]];
-  if(ids.some(function(x){return !x;})){status('That facet was made by a weld, so it has no points to build on yet.');return;}
+  if(ids.some(function(x){return !x;})){status('That facet has a corner with no point ID, so there is nothing to build on.');return;}
   var key=ids[0].split(':')[0],m=skMesh.matrixWorld,S=h.V.map(function(v){return toScr(v.clone().applyMatrix4(m));}),best=null,k,nid=ptNewId(key);
   for(k=0;k<3;k++){var a=S[k],b=S[(k+1)%3],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((sp[0]-a[0])*dx+(sp[1]-a[1])*dy)/L2)),d=Math.hypot(a[0]+dx*t-sp[0],a[1]+dy*t-sp[1]);
     if(!best||d<best.d)best={d:d,k:k,t:t};}
@@ -13321,7 +13375,9 @@ var CHANGELOG = [
       'Rig Editor: hair locks are now placed one by one. Add Lock (in the Hair panel) places a lock wherever you click on the hair cap, as many as you like, until you press Esc. Each lock has its own Length and Thickness in cm, Extra Curl, Angle, Lift and root position. With Points on, each lock has a green root dot: drag it across the cap, scroll to lift or sink it, and Ctrl+Right-click it to delete the lock. Molly\'s, Comet\'s and Brass\'s hair, and any hair you saved, look just as before.',
       'Rig Editor: Ctrl+R and Ctrl+L on the Hair mirror whole locks to the other side, adding or removing locks to match. A lock with Keep Out of Mirroring on is left alone and gets no copy. Wind the Other Way makes a ringlet wind the other way.',
       'Rig Editor: Ctrl+Z undoes your last change and Ctrl+Y (or Ctrl+Shift+Z) redoes it. Each runner has her own history, and one slider drag counts as one step.',
-      'Rig Editor: a Controls column on the left lists every mouse control and keyboard shortcut.'
+      'Rig Editor: a Controls column on the left lists every mouse control and keyboard shortcut.',
+      'Rig Editor: the hip and shoulder welds have their own stats, under Welds: Body Cut Back and Limb Cut Back (how far each side is cut from the other), Cut Tilt (cut further back at the front than the back, or the other way), Bridge Rows (rows of points across the strip that joins them) and Bridge Bulge (bows those rows out or in). At 0 they change nothing.',
+      'Rig Editor, Points tool: the welds\' own points, along both cut edges and on every Bridge Row, now have dots on the Thighs and Upper Arms. Drag, scroll, add, delete and mirror them like any other point.'
     ]],
     ['Removed', [
       'Rig Editor: the old flat eye and mouth patches, and the Drawn Face switch that brought them back. The drawn face is the only face now.',

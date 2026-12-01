@@ -189,3 +189,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-01 09:40 | next | Rig Editor stage 5 step 2: shipped Molly / Comet / Brass settings carry their hair as locks (old hair stats dropped); three models rebaked (same look)
 - 2026-12-01 09:45 | next | Rig Editor stage 5 step 3: Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) undo and redo, each runner's own history, one slider drag one step; test fu/undo1.py
 - 2026-12-01 10:01 | next | Rig Editor stage 5 step 4: Controls column left of the preview listing every control and shortcut; test fu/keys1.py
+- 2026-12-01 10:32 | next (v212) | Rig Editor point editing stage 6: weld stats (Body/Limb Cut Back, Cut Tilt, Bridge Rows, Bridge Bulge) and weld points (IDs, edits, add/delete, mirror); test fu/points5.py

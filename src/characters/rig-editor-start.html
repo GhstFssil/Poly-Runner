@@ -43,6 +43,7 @@ var SD={
 };
 var GLOBAL={scale:1,pelvisDrop:10,shoulderX:20,shoulderY:31,hipX:6.5,shoulderOver:4,armSpread:9,hairVol:1,'hair.taper':1,'hair.curl':0,'hair.tight':1,'hair.spread':4,'hair.ring':0,'hair.ringW':1,ponyOn:1,ponyAng:118,ponyCurl:50,
   jShoulder:5,jHip:4,jAnkle:3,jPony:2.5,jElbow:8,jWrist:3,jKnee:8,jWaist:6,jNeckBase:4,jNeckTop:4,
+  'wHip.cutBody':0,'wHip.cutLimb':0,'wHip.tilt':0,'wHip.bulge':0,'wHip.rows':0,'wShoulder.cutBody':0,'wShoulder.cutLimb':0,'wShoulder.tilt':0,'wShoulder.bulge':0,'wShoulder.rows':0,
   sides:8,ringGap:.8,jit:.18,irr:0,irrC:0,fmt:2,
   cSuit:'#d9232b',cHair:'#e0202a',cSkin:'#f2a978',cBlk:'#2a1f22',cWht:'#f4f1ee',cEye:'#2f8fd0',cBrow:'#3b1d1e',
   'face.eyeX':4.1,'face.eyeY':10.9,'face.eyeW':4.7,'face.eyeH':3.4,'face.eyeTilt':6,'face.iris':1,'face.lash':.65,'face.wing':1.4,
@@ -142,6 +143,9 @@ var GROUPS=[
    ['jShoulder','Shoulder Blend Into Torso','cm',0,12,.5],['jHip','Hip Blend Into Torso','cm',0,12,.5],['jAnkle','Ankle Blend Into Foot','cm',0,8,.5],['jPony','Hair Blend (head and ponytail)','cm',0,6,.5],
    ['jElbow','Elbow Blend Length','cm',0,16,.5],['jWrist','Wrist Blend Length','cm',0,8,.5],['jKnee','Knee Blend Length','cm',0,16,.5],
    ['jWaist','Waist Blend Length','cm',0,14,.5],['jNeckBase','Neck Base Blend Length','cm',0,10,.5],['jNeckTop','Neck Top Blend Length','cm',0,10,.5]]],
+ ['Welds (hip and shoulder; 0 changes nothing)',[
+   ['wHip.cutBody','Hip Weld: Body Cut Back (more = the body is cut further from the limb)','cm',-2,6,.1],['wHip.cutLimb','Hip Weld: Limb Cut Back (more = the limb is cut further from the body)','cm',-2,6,.1],['wHip.tilt','Hip Weld: Cut Tilt (+ = cut further back at the front, less at the back)','deg',-45,45,1],['wHip.bulge','Hip Weld: Bridge Bulge (+ = the bridge bows out; needs Bridge Rows)','cm',-3,5,.1],['wHip.rows','Hip Weld: Bridge Rows (points across the bridge; 0 = one strip)','n',0,6,1],
+   ['wShoulder.cutBody','Shoulder Weld: Body Cut Back (more = the body is cut further from the limb)','cm',-2,6,.1],['wShoulder.cutLimb','Shoulder Weld: Limb Cut Back (more = the limb is cut further from the body)','cm',-2,6,.1],['wShoulder.tilt','Shoulder Weld: Cut Tilt (+ = cut further back at the front, less at the back)','deg',-45,45,1],['wShoulder.bulge','Shoulder Weld: Bridge Bulge (+ = the bridge bows out; needs Bridge Rows)','cm',-3,5,.1],['wShoulder.rows','Shoulder Weld: Bridge Rows (points across the bridge; 0 = one strip)','n',0,6,1]]],
  ['Skeleton and Joints',[['scale','Overall Scale (her size in the game too, after Save to game)','x',.8,1.25,.01],['pelvisDrop','Pelvis Below Hip Joint','cm',0,30,.5],['shoulderX','Shoulder Joint X','cm',8,40,.5],['shoulderY','Shoulder Joint Height on Torso','cm',15,42,.5],['hipX','Hip Joint X','cm',4,16,.5],['shoulderOver','Shoulder Overlap Into Torso','cm',-3,5,.5],['armSpread','Arm Spread','deg',0,40,1]]],
  ['Face (eyes, brows and mouth are drawn on, the nose is built)',[['face.eyeX','Eye Spacing (centre from the middle)','cm',1,7,.05],['face.eyeY','How High the Eyes Sit','cm',6,17,.05],
    ['face.eyeW','Eye Width','cm',1,6,.05],['face.eyeH','Eye Height (how open)','cm',.6,5,.05],['face.eyeTilt','Eye Tilt (+ = outer corners up)','deg',-30,30,1],['face.iris','Iris Size (x the eye\'s height)','x',.3,1.5,.01],

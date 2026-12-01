@@ -15,7 +15,9 @@
           "Rig Editor: hair locks are now placed one by one. Add Lock (in the Hair panel) places a lock wherever you click on the hair cap, as many as you like, until you press Esc. Each lock has its own Length and Thickness in cm, Extra Curl, Angle, Lift and root position. With Points on, each lock has a green root dot: drag it across the cap, scroll to lift or sink it, and Ctrl+Right-click it to delete the lock. Molly's, Comet's and Brass's hair, and any hair you saved, look just as before.",
           "Rig Editor: Ctrl+R and Ctrl+L on the Hair mirror whole locks to the other side, adding or removing locks to match. A lock with Keep Out of Mirroring on is left alone and gets no copy. Wind the Other Way makes a ringlet wind the other way.",
           "Rig Editor: Ctrl+Z undoes your last change and Ctrl+Y (or Ctrl+Shift+Z) redoes it. Each runner has her own history, and one slider drag counts as one step.",
-          "Rig Editor: a Controls column on the left lists every mouse control and keyboard shortcut."
+          "Rig Editor: a Controls column on the left lists every mouse control and keyboard shortcut.",
+          "Rig Editor: the hip and shoulder welds have their own stats, under Welds: Body Cut Back and Limb Cut Back (how far each side is cut from the other), Cut Tilt (cut further back at the front than the back, or the other way), Bridge Rows (rows of points across the strip that joins them) and Bridge Bulge (bows those rows out or in). At 0 they change nothing.",
+          "Rig Editor, Points tool: the welds' own points, along both cut edges and on every Bridge Row, now have dots on the Thighs and Upper Arms. Drag, scroll, add, delete and mirror them like any other point."
         ]
       ],
       [
