@@ -18,7 +18,7 @@ def setL(i,k,v,w=900): g.ev("([i,k,v])=>{var d=%s;d.lockData(i)[k]=v;d.setP('hai
 def mirror(right=True,w=1200): g.ev("r=>{var d=%s;d.ui.sel='Hair';d.ptMirror(r)}"%D, right); g.pg.wait_for_timeout(w)
 def scr(p): return g.ev("p=>{var d=%s,s=d.toScr(new THREE.Vector3().fromArray(p)),r=d.renderer.domElement.getBoundingClientRect();return [r.left+s[0],r.top+s[1]]}"%D, p)
 
-g=Rig(w=1000,h=760); g.open()
+g=Rig(w=1300,h=760); g.open()
 g.click('#chips .chip[data-id="Hair"]',600)
 chk('defaults: the old three bangs as lock0, lock1, lock13', g.ev(IDS)==['lock0','lock1','lock13'], g.ev(IDS))
 chk('lock1 and lock13 are each other\'s mirror copies', g.ev(LK,'lock1').get('mi')=='lock13' and g.ev(LK,'lock13').get('mi')=='lock1')
@@ -48,7 +48,7 @@ top=scr(g.ev("p=>%s.headPt(p)"%D,[hm['cb']+0.03*hm['sx'],(hm['cen'][1]+hm['rd'][
 g.ev("()=>%s.lockAdding(true)"%D); g.pg.mouse.move(top[0],top[1]); g.pg.mouse.down(); g.pg.mouse.up(); g.pg.wait_for_timeout(1000)
 ids=g.ev(IDS); new=ids[-1] if len(ids)==4 else None
 chk('Add Lock: a click on the cap adds lock14 there and selects it', new=='lock14' and g.ev("()=>%s.ui.lock"%D)=='lock14', (ids, g.status()))
-g.pg.mouse.move(top[0]+40,top[1]); g.pg.mouse.down(); g.pg.mouse.up(); g.pg.wait_for_timeout(900)
+g.pg.mouse.move(top[0]+15,top[1]); g.pg.mouse.down(); g.pg.mouse.up(); g.pg.wait_for_timeout(900)
 chk('it stays on: a second click adds lock15 with the selected lock\'s stats', g.ev(IDS)[-1]=='lock15' and g.ev(LK,'lock15')['len']==g.ev(LK,'lock14')['len'], g.ev(IDS))
 g.pg.keyboard.press('Escape'); g.pg.wait_for_timeout(300)
 chk('Esc stops adding', g.ev("()=>%s.ui.adding"%D) is False)

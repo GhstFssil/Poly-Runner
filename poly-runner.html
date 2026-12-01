@@ -475,7 +475,15 @@
 :host([hidden]){display:none!important}
 .rigwrap{height:100%;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.45;
   padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
-#app{display:grid;grid-template-columns:minmax(0,1fr) 392px;height:100%}
+#app{display:grid;grid-template-columns:200px minmax(0,1fr) 392px;height:100%}
+/* the Controls column: every control and shortcut, always shown (like the Path Editor's Shortcuts column) */
+#keys{min-width:0;overflow-y:auto;background:var(--panel);border-right:1px solid var(--line);padding:12px;font-size:12px}
+#keys h2{font-size:13px;margin:0 0 4px;letter-spacing:.02em}
+#keys h3{font-size:11px;margin:10px 0 3px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#keys .k{color:var(--muted);line-height:1.3;margin:4px 0}
+#keys .k span{color:var(--fg);margin-right:2px}
+#keys kbd{font:11px var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px;white-space:nowrap}
+#app[data-page=mobs] #keys .kRig{display:none}
 #stageWrap{position:relative;min-width:0;display:flex;flex-direction:column;background:var(--stage)}
 #stage{position:relative;flex:1;min-height:320px}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -541,6 +549,7 @@ textarea{width:100%;min-height:84px;background:var(--bg);color:var(--fg);border:
 @media (max-width:820px){
   .rigwrap{height:auto}
   #app{display:block;height:auto}
+  #keys{display:none}
   #stageWrap{position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
   #stage{flex:none;height:44vh;min-height:250px}
   aside{border-left:0;overflow:visible}
@@ -558,6 +567,15 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
 #pages{margin:4px 0 2px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}</style>
 <div class="rigwrap"><div id="app">
+  <div id="keys" aria-label="Controls">
+    <h2>Controls</h2>
+    <h3>View</h3><div class="k"><span><kbd>Left-drag</kbd></span> Turn the view</div><div class="k"><span><kbd>Right-drag</kbd></span> Pan</div><div class="k"><span><kbd>Wheel</kbd></span> Zoom</div><div class="k"><span><kbd>Click</kbd></span> Select the part (or hair lock) under it</div>
+    <div class="kRig"><h3>Keys</h3><div class="k"><span><kbd>Ctrl</kbd><kbd>Z</kbd></span> Undo</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Y</kbd></span> Redo (also <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd>)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>R</kbd></span> Right side mirrors the left (selected part)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>L</kbd></span> Left side mirrors the right</div><div class="k"><span><kbd>Esc</kbd></span> Stop Add Lock</div><div class="k"><span><kbd>F5</kbd></span> Reload (desktop app)</div>
+    <h3>Points tool</h3><div class="k"><span><kbd>Click</kbd></span> a dot: select it</div><div class="k"><span><kbd>Drag</kbd></span> a dot: slide it over the surface</div><div class="k"><span><kbd>Wheel</kbd></span> Move the selected point out or in (1 mm)</div><div class="k"><span><kbd>Shift</kbd><kbd>Wheel</kbd></span> Finer (0.2 mm)</div><div class="k"><span><kbd>Right-click</kbd></span> on an edge: add a point there; on a facet: add one joined to its corners</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a dot: delete it</div>
+    <h3>Hair locks</h3><div class="k"><span><kbd>Add Lock</kbd></span> then click on the hair cap to place locks</div><div class="k"><span><kbd>Drag</kbd></span> a root dot (green, Points on): slide the lock over the cap</div><div class="k"><span><kbd>Wheel</kbd></span> the selected root: lift or sink it (Shift: finer)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a root dot: delete the lock</div>
+    <h3>Draw tool</h3><div class="k"><span><kbd>Drag</kbd></span> from where a lock leaves the cap: draw its shape</div><div class="k"><span><kbd>Right-drag</kbd></span> Turn the view</div></div>
+    <div class="note">On a Mac, ⌘ also works for undo, redo and Ctrl+Right-click.</div>
+  </div>
   <div id="stageWrap">
     <div id="stage"><div id="toolLayer"><svg aria-hidden="true"><polyline id="stroke" points="" style="fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/></svg></div><div id="tri" class="mono"></div><div id="ptBox" hidden><div id="ptId" class="mono"></div><label>Along <input type="number" id="ptA" step="0.1" title="cm along the part"> cm</label><label>Round <input type="number" id="ptR" step="1" title="degrees round the part"> &deg;</label><label>Out <input type="number" id="ptO" step="0.1" title="cm out from the surface"> cm</label><button class="btn" id="ptReset">Reset</button></div><div id="msg">The 3D viewer could not load. Check your connection and reopen this page.</div></div>
     <div class="bar">
@@ -13302,7 +13320,8 @@ var CHANGELOG = [
       'Rig Editor: See-through, next to Reset This Part. It draws the selected part faint and lets clicks go through it to what\'s underneath, so you can reach the head under the hair. It\'s only for the editor: nothing about the model changes, and each part remembers its setting.',
       'Rig Editor: hair locks are now placed one by one. Add Lock (in the Hair panel) places a lock wherever you click on the hair cap, as many as you like, until you press Esc. Each lock has its own Length and Thickness in cm, Extra Curl, Angle, Lift and root position. With Points on, each lock has a green root dot: drag it across the cap, scroll to lift or sink it, and Ctrl+Right-click it to delete the lock. Molly\'s, Comet\'s and Brass\'s hair, and any hair you saved, look just as before.',
       'Rig Editor: Ctrl+R and Ctrl+L on the Hair mirror whole locks to the other side, adding or removing locks to match. A lock with Keep Out of Mirroring on is left alone and gets no copy. Wind the Other Way makes a ringlet wind the other way.',
-      'Rig Editor: Ctrl+Z undoes your last change and Ctrl+Y (or Ctrl+Shift+Z) redoes it. Each runner has her own history, and one slider drag counts as one step.'
+      'Rig Editor: Ctrl+Z undoes your last change and Ctrl+Y (or Ctrl+Shift+Z) redoes it. Each runner has her own history, and one slider drag counts as one step.',
+      'Rig Editor: a Controls column on the left lists every mouse control and keyboard shortcut.'
     ]],
     ['Removed', [
       'Rig Editor: the old flat eye and mouth patches, and the Drawn Face switch that brought them back. The drawn face is the only face now.',

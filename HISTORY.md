@@ -188,3 +188,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-01 09:36 | next | Rig Editor point editing stage 5 step 1: hair locks one by one (Add Lock, root dots, own Length/Thickness in cm, Lift, Wind the Other Way, Keep Out of Mirroring), Ctrl+R / Ctrl+L mirror whole locks, old ring of locks converted with no change in look; test fu/hair1.py rewritten
 - 2026-12-01 09:40 | next | Rig Editor stage 5 step 2: shipped Molly / Comet / Brass settings carry their hair as locks (old hair stats dropped); three models rebaked (same look)
 - 2026-12-01 09:45 | next | Rig Editor stage 5 step 3: Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) undo and redo, each runner's own history, one slider drag one step; test fu/undo1.py
+- 2026-12-01 10:01 | next | Rig Editor stage 5 step 4: Controls column left of the preview listing every control and shortcut; test fu/keys1.py
