@@ -12,9 +12,10 @@ Rig Editor point editing (Ricky 2026-11-30): six stages, full plan in BACKLOG.md
 - Stage 4: Ctrl+R / Ctrl+L on the selected part (`ptMirror`): `ptHome` rebuilds once with no edits to read `PTPOS` (every point's pre-weld place, cut ones too), matches mirrored places within `PT_MIR`, copies pts (along/round signs from `ptDirs`) and ptOps (sides: by key for pairs, by x / parents for middle parts), replacing the target side's. Desktop Reload on F5 (desktop version not bumped: Ricky's call). Test `fu/points4.py`.
 - Stage 5, step 1 (hair rework): locks one by one in `P.locks` ({id lock<n>, a, b (root degrees), up, len, thick (cm), curl, ang, flip, solo, mi}); old ring converted in `upgrade` by `hairConvert` (`HAIR_OLD` = old defaults); Lock Count / Thickness / Part / three lengths / `hair.L<k>` gone. Right-side locks built as mirror images (flip swaps). Add Lock (`ui.adding`, `capHit`), root dots with Points on (drag, wheel = Lift, Ctrl+Right-click deletes), lock rows via `addRows` opts `obj`/`hold`/`pre`. `lockMirror` runs first in `ptMirror` on Hair; solo locks and their points ('X' side) untouched, no copy beside a solo copy. All three models unchanged (points1). Tests: hair1 (rewritten), rigtool1, mirror1, points1 updated.
 - Step 2: shipped settings JSON rewritten with `locks` (old hair keys dropped); three models rebaked (same geometry, new triangle order).
+- Step 3: undo / redo. `save()` pushes `histNow()` onto `HIST[CHAR]` (joins within `UNDO_JOIN` 600 ms); `histStep` replaces P, writes storage, `syncAll`. `loadChar` adds a step if the runner already has history (pasted settings). Test `fu/undo1.py`.
 
 ## In progress
-- Nothing (step 3 next).
+- Nothing (step 4 next).
 
 ## Decisions (Ricky, 2026-11-30)
 - Rings per Side of the Max frozen at 2 (all three runners already use 2).
@@ -26,7 +27,7 @@ Rig Editor point editing (Ricky 2026-11-30): six stages, full plan in BACKLOG.md
 - (2026-12-01) Each lock has its own Thickness; Ctrl+R / Ctrl+L mirror whole locks; Keep Out of Mirroring per lock (not changed, no counterpart made).
 
 ## Next steps
-- Stage 5: step 3 Ctrl+Z / Ctrl+Y undo, step 4 the Controls column; then 6 (weld points must join the mirror copies).
+- Stage 5: step 4 the Controls column; then 6 (weld points must join the mirror copies).
 
 ## Gotchas
 - Added/deleted points work on facets after `quadSplit`, in figure space (`ptFig` undoes `pr.M`, not `displace`). Ops whose points are gone do nothing.

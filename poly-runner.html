@@ -8850,10 +8850,30 @@ function syncAll(){
 /* Pages: Molly, Comet and Brass each have their own copy of every stat (kept in runnerRig2, cometRig and brassRig); Mobs are kept with Molly's. Comet and Brass start as copies of Molly. */
 var PAGE='molly',CHAR='molly',CHARKEY={molly:'runnerRig2',comet:'cometRig',brass:'brassRig'},CHARNAME={molly:'Molly',comet:'Comet',brass:'Brass'};HOST.__char='molly';
 function noMobs(o){var r={},k;for(k in o)if(k.indexOf('mn.')!==0)r[k]=o[k];return r;}   /* Comet's and Brass's stats never carry the mobs' (they live with Molly's) */
-function save(){bulgeMirSync();try{localStorage.setItem(CHARKEY[CHAR],JSON.stringify(CHAR!=='molly'?noMobs(P):P));}catch(e){}}
+function save(){bulgeMirSync();var t=histNow();try{localStorage.setItem(CHARKEY[CHAR],t);}catch(e){}histPush(t);}
+/* Undo (Ctrl+Z) and Redo (Ctrl+Y or Ctrl+Shift+Z): every saved change, each runner's own (HIST, up to UNDO_MAX steps). A change saved within UNDO_JOIN ms of
+   the one before joins it, so one slider drag or one spin of the wheel is one step. Mobs are undone with Molly. */
+var HIST={},UNDO_MAX=200,UNDO_JOIN=600,histT=0;
+function histNow(){return JSON.stringify(CHAR!=='molly'?noMobs(P):P);}
+function histOf(){return HIST[CHAR]||(HIST[CHAR]={s:[histNow()],i:0,join:false});}   /* the runner's history, started from her stats as they stand */
+function histPush(t){var h=HIST[CHAR],now=performance.now();if(!h){histOf();return;}if(h.s[h.i]===t)return;
+  if(h.join&&now-histT<UNDO_JOIN&&h.i>0&&h.i===h.s.length-1)h.s[h.i]=t;
+  else{h.s.splice(h.i+1);h.s.push(t);if(h.s.length>UNDO_MAX)h.s.shift();h.i=h.s.length-1;}
+  h.join=true;histT=now;}
+function histStep(d){var h=histOf(),j=h.i+d;
+  if(j<0||j>=h.s.length){status(d<0?'Nothing to undo.':'Nothing to redo.');return false;}
+  h.i=j;h.join=false;var keep=P,o=JSON.parse(h.s[j]);
+  if(CHAR!=='molly')for(var k in keep)if(k.indexOf('mn.')===0)o[k]=keep[k];   /* (Comet's and Brass's pages carry Molly's mob stats, unused) */
+  P=o;try{localStorage.setItem(CHARKEY[CHAR],h.s[j]);}catch(e){}
+  if(ui.lock!=null&&!lockData(ui.lock)){ui.lock=null;ui.root=false;}if(ui.pt)ptSel(null);
+  dirty=true;syncAll();status(d<0?'Undone ('+j+' more to undo).':'Redone.');return true;}
+window.addEventListener('keydown',function(e){                       /* ahead of the game's keys; typing in the JSON box keeps the box's own undo */
+  if(HOST.hidden||!(e.ctrlKey||e.metaKey)||e.altKey)return;var undo=e.code==='KeyZ'&&!e.shiftKey,redo=e.code==='KeyY'&&!e.shiftKey||e.code==='KeyZ'&&e.shiftKey;if(!undo&&!redo)return;
+  var a=SR.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&/^(text|search)$/.test(a.type)))return;
+  e.preventDefault();e.stopPropagation();histStep(undo?-1:1);},true);
 function loadChar(c){CHAR=c;HOST.__char=c;DEF=defOf(c);P=JSON.parse(JSON.stringify(DEF));var sv=null;try{sv=localStorage.getItem(CHARKEY[c]);}catch(e){}
   if(sv){try{takeSettings(c!=='molly'?noMobs(JSON.parse(sv)):JSON.parse(sv));}catch(e){}}
-  if(c!=='molly'){var m=pageOf('molly');for(var k in m)if(k.indexOf('mn.')===0)P[k]=m[k];}}   /* (the mob stats on Comet's and Brass's pages are Molly's, unused) */
+  if(c!=='molly'){var m=pageOf('molly');for(var k in m)if(k.indexOf('mn.')===0)P[k]=m[k];}if(HIST[c]){HIST[c].join=false;histPush(histNow());}else histOf();}   /* (the mob stats on Comet's and Brass's pages are Molly's, unused) */
 function pageOf(c){   /* a runner's stats as they stand: the page open now, or that runner's defaults with what this browser saved */
   if(c===CHAR)return JSON.parse(JSON.stringify(P));
   var d=defOf(c),o=JSON.parse(JSON.stringify(d)),sv=null,k;try{sv=upgrade(JSON.parse(localStorage.getItem(CHARKEY[c])||'null'));}catch(e){}
@@ -9216,6 +9236,7 @@ function tick(now){
 }
 bandReady=true;                                                     /* the part tables exist now: any arm band numbers still in the old meaning are converted, the defaults' and the stats' each against their own other stats */
 try{if(defOld){var keepP=P;P=DEF;try{bandFix();}finally{P=keepP;}}if(bandOld){bandFix();bandOld=false;if(hadSaved)save();}}catch(e){}
+histOf();
 initScene();buildStatic();renderPart();setMode('run');applyTheme();$('aside').setAttribute('data-page','molly');$('#app').setAttribute('data-page','molly');
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);}catch(e){}
 
@@ -13280,7 +13301,8 @@ var CHANGELOG = [
       'Rig Editor: Hair is its own part in the part list, with all the hair controls (they used to be under Head).',
       'Rig Editor: See-through, next to Reset This Part. It draws the selected part faint and lets clicks go through it to what\'s underneath, so you can reach the head under the hair. It\'s only for the editor: nothing about the model changes, and each part remembers its setting.',
       'Rig Editor: hair locks are now placed one by one. Add Lock (in the Hair panel) places a lock wherever you click on the hair cap, as many as you like, until you press Esc. Each lock has its own Length and Thickness in cm, Extra Curl, Angle, Lift and root position. With Points on, each lock has a green root dot: drag it across the cap, scroll to lift or sink it, and Ctrl+Right-click it to delete the lock. Molly\'s, Comet\'s and Brass\'s hair, and any hair you saved, look just as before.',
-      'Rig Editor: Ctrl+R and Ctrl+L on the Hair mirror whole locks to the other side, adding or removing locks to match. A lock with Keep Out of Mirroring on is left alone and gets no copy. Wind the Other Way makes a ringlet wind the other way.'
+      'Rig Editor: Ctrl+R and Ctrl+L on the Hair mirror whole locks to the other side, adding or removing locks to match. A lock with Keep Out of Mirroring on is left alone and gets no copy. Wind the Other Way makes a ringlet wind the other way.',
+      'Rig Editor: Ctrl+Z undoes your last change and Ctrl+Y (or Ctrl+Shift+Z) redoes it. Each runner has her own history, and one slider drag counts as one step.'
     ]],
     ['Removed', [
       'Rig Editor: the old flat eye and mouth patches, and the Drawn Face switch that brought them back. The drawn face is the only face now.',
