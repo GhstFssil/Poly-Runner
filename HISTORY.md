@@ -193,3 +193,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-01 11:34 | v212 | Published v212 (Rig Editor point editing, stages 1 to 6; Path Editor 3D View mobs fix)
 - 2026-12-01 11:44 | main (docs) | CLAUDE.md: the player-facing log is edited in src/data/changelog.json (Ricky's approval)
 - 2026-12-02 11:48 | main (docs) | BACKLOG.md: Unsorted items sorted into Planned groups with suggested order and open questions
+- 2026-12-02 12:11 | next | Path Editor: type sections for several selected stamps; drawn terrain patches (Draw + Terrain Patch, shape 'drawn', game patchRec/pd); tests fu/pegrp1.py, fu/patch2.py

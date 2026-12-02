@@ -1,5 +1,19 @@
 [
   {
+    "v": "v213",
+    "d": "Dec 2, 2026",
+    "t": "Path Editor: drawn terrain patches, editing several stamps at once",
+    "g": [
+      [
+        "New",
+        [
+          "Path Editor: with Draw on and Terrain Patch chosen, drag round the border you want and the stroke closes into a drawn patch (Shape: Drawn). The game follows its outline, soft edge and all, and trees on a toxic one go toxic inside the outline. Width and Length stretch the outline; a click still stamps an ordinary patch.",
+          "Path Editor: with several stamps selected, the inspector lists each kind of stamp with its own fields. A field shows (mixed) where they differ; setting it sets it on every selected stamp of that kind. Where each one sits, its links and its text are still set one stamp at a time."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v212",
     "d": "Dec 1, 2026",
     "t": "Rig Editor: the Points tool",

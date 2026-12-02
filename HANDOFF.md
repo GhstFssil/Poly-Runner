@@ -1,29 +1,22 @@
 # Handoff
 
 ## Goal
-Rig Editor point editing (Ricky 2026-11-30): six stages on `next`. All six done; published as v212 (2026-12-01).
+Work through BACKLOG.md's Planned groups (sorted 2026-12-02). Group 1 (Path Editor tools) done on `next`, not published.
 
-## Done (published: v212)
-- Stages 1 to 5: rings fixed at 2, Hair its own part, See-through; Points tool with lasting IDs and edits; add / delete points; Ctrl+R / Ctrl+L mirror copies (desktop Reload on F5); hair locks one by one, undo / redo, Controls column. Path Editor 3D View mobs fix. Details: ARCHITECTURE.md (Rig Editor tools), GLOSSARY.md (Points, point ID, point edits, weld points).
-- Stage 6 (2026-12-01): weld stats `wHip.*` / `wShoulder.*` (`cutBody`, `cutLimb` cm; `tilt` deg, + = further back at the front, by figure z from the limb root; `rows` whole; `bulge` cm, out from the limb's axis, sin across the bridge), group Welds in rig-editor-start.html. All 0: same model (points1 unchanged). Rows > 0 use `bridgeRows` (same walk as `bridgeLoops`, rungs split into rows); 0 keeps `bridgeLoops`.
-- Weld points: `weldPoints` (in `rebuild`, inside the weld's try, after the mirror copy): IDs `<limb key>:weld.<b|l|r<k>>@<deg>` (b body cut edge, l limb cut edge), PTPOS recorded, edits via `ptFig` on the limb prim, then the ptOps that reference weld points (or points added on them) run on the body list and each limb list. `weldMirror`'s `pt` now carries `cut` / `wr`. `PIDV` now holds any part's ID (body facets at a cut can be built on). `ptJac` treats weld points as round-the-axis. Test `fu/points5.py`.
+## Done (on `next`, unpublished; CHANGELOG entry under v213)
+- Type sections: several stamps selected -> one inspector per kind (`renderGroup` -> `groupSection`); (mixed) where they differ; a change runs `applyOk` (split out of the inspector's change handler) on each selected stamp of that kind. `renderInsp`'s body is now `inspHTML(o, ghost)`. `GSKIP` leaves out position, Y, Starts From, links, layer, text. Test `fu/pegrp1.py`.
+- Drawn terrain patches: Draw + Terrain Patch -> `drawPatch` (stroke thinned, then simplified to the Draw tolerance), `shape: 'drawn'`, `points` centred in the patch's frame, rot 0, free. Width / Length stretch the outline. Game: `patchRec` gives every patch `pd` (signed distance, + inside); `level3H` and the toxic-tree check in props.js use it. Test `fu/patch2.py`.
 
 ## In progress
 - Nothing.
 
-## Decisions (Ricky, 2026-11-30 / 12-01)
-- Rings frozen at 2; points keep lasting IDs and surface coordinates; deleting is free (holes fill flat); no automatic mirroring; locks placed one by one, each with Thickness and Keep Out of Mirroring.
-- (Claude, stage 6, unreviewed) Weld points belong to the limb (dots on Thighs / Upper Arms); the hip's centre-line points belong to the left thigh; weld point edits apply after the welds (they don't exist before).
+## Decisions
+- (Claude, unreviewed) A drawn patch is picked by its bounding box on the map (clicking its notch picks it). Its soft edge draws as a faint band, not dashed offset lines. Choosing Drawn never becomes the next stamp's shape.
 
 ## Next steps
-- Ricky: review stage 6's unreviewed choices (Decisions); nothing else queued.
+- Ricky: try both tools; then group 1 of Planned (Rig Editor: leg rotation) needs his answer first.
 
 ## Gotchas
-- Weld point IDs are by rounded angle: a big stat change can shift which loop point gets which degree (edits on it then follow the new holder).
-- Big Cut Tilt / Cut Back can make a cut not come out as one loop: that joint falls back to the unwelded build (as before for any weld).
-- `buildSeg` has its own local `rad` (a function): use `Math.PI/180` there.
-- Fill rings come and go by the ring spacing rule as stats change; their edits wait until the ring is back.
+- `tests/peinsp.py` fails on some seeds before this change too: `pathdraw` as the first pick times out (no inspector), and Gap / Ledge / Platform `follow` slots differ between next and placed.
 - `tests/mk_test.py` hooks on the exact line `    renderer.render(scene, camera);`: keep other render calls off a line of their own.
-- Headless: `Rig(draw=False)` draws nothing; use `draw=True` for screenshots. `rw4.py` / `rm1.py` take a JSON list of [name, stats] as argv.
-- A `//` comment mid-line in an object literal swallowed the keys after it; put new keys on their own line.
 - Flaky: `fu/deckstamp.py`, `fu/climb1.py`, `fu/comet3.py`, `fu/comet1.py` (Fly line), `fu/cam1.py`, `fu/v3pick1.py` (Shift+click). Don't run two browser tests at once.

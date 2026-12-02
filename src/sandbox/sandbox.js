@@ -48,6 +48,25 @@
     if (kind === 'ocean') return top ? -10 : L2_VOID;
     return 0;                                                       // flat ground; the Giant Hill and Sunset Hill measure a path from their own surface, so that is 0 too
   }
+  // A terrain patch's signed distance (+ inside) from a point in its own frame (x across, z along): pa.pd. Drawn patches (shape 'drawn') follow their outline, points [[x, z], ...] in that frame.
+  function patchRec(o, pa) {
+    if (o.shape === 'drawn' && o.pts) {
+      var P = o.pts, n = P.length, ex = 0; P.forEach(function (q) { ex = Math.max(ex, Math.hypot(q[0], q[1])); });
+      pa.rr = ex + pa.soft; pa.pts = P;
+      pa.pd = function (x, z) {
+        var inside = false, best = 1e9;
+        for (var i = 0, j = n - 1; i < n; j = i++) {
+          var ax = P[j][0], az = P[j][1], bx = P[i][0], bz = P[i][1];
+          if ((bz > z) !== (az > z) && x < ax + (bx - ax) * (z - az) / (bz - az)) inside = !inside;
+          var dx = bx - ax, dz = bz - az, L = dx * dx + dz * dz, t = L > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)) : 0, ddx = x - ax - dx * t, ddz = z - az - dz * t, dd = ddx * ddx + ddz * ddz;
+          if (dd < best) best = dd;
+        }
+        return inside ? Math.sqrt(best) : -Math.sqrt(best);
+      };
+    } else if (o.shape === 'rect') pa.pd = function (x, z) { return Math.min(pa.hw - Math.abs(x), pa.hd - Math.abs(z)); };
+    else pa.pd = function (x, z) { return (1 - Math.hypot(x / pa.hw, z / pa.hd)) * Math.min(pa.hw, pa.hd); };
+    return pa;
+  }
   function sbDiscY(D, x, z) {                                   // the height of a circular deck at (x, z) (Sandbox coordinates): its slope rises (+) or falls (-) toward the centre, and its bank tips it to the right (+) of its heading, as a path's bank does
     var dx = x - D.cx, dz = z - D.cz, r = Math.hypot(dx, dz);
     return D.base + (D.R - Math.min(D.R, r)) * D.tanC - (dx * Math.cos(D.hh) + dz * Math.sin(D.hh)) * D.tanB;
@@ -158,7 +177,7 @@
       if (STRIPT[r.type] && !o.follow) { o.th = r.rot !== undefined ? r.rot : r.heading || 0;  /* old saves say heading */ o.bend = r.bend || 0; }
       if (typeof r.after === 'number' && r.type !== 'door') { o.after = r.after; o.turn = r.turn || 0; o.follow = false; o.bend = r.bend || 0; }   // starts from the end of another piece (a door's "after" is its mode once what it is linked to is beaten, not this)
       if (r.type === 'crag') { o.r = r.radius || 60; o.count = r.count || 25; o.seed = r.seed || ((r.id || 0) * 7919 + 13); if (r.heightVar !== undefined) { o.base = r.baseRadius || 5.5; o.baseV = r.baseRadiusVar || 0; o.hgt = r.height || 4; o.hgtV = r.heightVar || 0; o.gap = r.spacing || 0; o.gapV = r.spacingVar || 0; } else { o.base = 5.5; o.baseV = 2; o.hgt = 0.675 * (r.height || 6); o.hgtV = 0.325 * (r.height || 6); o.gap = 0; o.gapV = 0; } }
-      if (r.type === 'patch') { o.shape = r.shape || 'ellipse'; o.w = r.width || 200; o.d = r.length || 150; o.ground = r.ground || 'grass'; o.hard = r.edge === 'hard'; o.soft = r.soften === undefined ? 30 : r.soften; o.add = r.heightMode === 'additive'; }
+      if (r.type === 'patch') { o.shape = r.shape || 'ellipse'; o.w = r.width || 200; o.d = r.length || 150; o.ground = r.ground || 'grass'; o.hard = r.edge === 'hard'; o.soft = r.soften === undefined ? 30 : r.soften; o.add = r.heightMode === 'additive'; if (o.shape === 'drawn') { o.pts = Array.isArray(r.points) && r.points.length >= 3 ? r.points : null; if (!o.pts) o.shape = 'ellipse'; } }
       if (r.type === 'spawner') { o.r = r.radius || 40; o.every = r.every || 3; o.max = r.max || 6; o.mob = r.mob === 'bigminion' || r.mob === 'gazer' ? r.mob : 'minion'; }
       if (r.type === 'goal') { o.kind = r.kind || 'regular'; o.style = r.style || 'banner'; o.w = r.width || 16; }
       if (r.type === 'hill') { o.r = r.radius || 80; o.h = r.height || 20; o.rock = r.surface || 'rock'; }
@@ -238,7 +257,7 @@
       }
       else if (o.t === 'crag' && o.sup) { var cS = { k: 'crag', x: p.x, z: p.z, R: 0, T: T, cones: [] }; cragLayout(o).forEach(function (c) { var cxp = p.x + c.x, czp = p.z + c.z; cS.cones.push({ x: cxp, z: czp, rad: c.rad, h: c.h }); cS.R = Math.max(cS.R, Math.hypot(c.x, c.z) + c.rad); }); B.sups.push(cS); }   // superseding Crags: their rocks are kept apart, see sbSupApply
       else if (o.t === 'crag') { cragLayout(o).forEach(function (c) { var cxp = p.x + c.x, czp = p.z + c.z; sbAdd(coneH, cxp, czp, { x: cxp, z: czp, rad: c.rad, h: c.h, ind: !!o.ind, T: T }); }); }
-      else if (o.t === 'patch') B.patches.push({ T: T, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hd: o.d / 2, shape: o.shape, ground: o.ground, hard: o.hard, soft: Math.max(0.5, o.soft), rr: Math.hypot(o.w, o.d) / 2 + o.soft, add: !!o.add, lift: 0 });
+      else if (o.t === 'patch') B.patches.push(patchRec(o, { T: T, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hd: o.d / 2, shape: o.shape, ground: o.ground, hard: o.hard, soft: Math.max(0.5, o.soft), rr: Math.hypot(o.w, o.d) / 2 + o.soft, add: !!o.add, lift: 0 }));
       else if (o.t === 'spawner') B.spawners.push({ x: p.x, z: p.z, r: o.r, every: o.every, max: o.max, mob: o.mob || 'minion', t: 0, T: T });
       else if (o.t === 'tip') B.tips.push({ T: T, x: p.x, z: p.z, th: p.th, shape: o.shape, r: o.r, hw: o.w / 2, hd: o.d / 2, text: o.text, y: o.y || 0, up: o.up || 0, dn: o.dn || 0, ln: o.ln || 6 });
       else if (o.t === 'goal') B.goals.push({ T: T, y: o.y, x: p.x, z: p.z, th: p.th, w: o.w, kind: o.kind, style: o.style });
@@ -625,7 +644,7 @@
     for (i = 0; i < B.patches.length; i++) {                         // terrain patches: their own ground over the level's (Supersede), or added onto it (Additive), with a hard or a soft edge
       var pa = B.patches[i]; if (Math.abs(pa.x - ex) > pa.rr || Math.abs(pa.z - z) > pa.rr) continue;
       var pc = Math.cos(-pa.th), ps = Math.sin(-pa.th), pdx = ex - pa.x, pdz = z - pa.z, plx = pdx * pc - pdz * ps, plz = pdx * ps + pdz * pc, pdist;
-      if (pa.shape === 'rect') pdist = Math.min(pa.hw - Math.abs(plx), pa.hd - Math.abs(plz)); else pdist = (1 - Math.hypot(plx / pa.hw, plz / pa.hd)) * Math.min(pa.hw, pa.hd);
+      pdist = pa.pd(plx, plz);
       var pk = pa.hard ? (pdist >= 0 ? 1 : 0) : smooth01((pdist + pa.soft / 2) / pa.soft); if (pk <= 0) continue;
       var pyy, dkG = deckGround(B.terrain), onP = best <= HW && !dkG, pyP = dkG ? py - DECK_CUT : py;   // (on Oceana the path is a deck of its own: a patch's ground eases to just under it, and is not painted as path)
       if (pa.add) {                                                 // Additive: the ground keeps its shape, lifted by the patch's Y (0 without one); Bumpy Grass adds its bumps (not on the path), Flat and Bumpy Grass paint it grass, Toxic paints it toxic (kept over hills and crags, see tAdd), Open Ocean adds only its sea

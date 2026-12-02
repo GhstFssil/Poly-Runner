@@ -104,7 +104,7 @@
           cq = null;
           if (wL2 === 3 && sbDeckTop(L3_X + wx, wz, null) < gy - 1) {   // (none under a path deck)
             var inPa = false;
-            for (var pi = 0; pi < B.patches.length && !inPa; pi++) { var pq = B.patches[pi]; if (pq.ground !== 'toxic') continue; var qc = Math.cos(-pq.th), qs = Math.sin(-pq.th), qx = (wx - pq.x) * qc - (wz - pq.z) * qs, qz = (wx - pq.x) * qs + (wz - pq.z) * qc; inPa = pq.shape === 'rect' ? Math.abs(qx) < pq.hw && Math.abs(qz) < pq.hd : Math.hypot(qx / pq.hw, qz / pq.hd) < 1; }
+            for (var pi = 0; pi < B.patches.length && !inPa; pi++) { var pq = B.patches[pi]; if (pq.ground !== 'toxic') continue; var qc = Math.cos(-pq.th), qs = Math.sin(-pq.th), qx = (wx - pq.x) * qc - (wz - pq.z) * qs, qz = (wx - pq.x) * qs + (wz - pq.z) * qc; inPa = pq.pd(qx, qz) > 0; }
             if (inPa || rand01(a, b, 171) < 0.2) cq = [wx, gy + 0.4, wz];
           }
           B.toxCells.set(key, cq);

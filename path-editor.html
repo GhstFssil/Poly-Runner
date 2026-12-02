@@ -54,6 +54,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 textarea{height:110px;resize:vertical}
 select{font:13px var(--font-m);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 6px;width:100%}
 #insp .head{margin-bottom:2px}
+#insp .grp{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}   /* one section per stamp type when several stamps are selected */
 .k3d{display:none}.app.v3 .k3d{display:block}
 .app.v3{grid-template-columns:var(--kw,190px) var(--sw,340px) minmax(0,1fr);position:relative}   /* the 3D View keeps three columns, widths set by the column handles */
 .app.v3 .keys{grid-column:auto}
@@ -152,7 +153,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     <div id="clusterOpts" class="piece" hidden></div>
     <div class="row"><button class="small" id="undo">Undo</button><button class="small" id="dup">Duplicate</button><button class="small" id="cpy">Copy</button><button class="small" id="pst">Paste</button><button class="small" id="pv">▶ Preview motion</button></div>
     <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35"><input type="checkbox" id="attach" checked style="margin-top:2px"><span>Attach to the path: stamps near it follow it when the path changes</span></label>
-    <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35"><input type="checkbox" id="drawOn" style="margin-top:2px"><span>Draw: with Seg Chain, Ledge, Platform, Gap, Mud or Wind chosen, drag on the map to draw a chain of joined pieces that follows your stroke (platforms come out as separate pieces laid end to end; a click still places one). Turn it off to pan by dragging.</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35"><input type="checkbox" id="drawOn" style="margin-top:2px"><span>Draw: with Seg Chain, Ledge, Platform, Gap, Mud or Wind chosen, drag on the map to draw a chain of joined pieces that follows your stroke (platforms come out as separate pieces laid end to end; a click still places one). With Terrain Patch chosen, drag round the border you want: the stroke closes into a drawn patch. Turn it off to pan by dragging.</span></label>
     <div class="stats" id="counts"></div>
     <h2>Presets</h2>
     <div class="row"><input type="text" id="prName" placeholder="Name for the selection" maxlength="40" style="flex:1;min-width:0"><button class="small" id="prSave">Save Selection</button></div>
@@ -406,7 +407,8 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var NEXT = {}, mkNoNext = false;                               // per kind, next-stamp choices that are about where it goes, not what it is: th (blank: along the path), follow, after + turn, px/pz (Place at X, Z). Draw ignores them (mkNoNext)
   function mk0(t, x, z) {
     var o = { t: t, rot: 0 }, d = DEF[t]; if (d) for (var k in d) o[k] = Array.isArray(d[k]) ? d[k].slice() : d[k];
-    if (o.noat === undefined && !STRIPS[t]) o.noat = true;                               // every stamp is free by default (Snap to the path is a choice)
+    if (o.noat === undefined && !STRIPS[t]) o.noat = true;
+    if (t === 'patch' && o.shape === 'drawn') { o.shape = 'ellipse'; delete o.pts; }   // only Draw makes a drawn patch                               // every stamp is free by default (Snap to the path is a choice)
     if (t === 'crag') o.seed = 1 + Math.floor(Math.random() * 2000000000);               // every crag patch stamped gets a layout of its own
     var U = function (k) { return DEFUSER[t + '.' + k]; };
     if (t === 'door' && !U('w')) o.w = S.width + 2; if (t === 'ramp' && !U('w')) o.w = S.width; if (t === 'checkpoint' && !U('w')) o.w = Math.max(DEF.checkpoint.w, S.width + 7);
@@ -679,9 +681,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       ctx.fillStyle = '#6f695e'; cragCells(o).forEach(function (c) { var cs = Math.max(2.5, c.rad * z), cx0 = c.x * z, cy0 = c.z * z; ctx.beginPath(); ctx.moveTo(cx0, cy0 - cs); ctx.lineTo(cx0 + cs * 0.9, cy0 + cs * 0.6); ctx.lineTo(cx0 - cs * 0.9, cy0 + cs * 0.6); ctx.closePath(); ctx.fill(); });
     } else if (o.t === 'patch') {
       var PCOL = { grass: '95,150,70', flat: '170,160,110', ocean: '61,143,214', toxic: '90,70,110' }[o.ground] || '120,120,120', phw = o.w / 2 * z, phd = o.d / 2 * z, psf = (o.edge === 'hard' ? 0 : o.soft / 2) * z;
-      function pshape(ex1, ey1) { ctx.beginPath(); if (o.shape === 'rect') ctx.rect(-ex1, -ey1, ex1 * 2, ey1 * 2); else ctx.ellipse(0, 0, Math.max(1, ex1), Math.max(1, ey1), 0, 0, 7); }
+      function pshape(ex1, ey1) { ctx.beginPath(); if (o.shape === 'drawn' && o.pts) { o.pts.forEach(function (q, i) { if (i) ctx.lineTo(q[0] * z, q[1] * z); else ctx.moveTo(q[0] * z, q[1] * z); }); ctx.closePath(); } else if (o.shape === 'rect') ctx.rect(-ex1, -ey1, ex1 * 2, ey1 * 2); else ctx.ellipse(0, 0, Math.max(1, ex1), Math.max(1, ey1), 0, 0, 7); }
       ctx.fillStyle = 'rgba(' + PCOL + ',.38)'; pshape(phw, phd); ctx.fill();
-      if (psf > 1) { ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(' + PCOL + ',.9)'; ctx.lineWidth = 1; pshape(phw + psf, phd + psf); ctx.stroke(); pshape(Math.max(1, phw - psf), Math.max(1, phd - psf)); ctx.stroke(); ctx.setLineDash([]); }
+      if (psf > 1 && o.shape === 'drawn') { ctx.save(); ctx.strokeStyle = 'rgba(' + PCOL + ',.22)'; ctx.lineWidth = psf * 2; ctx.lineJoin = 'round'; pshape(phw, phd); ctx.stroke(); ctx.restore(); }   // a drawn outline's soft edge: a band as wide as the blend
+      else if (psf > 1) { ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(' + PCOL + ',.9)'; ctx.lineWidth = 1; pshape(phw + psf, phd + psf); ctx.stroke(); pshape(Math.max(1, phw - psf), Math.max(1, phd - psf)); ctx.stroke(); ctx.setLineDash([]); }
       ctx.strokeStyle = 'rgb(' + PCOL + ')'; ctx.lineWidth = 2; pshape(phw, phd); ctx.stroke();
       ctx.fillStyle = ink; ctx.font = 'bold 10px ' + css('--font-d'); ctx.textAlign = 'center'; ctx.fillText(({ grass: 'BUMPY GRASS', flat: 'FLAT GRASS', ocean: 'OCEAN', toxic: 'TOXIC GROUND' })[o.ground] || 'PATCH', 0, 4); ctx.textAlign = 'start';
     } else if (o.t === 'hill') {
@@ -822,7 +825,42 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       '<div class="fields">' + layerSelect(one, 'data-gk="layer"', 'Move All to Layer', one < 0) + '</div>' +
       '<div class="row" style="gap:6px;margin:6px 0"><button class="small" data-gact="split" title="Wherever selected stamps overlap, put each one of the pile on its own layer (new layers are made when needed)">Layer-Split Overlap</button></div>' +
       '<div class="stats">Drag any of them to move the lot · Ctrl+C / Ctrl+V copy and paste · Ctrl+A selects everything · Esc clears</div>';
-    $('insp').hidden = false;
+    var el = $('insp'), types = []; sl.forEach(function (q) { if (types.indexOf(q.t) < 0) types.push(q.t); });
+    types.forEach(function (T) { var sec = groupSection(T, sl.filter(function (q) { return q.t === T; })); if (sec) el.appendChild(sec); });
+    el.hidden = false;
+  }
+  // Several stamps selected: one inspector per type. A field shows (mixed) where those stamps differ; setting it sets it on every selected stamp of that type.
+  var GSKIP = { layer: 1, X: 1, Z: 1, s: 1, u: 1, th: 1, turn: 1, ya: 1, after: 1, addlink: 1, text: 1 };   // where each one is, links and text stay one stamp at a time
+  function ctlVals(html) {                                        // key -> shown value of each inspector control in a stamp's inspector HTML
+    var d = document.createElement('div'), m = {}; d.innerHTML = html;
+    Array.prototype.forEach.call(d.querySelectorAll('.fields [data-ok]'), function (c) { if (!(c.dataset.ok in m)) m[c.dataset.ok] = c.value; });
+    return m;
+  }
+  function groupSection(T, list) {
+    var tmp = document.createElement('div'); tmp.innerHTML = inspHTML(list[0], false);
+    var f = tmp.querySelector('.fields'); if (!f) return null;
+    Array.prototype.slice.call(f.children).forEach(function (c) { var q = c.querySelector('[data-ok]'); if (c.tagName === 'LABEL' ? (!q || GSKIP[q.dataset.ok]) : !!c.querySelector('button')) c.remove(); });
+    if (!f.querySelector('[data-ok]')) return null;
+    var first = ctlVals(inspHTML(list[0], false)), mixed = {};
+    for (var i = 1; i < list.length; i++) { var m = ctlVals(inspHTML(list[i], false)); for (var k in first) if (m[k] !== first[k]) mixed[k] = 1; }
+    Array.prototype.forEach.call(f.querySelectorAll('[data-ok]'), function (c) {
+      if (!mixed[c.dataset.ok]) return;
+      if (c.tagName === 'SELECT') { var op = document.createElement('option'); op.value = ''; op.textContent = '(mixed)'; c.insertBefore(op, c.firstChild); c.value = ''; }
+      else { c.value = ''; c.placeholder = '(mixed)'; c.removeAttribute('value'); }
+    });
+    var sec = document.createElement('div'); sec.className = 'grp'; sec.dataset.gt = T;
+    sec.innerHTML = '<div class="head"><span>' + NAMES[T] + (list.length > 1 ? ' × ' + list.length : '') + '</span></div>'; sec.appendChild(f);
+    tidyInsp(sec, list[0], false);
+    var rows = []; Array.prototype.forEach.call(f.children, function (c) { var r = +c.style.gridRow; if (r && rows.indexOf(r) < 0) rows.push(r); }); rows.sort(function (a, b) { return a - b; });
+    Array.prototype.forEach.call(f.children, function (c) { var r = +c.style.gridRow; if (r) c.style.gridRow = String(rows.indexOf(r) + 1); });   // close the rows left empty by the boxes taken out
+    return sec;
+  }
+  function groupChange(t, T) {                                    // a field in a type's section: set it on every selected stamp of that type
+    var k = t.dataset.ok; if (!k || GSKIP[k] || t.value === '') return;   // (mixed) chosen, or a box emptied: nothing changes
+    var list = selList().filter(function (q) { return q.t === T; }); if (!list.length) return;
+    snap();
+    list.forEach(function (q) { if (k === 'ang' && q.t === 'cave' && q.after !== undefined) q.angSet = true; applyOk(q, k, t, false); });
+    afterEdit(false); renderInsp(); draw();
   }
   function doorSlide(o) { return o.slide === 'edge' || o.slide === 'none' || o.slide === 'down' ? o.slide : o.sink === false ? 'none' : 'down'; }   // how a door opens (older layouts said sink: true / false)
   function endsOf(o) { return o.ends === 'square' ? 'square' : 'round'; }
@@ -891,6 +929,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (tool === 'forest') { el.hidden = true; return; }
     if (ghost) { if (!GH || GH.t !== tool) { mkNoNext = true; GH = mk0(tool, 0, 0); mkNoNext = false; var N0 = NEXT[tool] || {}; ['follow', 'after', 'turn', 'th'].forEach(function (q) { if (N0[q] !== undefined) GH[q] = N0[q]; }); if (N0.th === undefined) delete GH.th; if (GH.after !== undefined && !byId(GH.after)) { delete GH.after; delete N0.after; } } o = GH; delete o.s; delete o.u; delete o.x; delete o.z; }   // a stamp tool is chosen: this panel sets up the NEXT stamp
     else { if (sl0.length > 1) { renderGroup(sl0); return; } if (!o) { el.hidden = true; return; } }
+    el.innerHTML = inspHTML(o, ghost); el.hidden = false; tidyInsp(el, o, ghost); if (!ghost) yRefresh();
+  }
+  function inspHTML(o, ghost) {                                   // one stamp's inspector (or the next-stamp panel) as HTML; renderGroup uses it for each type
     var p = ghost ? { x: 0, z: 0, th: 0 } : pos(o), h = '<div class="head"><span>' + (ghost ? 'Next ' + NAMES[o.t].toLowerCase() : NAMES[o.t]) + '</span>' + (ghost ? '' : '<span class="row" style="gap:4px"><button class="small" data-oact="del">Delete</button></span>') + '</div><div class="fields std">';
     var joinedCave = o.t === 'cave' && o.after !== undefined;
     h += layerSelect(ghost ? S.activeLayer : lyrOf(o).id, 'data-ok="layer"', ghost ? 'Layer (new stamps go on it)' : 'Layer', false);
@@ -946,7 +987,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     else if (o.t === 'crag') h += (ghost ? '<div class="stats" style="grid-column:1/-1">Placed crags land as separate crags (what Break Into Separate Crags does).</div>' : '<div class="row"><button class="small" data-oact="split">Break Into Separate Crags</button></div>') + num('r', 'Patch Radius', 2, 2000, 1, o.r) + num('count', 'Total Number of Crags', 1, 500, 1, o.count) + num('base', 'Average Base Radius', 1, 15, 0.1, o.base) + num('baseV', 'Base Radius Variation (±)', 0, 14, 0.1, o.baseV) + num('hgt', 'Average Peak Height', 0.3, 200, 0.1, o.hgt) + num('hgtV', 'Peak Height Variation (±)', 0, 200, 0.1, o.hgtV) + num('gap', 'Average Space Between (edge to edge)', 0, 1000, 0.5, o.gap) + num('gapV', 'Spacing Variation (±)', 0, 1000, 0.5, o.gapV) + '<div class="row"><button class="small" data-oact="reroll">Re-Roll the Layout</button></div>';
     if (o.t === 'patch') {
       var psel = function (k, label, opts) { return '<label class="f">' + label + '<select data-ok="' + k + '">' + opts.map(function (m) { return '<option value="' + m[0] + '"' + (o[k] === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></label>'; };
-      h += psel('ground', 'Terrain', [['grass', 'Bumpy Grass'], ['flat', 'Flat Grass'], ['ocean', 'Open Ocean'], ['toxic', 'Toxic Ground (hurts, like the Sink)']]) + psel('shape', 'Shape', [['ellipse', 'Ellipse'], ['rect', 'Rectangle']]) + num('w', 'Width (across)', 4, 20000, 1, o.w) + num('d', 'Length (along)', 4, 20000, 1, o.d) + psel('edge', 'Edge', [['soft', 'Soft (blends in)'], ['hard', 'Hard (abrupt)']]);
+      h += psel('ground', 'Terrain', [['grass', 'Bumpy Grass'], ['flat', 'Flat Grass'], ['ocean', 'Open Ocean'], ['toxic', 'Toxic Ground (hurts, like the Sink)']]) + psel('shape', 'Shape', [['ellipse', 'Ellipse'], ['rect', 'Rectangle']].concat(o.pts ? [['drawn', 'Drawn']] : [])) + num('w', 'Width (across)', 4, 20000, 1, o.w) + num('d', 'Length (along)', 4, 20000, 1, o.d) + psel('edge', 'Edge', [['soft', 'Soft (blends in)'], ['hard', 'Hard (abrupt)']]);
       if (o.edge !== 'hard') h += num('soft', 'Softness (width of the blend)', 1, 2000, 1, o.soft);
     }
     if (o.t === 'cave') {
@@ -1011,25 +1052,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (o.t === 'platform' && o.group && o.move !== 'none') h += '<div class="row"><button class="small" data-oact="space">Space This Group Evenly</button></div>';
     if (o.t === 'tip') h += '<label class="f">Tip Text<textarea data-ok="text" style="height:64px">' + (o.text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</textarea></label>';
     if (!ghost) h += '<div class="stats">' + (o.t === 'segchain' ? (chainPts(o).length + ' segs' + (o.follow === false ? ', on its own curve' : ', following the path')) : o.s !== undefined ? 'attached to the path: ' + Math.round(o.s) + ' along, ' + Math.round(o.u * 10) / 10 + ' across' : 'free on the map') + '</div>';
-    el.innerHTML = h; el.hidden = false; tidyInsp(el, o, ghost); if (!ghost) yRefresh();
+    return h;
   }
-  $('insp').addEventListener('change', function (e) {
-    var t = e.target, ghost = ghostMode(), o = ghost ? GH : S.objs[sel]; if (!o) return;
-    if (t.dataset.oact) return;
-    var k = t.dataset.ok; if (!k) return; if (!ghost) snap();
-    if (k === 'ang' && !ghost && o.t === 'cave' && o.after !== undefined) o.angSet = true;     // typing an angle on a linked cave sets its own
-    if (ghost) DEFUSER[o.t + '.' + k] = 1;
-    if (ghost && (k === 'layer' || k === 'X' || k === 'Z' || k === 'th' || k === 'after' || k === 'follow')) {   // the next stamp: where it goes, kept apart from what it is (DEF)
-      var N = NEXT[o.t] || (NEXT[o.t] = {}), nv = t.value === '' ? undefined : parseFloat(t.value);
-      if (k === 'layer') { if (nv !== undefined) { S.activeLayer = nv; renderLayers(); } }
-      else if (k === 'X' || k === 'Z') { if (nv === undefined || !isFinite(nv)) delete N[k === 'X' ? 'px' : 'pz']; else N[k === 'X' ? 'px' : 'pz'] = nv; }
-      else if (k === 'th') { if (nv === undefined || !isFinite(nv)) delete N.th; else N.th = nv; }
-      else if (k === 'after') { if (nv === undefined) { delete N.after; delete N.turn; delete o.after; delete o.turn; } else { N.after = nv; N.turn = 0; o.after = nv; o.turn = 0; o.follow = false; delete N.follow; } }
-      else if (k === 'follow') { N.follow = t.value === '1'; o.follow = N.follow; }
-      renderInsp(); draw(); return;
-    }
-    if (ghost && k === 'turn') { var N2 = NEXT[o.t] || (NEXT[o.t] = {}); o.turn = N2.turn = parseFloat(t.value) || 0; renderInsp(); draw(); return; }
-    if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid) { o.links = (o.links || []).concat([lid]); if (!o.modeA) o.modeA = 'open'; } if (ghost) { if (!o.links) return; DEF[o.t] = DEF[o.t] || {}; DEF[o.t].links = o.links.slice(); DEF[o.t].modeA = o.modeA; renderInsp(); draw(); return; } afterEdit(false); renderInsp(); return; }
+  function applyOk(o, k, t, ghost) {                             // set one inspector field (key k, control t) on one stamp
     if (k === 'X' || k === 'Z') { var p = pos(o), x = k === 'X' ? parseFloat(t.value) || 0 : p.x, z = k === 'Z' ? parseFloat(t.value) || 0 : p.z; place2(o, x, z); }
     else if (k === 'after') {
       if (t.value === '') { if (o.after !== undefined) { var b0 = base(o, 0); o.x = b0.x; o.z = b0.z; o.th = b0.th * 180 / Math.PI; delete o.after; o.turn = 0; o.follow = false; } }
@@ -1054,6 +1079,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }
     else if (k === 'idle') { o.idle = t.value === '1'; DEF[o.t] = DEF[o.t] || {}; DEF[o.t].idle = o.idle; }
     else if (k === 'big') { o.big = t.value === '1'; DEF[o.t].big = o.big; }
+    else if (o.t === 'patch' && k === 'shape') { o.shape = t.value === 'drawn' && !o.pts ? 'ellipse' : t.value; if (o.shape !== 'drawn') DEF.patch.shape = o.shape; }
+    else if (o.t === 'patch' && o.shape === 'drawn' && o.pts && (k === 'w' || k === 'd')) {   // a drawn patch: Width / Length stretch its outline
+      var nv = parseFloat(t.value) || 0, ax = k === 'w' ? 0 : 1; if (nv >= 1 && o[k] > 0) { var fk = nv / o[k]; o.pts = o.pts.map(function (q) { var c = q.slice(); c[ax] = Math.round(c[ax] * fk * 10) / 10; return c; }); o[k] = nv; }
+    }
     else if (k === 'text' || k === 'shape' || k === 'move' || k === 'kind' || k === 'style' || k === 'rock' || k === 'ground' || k === 'edge' || k === 'ends' || k === 'gm' || k === 'wdir' || k === 'wcyc' || k === 'wtg' || k === 'mob') { o[k] = t.value; DEF[o.t][k] = t.value; }
     else if (k === 'tox') { o.tox = t.value === '1'; DEF[o.t].tox = o.tox; }
     else if (k === 'whl' || k === 'post') { o[k] = t.value === '1'; DEF[o.t][k] = o[k]; }
@@ -1064,6 +1093,26 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (k === 'group') { var mate = S.objs.filter(function (q) { return q !== o && q.t === 'platform' && q.group === o.group; })[0]; if (mate) { o.period = mate.period; o.dist = mate.dist; o.move = mate.move; } }
       else if (k === 'period' || k === 'dist' || k === 'move') S.objs.forEach(function (q) { if (q.t === 'platform' && q.group === o.group) q[k] = o[k]; });
     }
+  }
+  $('insp').addEventListener('change', function (e) {
+    var gs = e.target.closest('[data-gt]'); if (gs) { groupChange(e.target, gs.dataset.gt); return; }
+    var t = e.target, ghost = ghostMode(), o = ghost ? GH : S.objs[sel]; if (!o) return;
+    if (t.dataset.oact) return;
+    var k = t.dataset.ok; if (!k) return; if (!ghost) snap();
+    if (k === 'ang' && !ghost && o.t === 'cave' && o.after !== undefined) o.angSet = true;     // typing an angle on a linked cave sets its own
+    if (ghost) DEFUSER[o.t + '.' + k] = 1;
+    if (ghost && (k === 'layer' || k === 'X' || k === 'Z' || k === 'th' || k === 'after' || k === 'follow')) {   // the next stamp: where it goes, kept apart from what it is (DEF)
+      var N = NEXT[o.t] || (NEXT[o.t] = {}), nv = t.value === '' ? undefined : parseFloat(t.value);
+      if (k === 'layer') { if (nv !== undefined) { S.activeLayer = nv; renderLayers(); } }
+      else if (k === 'X' || k === 'Z') { if (nv === undefined || !isFinite(nv)) delete N[k === 'X' ? 'px' : 'pz']; else N[k === 'X' ? 'px' : 'pz'] = nv; }
+      else if (k === 'th') { if (nv === undefined || !isFinite(nv)) delete N.th; else N.th = nv; }
+      else if (k === 'after') { if (nv === undefined) { delete N.after; delete N.turn; delete o.after; delete o.turn; } else { N.after = nv; N.turn = 0; o.after = nv; o.turn = 0; o.follow = false; delete N.follow; } }
+      else if (k === 'follow') { N.follow = t.value === '1'; o.follow = N.follow; }
+      renderInsp(); draw(); return;
+    }
+    if (ghost && k === 'turn') { var N2 = NEXT[o.t] || (NEXT[o.t] = {}); o.turn = N2.turn = parseFloat(t.value) || 0; renderInsp(); draw(); return; }
+    if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid) { o.links = (o.links || []).concat([lid]); if (!o.modeA) o.modeA = 'open'; } if (ghost) { if (!o.links) return; DEF[o.t] = DEF[o.t] || {}; DEF[o.t].links = o.links.slice(); DEF[o.t].modeA = o.modeA; renderInsp(); draw(); return; } afterEdit(false); renderInsp(); return; }
+    applyOk(o, k, t, ghost);
     if (ghost) { var dd = DEF[o.t] || (DEF[o.t] = {}); for (var gk in o) if (!/^(t|x|z|s|u|id|layer|follow|th|seed|after|turn)$/.test(gk)) dd[gk] = o[gk]; if (o.ya === undefined) delete dd.ya; renderInsp(); draw(); return; }   // what is set here is what the next stamp starts with
     afterEdit(false); renderInsp();
   });
@@ -1120,7 +1169,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if ((o.t === 'ledge' || o.t === 'platform') && o.tox) r.toxic = true;
       if (o.t === 'mud') { r.slowdown = o.slow; if (o.follow === false) r.width = mudW(o); }
       if (o.t === 'crag') { r.radius = o.r; r.count = o.count; r.baseRadius = o.base; r.baseRadiusVar = o.baseV; r.height = o.hgt; r.heightVar = o.hgtV; r.spacing = o.gap; r.spacingVar = o.gapV; r.seed = o.seed; }
-      if (o.t === 'patch') { r.shape = o.shape; r.width = o.w; r.length = o.d; r.ground = o.ground; r.edge = o.edge; if (o.edge !== 'hard') r.soften = o.soft; }
+      if (o.t === 'patch') { r.shape = o.shape; if (o.shape === 'drawn') r.points = (o.pts || []).map(function (q) { return [q[0], q[1]]; }); r.width = o.w; r.length = o.d; r.ground = o.ground; r.edge = o.edge; if (o.edge !== 'hard') r.soften = o.soft; }
       if (o.t === 'spawner') { r.radius = o.r; r.every = o.every; r.max = o.max; if (o.mob && o.mob !== 'minion') r.mob = o.mob; }
       if (MOB_KINDS.indexOf(o.t) >= 0 && o.idle) r.idle = true;
       if (o.t === 'gazer') { r.mode = o.gm || 'chase'; r.height = o.hgt; if (o.gm === 'cycle') { r.move = o.move; r.travel = o.dist; r.period = o.period; r.phase = o.phase || 0; } }
@@ -1315,7 +1364,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (typeof r.after === 'number' && r.type !== 'door') { o.after = r.after; o.turn = r.turn || 0; o.follow = false; }   // starts from the end of another piece (a door's "after" is its mode once beaten, not this)
         if (r.type === 'tree' && r.exact) { o.ex = true; o.tH = r.trunkHeight || 15.5; o.tW = r.trunkWidth || 1.6; o.cH = r.canopyHeight || 14.9; o.cW = r.canopyWidth || 7.4; }
         if (r.type === 'crag') { o.r = r.radius || 60; o.count = r.count || 25; o.seed = r.seed || (1 + Math.floor(Math.random() * 2000000000)); if (r.heightVar !== undefined) { o.base = r.baseRadius || 5.5; o.baseV = r.baseRadiusVar || 0; o.hgt = r.height || 4; o.hgtV = r.heightVar || 0; o.gap = r.spacing || 0; o.gapV = r.spacingVar || 0; } else { o.base = 5.5; o.baseV = 2; o.hgt = Math.round(0.675 * (r.height || 6) * 10) / 10; o.hgtV = Math.round(0.325 * (r.height || 6) * 10) / 10; o.gap = 0; o.gapV = 0; } }
-        if (r.type === 'patch') { o.shape = r.shape || 'ellipse'; o.w = r.width || 200; o.d = r.length || 150; o.ground = r.ground || 'grass'; o.edge = r.edge === 'hard' ? 'hard' : 'soft'; o.soft = r.soften === undefined ? 30 : r.soften; }
+        if (r.type === 'patch') { o.shape = r.shape || 'ellipse'; if (o.shape === 'drawn') { if (Array.isArray(r.points) && r.points.length >= 3) o.pts = r.points.map(function (q) { return [+q[0] || 0, +q[1] || 0]; }); else o.shape = 'ellipse'; } o.w = r.width || 200; o.d = r.length || 150; o.ground = r.ground || 'grass'; o.edge = r.edge === 'hard' ? 'hard' : 'soft'; o.soft = r.soften === undefined ? 30 : r.soften; }
         if (MOB_KINDS.indexOf(r.type) >= 0 && r.idle) o.idle = true;
         if (r.type === 'cave') { o.shape = r.shape || 'rect'; o.w = r.width || 8; o.h = r.height || 8; o.roll = r.roll || 0; o.ang = r.angle === undefined ? 20 : r.angle; o.len = r.depth || 60; o.bend = r.curvature || 0; o.slope = r.slope || 0; o.carve = r.carve || 0; o.angSet = !!r.angleSet; }
         if (r.type === 'hill') { o.r = r.radius || 80; o.h = r.height || 20; o.rock = r.surface || 'rock'; }
@@ -1349,7 +1398,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     S.objs.push(n0); setSel(S.objs.length - 1);
   }
   // Draw: a stroke becomes a chain of joined pieces (each an arc: Rotation from the last piece's end, Bend, Length), fitted so no stroke point strays more than DRAW_TOL from it
-  var DRAWABLE = { segchain: 1, ledge: 1, gap: 1, mud: 1, platform: 1, wind: 1 }, drawStroke = null, DRAW_TOL = 1.5, DRAW_MAXB = 120;
+  var DRAWABLE = { segchain: 1, ledge: 1, gap: 1, mud: 1, platform: 1, wind: 1, patch: 1 }, drawStroke = null, DRAW_TOL = 1.5, DRAW_MAXB = 120;
   function hOf(dx, dz) { return Math.atan2(dx, -dz); }                    // heading of a direction (0 = north, + = east), as shapeAt uses
   function wrapA(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
   function arcTo(x0, z0, h0, x1, z1) {                                    // the arc leaving (x0, z0) on heading h0 that ends at (x1, z1): its bend (radians) and length
@@ -1387,6 +1436,22 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       o.id = nextId++; S.objs.push(o); made.push(o); prev = o;
     });
     setSelList(made); return made;
+  }
+  function drawPatch(pts) {                                               // Draw with Terrain Patch: the stroke, closed, is a drawn patch's border (simplified to within the Draw tolerance)
+    var sp = drawThin(pts); if (sp.length < 3) return null;
+    var tol = Math.max(DRAW_TOL, 4 / view.zoom), keep = sp.map(function () { return false; }); keep[0] = keep[sp.length - 1] = true;
+    (function rdp(a, b) { var ax = sp[a][0], az = sp[a][1], dx = sp[b][0] - ax, dz = sp[b][1] - az, L = Math.hypot(dx, dz) || 1, far = -1, fd = tol;
+      for (var i = a + 1; i < b; i++) { var d = L > 1e-6 ? Math.abs((sp[i][0] - ax) * dz - (sp[i][1] - az) * dx) / L : Math.hypot(sp[i][0] - ax, sp[i][1] - az); if (d > fd) { fd = d; far = i; } }
+      if (far >= 0) { keep[far] = true; rdp(a, far); rdp(far, b); } })(0, sp.length - 1);
+    var P = sp.filter(function (q, i) { return keep[i]; }); if (P.length > 3 && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < tol * 2) P.pop();   // the stroke ended back at its start
+    if (P.length < 3) return null;
+    var x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; P.forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); });
+    if (x1 - x0 < 4 || z1 - z0 < 4) return null;
+    var R1 = function (v) { return Math.round(v * 10) / 10; }, cx = R1((x0 + x1) / 2), cz = R1((z0 + z1) / 2);
+    mkNoNext = true; var o = mk('patch', cx, cz); mkNoNext = false;
+    delete o.s; delete o.u; o.noat = true; o.x = cx; o.z = cz; o.rot = 0; o.shape = 'drawn';
+    o.pts = P.map(function (q) { return [R1(q[0] - cx), R1(q[1] - cz)]; }); o.w = R1(x1 - x0); o.d = R1(z1 - z0);
+    o.id = nextId++; S.objs.push(o); setSelList([o]); return o;
   }
   function drawThin(pts) { var sp = [pts[0]]; pts.forEach(function (q) { var l = sp[sp.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= Math.max(1, 3 / view.zoom)) sp.push(q); }); return sp; }
   function drawPath(pts) {                                                // Draw Path: a stroke starting at a path's end extends it, anywhere else starts a new path; returns how many pieces it made
@@ -1476,6 +1541,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       setSelList(found); renderInsp(); draw(); if (found.length > 1) flashHint(found.length + ' stamps selected'); return;
     }
     if (d && d.draw) { var st = drawStroke; drawStroke = null; if (d.moved && tool === 'pathdraw') { snap(); var np = drawPath(st); if (!np) hist.pop(); afterEdit(true); draw(); flashHint(np ? 'Drew ' + np + ' path piece' + (np > 1 ? 's' : '') : 'Stroke too short to draw'); return; }
+      if (d.moved && tool === 'patch') { snap(); var dp = drawPatch(st); if (!dp) hist.pop(); afterEdit(false); renderInsp(); draw(); flashHint(dp ? 'Drew a terrain patch (' + dp.pts.length + ' points)' : 'Stroke too small to draw'); return; }
       if (d.moved) { snap(); var mm = drawCommit(tool, st); if (!mm.length) hist.pop(); afterEdit(false); renderInsp(); draw(); flashHint(mm.length ? 'Drew ' + mm.length + (tool === 'platform' ? ' ' : ' joined ') + NAMES[tool].toLowerCase() + ' piece' + (mm.length > 1 ? 's' : '') : 'Stroke too short to draw'); return; } draw(); }
     if (d && d.st) { if (d.moved) { afterEdit(true); draw(); } else flashHint('Drag a handle to move that point'); return; }
     if (d && tool === 'pathdraw' && !d.moved) { flashHint('Drag to draw a path: start at the end of one to extend it'); return; }
