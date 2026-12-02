@@ -7,6 +7,10 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-29) When multiple stamps are selected, all of the types should be listed with their own inspector, and values should be able to be set for each field which then become that field’s value for each stamp of that type selected.
 - [ ] (Ricky, 2026-11-29) The check for slopes that the character can't walk up should be done relative to the slope they're currently on, not as an absolute value.
 - [ ] (Ricky, 2026-11-29) Paths should accept any slope value up to 360 degrees. 180 would be fully upside down.
+- [ ] Comet hovers over the surface of water when moving at 25 zips or more.
+- [ ] A collision on the lower half of the body that would normally cause damage causes a faceplant instead. The character continues moving over the surface that caused the collision. Only applies to objects connected to a surface that could be faceplanted across.
+- [ ] Level start animations: When a level befins, the camera starts low, facing the character, and sweeps around to its normal spot. As the camera sweeps, a "3", "2", "1", "Go!" slashes across the screen. Two animations in the rig editor to start. One is like a boxer jumping back and forth, and the other is runner's pose.
+- [ ] Level progression, levels locked to one character; best rank, high score, and bonus goal tracking. (of course, dev mode can circumvent the locks)
 
 ## Backburner
 Parked by Ricky. Not part of backlog reviews: skip this section and never bring these up unless Ricky does first.
