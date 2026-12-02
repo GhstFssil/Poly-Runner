@@ -192,3 +192,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-01 10:32 | next (v212) | Rig Editor point editing stage 6: weld stats (Body/Limb Cut Back, Cut Tilt, Bridge Rows, Bridge Bulge) and weld points (IDs, edits, add/delete, mirror); test fu/points5.py
 - 2026-12-01 11:34 | v212 | Published v212 (Rig Editor point editing, stages 1 to 6; Path Editor 3D View mobs fix)
 - 2026-12-01 11:44 | main (docs) | CLAUDE.md: the player-facing log is edited in src/data/changelog.json (Ricky's approval)
+- 2026-12-02 11:48 | main (docs) | BACKLOG.md: Unsorted items sorted into Planned groups with suggested order and open questions
