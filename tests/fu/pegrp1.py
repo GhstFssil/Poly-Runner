@@ -21,7 +21,9 @@ with sync_playwright() as p:
     if sorted(s[0] for s in secs)!=['ledge','tree']: bad.append(('sections',secs))
     hg=pg.evaluate("(()=>{var c=document.querySelector('#insp .grp[data-gt=\"ledge\"] [data-ok=\"hgt\"]');return c?[c.value,c.placeholder]:null})()"); print('ledge hgt',hg)
     if hg!=['','(mixed)']: bad.append(('not mixed',hg))
-    if pg.evaluate("!!document.querySelector('#insp .grp [data-ok=\"X\"],#insp .grp [data-ok=\"layer\"]')"): bad.append('position or layer box in a section')
+    one=pg.evaluate("(()=>{var a=[...document.querySelectorAll('#insp .grp[data-gt=\"ledge\"] .fields [data-ok]')].map(c=>c.dataset.ok);return a})()"); print('ledge boxes',one)
+    for k in ('X','Z','ya','layer'):
+        if k not in one: bad.append(('box missing',k))
     before=objs(); trees0=[o for o in before if o.get('t',o.get('type'))=='tree']
     e=pg.locator('#insp .grp[data-gt="ledge"] [data-ok="hgt"]'); e.fill('21'); e.press('Tab'); pg.wait_for_timeout(200)
     after=objs(); led=[o for o in after if o.get('t',o.get('type'))=='ledge']; trees=[o for o in after if o.get('t',o.get('type'))=='tree']
@@ -32,6 +34,15 @@ with sync_playwright() as p:
     hg2=pg.evaluate("document.querySelector('#insp .grp[data-gt=\"ledge\"] [data-ok=\"hgt\"]').value"); print('shown after',hg2)
     if hg2!='21': bad.append(('shown after',hg2))
     pg.locator('#insp').screenshot(path='/tmp/t/grp.png')
+    e=pg.locator('#insp .grp[data-gt="ledge"] [data-ok="X"]'); e.fill('33'); e.press('Tab'); pg.wait_for_timeout(200)
+    xs=[o.get('x') for o in objs() if o.get('t',o.get('type'))=='ledge']; print('ledge x',xs)
+    if xs!=[33,33,33]: bad.append(('X not set on all',xs))
+    e=pg.locator('#insp .grp[data-gt="ledge"] [data-ok="ya"]'); e.fill('12'); e.press('Tab'); pg.wait_for_timeout(200)
+    ys=[o.get('yAbs') for o in objs() if o.get('t',o.get('type'))=='ledge']; print('ledge y',ys)
+    e=pg.locator('#insp .grp[data-gt="ledge"] [data-ok="ya"]'); e.fill(''); e.press('Tab'); pg.wait_for_timeout(200)
+    ys2=[o.get('yAbs') for o in objs() if o.get('t',o.get('type'))=='ledge']; print('ledge y emptied',ys2)
+    if ys!=[12,12,12] or ys2!=[None,None,None]: bad.append(('Y',ys,ys2))
+    for i in range(3): pg.keyboard.press('Control+z'); pg.wait_for_timeout(120)
     pg.keyboard.press('Control+z'); pg.wait_for_timeout(200)
     hs=sorted(o.get('height',o.get('hgt')) for o in objs() if o.get('t',o.get('type'))=='ledge'); print('after undo',hs)
     if 21 in hs: bad.append(('undo',hs))

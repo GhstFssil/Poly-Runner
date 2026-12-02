@@ -819,7 +819,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     el.hidden = false;
   }
   // Several stamps selected: one inspector per type. A field shows (mixed) where those stamps differ; setting it sets it on every selected stamp of that type.
-  var GSKIP = { layer: 1, X: 1, Z: 1, s: 1, u: 1, th: 1, turn: 1, ya: 1, after: 1, addlink: 1, text: 1 };   // where each one is, links and text stay one stamp at a time
+  var MIXED = '\u0001mixed';                                     // the (mixed) choice in a type section's dropdown: picking it changes nothing
   function ctlVals(html) {                                        // key -> shown value of each inspector control in a stamp's inspector HTML
     var d = document.createElement('div'), m = {}; d.innerHTML = html;
     Array.prototype.forEach.call(d.querySelectorAll('.fields [data-ok]'), function (c) { if (!(c.dataset.ok in m)) m[c.dataset.ok] = c.value; });
@@ -828,13 +828,13 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function groupSection(T, list) {
     var tmp = document.createElement('div'); tmp.innerHTML = inspHTML(list[0], false);
     var f = tmp.querySelector('.fields'); if (!f) return null;
-    Array.prototype.slice.call(f.children).forEach(function (c) { var q = c.querySelector('[data-ok]'); if (c.tagName === 'LABEL' ? (!q || GSKIP[q.dataset.ok]) : !!c.querySelector('button')) c.remove(); });
+    Array.prototype.slice.call(f.children).forEach(function (c) { var q = c.querySelector('[data-ok]'); if (c.tagName === 'LABEL' ? !q : !!c.querySelector('button')) c.remove(); });   // every box a single stamp has; buttons act on one stamp, so they stay out
     if (!f.querySelector('[data-ok]')) return null;
     var first = ctlVals(inspHTML(list[0], false)), mixed = {};
     for (var i = 1; i < list.length; i++) { var m = ctlVals(inspHTML(list[i], false)); for (var k in first) if (m[k] !== first[k]) mixed[k] = 1; }
     Array.prototype.forEach.call(f.querySelectorAll('[data-ok]'), function (c) {
       if (!mixed[c.dataset.ok]) return;
-      if (c.tagName === 'SELECT') { var op = document.createElement('option'); op.value = ''; op.textContent = '(mixed)'; c.insertBefore(op, c.firstChild); c.value = ''; }
+      if (c.tagName === 'SELECT') { var op = document.createElement('option'); op.value = MIXED; op.textContent = '(mixed)'; c.insertBefore(op, c.firstChild); c.value = MIXED; }
       else { c.value = ''; c.placeholder = '(mixed)'; c.removeAttribute('value'); }
     });
     var sec = document.createElement('div'); sec.className = 'grp'; sec.dataset.gt = T;
@@ -845,10 +845,13 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     return sec;
   }
   function groupChange(t, T) {                                    // a field in a type's section: set it on every selected stamp of that type
-    var k = t.dataset.ok; if (!k || GSKIP[k] || t.value === '') return;   // (mixed) chosen, or a box emptied: nothing changes
+    var k = t.dataset.ok; if (!k || t.value === MIXED) return;   // (mixed) picked again: nothing changes. Anything else, an emptied box included, does what it does for one stamp
     var list = selList().filter(function (q) { return q.t === T; }); if (!list.length) return;
     snap();
-    list.forEach(function (q) { if (k === 'ang' && q.t === 'cave' && q.after !== undefined) q.angSet = true; applyOk(q, k, t, false); });
+    list.forEach(function (q) {
+      if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid && lid !== q.id) { q.links = (q.links || []).concat([lid]); if (!q.modeA) q.modeA = 'open'; } return; }
+      if (k === 'ang' && q.t === 'cave' && q.after !== undefined) q.angSet = true; applyOk(q, k, t, false);
+    });
     afterEdit(false); renderInsp(); draw();
   }
   function doorSlide(o) { return o.slide === 'edge' || o.slide === 'none' || o.slide === 'down' ? o.slide : o.sink === false ? 'none' : 'down'; }   // how a door opens (older layouts said sink: true / false)
@@ -1107,7 +1110,8 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   });
   $('insp').addEventListener('click', function (e) { var b = e.target.closest('button[data-gact]'); if (!b) return; var a = b.dataset.gact; if (a === 'copy') copySel(); else if (a === 'dup') dupSel(); else if (a === 'del') deleteSel(); else if (a === 'split') splitOverlap(); });
   $('insp').addEventListener('change', function (e) { var t = e.target; if (t.dataset.gk !== 'layer' || t.value === '') return; var sl = selList(); if (sl.length < 2) return; snap(); sl.forEach(function (q) { q.layer = +t.value; }); afterEdit(false); renderInsp(); });
-  $('insp').addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') { var o = S.objs[sel]; if (o) { o.text = e.target.value; DEF[o.t].text = o.text; afterEdit(false); } } });
+  $('insp').addEventListener('input', function (e) { var gs = e.target.closest('[data-gt]'); if (gs && e.target.tagName === 'TEXTAREA') { selList().forEach(function (q) { if (q.t === gs.dataset.gt) { q.text = e.target.value; DEF[q.t].text = q.text; } }); afterEdit(false); return; }
+    if (e.target.tagName === 'TEXTAREA') { var o = S.objs[sel]; if (o) { o.text = e.target.value; DEF[o.t].text = o.text; afterEdit(false); } } });
   $('insp').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-oact]'); if (!b) return;
     if (ghostMode() && GH) {                                     // the next-stamp panel's buttons
