@@ -9,8 +9,9 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 - [ ] (Ricky, 2026-11-29) Paths should accept any slope value up to 360 degrees. 180 would be fully upside down.
 - [ ] Comet hovers over the surface of water when moving at 25 zips or more.
 - [ ] A collision on the lower half of the body that would normally cause damage causes a faceplant instead. The character continues moving over the surface that caused the collision. Only applies to objects connected to a surface that could be faceplanted across.
-- [ ] Level start animations: When a level befins, the camera starts low, facing the character, and sweeps around to its normal spot. As the camera sweeps, a "3", "2", "1", "Go!" slashes across the screen. Two animations in the rig editor to start. One is like a boxer jumping back and forth, and the other is runner's pose.
+- [ ] Level start animations: When a level begins, the camera starts low, facing the character, and sweeps around to its normal spot. As the camera sweeps, a "3", "2", "1", "Go!" splashes in the center of the screen. Two animations in the rig editor to start. One is like a boxer jumping back and forth, and the other is runner's pose; for the runner's pose one, the character starts running at 50 zips on "Go!".
 - [ ] Level progression, levels locked to one character; best rank, high score, and bonus goal tracking. (of course, dev mode can circumvent the locks)
+- [ ] Ability to change leg rotation in all character animations.
 
 ## Backburner
 Parked by Ricky. Not part of backlog reviews: skip this section and never bring these up unless Ricky does first.
