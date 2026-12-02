@@ -7231,7 +7231,7 @@ var GLOBAL={scale:1,pelvisDrop:10,shoulderX:20,shoulderY:31,hipX:6.5,shoulderOve
    hyf hips height (1 = standing), hz hips forward (m), hp body pitch (+ leans forward), sp spine, hd head,
    aLp/aRp arm raise (+ forward and up), aLr/aRr arm out to the side, aLe/aRe elbow bend,
    hL/hR thigh forward, kL/kR knee bend, dL/dR toes up, fl 1 keeps feet flat (auto ankle), p1-p3 ponytail */
-var KD={hyf:1,hz:0,hp:0,sp:0,hd:0,aLp:0,aLr:0,aLe:0,aRp:0,aRr:0,aRe:0,hL:0,kL:0,dL:0,hR:0,kR:0,dR:0,fl:1,p1:-14,p2:12,p3:14};
+var KD={hyf:1,hz:0,hp:0,sp:0,hd:0,aLp:0,aLr:0,aLe:0,aRp:0,aRr:0,aRe:0,hL:0,kL:0,dL:0,hR:0,kR:0,dR:0,fl:1,p1:-14,p2:12,p3:14,tL:0,tR:0};   /* tL, tR: Leg Twist (+ toes out) */
 var MOVES={
  jump:[
   [0,{hyf:.99,hp:6,sp:4,hd:-4,aLp:-35,aRp:-35,aLe:25,aRe:25,hL:10,hR:10,kL:12,kR:12}],
@@ -7292,7 +7292,7 @@ var BARRIER_DEF={'barrier.radius':1.76,'barrier.height':1.64,'barrier.spin':1,'b
 for(k in BARRIER_DEF)DEF[k]=BARRIER_DEF[k];
 if(window.__COMET_DEF)for(k in window.__COMET_DEF)DEF[k]=window.__COMET_DEF[k];   /* Comet's moves (the game keeps their defaults); Molly's settings carry them too, unused */
 if(window.__BRASS_DEF)for(k in window.__BRASS_DEF)DEF[k]=window.__BRASS_DEF[k];   /* Brass's own stats, the same way */
-DEF['m.set.bob']=.5;DEF['m.set.rock']=1;DEF['m.set.nod']=1;DEF['idle.dur']=3;DEF['idle.breath']=.4;DEF['idle.sway']=1.2;DEF['idle.arm']=2;DEF['idle.pony']=1;DEF['step.dur']=.5;DEF['step.width']=22;DEF['step.knee']=35;DEF['step.lean']=5;DEF['step.arm']=12;DEF['step.bounce']=2;
+DEF['m.set.bob']=.5;DEF['m.set.rock']=1;DEF['m.set.nod']=1;DEF['idle.dur']=3;DEF['idle.breath']=.4;DEF['idle.sway']=1.2;DEF['idle.arm']=2;DEF['idle.pony']=1;DEF['step.dur']=.5;DEF['step.width']=22;DEF['step.knee']=35;DEF['step.lean']=5;DEF['step.arm']=12;DEF['step.bounce']=2;['idle.','step.','runS.','runM.','runF.'].forEach(function(p){DEF[p+'tL']=0;DEF[p+'tR']=0;});   /* the loops' Leg Twist, held through the loop */
 SEGS.forEach(function(s){for(q in SD[s.id])DEF[s.id+'.'+q]=SD[s.id][q];
   DEF[s.id+'.umir']=0;   /* Mirror Bulges: bulge 2 is bulge 1 mirrored across the part's 0 / 180 line (rig-editor.html bulgeMirSync) */
   [1,2].forEach(function(n){var b=s.id+'.u'+n;DEF[b+'p']=n===1?.3:.7;DEF[b+'a']=n===1?0:180;DEF[b+'d']=0;DEF[b+'wl']=50;DEF[b+'wr']=50;DEF[b+'ws']=.2;DEF[b+'we']=.2;DEF[b+'kl']=0;DEF[b+'kr']=0;DEF[b+'ks']=0;DEF[b+'ke']=0;});});
@@ -7388,7 +7388,7 @@ try{var gb=upgrade(JSON.parse(HOST.__initB||'{}'));for(k in DEFB){if(gb[k]!==und
 function defOf(c){return c==='comet'?DEFC:c==='brass'?DEFB:DEFM;}
 var P=JSON.parse(JSON.stringify(DEF));
 /* A typed or pasted value can go past its slider, but not to where the build breaks (a part with no length, a loop with no time, a million sides): each stat is held to the nearest value that still works. [pattern, least, most, whole numbers only] */
-var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
+var HOLDS=[[/\.t[LR]$/,-180,180],[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
  [/\.u[12]w[lr]$/,.5,360],[/\.u[12]w[se]$/,.002,5],[/\.u[12]d$/,-100,100],[/\.u[12]p$/,-1,2],[/\.u[12]k[lrse]$/,-4,4],[/^Foot\.flat$/,0,.98],[/\.band[AL]$|^Shin\.pad$|^Foot\.(heel|sole|ankleH)$/,0,400],
  [/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^w(Hip|Shoulder)\.rows$/,0,12,1],[/^w(Hip|Shoulder)\.tilt$/,-80,80],[/^w(Hip|Shoulder)\.(cutBody|cutLimb|bulge)$/,-50,50],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
  [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\.(hyf|hz)$/,-2,2],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\./,-180,180],[/^brass\.arm\.\w+\.t$/,-180,180],[/^brass\.arm\.\w+\.[yo]$/,-5,5],[/^brass\.arm\.\w+\.s$/,.005,5],[/^brass\.arm\.\w+\.l$/,.05,20],[/^brass\.pyr\.size$/,.05,20],[/^brass\.pyr\.taken$/,0,10],[/^brass\.punch\.cMax$/,0,10,1],[/^brass\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
@@ -8368,6 +8368,8 @@ function pickSeg(ray){
 
 /* ================= poses ================= */
 function runP(kind){var p='run'+kind+'.';return {stride:P[p+'stride'],knee:P[p+'knee'],arm:P[p+'arm'],elbow:P[p+'elbow'],lean:P[p+'lean'],bounce:P[p+'bounce']};}
+function legTw(o,pre,sw){   /* a loop's Leg Twist (pre: its stat prefix; sw: the sides swapped, for a mirrored loop), turned round each thigh's own length after the rest of its turn; + toes out */
+  [['L',1],['R',-1]].forEach(function(e){var S=e[0],t=P[pre+(sw?(S==='L'?'tR':'tL'):'t'+S)]||0;if(!t)return;o['Hip'+S]=o['Hip'+S]||{q:new THREE.Quaternion()};o['Hip'+S].q=(o['Hip'+S].q||new THREE.Quaternion()).clone().multiply(qy(e[1]*t*rad));});return o;}
 function poseRun(ph,kind,sw){   /* sw: how much each arm swings ({L, R}, 1 = the run's own swing, 0 = held still); left out: 1 */
   var o={},s=Math.sin(ph),hy=hipsBase[1],R=runP(kind);
   o.Hips={pos:[0,hy-.025+R.bounce/100*Math.cos(2*ph),0],q:qy(-7*rad*s)};
@@ -8378,7 +8380,7 @@ function poseRun(ph,kind,sw){   /* sw: how much each arm swings ({L, R}, 1 = the
     o['Hip'+S]={q:qx(th)};o['Knee'+S]={q:qx(kn)};o['Ankle'+S]={q:qx(-.7*(th+kn))};
     var a=sw?sw[S]:1;o['Shoulder'+S]={q:qx(R.arm*rad*s*g*a)};o['Elbow'+S]={q:qx(-(R.elbow+10*s*g*a)*rad)};});
   o.Pony1={q:qx((-14+4*Math.sin(2*ph))*rad)};o.Pony2={q:qx((12+10*Math.sin(2*ph-.6))*rad)};o.Pony3={q:qx((14+14*Math.sin(2*ph-1.2))*rad)};
-  return o;
+  return legTw(o,'run'+kind+'.');
 }
 function poseIdle(ph){
   var o={},s=Math.sin(ph);
@@ -8388,7 +8390,7 @@ function poseIdle(ph){
   [['L',1],['R',-1]].forEach(function(e){var S=e[0],g=e[1];
     o['Shoulder'+S]={q:qx(P['idle.arm']*rad*Math.sin(ph+.5*g))};o['Elbow'+S]={q:qx(-(8+2*s)*rad)};});
   o.Pony1={q:qx(4*pm*rad*s)};o.Pony2={q:qx(5*pm*rad*Math.sin(ph-.6))};o.Pony3={q:qx(7*pm*rad*Math.sin(ph-1.2))};
-  return o;
+  return legTw(o,'idle.');
 }
 function poseStep(ph,right){   /* Sidestep: a sideways shuffle to her left (right: mirrored). The lead leg reaches out and lifts, the trailing leg closes in after it */
   var o={},g=right?-1:1,W=P['step.width'],K=P['step.knee'],out=.5-.5*Math.cos(ph),lift=Math.max(0,Math.sin(ph)),lift2=Math.max(0,-Math.sin(ph));
@@ -8399,7 +8401,7 @@ function poseStep(ph,right){   /* Sidestep: a sideways shuffle to her left (righ
   o['Hip'+trail]={q:qz(gt*W*.35*(1-out)*rad).multiply(qx(-6*rad*lift2))};o['Knee'+trail]={q:qx((14+K*.7*lift2)*rad)};o['Ankle'+trail]={q:qx(-(6+K*.3*lift2)*rad)};
   [['L',1],['R',-1]].forEach(function(e){var S=e[0],a=e[1];o['Shoulder'+S]={q:qz(a*(P['step.arm']+4*out)*rad).multiply(qx(6*rad))};o['Elbow'+S]={q:qx(-30*rad)};});
   o.Pony1={q:qx(-8*rad).multiply(qz(-g*6*out*rad))};o.Pony2={q:qz(-g*8*Math.sin(ph-.6)*rad)};o.Pony3={q:qz(-g*10*Math.sin(ph-1.2)*rad)};
-  return o;
+  return legTw(o,'step.',right);
 }
 function poseRest(){return {Hips:{pos:hipsBase.slice(),q:new THREE.Quaternion()}};}
 
@@ -8420,12 +8422,12 @@ function toPose(v){
   [['L',1],['R',-1]].forEach(function(e){var S=e[0],g=e[1],h=v['h'+S],k=v['k'+S];
     o['Shoulder'+S]={q:qx(-v['a'+S+'p']*rad).multiply(qz(g*v['a'+S+'r']*rad))};
     o['Elbow'+S]={q:qx(-v['a'+S+'e']*rad)};
-    o['Hip'+S]={q:qx(-h*rad)};o['Knee'+S]={q:qx(k*rad)};
+    o['Hip'+S]={q:qx(-h*rad).multiply(qy(g*(v['t'+S]||0)*rad))};o['Knee'+S]={q:qx(k*rad)};
     o['Ankle'+S]={q:qx((v.fl*(h-k-v.hp)-v['d'+S])*rad)};});
   o.Pony1={q:qx(v.p1*rad)};o.Pony2={q:qx(v.p2*rad)};o.Pony3={q:qx(v.p3*rad)};
   return o;
 }
-function mirrorV(v){var o={},k;for(k in v)o[k]=v[k];[['aLp','aRp'],['aLr','aRr'],['aLe','aRe'],['hL','hR'],['kL','kR'],['dL','dR']].forEach(function(p){o[p[0]]=v[p[1]];o[p[1]]=v[p[0]];});return o;}
+function mirrorV(v){var o={},k;for(k in v)o[k]=v[k];[['aLp','aRp'],['aLr','aRr'],['aLe','aRe'],['hL','hR'],['kL','kR'],['dL','dR'],['tL','tR']].forEach(function(p){o[p[0]]=v[p[1]];o[p[1]]=v[p[0]];});return o;}
 function cThrowParts(){return [P['comet.throw.in'],1,P['comet.throw.swing'],P['comet.throw.hold'],P['comet.throw.out'],.45];}   /* in, charge (1 s here), swing, follow-through, ease back, rest */
 function modeDur(m){
   if(m==='cThrow')return cThrowParts().reduce(function(a,b){return a+b;},0);
@@ -8449,13 +8451,13 @@ function poseDrift(ph,right){   /* the game's drift: her fast run cycle, with th
   mul('Hips',qx(v.hp*rad));mul('Spine',qx(v.sp*rad));mul('Head',qx(v.hd*rad));
   [['L',1],['R',-1]].forEach(function(e){var S=e[0],g=e[1];
     mul('Shoulder'+S,qx(-v['a'+S+'p']*rad).multiply(qz(g*v['a'+S+'r']*rad)));mul('Elbow'+S,qx(-v['a'+S+'e']*rad));
-    mul('Hip'+S,qx(-v['h'+S]*rad));mul('Knee'+S,qx(v['k'+S]*rad));mul('Ankle'+S,qx(-v['d'+S]*rad));});
+    mul('Hip'+S,qx(-v['h'+S]*rad).multiply(qy(g*(v['t'+S]||0)*rad)));mul('Knee'+S,qx(v['k'+S]*rad));mul('Ankle'+S,qx(-v['d'+S]*rad));});
   mul('Pony1',qx(v.p1*rad));mul('Pony2',qx(v.p2*rad));mul('Pony3',qx(v.p3*rad));
   return o;
 }
 /* Comet's poses, laid over her own clips the way the game does it (window.__cometQ is the game's) */
 var HOVG=['comet.ho.','comet.h2.','comet.h3.'];   /* Hover's three animations, at Hover's first, second and third speed (comet.hov.zip0/1/2); ui.hovT is the one shown and edited */
-function cqV(pre,mir){var v={};['hyf','hz','hp','sp','hd','aLp','aLr','aLe','aRp','aRr','aRe','hL','kL','dL','hR','kR','dR','p1','p2','p3'].forEach(function(k){v[k]=P[pre+k]||0;});return mir?window.__cometMirror(v):v;}
+function cqV(pre,mir){var v={};['hyf','hz','hp','sp','hd','aLp','aLr','aLe','aRp','aRr','aRe','hL','kL','dL','hR','kR','dR','p1','p2','p3','tL','tR'].forEach(function(k){v[k]=P[pre+k]||0;});return mir?window.__cometMirror(v):v;}
 var CQUB=['Spine','Head','ShoulderL','ElbowL','ShoulderR','ElbowR'],CQLEG=['HipL','KneeL','AnkleL','HipR','KneeR','AnkleR'],CQALL=['Hips','Spine','Head','ShoulderL','ElbowL','ShoulderR','ElbowR','HipL','KneeL','AnkleL','HipR','KneeR','AnkleR','Pony1','Pony2','Pony3'];
 function cqOv(o,names,v,w,v2,s2){names.forEach(function(n){var q=window.__cometQ(n,v);if(v2)q.slerp(window.__cometQ(n,v2),s2);o[n]=o[n]||{};var b=o[n].q?o[n].q.clone():new THREE.Quaternion();o[n].q=b.slerp(q,w);});}
 function cqAd(o,names,v,w){names.forEach(function(n){o[n]=o[n]||{};var b=o[n].q?o[n].q.clone():new THREE.Quaternion();o[n].q=b.multiply(new THREE.Quaternion().slerp(window.__cometQ(n,v),w));});}
@@ -9079,7 +9081,7 @@ var MOVELABEL={jump:'Jump',slide:'Slide',fall:'Faceplant',set:"Runner's Pose",dr
 var KEYGROUPS=[
  ['Body',[['hyf','Hips Height (1 = standing)','x',.1,1.7,.01],['hz','Hips Forward (m)','x',-1,1,.01],['hp','Body Lean (+ forward)','deg',-110,110,1],['sp','Spine Bend','deg',-60,60,1],['hd','Head Tilt','deg',-70,70,1]]],
  ['Arms',[['aLp','Left Arm Raise','deg',-120,180,1],['aLr','Left Arm Out','deg',-20,120,1],['aLe','Left Elbow Bend','deg',0,150,1],['aRp','Right Arm Raise','deg',-120,180,1],['aRr','Right Arm Out','deg',-20,120,1],['aRe','Right Elbow Bend','deg',0,150,1]]],
- ['Legs',[['hL','Left Thigh Forward','deg',-80,130,1],['kL','Left Knee Bend','deg',0,150,1],['dL','Left Toes Up','deg',-60,60,1],['hR','Right Thigh Forward','deg',-80,130,1],['kR','Right Knee Bend','deg',0,150,1],['dR','Right Toes Up','deg',-60,60,1],['fl','Keep Feet Flat','pct',0,1,.01]]],
+ ['Legs',[['hL','Left Thigh Forward','deg',-80,130,1],['kL','Left Knee Bend','deg',0,150,1],['dL','Left Toes Up','deg',-60,60,1],['hR','Right Thigh Forward','deg',-80,130,1],['kR','Right Knee Bend','deg',0,150,1],['dR','Right Toes Up','deg',-60,60,1],['tL','Left Leg Twist (+ toes out)','deg',-90,90,1],['tR','Right Leg Twist (+ toes out)','deg',-90,90,1],['fl','Keep Feet Flat','pct',0,1,.01]]],
  ['Ponytail',[['p1','Ponytail 1','deg',-90,90,1],['p2','Ponytail 2','deg',-90,90,1],['p3','Ponytail 3','deg',-90,90,1]]]
 ];
 var animKey={jump:0,slide:0,fall:0,set:0,drift:0};
@@ -9095,13 +9097,13 @@ function renderAnim(){
   $('#animTitle').textContent=title+' animation';
   if(m==='idle'){
     $('#animNote').textContent='A gentle standing loop.';
-    addRows(rows,[[pre+'dur','Loop Length','s',1,6,.05],[pre+'breath','Breathing Bob','cm',0,2,.1],[pre+'sway','Torso Sway','deg',0,6,.1],[pre+'arm','Arm Sway','deg',0,8,.1],[pre+'pony','Ponytail Sway','x',0,3,.05]],{anim:1});
+    addRows(rows,[[pre+'dur','Loop Length','s',1,6,.05],[pre+'breath','Breathing Bob','cm',0,2,.1],[pre+'sway','Torso Sway','deg',0,6,.1],[pre+'arm','Arm Sway','deg',0,8,.1],[pre+'pony','Ponytail Sway','x',0,3,.05],[pre+'tL','Left Leg Twist (+ toes out)','deg',-90,90,1],[pre+'tR','Right Leg Twist (+ toes out)','deg',-90,90,1]],{anim:1});
   }else if(m==='step'){
     $('#animNote').textContent='Sidestep (left or right mouse button held): she walks sideways, to her left here; to her right is this mirrored. The game only shows it while she is not running forward (running, her run wins).';
-    addRows(rows,[[pre+'dur','Time per Step Cycle','s',.2,2,.01],[pre+'width','Step Width','deg',0,50,1],[pre+'knee','Knee Lift','deg',0,90,1],[pre+'lean','Lean Into the Step','deg',-20,20,.5],[pre+'arm','Arms Out','deg',0,45,1],[pre+'bounce','Bounce','cm',0,8,.5]],{anim:1});
+    addRows(rows,[[pre+'dur','Time per Step Cycle','s',.2,2,.01],[pre+'width','Step Width','deg',0,50,1],[pre+'knee','Knee Lift','deg',0,90,1],[pre+'lean','Lean Into the Step','deg',-20,20,.5],[pre+'arm','Arms Out','deg',0,45,1],[pre+'bounce','Bounce','cm',0,8,.5],[pre+'tL','Left Leg Twist (+ toes out)','deg',-90,90,1],[pre+'tR','Right Leg Twist (+ toes out)','deg',-90,90,1]],{anim:1});
   }else if(isRun){
     $('#animNote').textContent='A run cycle. Each of the three speeds has its own stats.';
-    addRows(rows,[[pre+'dur','Time per Stride Cycle','s',.25,2,.01],[pre+'stride','Stride','deg',5,62,1],[pre+'knee','Knee Lift','deg',20,125,1],[pre+'arm','Arm Swing','deg',0,78,1],[pre+'elbow','Elbow Bend','deg',20,125,1],[pre+'lean','Forward Lean','deg',0,30,1],[pre+'bounce','Bounce','cm',0,8,.5]],{anim:1});
+    addRows(rows,[[pre+'dur','Time per Stride Cycle','s',.25,2,.01],[pre+'stride','Stride','deg',5,62,1],[pre+'knee','Knee Lift','deg',20,125,1],[pre+'arm','Arm Swing','deg',0,78,1],[pre+'elbow','Elbow Bend','deg',20,125,1],[pre+'lean','Forward Lean','deg',0,30,1],[pre+'bounce','Bounce','cm',0,8,.5],[pre+'tL','Left Leg Twist (+ toes out)','deg',-90,90,1],[pre+'tR','Right Leg Twist (+ toes out)','deg',-90,90,1]],{anim:1});
   }else if(m==='barrier'){
     $('#animNote').textContent='The red dodecahedron she rolls inside. It stays a dodecahedron when slow, turns into a dashed sphere at speed, then squeezes along its axle and stretches round the spin. Use the preview speed to watch each stage; save closes the loop in the game when you close the editor.';
     addRows(rows,[['barrier.preview','Preview Speed','Zips',0,120,1],['barrier.radius','Size (radius)','units',1.2,2.6,.02],['barrier.height','Height of Its Centre','units',1,3,.02],['barrier.spin','Rolling Speed','x',.2,3,.05],
@@ -9170,7 +9172,7 @@ function renderAnim(){
       $('#animNote').textContent='Fly (Space held in the air while hovering). This pose takes over her arms, spine and head; the leg stats are changes to her jump. The star from her back goes up to her hands.';
       addRows(rows,[['comet.fly.arms','How Fast She Goes Into It','x',1,30,.5],['comet.fly.starY','Star Above Her Hands','units',-1,2,.01],['comet.fly.starS','Star Size There (× the back star)','x',.2,3,.05],['comet.fly.starTilt','Star Tilt There (90 = flat, a halo)','°',-180,180,1],['comet.fly.spinA','Ankle Stars: Turns a Second','x',0,6,.1],['comet.fly.spinB','Star Above Her: Turns a Second','x',0,6,.1]],{anim:1});
       grp('Arms, Spine and Head',poseRows('comet.pf.',UBR));
-      grp('Legs (changes to her jump)',[['hL','Left Thigh Forward'],['kL','Left Knee Bend'],['dL','Left Toes Up'],['hR','Right Thigh Forward'],['kR','Right Knee Bend'],['dR','Right Toes Up']].map(function(r){return ['comet.fl.'+r[0],r[1],'deg',-120,120,1];}));
+      grp('Legs (changes to her jump)',[['hL','Left Thigh Forward'],['kL','Left Knee Bend'],['dL','Left Toes Up'],['hR','Right Thigh Forward'],['kR','Right Knee Bend'],['dR','Right Toes Up'],['tL','Left Leg Twist (+ toes out)'],['tR','Right Leg Twist (+ toes out)']].map(function(r){return ['comet.fl.'+r[0],r[1],'deg',-120,120,1];}));
     }
   }else if(m==='drift'){
     $('#animNote').textContent='What she does while drifting left (A held); drifting right is the same, mirrored. In the game she keeps running, stride for stride, and leans into the corner from her feet. The changes below are added on top of her Fast run (all 0: just the run). Save to game to use them.';
@@ -12274,7 +12276,7 @@ requestAnimationFrame(tick);
     // her animations (the Rig Editor's Star throw, Hover and Fly modes), with the Rig Editor's key stats in degrees. Groups: pc the charging pose (right hand; Q mirrors it), pt the follow-through, pf Fly's arms and body, ho the changes while hovering at Hover's first speed (zip0), h2 and h3 at its second and third (zip1, zip2), fl Fly's changes to her legs
     'comet.throw.in': 0.15, 'comet.throw.swing': 0.14, 'comet.throw.rel': 0.6, 'comet.throw.hold': 0.12, 'comet.throw.out': 0.3, 'comet.hold.scale': 0.8, 'comet.hold.out': 0.15,
     'comet.hov.bob': 0.08, 'comet.hov.bobT': 1.6, 'comet.hov.ankleY': 0, 'comet.hov.ankleTilt': 0, 'comet.hov.backD': 0.55, 'comet.hov.backY': 0.15, 'comet.hov.backTilt': 0, 'comet.fly.starY': 0.25, 'comet.fly.starS': 1, 'comet.fly.starTilt': 90 };
-  var CQ_KEYS = ['hyf', 'hz', 'hp', 'sp', 'hd', 'aLp', 'aLr', 'aLe', 'aRp', 'aRr', 'aRe', 'hL', 'kL', 'dL', 'hR', 'kR', 'dR', 'p1', 'p2', 'p3'];
+  var CQ_KEYS = ['hyf', 'hz', 'hp', 'sp', 'hd', 'aLp', 'aLr', 'aLe', 'aRp', 'aRr', 'aRe', 'hL', 'kL', 'dL', 'hR', 'kR', 'dR', 'p1', 'p2', 'p3', 'tL', 'tR'];   // tL, tR: Leg Twist, round the thigh's own length at the hip (+ toes out)
   (function () {
     var P0 = { pc: { sp: 24, hd: -14, aLp: 45, aLr: 18, aLe: 35, aRp: -55, aRr: 25, aRe: 75 }, pt: { sp: 32, hd: -10, aLp: -25, aLr: 12, aLe: 30, aRp: 115, aRr: 8, aRe: 12 }, pf: { sp: 0, hd: 0, aLp: 170, aLr: 8, aLe: 8, aRp: 170, aRr: 8, aRe: 8 } };
     ['pc', 'pt', 'pf', 'ho', 'h2', 'h3', 'fl'].forEach(function (g) { CQ_KEYS.forEach(function (k) { COMET_DEF['comet.' + g + '.' + k] = (P0[g] && P0[g][k]) || 0; }); });
@@ -12297,17 +12299,17 @@ requestAnimationFrame(tick);
   window.__cometUpgrade = cometUpgrade;
   // A pose stat set's turn for one bone (the Rig Editor's key-pose rules), shared by the game and the Rig Editor's preview
   window.__cometQ = function (n, v) {
-    var D = Math.PI / 180, X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), qx = function (a) { return new THREE.Quaternion().setFromAxisAngle(X, a * D); }, qz = function (a) { return new THREE.Quaternion().setFromAxisAngle(Z, a * D); };
+    var D = Math.PI / 180, X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), qx = function (a) { return new THREE.Quaternion().setFromAxisAngle(X, a * D); }, qy = function (a) { return new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a * D); }, qz = function (a) { return new THREE.Quaternion().setFromAxisAngle(Z, a * D); };
     switch (n) {
       case 'Hips': return qx(v.hp); case 'Spine': return qx(v.sp); case 'Head': return qx(v.hd);
       case 'ShoulderL': return qx(-v.aLp).multiply(qz(v.aLr)); case 'ShoulderR': return qx(-v.aRp).multiply(qz(-v.aRr));
       case 'ElbowL': return qx(-v.aLe); case 'ElbowR': return qx(-v.aRe);
-      case 'HipL': return qx(-v.hL); case 'HipR': return qx(-v.hR); case 'KneeL': return qx(v.kL); case 'KneeR': return qx(v.kR); case 'AnkleL': return qx(-v.dL); case 'AnkleR': return qx(-v.dR);
+      case 'HipL': return qx(-v.hL).multiply(qy(v.tL || 0)); case 'HipR': return qx(-v.hR).multiply(qy(-(v.tR || 0))); case 'KneeL': return qx(v.kL); case 'KneeR': return qx(v.kR); case 'AnkleL': return qx(-v.dL); case 'AnkleR': return qx(-v.dR);
       case 'Pony1': return qx(v.p1); case 'Pony2': return qx(v.p2); case 'Pony3': return qx(v.p3);
     }
     return new THREE.Quaternion();
   };
-  window.__cometMirror = function (v) { var o = {}, k; for (k in v) o[k] = v[k]; [['aLp', 'aRp'], ['aLr', 'aRr'], ['aLe', 'aRe'], ['hL', 'hR'], ['kL', 'kR'], ['dL', 'dR']].forEach(function (p) { o[p[0]] = v[p[1]]; o[p[1]] = v[p[0]]; }); return o; };
+  window.__cometMirror = function (v) { var o = {}, k; for (k in v) o[k] = v[k]; [['aLp', 'aRp'], ['aLr', 'aRr'], ['aLe', 'aRe'], ['hL', 'hR'], ['kL', 'kR'], ['dL', 'dR'], ['tL', 'tR']].forEach(function (p) { o[p[0]] = v[p[1]]; o[p[1]] = v[p[0]]; }); return o; };
   for (var ck in COMET_DEF) RIGCFG[ck] = COMET_DEF[ck];
   window.__COMET_DEF = COMET_DEF;
   // Brass's own stats (the Rig Editor's Brass page): her colour, which her Power Line, charge bar, Segs and spawn glow take, the way Comet's take her stars'
@@ -13454,10 +13456,11 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v213', d: 'Dec 2, 2026', t: 'Path Editor: drawn terrain patches, editing several stamps at once', g: [
+  { v: 'v213', d: 'Dec 2, 2026', t: 'Path Editor: drawn terrain patches, editing several stamps at once; Rig Editor: Leg Twist', g: [
     ['New', [
       'Path Editor: with Draw on and Terrain Patch chosen, drag round the border you want and the stroke closes into a drawn patch (Shape: Drawn). The game follows its outline, soft edge and all, and trees on a toxic one go toxic inside the outline. Width and Length stretch the outline; a click still stamps an ordinary patch.',
-      'Path Editor: with several stamps selected, the inspector lists each kind of stamp with its own fields. A field shows (mixed) where they differ; setting it sets it on every selected stamp of that kind. Every box a single stamp has is there, position and Y included.'
+      'Path Editor: with several stamps selected, the inspector lists each kind of stamp with its own fields. A field shows (mixed) where they differ; setting it sets it on every selected stamp of that kind. Every box a single stamp has is there, position and Y included.',
+      'Rig Editor: Left Leg Twist and Right Leg Twist in every animation\'s legs (Idle, the three runs, Sidestep, Jump, Slide, Faceplant, Runner\'s Pose, Drift, and Comet\'s and Brass\'s poses). Each turns the whole leg round its own length at the hip; + turns the toes out. They start at 0. Molly\'s show in the game once you save her from the Rig Editor; Comet\'s and Brass\'s show straight away.'
     ]]
   ] },
   { v: 'v212', d: 'Dec 1, 2026', t: 'Rig Editor: the Points tool', g: [

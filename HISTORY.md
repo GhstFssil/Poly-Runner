@@ -195,3 +195,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-02 11:48 | main (docs) | BACKLOG.md: Unsorted items sorted into Planned groups with suggested order and open questions
 - 2026-12-02 12:11 | next | Path Editor: type sections for several selected stamps; drawn terrain patches (Draw + Terrain Patch, shape 'drawn', game patchRec/pd); tests fu/pegrp1.py, fu/patch2.py
 - 2026-12-02 14:10 | next | Path Editor type sections: every box a single stamp has (position, Y, Starts From, Link to, layer, text); (mixed) dropdown choice changes nothing
+- 2026-12-02 14:31 | next | Rig Editor: Left / Right Leg Twist (tL, tR) in every animation (pose stat sets, __cometQ, loops via legTw), mirrors swap them; test fu/legtw1.py

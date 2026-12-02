@@ -47,7 +47,7 @@ try{var gb=upgrade(JSON.parse(HOST.__initB||'{}'));for(k in DEFB){if(gb[k]!==und
 function defOf(c){return c==='comet'?DEFC:c==='brass'?DEFB:DEFM;}
 var P=JSON.parse(JSON.stringify(DEF));
 /* A typed or pasted value can go past its slider, but not to where the build breaks (a part with no length, a loop with no time, a million sides): each stat is held to the nearest value that still works. [pattern, least, most, whole numbers only] */
-var HOLDS=[[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
+var HOLDS=[[/\.t[LR]$/,-180,180],[/\.len$/,.5,400],[/\.dia$/,.2,400],[/\.depth$/,.02,20],[/\.peak$/,.005,.995],[/\.t[SE]$/,.005,20],[/\.c[SE]$/,.05,50],
  [/\.u[12]w[lr]$/,.5,360],[/\.u[12]w[se]$/,.002,5],[/\.u[12]d$/,-100,100],[/\.u[12]p$/,-1,2],[/\.u[12]k[lrse]$/,-4,4],[/^Foot\.flat$/,0,.98],[/\.band[AL]$|^Shin\.pad$|^Foot\.(heel|sole|ankleH)$/,0,400],
  [/^face\.(eyeW|eyeH|iris|pupilW|pupilH|lash|wing|browW|browT|mouthW|nose|noseW|noseL|noseD)$/,0,20],[/^face\./,-50,50], [/^scale$/,.05,20],[/^sides$/,5,48,1],[/^w(Hip|Shoulder)\.rows$/,0,12,1],[/^w(Hip|Shoulder)\.tilt$/,-80,80],[/^w(Hip|Shoulder)\.(cutBody|cutLimb|bulge)$/,-50,50],[/^ringGap$/,0,20],[/^fmt$/,2,2],[/^hairVol$/,.05,10],[/^hair\.count$/,1,24,1],[/^hair\.thick$/,.05,5],[/^hair\.taper$/,0,1],[/^hair\.(curl|L\d+\.curl)$/,-720,720],[/^hair\.tight$/,.2,5],[/^hair\.(spread|part|L\d+\.ang)$/,-90,90],[/^hair\.(len[FSB]|L\d+\.len)$/,0,10],[/^j[A-Z]/,0,100],[/^(jit|irr|irrC)$/,0,5],
  [/\.dur$/,.05,600],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\.(hyf|hz)$/,-2,2],[/^comet\.(pc|pt|pf|fl|ho|h2|h3)\./,-180,180],[/^comet\.hov\.(ankleY|backY)$/,-5,5],[/^comet\.(hov\.(ankleTilt|backTilt)|fly\.starTilt)$/,-180,180],[/^comet\./,0,1e4],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\.(hyf|hz)$/,-2,2],[/^brass\.(pc|ps|qc|qs|cl|cu|ai|ar)\./,-180,180],[/^brass\.arm\.\w+\.t$/,-180,180],[/^brass\.arm\.\w+\.[yo]$/,-5,5],[/^brass\.arm\.\w+\.s$/,.005,5],[/^brass\.arm\.\w+\.l$/,.05,20],[/^brass\.pyr\.size$/,.05,20],[/^brass\.pyr\.taken$/,0,10],[/^brass\.punch\.cMax$/,0,10,1],[/^brass\./,0,1e4],[/^dA\.(hyf|hz)$/,-1,1],[/^dA\.swing[LR]$/,0,5],[/^dA\./,-180,180],[/^m\.drift\.time$/,.02,10],[/^m\.drift\.rate$/,.1,200],[/^m\.drift\.(cool|minZips)$/,0,1000],
@@ -1027,6 +1027,8 @@ function pickSeg(ray){
 
 /* ================= poses ================= */
 function runP(kind){var p='run'+kind+'.';return {stride:P[p+'stride'],knee:P[p+'knee'],arm:P[p+'arm'],elbow:P[p+'elbow'],lean:P[p+'lean'],bounce:P[p+'bounce']};}
+function legTw(o,pre,sw){   /* a loop's Leg Twist (pre: its stat prefix; sw: the sides swapped, for a mirrored loop), turned round each thigh's own length after the rest of its turn; + toes out */
+  [['L',1],['R',-1]].forEach(function(e){var S=e[0],t=P[pre+(sw?(S==='L'?'tR':'tL'):'t'+S)]||0;if(!t)return;o['Hip'+S]=o['Hip'+S]||{q:new THREE.Quaternion()};o['Hip'+S].q=(o['Hip'+S].q||new THREE.Quaternion()).clone().multiply(qy(e[1]*t*rad));});return o;}
 function poseRun(ph,kind,sw){   /* sw: how much each arm swings ({L, R}, 1 = the run's own swing, 0 = held still); left out: 1 */
   var o={},s=Math.sin(ph),hy=hipsBase[1],R=runP(kind);
   o.Hips={pos:[0,hy-.025+R.bounce/100*Math.cos(2*ph),0],q:qy(-7*rad*s)};
@@ -1037,7 +1039,7 @@ function poseRun(ph,kind,sw){   /* sw: how much each arm swings ({L, R}, 1 = the
     o['Hip'+S]={q:qx(th)};o['Knee'+S]={q:qx(kn)};o['Ankle'+S]={q:qx(-.7*(th+kn))};
     var a=sw?sw[S]:1;o['Shoulder'+S]={q:qx(R.arm*rad*s*g*a)};o['Elbow'+S]={q:qx(-(R.elbow+10*s*g*a)*rad)};});
   o.Pony1={q:qx((-14+4*Math.sin(2*ph))*rad)};o.Pony2={q:qx((12+10*Math.sin(2*ph-.6))*rad)};o.Pony3={q:qx((14+14*Math.sin(2*ph-1.2))*rad)};
-  return o;
+  return legTw(o,'run'+kind+'.');
 }
 function poseIdle(ph){
   var o={},s=Math.sin(ph);
@@ -1047,7 +1049,7 @@ function poseIdle(ph){
   [['L',1],['R',-1]].forEach(function(e){var S=e[0],g=e[1];
     o['Shoulder'+S]={q:qx(P['idle.arm']*rad*Math.sin(ph+.5*g))};o['Elbow'+S]={q:qx(-(8+2*s)*rad)};});
   o.Pony1={q:qx(4*pm*rad*s)};o.Pony2={q:qx(5*pm*rad*Math.sin(ph-.6))};o.Pony3={q:qx(7*pm*rad*Math.sin(ph-1.2))};
-  return o;
+  return legTw(o,'idle.');
 }
 function poseStep(ph,right){   /* Sidestep: a sideways shuffle to her left (right: mirrored). The lead leg reaches out and lifts, the trailing leg closes in after it */
   var o={},g=right?-1:1,W=P['step.width'],K=P['step.knee'],out=.5-.5*Math.cos(ph),lift=Math.max(0,Math.sin(ph)),lift2=Math.max(0,-Math.sin(ph));
@@ -1058,7 +1060,7 @@ function poseStep(ph,right){   /* Sidestep: a sideways shuffle to her left (righ
   o['Hip'+trail]={q:qz(gt*W*.35*(1-out)*rad).multiply(qx(-6*rad*lift2))};o['Knee'+trail]={q:qx((14+K*.7*lift2)*rad)};o['Ankle'+trail]={q:qx(-(6+K*.3*lift2)*rad)};
   [['L',1],['R',-1]].forEach(function(e){var S=e[0],a=e[1];o['Shoulder'+S]={q:qz(a*(P['step.arm']+4*out)*rad).multiply(qx(6*rad))};o['Elbow'+S]={q:qx(-30*rad)};});
   o.Pony1={q:qx(-8*rad).multiply(qz(-g*6*out*rad))};o.Pony2={q:qz(-g*8*Math.sin(ph-.6)*rad)};o.Pony3={q:qz(-g*10*Math.sin(ph-1.2)*rad)};
-  return o;
+  return legTw(o,'step.',right);
 }
 function poseRest(){return {Hips:{pos:hipsBase.slice(),q:new THREE.Quaternion()}};}
 
@@ -1079,12 +1081,12 @@ function toPose(v){
   [['L',1],['R',-1]].forEach(function(e){var S=e[0],g=e[1],h=v['h'+S],k=v['k'+S];
     o['Shoulder'+S]={q:qx(-v['a'+S+'p']*rad).multiply(qz(g*v['a'+S+'r']*rad))};
     o['Elbow'+S]={q:qx(-v['a'+S+'e']*rad)};
-    o['Hip'+S]={q:qx(-h*rad)};o['Knee'+S]={q:qx(k*rad)};
+    o['Hip'+S]={q:qx(-h*rad).multiply(qy(g*(v['t'+S]||0)*rad))};o['Knee'+S]={q:qx(k*rad)};
     o['Ankle'+S]={q:qx((v.fl*(h-k-v.hp)-v['d'+S])*rad)};});
   o.Pony1={q:qx(v.p1*rad)};o.Pony2={q:qx(v.p2*rad)};o.Pony3={q:qx(v.p3*rad)};
   return o;
 }
-function mirrorV(v){var o={},k;for(k in v)o[k]=v[k];[['aLp','aRp'],['aLr','aRr'],['aLe','aRe'],['hL','hR'],['kL','kR'],['dL','dR']].forEach(function(p){o[p[0]]=v[p[1]];o[p[1]]=v[p[0]];});return o;}
+function mirrorV(v){var o={},k;for(k in v)o[k]=v[k];[['aLp','aRp'],['aLr','aRr'],['aLe','aRe'],['hL','hR'],['kL','kR'],['dL','dR'],['tL','tR']].forEach(function(p){o[p[0]]=v[p[1]];o[p[1]]=v[p[0]];});return o;}
 function cThrowParts(){return [P['comet.throw.in'],1,P['comet.throw.swing'],P['comet.throw.hold'],P['comet.throw.out'],.45];}   /* in, charge (1 s here), swing, follow-through, ease back, rest */
 function modeDur(m){
   if(m==='cThrow')return cThrowParts().reduce(function(a,b){return a+b;},0);
@@ -1108,13 +1110,13 @@ function poseDrift(ph,right){   /* the game's drift: her fast run cycle, with th
   mul('Hips',qx(v.hp*rad));mul('Spine',qx(v.sp*rad));mul('Head',qx(v.hd*rad));
   [['L',1],['R',-1]].forEach(function(e){var S=e[0],g=e[1];
     mul('Shoulder'+S,qx(-v['a'+S+'p']*rad).multiply(qz(g*v['a'+S+'r']*rad)));mul('Elbow'+S,qx(-v['a'+S+'e']*rad));
-    mul('Hip'+S,qx(-v['h'+S]*rad));mul('Knee'+S,qx(v['k'+S]*rad));mul('Ankle'+S,qx(-v['d'+S]*rad));});
+    mul('Hip'+S,qx(-v['h'+S]*rad).multiply(qy(g*(v['t'+S]||0)*rad)));mul('Knee'+S,qx(v['k'+S]*rad));mul('Ankle'+S,qx(-v['d'+S]*rad));});
   mul('Pony1',qx(v.p1*rad));mul('Pony2',qx(v.p2*rad));mul('Pony3',qx(v.p3*rad));
   return o;
 }
 /* Comet's poses, laid over her own clips the way the game does it (window.__cometQ is the game's) */
 var HOVG=['comet.ho.','comet.h2.','comet.h3.'];   /* Hover's three animations, at Hover's first, second and third speed (comet.hov.zip0/1/2); ui.hovT is the one shown and edited */
-function cqV(pre,mir){var v={};['hyf','hz','hp','sp','hd','aLp','aLr','aLe','aRp','aRr','aRe','hL','kL','dL','hR','kR','dR','p1','p2','p3'].forEach(function(k){v[k]=P[pre+k]||0;});return mir?window.__cometMirror(v):v;}
+function cqV(pre,mir){var v={};['hyf','hz','hp','sp','hd','aLp','aLr','aLe','aRp','aRr','aRe','hL','kL','dL','hR','kR','dR','p1','p2','p3','tL','tR'].forEach(function(k){v[k]=P[pre+k]||0;});return mir?window.__cometMirror(v):v;}
 var CQUB=['Spine','Head','ShoulderL','ElbowL','ShoulderR','ElbowR'],CQLEG=['HipL','KneeL','AnkleL','HipR','KneeR','AnkleR'],CQALL=['Hips','Spine','Head','ShoulderL','ElbowL','ShoulderR','ElbowR','HipL','KneeL','AnkleL','HipR','KneeR','AnkleR','Pony1','Pony2','Pony3'];
 function cqOv(o,names,v,w,v2,s2){names.forEach(function(n){var q=window.__cometQ(n,v);if(v2)q.slerp(window.__cometQ(n,v2),s2);o[n]=o[n]||{};var b=o[n].q?o[n].q.clone():new THREE.Quaternion();o[n].q=b.slerp(q,w);});}
 function cqAd(o,names,v,w){names.forEach(function(n){o[n]=o[n]||{};var b=o[n].q?o[n].q.clone():new THREE.Quaternion();o[n].q=b.multiply(new THREE.Quaternion().slerp(window.__cometQ(n,v),w));});}
@@ -1738,7 +1740,7 @@ var MOVELABEL={jump:'Jump',slide:'Slide',fall:'Faceplant',set:"Runner's Pose",dr
 var KEYGROUPS=[
  ['Body',[['hyf','Hips Height (1 = standing)','x',.1,1.7,.01],['hz','Hips Forward (m)','x',-1,1,.01],['hp','Body Lean (+ forward)','deg',-110,110,1],['sp','Spine Bend','deg',-60,60,1],['hd','Head Tilt','deg',-70,70,1]]],
  ['Arms',[['aLp','Left Arm Raise','deg',-120,180,1],['aLr','Left Arm Out','deg',-20,120,1],['aLe','Left Elbow Bend','deg',0,150,1],['aRp','Right Arm Raise','deg',-120,180,1],['aRr','Right Arm Out','deg',-20,120,1],['aRe','Right Elbow Bend','deg',0,150,1]]],
- ['Legs',[['hL','Left Thigh Forward','deg',-80,130,1],['kL','Left Knee Bend','deg',0,150,1],['dL','Left Toes Up','deg',-60,60,1],['hR','Right Thigh Forward','deg',-80,130,1],['kR','Right Knee Bend','deg',0,150,1],['dR','Right Toes Up','deg',-60,60,1],['fl','Keep Feet Flat','pct',0,1,.01]]],
+ ['Legs',[['hL','Left Thigh Forward','deg',-80,130,1],['kL','Left Knee Bend','deg',0,150,1],['dL','Left Toes Up','deg',-60,60,1],['hR','Right Thigh Forward','deg',-80,130,1],['kR','Right Knee Bend','deg',0,150,1],['dR','Right Toes Up','deg',-60,60,1],['tL','Left Leg Twist (+ toes out)','deg',-90,90,1],['tR','Right Leg Twist (+ toes out)','deg',-90,90,1],['fl','Keep Feet Flat','pct',0,1,.01]]],
  ['Ponytail',[['p1','Ponytail 1','deg',-90,90,1],['p2','Ponytail 2','deg',-90,90,1],['p3','Ponytail 3','deg',-90,90,1]]]
 ];
 var animKey={jump:0,slide:0,fall:0,set:0,drift:0};
@@ -1754,13 +1756,13 @@ function renderAnim(){
   $('#animTitle').textContent=title+' animation';
   if(m==='idle'){
     $('#animNote').textContent='A gentle standing loop.';
-    addRows(rows,[[pre+'dur','Loop Length','s',1,6,.05],[pre+'breath','Breathing Bob','cm',0,2,.1],[pre+'sway','Torso Sway','deg',0,6,.1],[pre+'arm','Arm Sway','deg',0,8,.1],[pre+'pony','Ponytail Sway','x',0,3,.05]],{anim:1});
+    addRows(rows,[[pre+'dur','Loop Length','s',1,6,.05],[pre+'breath','Breathing Bob','cm',0,2,.1],[pre+'sway','Torso Sway','deg',0,6,.1],[pre+'arm','Arm Sway','deg',0,8,.1],[pre+'pony','Ponytail Sway','x',0,3,.05],[pre+'tL','Left Leg Twist (+ toes out)','deg',-90,90,1],[pre+'tR','Right Leg Twist (+ toes out)','deg',-90,90,1]],{anim:1});
   }else if(m==='step'){
     $('#animNote').textContent='Sidestep (left or right mouse button held): she walks sideways, to her left here; to her right is this mirrored. The game only shows it while she is not running forward (running, her run wins).';
-    addRows(rows,[[pre+'dur','Time per Step Cycle','s',.2,2,.01],[pre+'width','Step Width','deg',0,50,1],[pre+'knee','Knee Lift','deg',0,90,1],[pre+'lean','Lean Into the Step','deg',-20,20,.5],[pre+'arm','Arms Out','deg',0,45,1],[pre+'bounce','Bounce','cm',0,8,.5]],{anim:1});
+    addRows(rows,[[pre+'dur','Time per Step Cycle','s',.2,2,.01],[pre+'width','Step Width','deg',0,50,1],[pre+'knee','Knee Lift','deg',0,90,1],[pre+'lean','Lean Into the Step','deg',-20,20,.5],[pre+'arm','Arms Out','deg',0,45,1],[pre+'bounce','Bounce','cm',0,8,.5],[pre+'tL','Left Leg Twist (+ toes out)','deg',-90,90,1],[pre+'tR','Right Leg Twist (+ toes out)','deg',-90,90,1]],{anim:1});
   }else if(isRun){
     $('#animNote').textContent='A run cycle. Each of the three speeds has its own stats.';
-    addRows(rows,[[pre+'dur','Time per Stride Cycle','s',.25,2,.01],[pre+'stride','Stride','deg',5,62,1],[pre+'knee','Knee Lift','deg',20,125,1],[pre+'arm','Arm Swing','deg',0,78,1],[pre+'elbow','Elbow Bend','deg',20,125,1],[pre+'lean','Forward Lean','deg',0,30,1],[pre+'bounce','Bounce','cm',0,8,.5]],{anim:1});
+    addRows(rows,[[pre+'dur','Time per Stride Cycle','s',.25,2,.01],[pre+'stride','Stride','deg',5,62,1],[pre+'knee','Knee Lift','deg',20,125,1],[pre+'arm','Arm Swing','deg',0,78,1],[pre+'elbow','Elbow Bend','deg',20,125,1],[pre+'lean','Forward Lean','deg',0,30,1],[pre+'bounce','Bounce','cm',0,8,.5],[pre+'tL','Left Leg Twist (+ toes out)','deg',-90,90,1],[pre+'tR','Right Leg Twist (+ toes out)','deg',-90,90,1]],{anim:1});
   }else if(m==='barrier'){
     $('#animNote').textContent='The red dodecahedron she rolls inside. It stays a dodecahedron when slow, turns into a dashed sphere at speed, then squeezes along its axle and stretches round the spin. Use the preview speed to watch each stage; save closes the loop in the game when you close the editor.';
     addRows(rows,[['barrier.preview','Preview Speed','Zips',0,120,1],['barrier.radius','Size (radius)','units',1.2,2.6,.02],['barrier.height','Height of Its Centre','units',1,3,.02],['barrier.spin','Rolling Speed','x',.2,3,.05],
@@ -1829,7 +1831,7 @@ function renderAnim(){
       $('#animNote').textContent='Fly (Space held in the air while hovering). This pose takes over her arms, spine and head; the leg stats are changes to her jump. The star from her back goes up to her hands.';
       addRows(rows,[['comet.fly.arms','How Fast She Goes Into It','x',1,30,.5],['comet.fly.starY','Star Above Her Hands','units',-1,2,.01],['comet.fly.starS','Star Size There (× the back star)','x',.2,3,.05],['comet.fly.starTilt','Star Tilt There (90 = flat, a halo)','°',-180,180,1],['comet.fly.spinA','Ankle Stars: Turns a Second','x',0,6,.1],['comet.fly.spinB','Star Above Her: Turns a Second','x',0,6,.1]],{anim:1});
       grp('Arms, Spine and Head',poseRows('comet.pf.',UBR));
-      grp('Legs (changes to her jump)',[['hL','Left Thigh Forward'],['kL','Left Knee Bend'],['dL','Left Toes Up'],['hR','Right Thigh Forward'],['kR','Right Knee Bend'],['dR','Right Toes Up']].map(function(r){return ['comet.fl.'+r[0],r[1],'deg',-120,120,1];}));
+      grp('Legs (changes to her jump)',[['hL','Left Thigh Forward'],['kL','Left Knee Bend'],['dL','Left Toes Up'],['hR','Right Thigh Forward'],['kR','Right Knee Bend'],['dR','Right Toes Up'],['tL','Left Leg Twist (+ toes out)'],['tR','Right Leg Twist (+ toes out)']].map(function(r){return ['comet.fl.'+r[0],r[1],'deg',-120,120,1];}));
     }
   }else if(m==='drift'){
     $('#animNote').textContent='What she does while drifting left (A held); drifting right is the same, mirrored. In the game she keeps running, stride for stride, and leans into the corner from her feet. The changes below are added on top of her Fast run (all 0: just the run). Save to game to use them.';

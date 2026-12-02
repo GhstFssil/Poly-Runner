@@ -54,7 +54,7 @@ var GLOBAL={scale:1,pelvisDrop:10,shoulderX:20,shoulderY:31,hipX:6.5,shoulderOve
    hyf hips height (1 = standing), hz hips forward (m), hp body pitch (+ leans forward), sp spine, hd head,
    aLp/aRp arm raise (+ forward and up), aLr/aRr arm out to the side, aLe/aRe elbow bend,
    hL/hR thigh forward, kL/kR knee bend, dL/dR toes up, fl 1 keeps feet flat (auto ankle), p1-p3 ponytail */
-var KD={hyf:1,hz:0,hp:0,sp:0,hd:0,aLp:0,aLr:0,aLe:0,aRp:0,aRr:0,aRe:0,hL:0,kL:0,dL:0,hR:0,kR:0,dR:0,fl:1,p1:-14,p2:12,p3:14};
+var KD={hyf:1,hz:0,hp:0,sp:0,hd:0,aLp:0,aLr:0,aLe:0,aRp:0,aRr:0,aRe:0,hL:0,kL:0,dL:0,hR:0,kR:0,dR:0,fl:1,p1:-14,p2:12,p3:14,tL:0,tR:0};   /* tL, tR: Leg Twist (+ toes out) */
 var MOVES={
  jump:[
   [0,{hyf:.99,hp:6,sp:4,hd:-4,aLp:-35,aRp:-35,aLe:25,aRe:25,hL:10,hR:10,kL:12,kR:12}],
@@ -115,7 +115,7 @@ var BARRIER_DEF={'barrier.radius':1.76,'barrier.height':1.64,'barrier.spin':1,'b
 for(k in BARRIER_DEF)DEF[k]=BARRIER_DEF[k];
 if(window.__COMET_DEF)for(k in window.__COMET_DEF)DEF[k]=window.__COMET_DEF[k];   /* Comet's moves (the game keeps their defaults); Molly's settings carry them too, unused */
 if(window.__BRASS_DEF)for(k in window.__BRASS_DEF)DEF[k]=window.__BRASS_DEF[k];   /* Brass's own stats, the same way */
-DEF['m.set.bob']=.5;DEF['m.set.rock']=1;DEF['m.set.nod']=1;DEF['idle.dur']=3;DEF['idle.breath']=.4;DEF['idle.sway']=1.2;DEF['idle.arm']=2;DEF['idle.pony']=1;DEF['step.dur']=.5;DEF['step.width']=22;DEF['step.knee']=35;DEF['step.lean']=5;DEF['step.arm']=12;DEF['step.bounce']=2;
+DEF['m.set.bob']=.5;DEF['m.set.rock']=1;DEF['m.set.nod']=1;DEF['idle.dur']=3;DEF['idle.breath']=.4;DEF['idle.sway']=1.2;DEF['idle.arm']=2;DEF['idle.pony']=1;DEF['step.dur']=.5;DEF['step.width']=22;DEF['step.knee']=35;DEF['step.lean']=5;DEF['step.arm']=12;DEF['step.bounce']=2;['idle.','step.','runS.','runM.','runF.'].forEach(function(p){DEF[p+'tL']=0;DEF[p+'tR']=0;});   /* the loops' Leg Twist, held through the loop */
 SEGS.forEach(function(s){for(q in SD[s.id])DEF[s.id+'.'+q]=SD[s.id][q];
   DEF[s.id+'.umir']=0;   /* Mirror Bulges: bulge 2 is bulge 1 mirrored across the part's 0 / 180 line (rig-editor.html bulgeMirSync) */
   [1,2].forEach(function(n){var b=s.id+'.u'+n;DEF[b+'p']=n===1?.3:.7;DEF[b+'a']=n===1?0:180;DEF[b+'d']=0;DEF[b+'wl']=50;DEF[b+'wr']=50;DEF[b+'ws']=.2;DEF[b+'we']=.2;DEF[b+'kl']=0;DEF[b+'kr']=0;DEF[b+'ks']=0;DEF[b+'ke']=0;});});
