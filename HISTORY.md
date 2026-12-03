@@ -202,3 +202,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-03 10:06 | next | Relative Slope Check: running at 10 Zips or more, too-steep ground and the per-step climb are judged against the slope she is on (never stricter than from level); test fu/slope2.py; BACKLOG answers for faceplant and 360-degree paths
 - 2026-12-03 11:55 | next | Relative Slope Check: no 85-degree cap; a steep surface counts only if at least a unit wide (slopeWide), so lips and steps stay walls; fu/slope2.py ledge cases
 - 2026-12-03 17:13 | next | Docs: PHYSICS.md (Physics Engine inventory, phase 1), BACKLOG Physics Engine item, GLOSSARY planned terms (Physics Engine, Gravity Ramp, Terminal Velocity, Overspeed Drag), HANDOFF
+- 2026-12-03 17:25 | v213 | Publish: next merged into main as v213 (label bump, changelog date)
