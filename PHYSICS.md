@@ -1,0 +1,72 @@
+# Physics inventory
+Every movement rule and number in Poly Runner today, and where it lives: phase 1 of the Physics Engine project (BACKLOG). Units: TILE 2, 1 Zip = 2 u/s; speeds shown in Zips. Written 2026-12-03 from `next` (v213, unpublished).
+
+## The project (Ricky, 2026-12-03)
+- One physics area, `src/physics/`, where every formula lives. The character stats (Rig Editor Stats tab, `stat.*` in RIGCFG) are only the inputs to its variables. Stat keys are frozen saved data: renaming one needs a migration.
+- Velocity becomes separate parts that add up each step: **drive** (her running), **gravity** (always on), **pushes** (wind, boosts, jumps). The surface takes away what pushes into it; friction and drag act on the rest.
+- **Gravity Ramp**: gravity's acceleration grows the longer it pulls, with no cap on the growth. It resets when gravity's own velocity drops to 0.
+- **Terminal Velocity**: one stat, the most gravity's own velocity can reach, everywhere (falling, slopes, later loops). Her other parts add on top. It replaces Max Fall Speed (see Overlaps).
+- Also planned: drive that fades near top speed (no hard cap), **Overspeed Drag** (its own stat), the uphill floor as a stat, friction falling off with the slope (normal force).
+- Phases: 1 inventory (this file); 2 move today's rules into the engine with no change in feel (tests unchanged); 3 dial table + Dev Mode readouts; 4 new behaviour, each off by default; 5 test track and measured curves; 6 3D path surfaces and loops on the same engine.
+
+## Character stats (inputs) -> variables
+Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet's Hover swaps in `comet.hov.*` for top, accelT, brake, gripZ, jumpH, fric; Brass's Pyrarmor swaps `brass.pyr.top`.
+
+| Stat key | Variable | Meaning |
+|---|---|---|
+| `stat.top` | `RUN_SPEED` | top speed her drive reaches (default 80 Zips) |
+| `stat.accelT` | `ACCEL_TIME`, `ACCEL` | seconds 0 -> top; ACCEL = top / time, constant |
+| `stat.brake` | `BRAKE_MULT` | holding S: friction x this |
+| `stat.fric` | `FRIC` | slowdown when not driving: coasting, braking, and past top speed |
+| `stat.grav` | `GRAV` | gravity (20 Zips/s^2): falling, jump arc, slope pull |
+| `stat.fall` | `FALL_MAX` | Max Fall Speed: clamps her whole vertical speed in the air (both ways) |
+| `stat.jumpH` | `JUMP_H`, `JUMP_V` | jump apex; JUMP_V = sqrt(2 GRAV JUMP_H) |
+| `stat.gripZ` | `GRIP` | sideways grip: turn radius = speed^2 / GRIP |
+| `stat.fadeSlope` | `SLOPE_FADE` | grip x cos(slope) on ground, if on |
+| `stat.fadeWall`, `stat.wallGrip` | `WALL_FADE`, `WALL_GRIP` | grip on wall paths |
+| `stat.driftGrip` | `DRIFT_GRIP` | grip x this while drifting |
+| `stat.water` | `WATER_SLOW` | Water Slowdown: share off top, accel, gravity, onto friction, by depth |
+| `stat.slamAcc`, `stat.slamMax` | `SLAM_ACC`, `SLAM_MAX` | Barrier: S in the air drives it down |
+| `stat.strafe`, `stat.sidestep` | `STRAFE_DIST`, `SIDESTEP_SPEED` | Sidestep |
+| `stat.colH`, `stat.colW` | `PLAYER_H`, `PLAYER_RADIUS` | collision box (x Overall scale) |
+| `comet.fly.lift` | (in loop.js) | Fly: share of gravity taken off |
+
+## Built-in constants (not stats)
+`src/core/start.html` unless noted.
+
+| Name | Value | Meaning |
+|---|---|---|
+| `MIN_UP` | 30 Zips | running uphill never drops her below this |
+| `CLIMB_SLOPE` | 1.05 (~46°) | steeper than this is too steep / a wall (Relative Slope Check on top) |
+| `STEEP_REL_MIN` | 10 Zips | Relative Slope Check applies at this speed or more |
+| `LAUNCH_ANGLE` | 0.4 rad (~23°) | slope steepening this sharply throws her into the air |
+| `DROP_SLOPE` | 0.35 | ground falling away faster leaves her in the air |
+| `STEP_UP` | 1 unit | ledge she steps up with no speed loss |
+| `MAX_TURN` | 7 rad/s | fastest heading swing (limits slow turns) |
+| `SCRUB` | 0.1 | share of speed lost per radian turned |
+| `AIR_GRIP` | 0.35 | steering left in the air |
+| `BOUNCE_KEEP`, `BOUNCE_MIN` | 0.5, 8 | Barrier bounce |
+| `RP_TIME`, `RP_SPEED` | 3 s, 50 Zips | Runner's Pose launch |
+| `FP_MIN`, `FP_DECEL` (molly.js) | 60, 25 Zips/s | Faceplant: leaving the Barrier this fast; its slowdown |
+| `DASH_RATE`, `DASH_MAX` (molly.js) | 20, 120 Zips | Dodecadash |
+| `HOV_SKIM` (comet.js) | 25 Zips | Water Skim |
+| bump rules (loop.js) | -30 Zips; a heart at 50 Zips into it | hitting a solid or ledge face, once a second |
+
+## Where the rules are (`src/core/loop.js` unless noted)
+- **Slope pull**: `slopeAt` (start.html) gives `slA` = GRAV x sin(angle) and the fall line; split into `pull` (along her heading, added to speed) and `perpD` x slA (across: turns her heading, a vector sum at 8+ u/s). Zeroed at a `lowPoint`, off on wall paths.
+- **Speed** (one number, plus `heading`): holding W: speed += pull; drive adds ACCEL up to top, a hard cap; past top, FRIC pulls her back to top; uphill floor MIN_UP. Not holding W: speed += pull - friction (x BRAKE_MULT with S). Mud ramp and Star Throw charge are special cases.
+- **Sliding**: only where slA beats FRIC with neither W nor S held.
+- **Steering**: `maxStep` = GRIP / speed (x drift, air, wall and slope fades), capped by MAX_TURN.
+- **Wind**: `sbWindAt` / `sbWindDv` (sandbox.js): a vector sum on speed and heading; lifts her when its up push beats GRAV.
+- **Air**: vy -= GRAV (less Fly lift, water) each sub-step, clamped to +-FALL_MAX; Barrier slam instead with S.
+- **Ground**: a height map (`groundH`, `groundGrad`); grounded she is pinned to it. Paths, decks, platforms, lanes are always standable (`ggPath`); open ground uses `tooSteep` (Relative Slope Check, `slopeWide`). Wall check per sub-step (`climbRise`). Launch off lips by `LAUNCH_ANGLE`. Landing via `landFall`.
+- **Wall paths**: `sbWallEnter` / wall-running (sandbox.js, `wallOn`, WALL_STEEP 60°).
+- **Per character**: Comet Hover and Fly (comet.js), Brass Wall Climb and Punch (brass.js), Molly's moves (molly.js, molly-moves.js).
+
+## Overlaps and problems found
+- **The drive hides slope pull uphill**: ACCEL (~12.9 Zips/s^2) beats the pull below ~40°, and top speed is the same on any slope; MIN_UP stops climbs at 30 Zips.
+- **Friction does two jobs**: coasting, and dragging her back to top speed. Downhill gains are eaten unless FRIC is tiny, which makes flat coasting icy.
+- **Friction ignores the slope**; grip fades with it (if `stat.fadeSlope`).
+- **Max Fall Speed vs Terminal Velocity**: FALL_MAX clamps her whole vertical speed in the air, up and down, whatever caused it (wind, launches), and never applies on slopes. Terminal Velocity caps only gravity's part, everywhere. Slated to be scrapped once Terminal Velocity exists (migrate `stat.fall`).
+- **No 3D velocity on the ground**: speed + heading, height pinned to the ground; gravity added to vy while grounded would be discarded. The engine's velocity parts need the surface handling in phase 2.
+- **Speeds settle on per-step rules**, not forces, so special cases (mud, Star Throw charge, faceplant) each patch the speed directly.

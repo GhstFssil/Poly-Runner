@@ -1,7 +1,7 @@
 # Handoff
 
 ## Goal
-Work through BACKLOG.md's Planned groups (sorted 2026-12-02). Path Editor tools, Rig Editor Leg Twist, Comet's Water Skim, Water Slowdown and the Relative Slope Check done on `next`, not published (CHANGELOG entry under v213).
+Next: the Physics Engine (BACKLOG Movement; PHYSICS.md has the decisions, phases and inventory). Earlier on `next`: Path Editor tools, Rig Editor Leg Twist, Comet's Water Skim, Water Slowdown and the Relative Slope Check done on `next`, not published (CHANGELOG entry under v213).
 
 ## Done (on `next`, unpublished)
 - Type sections: several stamps selected -> one inspector per kind (`renderGroup` -> `groupSection` / `groupChange`), every box a single stamp has (Ricky: no nudges or special cases); (mixed) where they differ (`MIXED` in dropdowns); buttons stay out. `renderInsp`'s body is `inspHTML(o, ghost)`; one field on one stamp is `applyOk`. Test `fu/pegrp1.py`.
@@ -10,16 +10,19 @@ Work through BACKLOG.md's Planned groups (sorted 2026-12-02). Path Editor tools,
 - Water Skim: `skimOn` (comet.js, each step: Hover and speed >= `HOV_SKIM` 25 Zips) makes `groundH` take `sbWaterTop` (sea `SB.waterY` or a lake's `wy`) when it is above the ground and she is not under it; `groundGrad` gives it flat. Test `fu/skim1.py`.
 - Water Slowdown (Ricky: in proportion to depth, per character): `stat.water` (0-100, default 0) -> `WATER_SLOW`; loop.js, top of the frame: `wSlow` = WATER_SLOW x `wDepth` (depth = (surface - her feet) / PLAYER_H, 0 in a cave) takes that share off top speed (`wTop`), acceleration, gravity (falling, and `slA`, the slope's pull) and adds it to friction (Ricky: one stat for all). Test `fu/wslow1.py` (rates over sim time: test hooks `__cfgSet`, `__wTop`, `__simT` in mk_test.py).
 - Relative Slope Check (Ricky: landing = level, slow = level): `STEEP_REL_MIN` 10 Zips; `tooSteep(x, z, rx, rz)` judges against a reference slope by the angle between normals; loop.js passes `sgx`/`sgz` when running that fast; the per-step wall check (`climbRise`) allows CLIMB_SLOPE's angle above her slope along her heading, no cap (Ricky), only onto a steep surface at least 1 unit wide along it (`slopeWide`, Ricky's micro-slope rule; checked around the step's midpoint since ledge faces are true jumps). Never stricter than from level. Brass's climb and molly-moves.js keep the absolute check. Test `fu/slope2.py`.
+- Physics Engine phase 1: PHYSICS.md, the inventory of every physics stat, constant and rule, with overlaps found.
 
 ## In progress
 - Nothing.
 
 ## Decisions
+- (Ricky) Physics Engine: formulas in `src/physics/`, character stats are only its inputs. Gravity Ramp: uncapped growth, resets when gravity's own velocity is 0. Terminal Velocity: one stat capping gravity's velocity in every case; Max Fall Speed to be scrapped (migrate `stat.fall`). Faceplant paused until the engine lands. 360° loops come after, on the same engine.
 - (Claude, unreviewed) Relative Slope Check only ever allows more than before (downhill into an uphill is not stricter).
 - (Claude, unreviewed) A drawn patch is picked by its bounding box on the map. Leg Twist range -90..90 on the sliders, held to -180..180 when typed.
 
 ## Next steps
-- Movement: faceplant on ledge lips and steep-into-gentle faces (answers in BACKLOG); then paths to 360° (plan stage a first, show Ricky).
+- Physics Engine phase 2: propose a short plan to Ricky (module layout, the velocity parts, how loop.js calls it), then move today's rules in with no change in feel; the current movement tests are the check. Then phases 3-5 (dials, new behaviour off by default, test track).
+- Then the faceplant, then paths to 360° (stage a plan first).
 
 ## Gotchas
 - Molly's clips are baked into her saved model by the Rig Editor (`clipFrom`); pose changes reach the game only when she is saved. Comet's and Brass's overlays use `__cometQ` live.
