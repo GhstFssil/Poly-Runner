@@ -27,7 +27,7 @@ chk('sea, Hover, 15 Zips: she sinks', ys[-1] < -12, ys[-1])
 ys,s=run(X+80,-9,-200,30,False); chk('sea, no Hover, 30 Zips: she sinks', ys[-1] < -12, ys[-1])
 ys,s=run(X+80,-20,-200,40,True); chk('already under: not lifted out', max(ys) < -11, max(ys))
 X=start(SEA,'molly'); ys,s=run(X+80,-9,-200,40,False); chk('Molly at 40 Zips: she sinks', ys[-1] < -12, ys[-1])
-LAKE={'version':2,'width':9,'terrain':'grass','pieces':[{'len':800}],'objects':[{'type':'start','id':1,'s':10,'u':0},{'type':'lake','id':2,'x':120,'z':-300,'radius':120,'depth':30}]}
+LAKE={'version':2,'width':9,'terrain':'grass','pieces':[{'len':800}],'objects':[{'type':'start','id':1,'s':10,'u':0},{'type':'lake','id':2,'x':120,'z':-300,'radius':500,'depth':30}]}
 X=start(LAKE,'comet'); wy=pg.evaluate("(function(){var r=null;try{r=__l3?null:null}catch(e){}return r})()")
 gb=pg.evaluate("a=>__gH(a[0],a[1])",[X+120,-300]); print('lake bed', round(gb,2))
 ys,s=run(X+120,gb+40,-180,35,True,t=2500); print('lake, hover 35', ys[-6:])

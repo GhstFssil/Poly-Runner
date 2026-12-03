@@ -9199,7 +9199,7 @@ function renderAnim(){
       addRows(d,g[1].map(function(r){return [kp+r[0]].concat(r.slice(1));}),{anim:1});});
   }
 }
-var STAT_ROWS=[['stat.top','Top Speed','Zips',20,160,1],['stat.accelT','Time From 0 to Top Speed','s',1,20,.1],['stat.brake','Braking Strength (x coasting)','x',1,8,.1],['stat.jumpH','Jump Height','units',2,20,.1],['stat.grav','Gravity','Zips/s²',5,60,.5],['stat.gripZ','Sideways Grip (turning)','Zips/s²',5,60,.5],['stat.fadeSlope','Grip Fades on Slopes (× the cosine of the slope)','tog'],['stat.driftGrip','Grip While Drifting (x her grip)','x',0,3,.05],['stat.fall','Max Fall Speed','Zips',20,120,1],['stat.hearts','Hearts','n',1,8,1],['stat.colH','Collision Box Height (standing; × her Overall scale)','units',1.5,8,.1],['stat.colW','Collision Box Width (× her Overall scale)','units',.4,4,.05],['stat.wallGrip','Wall Grip (x her grip)','x',0,2,.05],['stat.fadeWall','Wall grip fades with the bank (× its cosine: none on a vertical wall)','tog'],['stat.fric','Friction (slowdown when not driving)','Zips/s²',0,40,.1],['stat.slamAcc','Barrier slam: how hard S in the air drives it down','Zips/s²',5,200,1],['stat.slamMax','Barrier Slam: Top Speed','Zips',10,200,1],['stat.strafe','Strafe Distance (Q/E hop; 2 = one tile)','units',0.5,12,.1],['stat.sidestep','Sidestep Speed (mouse buttons held)','Zips',1,40,.5],['stat.water','Water Slowdown (% off her top speed fully under; in proportion to depth)','%',0,100,1]];
+var STAT_ROWS=[['stat.top','Top Speed','Zips',20,160,1],['stat.accelT','Time From 0 to Top Speed','s',1,20,.1],['stat.brake','Braking Strength (x coasting)','x',1,8,.1],['stat.jumpH','Jump Height','units',2,20,.1],['stat.grav','Gravity','Zips/s²',5,60,.5],['stat.gripZ','Sideways Grip (turning)','Zips/s²',5,60,.5],['stat.fadeSlope','Grip Fades on Slopes (× the cosine of the slope)','tog'],['stat.driftGrip','Grip While Drifting (x her grip)','x',0,3,.05],['stat.fall','Max Fall Speed','Zips',20,120,1],['stat.hearts','Hearts','n',1,8,1],['stat.colH','Collision Box Height (standing; × her Overall scale)','units',1.5,8,.1],['stat.colW','Collision Box Width (× her Overall scale)','units',.4,4,.05],['stat.wallGrip','Wall Grip (x her grip)','x',0,2,.05],['stat.fadeWall','Wall grip fades with the bank (× its cosine: none on a vertical wall)','tog'],['stat.fric','Friction (slowdown when not driving)','Zips/s²',0,40,.1],['stat.slamAcc','Barrier slam: how hard S in the air drives it down','Zips/s²',5,200,1],['stat.slamMax','Barrier Slam: Top Speed','Zips',10,200,1],['stat.strafe','Strafe Distance (Q/E hop; 2 = one tile)','units',0.5,12,.1],['stat.sidestep','Sidestep Speed (mouse buttons held)','Zips',1,40,.5],['stat.water','Water Slowdown (% off her top speed, acceleration and gravity, and onto her friction, fully under; in proportion to depth)','%',0,100,1]];
 function renderStats(){var h=$('#statRows');if(!h)return;h.innerHTML='';addRows(h,STAT_ROWS,{anim:1,stat:1});var sc=document.createElement('div');sc.id='statLive';sc.style.cssText='margin-top:10px;max-width:460px';h.appendChild(sc);statCardRefresh();}   /* the Stats menu at the top of the panel */
 try{renderStats();}catch(e){}
 var COMET_HOV=[['comet.hov.cost','Power to Switch It on','n',0,50,1],['comet.hov.drain','Power a Second While on','n',0,20,.1],['comet.hov.height','Floats Above the Ground by','units',0,3,.05],
@@ -12265,7 +12265,7 @@ requestAnimationFrame(tick);
     'm.drift.lean': 28.6, 'm.drift.angle': 15, 'm.drift.time': 0.15, 'm.drift.minZips': 30, 'm.drift.cool': 1, 'm.drift.rate': 9, 'slope.side': 0.85,
     'stat.top': 80, 'stat.accelT': 7, 'stat.brake': 3, 'stat.jumpH': 7.2, 'stat.grav': 20, 'stat.gripZ': 20, 'stat.fadeSlope': 0, 'stat.driftGrip': 1, 'stat.fall': 50, 'stat.hearts': 3, 'stat.colH': 3.6, 'stat.colW': 1, 'stat.wallGrip': 1, 'stat.fadeWall': 1, 'stat.fric': 11.4, 'stat.slamAcc': 40, 'stat.slamMax': 60, 'stat.strafe': 2, 'stat.sidestep': 6, 'stat.water': 0
   };
-  var MAXHP = 3, WATER_SLOW = 0;   // WATER_SLOW: Water Slowdown, the share of her top speed water takes once she is fully under (less in shallower water: in proportion to how deep)
+  var MAXHP = 3, WATER_SLOW = 0;   // WATER_SLOW: Water Slowdown, the share water takes off her top speed, acceleration and gravity (and adds to her friction) once she is fully under; in proportion to how deep
   var mollyScale = 1, SLIDE_H = 1, mollyDriftRun = false;   // mollyScale: the Overall scale the model in use was saved with (the Rig Editor's stat). She stands 3.6 units x this, and her collision box (standing and sliding) is multiplied by it too
   // Minions and Big Minions are set in the Rig Editor's Minions panel: their blocks, colours, walk and stats. [Minion, Big Minion]. Speeds in Zips; swing angles in degrees; a damage speed of 0 means never
   var MN_DEF = { scale: [1, 5], radius: [1, 3], headW: [0.9, 0.9], headH: [0.9, 0.9], headD: [0.9, 0.9], torsoW: [0.7, 0.7], torsoH: [1.35, 1.35], torsoD: [0.45, 0.45], armW: [0.3, 0.3], armL: [1.35, 1.35], legW: [0.33, 0.33, .15], legD: [0.4, 0.4, .2], legL: [1.35, 1.35, .4],
@@ -12409,7 +12409,7 @@ requestAnimationFrame(tick);
     tiles.forEach(function (t) { h += '<div style="background:#ecdcc3;border-radius:8px;padding:5px 7px;min-width:0"><div style="font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.7">' + t[0] + '</div><div style="font:600 ' + (compact ? 15 : 19) + 'px/1.15 monospace">' + t[1] + '</div><div style="font-size:10px;opacity:.7">' + t[2] + '</div></div>'; });
     h += '</div>';
     if (!compact) {
-      var rows = [['Time to Top Speed', f1(aT) + ' s over ' + f1(top * 2 * aT / 2) + ' units'], ['Top Speed to a Stop (braking)', f1(top / brk) + ' s over ' + f1(top * 2 * (top / brk) / 2) + ' units'], ['Water Slowdown', f1(Math.max(0, Math.min(100, g('stat.water', 0)))) + '% off her top speed fully under; less as it gets shallower'], ['Friction', f1(fr) + ' Zips/s² · hills steeper than ' + f1(Math.asin(Math.min(1, fr / gv)) * 57.29578) + '° speed her up'], ['Turn Radius at Top Speed', f1(top * 2 * top / gz) + ' units'], ['Grip on Slopes', g('stat.fadeSlope', 0) ? 'fades with the slope (× its cosine)' : 'the same on any slope'], ['Jump', f1(air) + ' s in the air · ' + f1(top * 2 * air) + ' units at top speed'],
+      var rows = [['Time to Top Speed', f1(aT) + ' s over ' + f1(top * 2 * aT / 2) + ' units'], ['Top Speed to a Stop (braking)', f1(top / brk) + ' s over ' + f1(top * 2 * (top / brk) / 2) + ' units'], ['Water Slowdown', f1(Math.max(0, Math.min(100, g('stat.water', 0)))) + '% off top speed, acceleration and gravity, + that % friction, fully under; less as it gets shallower'], ['Friction', f1(fr) + ' Zips/s² · hills steeper than ' + f1(Math.asin(Math.min(1, fr / gv)) * 57.29578) + '° speed her up'], ['Turn Radius at Top Speed', f1(top * 2 * top / gz) + ' units'], ['Grip on Slopes', g('stat.fadeSlope', 0) ? 'fades with the slope (× its cosine)' : 'the same on any slope'], ['Jump', f1(air) + ' s in the air · ' + f1(top * 2 * air) + ' units at top speed'],
         ['Drift', f1(g('m.drift.angle', 15)) + '° shift · needs ' + f1(g('m.drift.minZips', 30)) + ' Zips · ' + f1(g('m.drift.cool', 1)) + ' s cooldown'], ['Barrier', 'costs 12 Power to start · half acceleration · no strafe or drift']];
       if (c.__who === 'brass') rows.splice(rows.length - 1, 1, ['Punch (Q / E)', f1(g('brass.punch.dmg', 0.5)) + ' heart · reaches ' + f1(g('brass.punch.reach', 2) * scl) + ' units · hold to charge: +' + f1(g('brass.punch.cDmg', 0.5)) + ' heart a second, up to ' + f1(g('brass.punch.cMax', 2)) + ' s'], ['Pyrarmor (2)', f1(g('brass.pyr.cost', 6)) + ' Power, then ' + f1(g('brass.pyr.drain', 2)) + ' a second · top speed ' + f1(g('brass.pyr.top', 40)) + ' Zips · half damage, double Punch · W + Space at a wall: climb it'], ['No Strafe, Runner\'s Pose or Barrier', '']);
       if (c.__who === 'brass') rows.push(['Birthday', 'February 10 (in honor of v210, the version she joined in)']);   // Ricky, 2026-11-29
@@ -13472,7 +13472,7 @@ var CHANGELOG = [
       'Path Editor: with several stamps selected, the inspector lists each kind of stamp with its own fields. A field shows (mixed) where they differ; setting it sets it on every selected stamp of that kind. Every box a single stamp has is there, position and Y included.',
       'Rig Editor: Left Leg Twist and Right Leg Twist in every animation\'s legs (Idle, the three runs, Sidestep, Jump, Slide, Faceplant, Runner\'s Pose, Drift, and Comet\'s and Brass\'s poses). Each turns the whole leg round its own length at the hip; + turns the toes out. They start at 0. Molly\'s show in the game once you save her from the Rig Editor; Comet\'s and Brass\'s show straight away.',
       'Comet: in Hover at 25 Zips or more she skims across water, the sea or a lake, instead of sinking. Slow down below 25 Zips or leave Hover and she drops in. Already under the surface, she stays under.',
-      'New stat for each character, Water Slowdown: the % of her top speed water takes once she is fully under, less in shallower water (in proportion to how deep she is). It starts at 0 (no change). Skimming on the surface is not in the water.'
+      'New stat for each character, Water Slowdown: once she is fully under, water takes that % off her top speed, her acceleration and her gravity (she sinks and slides slower) and adds it to her friction (50%: friction x 1.5); less in shallower water, in proportion to how deep she is. It starts at 0 (no change). Skimming on the surface is not in the water.'
     ]]
   ] },
   { v: 'v212', d: 'Dec 1, 2026', t: 'Rig Editor: the Points tool', g: [
@@ -15392,18 +15392,23 @@ function showScreen(name) {                                // the menu shows one
     if (!hintEl.hidden && hintTyped < hintFull.length) { hintTyped = Math.min(hintFull.length, hintTyped + dt * HINT_CPS); hintEl.textContent = hintFull.slice(0, Math.floor(hintTyped)); }
     // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill).
     if (fpOn) { keys.w = keys.s = keys.a = keys.d = false; jumpBuf = 0; }      // helpless while she skids
+    var wDepth = 0;                                          // Water Slowdown: how far under the surface she is, 0 (dry, or skimming) to 1 (fully under); her top speed loses that share of WATER_SLOW
+    if (WATER_SLOW > 0 && level === 3 && SB) { var wsy = sbWaterTop(player.position.x, player.position.z); if (wsy > player.position.y) { wDepth = Math.min(1, (wsy - player.position.y) / PLAYER_H);
+      if (SB.caveCov) { var wcq = sbCaveQuery(player.position.x, player.position.z); if (wcq && player.position.y < wcq.rf + 0.2 && player.position.y >= wcq.fl - 4) wDepth = 0; } } }   // inside a cave the water is not over her
+    var wSlow = WATER_SLOW * wDepth, wTop = RUN_SPEED * (1 - wSlow);   // Water Slowdown: the same share off her top speed, acceleration and gravity, and onto her friction (x 1 + share)
     var acc = ballOn ? ACCEL * 0.5 : ACCEL;                  // rolling in the barrier: half the acceleration and deceleration
     var pull = 0, sliding = false, perpD = 0, sl = 0, cfac = 1;
     plOn = false; sbWallEnter(now);
     if (playing && grounded && !wallOn) {
       slopeAt(player.position.x, player.position.z);
+      slA *= 1 - wSlow;                                      // gravity's pull along the slope, less in water
       if (slA > 0 && lowPoint(player.position.x, player.position.z)) slA = 0;   // the very bottom of a cone or bowl counts as flat: nowhere within 1.2 is lower, so no pull
       if (slA > 0) {
         sl = slDx * -Math.sin(heading) + slDz * -Math.cos(heading);
         perpD = slDx * -Math.cos(heading) + slDz * Math.sin(heading);
         if (slDeg > 0.5) { plOn = true; plTh = Math.min(slDeg, 80) * Math.PI / 180; plHu = Math.atan2(-slDx, -slDz); var pa0 = toPl(wrapA(heading - plHu)); sl = Math.cos(pa0); perpD = -Math.sin(pa0); }   // measured along the surface
         pull = slA * sl;
-        sliding = !keys.w && !keys.s && !starCharging && slA > FRIC * (ballOn ? 0.5 : 1);   // only where gravity beats friction (charging a Star Throw, friction always holds)
+        sliding = !keys.w && !keys.s && !starCharging && slA > FRIC * (ballOn ? 0.5 : 1) * (1 + wSlow);   // only where gravity beats friction (charging a Star Throw, friction always holds)
       }
     }
     // Dodecadash: standing still in the Barrier, hold S and it spins up in place. Let go and she shoots off at 20 Zips for every second held (120 at most).
@@ -15437,15 +15442,12 @@ function showScreen(name) {                                // the menu shows one
     // Speed along her heading: her drive + gravity along the surface - friction. Her drive only works up to her top speed; whenever she is not driving
     // (coasting, braking, or already past her top speed) friction acts instead. Two rules sit on top: running uphill never drops her below 30 Zips, and the mud ramp.
     var fricN = FRIC * (ballOn ? 0.5 : 1);                   // half in the Barrier, like its acceleration
-    var wDepth = 0;                                          // Water Slowdown: how far under the surface she is, 0 (dry, or skimming) to 1 (fully under); her top speed loses that share of WATER_SLOW
-    if (WATER_SLOW > 0 && level === 3 && SB) { var wsy = sbWaterTop(player.position.x, player.position.z); if (wsy > player.position.y) { wDepth = Math.min(1, (wsy - player.position.y) / PLAYER_H);
-      if (SB.caveCov) { var wcq = sbCaveQuery(player.position.x, player.position.z); if (wcq && player.position.y < wcq.rf + 0.2 && player.position.y >= wcq.fl - 4) wDepth = 0; } } }   // inside a cave the water is not over her
-    var wTop = RUN_SPEED * (1 - WATER_SLOW * wDepth);
+    fricN *= 1 + wSlow;                                      // Water Slowdown: friction x (1 + share)
     var chg = starCharging && playing;                       // Comet charging a Star Throw: she does not drive, and her grip rises to at least the slope's pull, so she keeps her momentum but a slope cannot start her or speed her up
     if (keys.w && !mudStall && !chg) {
       var s0 = speed;
       speed += pull * sdt;                                   // gravity along the surface, up or down
-      if (speed < wTop) speed = Math.min(wTop, speed + acc * sdt);   // her drive, up to her top speed (less in water)
+      if (speed < wTop) speed = Math.min(wTop, speed + acc * (1 - wSlow) * sdt);   // her drive, up to her top speed (both less in water)
       else speed = Math.max(wTop, speed - fricN * sdt);  // past it she is not driving: friction acts, but cannot take her below what she can hold
       if (pull < 0) speed = s0 >= MIN_UP ? Math.max(speed, MIN_UP) : Math.max(speed, s0);   // the 30-Zip uphill floor (below it she never loses ground while running)
     } else {
@@ -15541,7 +15543,7 @@ function showScreen(name) {                                // the menu shows one
     for (var si = 0; si < steps; si++) {
       var bumpedStep = false;
       if (grounded || ballOn) fallTop = pp.y; else if (pp.y > fallTop) fallTop = pp.y;
-      if (!grounded) { var nvy = (ballOn && playing && keys.s) ? Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt) : Math.max(-FALL_MAX, Math.min(FALL_MAX, vy - GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * hdt)); pp.y += (vy + nvy) * 0.5 * hdt; vy = nvy; }
+      if (!grounded) { var nvy = (ballOn && playing && keys.s) ? Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt) : Math.max(-FALL_MAX, Math.min(FALL_MAX, vy - GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * hdt)); pp.y += (vy + nvy) * 0.5 * hdt; vy = nvy; }
       if (!blocked) {
         var ox = pp.x, oz = pp.z;
         pp.x += fx * stepLen;

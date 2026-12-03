@@ -11,7 +11,7 @@
           "Path Editor: with several stamps selected, the inspector lists each kind of stamp with its own fields. A field shows (mixed) where they differ; setting it sets it on every selected stamp of that kind. Every box a single stamp has is there, position and Y included.",
           "Rig Editor: Left Leg Twist and Right Leg Twist in every animation's legs (Idle, the three runs, Sidestep, Jump, Slide, Faceplant, Runner's Pose, Drift, and Comet's and Brass's poses). Each turns the whole leg round its own length at the hip; + turns the toes out. They start at 0. Molly's show in the game once you save her from the Rig Editor; Comet's and Brass's show straight away.",
           "Comet: in Hover at 25 Zips or more she skims across water, the sea or a lake, instead of sinking. Slow down below 25 Zips or leave Hover and she drops in. Already under the surface, she stays under.",
-          "New stat for each character, Water Slowdown: the % of her top speed water takes once she is fully under, less in shallower water (in proportion to how deep she is). It starts at 0 (no change). Skimming on the surface is not in the water."
+          "New stat for each character, Water Slowdown: once she is fully under, water takes that % off her top speed, her acceleration and her gravity (she sinks and slides slower) and adds it to her friction (50%: friction x 1.5); less in shallower water, in proportion to how deep she is. It starts at 0 (no change). Skimming on the surface is not in the water."
         ]
       ]
     ]

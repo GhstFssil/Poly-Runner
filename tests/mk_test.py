@@ -49,6 +49,9 @@ s=s.replace(a2,"HOST.__rigdbg=function(){return {ptv:function(){return PTV;},ptL
 a3="    renderer.render(scene, camera);"
 assert s.count(a3)==1
 s=s.replace(a3,"    if (!window.__noRender) renderer.render(scene, camera);")
+a6="    var sdt = playing ? dt : 0;"
+assert s.count(a6)==1, a6
+s=s.replace(a6,a6+" window.__simT = (window.__simT || 0) + sdt;")   # sim time, for rates that must not depend on the frame rate
 a4="  prims.forEach(function(pr){soups[pr.key]=soupOf(pr);});"
 assert s.count(a4)==1
 s=s.replace(a4,a4+"window.__soups0=JSON.stringify(soups);window.__weldlog=[];")

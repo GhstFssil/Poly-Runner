@@ -43,6 +43,31 @@ pg.evaluate("v=>__cfgSet('stat.water',v)", 50); gx=X+150+lo
 pg.evaluate("a=>{__pos(a[0],__gH(a[0],a[1]),a[1]);__st({speed:0,vy:0,heading:0,yaw:0})}",[gx,-400]); pg.keyboard.down('KeyW'); hv=steady([gx,-400])[0]
 dep=(wy-S()['y'])/H; print('half deep: depth',round(dep,2),'speed',hv)
 chk('part deep, 50%: in proportion to depth', abs(hv-40*(1-0.5*dep))<1.5 and 0.1<dep<0.9, (hv, round(dep,2)))
+# acceleration and friction at the bottom: the same share off her acceleration, onto her friction (x 1 + share); rates over sim time
+def rate(pct, v0, drive):
+    pg.evaluate("v=>__cfgSet('stat.water',v)", pct); gb=pg.evaluate("a=>__gH(a[0],a[1])",[X+150,-400])
+    pg.evaluate("a=>{__pos(a[0],a[1],a[2]);__st({speed:a[3],vy:0,heading:Math.PI/2,yaw:Math.PI/2})}",[X+150,gb,-400,v0*2])
+    if drive: pg.keyboard.down('KeyW')
+    pg.wait_for_timeout(60); a=pg.evaluate("[window.__simT,__state().speed]")
+    while True:
+        pg.wait_for_timeout(30); b=pg.evaluate("[window.__simT,__state().speed]")
+        if b[0]-a[0] >= 0.15: break
+    pg.keyboard.up('KeyW'); return (b[1]-a[1])/(b[0]-a[0])/2
+pg.evaluate("__cfgSet('stat.fric',40)")
+a0,a5=rate(0,0,True),rate(50,0,True); f0,f5=-rate(0,30,False),-rate(50,30,False)
+print('fully under, Zips/s: acceleration 0%%=%.1f 50%%=%.1f  friction 0%%=%.1f 50%%=%.1f'%(a0,a5,f0,f5))
+chk('50% fully under: half the acceleration', abs(a5/a0-0.5)<0.05, round(a5/a0,3))
+chk('50% fully under: friction x 1.5 (40 -> 60 Zips/s2; the slope'"'"'s pull, halved too, is a Zip or two at most)', abs((f5-f0)-20)<1.5, round(f5-f0,2))
+def fall(pct):   # her downward acceleration in mid-water, fully under (Zips/s2)
+    pg.evaluate("v=>__cfgSet('stat.water',v)", pct); gb=pg.evaluate("a=>__gH(a[0],a[1])",[X+150,-400])
+    pg.evaluate("a=>{__pos(a[0],a[1],a[2]);__st({speed:0,vy:0})}",[X+150,gb+12,-400])
+    pg.wait_for_timeout(60); a=pg.evaluate("[window.__simT,__state().vy]")
+    while True:
+        pg.wait_for_timeout(30); b=pg.evaluate("[window.__simT,__state().vy]")
+        if b[0]-a[0] >= 0.15: break
+    return -(b[1]-a[1])/(b[0]-a[0])/2
+g0,g5=fall(0),fall(50); print('fully under, falling: 0%%=%.1f 50%%=%.1f Zips/s2'%(g0,g5))
+chk('50% fully under: half the gravity', g0>5 and abs(g5/g0-0.5)<0.05, round(g5/g0,3))
 pg.evaluate("__cfgSet('stat.water',50)")
 pg.evaluate("j=>__sbStart(j)", {'version':2,'width':9,'pieces':[{'len':800}],'objects':[{'type':'start','id':1,'s':10,'u':0}]}); pg.wait_for_timeout(1200)
 pg.keyboard.down('KeyW'); dry=steady()[0]

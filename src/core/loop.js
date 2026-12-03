@@ -47,18 +47,23 @@
     if (!hintEl.hidden && hintTyped < hintFull.length) { hintTyped = Math.min(hintFull.length, hintTyped + dt * HINT_CPS); hintEl.textContent = hintFull.slice(0, Math.floor(hintTyped)); }
     // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill).
     if (fpOn) { keys.w = keys.s = keys.a = keys.d = false; jumpBuf = 0; }      // helpless while she skids
+    var wDepth = 0;                                          // Water Slowdown: how far under the surface she is, 0 (dry, or skimming) to 1 (fully under); her top speed loses that share of WATER_SLOW
+    if (WATER_SLOW > 0 && level === 3 && SB) { var wsy = sbWaterTop(player.position.x, player.position.z); if (wsy > player.position.y) { wDepth = Math.min(1, (wsy - player.position.y) / PLAYER_H);
+      if (SB.caveCov) { var wcq = sbCaveQuery(player.position.x, player.position.z); if (wcq && player.position.y < wcq.rf + 0.2 && player.position.y >= wcq.fl - 4) wDepth = 0; } } }   // inside a cave the water is not over her
+    var wSlow = WATER_SLOW * wDepth, wTop = RUN_SPEED * (1 - wSlow);   // Water Slowdown: the same share off her top speed, acceleration and gravity, and onto her friction (x 1 + share)
     var acc = ballOn ? ACCEL * 0.5 : ACCEL;                  // rolling in the barrier: half the acceleration and deceleration
     var pull = 0, sliding = false, perpD = 0, sl = 0, cfac = 1;
     plOn = false; sbWallEnter(now);
     if (playing && grounded && !wallOn) {
       slopeAt(player.position.x, player.position.z);
+      slA *= 1 - wSlow;                                      // gravity's pull along the slope, less in water
       if (slA > 0 && lowPoint(player.position.x, player.position.z)) slA = 0;   // the very bottom of a cone or bowl counts as flat: nowhere within 1.2 is lower, so no pull
       if (slA > 0) {
         sl = slDx * -Math.sin(heading) + slDz * -Math.cos(heading);
         perpD = slDx * -Math.cos(heading) + slDz * Math.sin(heading);
         if (slDeg > 0.5) { plOn = true; plTh = Math.min(slDeg, 80) * Math.PI / 180; plHu = Math.atan2(-slDx, -slDz); var pa0 = toPl(wrapA(heading - plHu)); sl = Math.cos(pa0); perpD = -Math.sin(pa0); }   // measured along the surface
         pull = slA * sl;
-        sliding = !keys.w && !keys.s && !starCharging && slA > FRIC * (ballOn ? 0.5 : 1);   // only where gravity beats friction (charging a Star Throw, friction always holds)
+        sliding = !keys.w && !keys.s && !starCharging && slA > FRIC * (ballOn ? 0.5 : 1) * (1 + wSlow);   // only where gravity beats friction (charging a Star Throw, friction always holds)
       }
     }
     // Dodecadash: standing still in the Barrier, hold S and it spins up in place. Let go and she shoots off at 20 Zips for every second held (120 at most).
@@ -92,15 +97,12 @@
     // Speed along her heading: her drive + gravity along the surface - friction. Her drive only works up to her top speed; whenever she is not driving
     // (coasting, braking, or already past her top speed) friction acts instead. Two rules sit on top: running uphill never drops her below 30 Zips, and the mud ramp.
     var fricN = FRIC * (ballOn ? 0.5 : 1);                   // half in the Barrier, like its acceleration
-    var wDepth = 0;                                          // Water Slowdown: how far under the surface she is, 0 (dry, or skimming) to 1 (fully under); her top speed loses that share of WATER_SLOW
-    if (WATER_SLOW > 0 && level === 3 && SB) { var wsy = sbWaterTop(player.position.x, player.position.z); if (wsy > player.position.y) { wDepth = Math.min(1, (wsy - player.position.y) / PLAYER_H);
-      if (SB.caveCov) { var wcq = sbCaveQuery(player.position.x, player.position.z); if (wcq && player.position.y < wcq.rf + 0.2 && player.position.y >= wcq.fl - 4) wDepth = 0; } } }   // inside a cave the water is not over her
-    var wTop = RUN_SPEED * (1 - WATER_SLOW * wDepth);
+    fricN *= 1 + wSlow;                                      // Water Slowdown: friction x (1 + share)
     var chg = starCharging && playing;                       // Comet charging a Star Throw: she does not drive, and her grip rises to at least the slope's pull, so she keeps her momentum but a slope cannot start her or speed her up
     if (keys.w && !mudStall && !chg) {
       var s0 = speed;
       speed += pull * sdt;                                   // gravity along the surface, up or down
-      if (speed < wTop) speed = Math.min(wTop, speed + acc * sdt);   // her drive, up to her top speed (less in water)
+      if (speed < wTop) speed = Math.min(wTop, speed + acc * (1 - wSlow) * sdt);   // her drive, up to her top speed (both less in water)
       else speed = Math.max(wTop, speed - fricN * sdt);  // past it she is not driving: friction acts, but cannot take her below what she can hold
       if (pull < 0) speed = s0 >= MIN_UP ? Math.max(speed, MIN_UP) : Math.max(speed, s0);   // the 30-Zip uphill floor (below it she never loses ground while running)
     } else {
@@ -196,7 +198,7 @@
     for (var si = 0; si < steps; si++) {
       var bumpedStep = false;
       if (grounded || ballOn) fallTop = pp.y; else if (pp.y > fallTop) fallTop = pp.y;
-      if (!grounded) { var nvy = (ballOn && playing && keys.s) ? Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt) : Math.max(-FALL_MAX, Math.min(FALL_MAX, vy - GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * hdt)); pp.y += (vy + nvy) * 0.5 * hdt; vy = nvy; }
+      if (!grounded) { var nvy = (ballOn && playing && keys.s) ? Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt) : Math.max(-FALL_MAX, Math.min(FALL_MAX, vy - GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * hdt)); pp.y += (vy + nvy) * 0.5 * hdt; vy = nvy; }
       if (!blocked) {
         var ox = pp.x, oz = pp.z;
         pp.x += fx * stepLen;
