@@ -49,6 +49,11 @@
     return 0;                                                       // flat ground; the Giant Hill and Sunset Hill measure a path from their own surface, so that is 0 too
   }
   // A terrain patch's signed distance (+ inside) from a point in its own frame (x across, z along): pa.pd. Drawn patches (shape 'drawn') follow their outline, points [[x, z], ...] in that frame.
+  function sbWaterTop(x, z) {                                    // the highest water surface over (x, z): the layout's sea (SB.waterY) or a lake's; -1e9 where there is none. Rock above it is not water: callers compare with the ground
+    var w = SB.waterY !== null && SB.waterY !== undefined ? SB.waterY : -1e9, i, lk;
+    for (i = 0; i < SB.lakes.length; i++) { lk = SB.lakes[i]; if (lk.wy !== undefined && lk.wy > w && Math.hypot(x - L3_X - lk.x, z - lk.z) < lk.r * 0.95) w = lk.wy; }
+    return w;
+  }
   function patchRec(o, pa) {
     if (o.shape === 'drawn' && o.pts) {
       var P = o.pts, n = P.length, ex = 0; P.forEach(function (q) { ex = Math.max(ex, Math.hypot(q[0], q[1])); });

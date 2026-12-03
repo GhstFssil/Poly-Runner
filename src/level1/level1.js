@@ -115,6 +115,7 @@
       if (SB.movers.length) { var mt = sbMoverTop(x, z, sbMovPy(x, z)); if (mt > h) h = mt; }
       if (SB.slabH) { var sst = sbSlabTop(x, z, sbMovPy(x, z)); if (sst > h) h = sst; }   // a floating slab of path
       if (deckGround(SB.terrain)) { var dkt = sbDeckTop(x, z, sbMovPy(x, z)); if (dkt > h) h = dkt; }   // Oceana: the path's own deck, unless the ground stands higher than it here
+      if (skimOn) { var swt = sbWaterTop(x, z); if (swt > h && player.position.y >= swt - 0.3) h = swt; }   // Comet's Water Skim: the water's surface is her ground (not if she is already under it)
       if (SB.caveZone && player.position.x - x < 8 && x - player.position.x < 8 && player.position.z - z < 8 && z - player.position.z < 8) {   // inside a tunnel (or its mouth) her ground is the tunnel's floor
         var cq = sbCaveQ(SB.caveZone, x, z), py = player.position.y; if (cq && py < cq.rf + 0.2 && py >= cq.fl - 4) return cq.fl;
       }
@@ -147,6 +148,7 @@
   var ggPath = false;   // set by groundGrad: the slope came from a running surface (a lane, deck, slab, platform, banked path, shaft or cave floor), not the open ground
   function groundGrad(x, z) {
     ggPath = true;
+    if (level === 3 && SB && skimOn) { var swg = sbWaterTop(x, z); if (swg > -1e8 && groundH(x, z) === swg) { ggx = 0; ggz = 0; return; } }   // skimming: water is flat
     if (level === 3 && SB && SB.terrain === 'level2' && sbLane(x, z)) { ggx = lnGX; ggz = lnGZ; return; }
     if (level === 3 && SB && SB.movers.length && sbMoverTop(x, z, sbMovPy(x, z)) > groundH0(x, z)) { ggx = 0; ggz = 0; return; }
     if (level === 3 && SB && deckGround(SB.terrain)) { var dpy = sbMovPy(x, z), dk0 = sbDeckTop(x, z, dpy);   // on one of Oceana's path decks: the deck's own slope, from points on it

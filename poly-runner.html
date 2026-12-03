@@ -9648,6 +9648,7 @@ requestAnimationFrame(tick);
       if (SB.movers.length) { var mt = sbMoverTop(x, z, sbMovPy(x, z)); if (mt > h) h = mt; }
       if (SB.slabH) { var sst = sbSlabTop(x, z, sbMovPy(x, z)); if (sst > h) h = sst; }   // a floating slab of path
       if (deckGround(SB.terrain)) { var dkt = sbDeckTop(x, z, sbMovPy(x, z)); if (dkt > h) h = dkt; }   // Oceana: the path's own deck, unless the ground stands higher than it here
+      if (skimOn) { var swt = sbWaterTop(x, z); if (swt > h && player.position.y >= swt - 0.3) h = swt; }   // Comet's Water Skim: the water's surface is her ground (not if she is already under it)
       if (SB.caveZone && player.position.x - x < 8 && x - player.position.x < 8 && player.position.z - z < 8 && z - player.position.z < 8) {   // inside a tunnel (or its mouth) her ground is the tunnel's floor
         var cq = sbCaveQ(SB.caveZone, x, z), py = player.position.y; if (cq && py < cq.rf + 0.2 && py >= cq.fl - 4) return cq.fl;
       }
@@ -9680,6 +9681,7 @@ requestAnimationFrame(tick);
   var ggPath = false;   // set by groundGrad: the slope came from a running surface (a lane, deck, slab, platform, banked path, shaft or cave floor), not the open ground
   function groundGrad(x, z) {
     ggPath = true;
+    if (level === 3 && SB && skimOn) { var swg = sbWaterTop(x, z); if (swg > -1e8 && groundH(x, z) === swg) { ggx = 0; ggz = 0; return; } }   // skimming: water is flat
     if (level === 3 && SB && SB.terrain === 'level2' && sbLane(x, z)) { ggx = lnGX; ggz = lnGZ; return; }
     if (level === 3 && SB && SB.movers.length && sbMoverTop(x, z, sbMovPy(x, z)) > groundH0(x, z)) { ggx = 0; ggz = 0; return; }
     if (level === 3 && SB && deckGround(SB.terrain)) { var dpy = sbMovPy(x, z), dk0 = sbDeckTop(x, z, dpy);   // on one of Oceana's path decks: the deck's own slope, from points on it
@@ -10259,6 +10261,11 @@ requestAnimationFrame(tick);
     return 0;                                                       // flat ground; the Giant Hill and Sunset Hill measure a path from their own surface, so that is 0 too
   }
   // A terrain patch's signed distance (+ inside) from a point in its own frame (x across, z along): pa.pd. Drawn patches (shape 'drawn') follow their outline, points [[x, z], ...] in that frame.
+  function sbWaterTop(x, z) {                                    // the highest water surface over (x, z): the layout's sea (SB.waterY) or a lake's; -1e9 where there is none. Rock above it is not water: callers compare with the ground
+    var w = SB.waterY !== null && SB.waterY !== undefined ? SB.waterY : -1e9, i, lk;
+    for (i = 0; i < SB.lakes.length; i++) { lk = SB.lakes[i]; if (lk.wy !== undefined && lk.wy > w && Math.hypot(x - L3_X - lk.x, z - lk.z) < lk.r * 0.95) w = lk.wy; }
+    return w;
+  }
   function patchRec(o, pa) {
     if (o.shape === 'drawn' && o.pts) {
       var P = o.pts, n = P.length, ex = 0; P.forEach(function (q) { ex = Math.max(ex, Math.hypot(q[0], q[1])); });
@@ -13113,6 +13120,7 @@ requestAnimationFrame(tick);
     STARS.push({ g: g, d: d, left: pr.range, dmg: pr.dmg, r: pr.size / 2, a: 0, nrm: nrm, hitAt: 0 });
   }
   function starHitTarget(tg, dmg, now) { if (tg.on) return false; tg.hp = (tg.hp === undefined ? 1 : tg.hp) - dmg; if (tg.hp <= 1e-6) sbTargetBreak(tg, now); return true; }
+  var HOV_SKIM = 25, skimOn = false;                             // Zips: in Hover at this speed or more, water holds her up (Water Skim: groundH stands her on its surface)
   var HOV_FP = 40;                                               // Zips: leaving Hover faster than this trips her into the Faceplant
   function setHover(on, quiet) {
     if (on === hovOn) return;
@@ -13121,7 +13129,8 @@ requestAnimationFrame(tick);
     hovOn = on; if (!on) flyOn = false; applyStats();
   }
   function cometInput(dt) {                                      // per step: the charge, the Power that Hover and Fly use, and whether she is flying
-    if (!isComet()) { if (hovOn) setHover(false, true); starCharging = false; return; }
+    if (!isComet()) { if (hovOn) setHover(false, true); starCharging = false; skimOn = false; return; }
+    skimOn = hovOn && playing && Math.abs(speed) >= HOV_SKIM * TILE;
     if (playing) starCoolUntil = Math.max(0, starCoolUntil - dt);
     if (thrPh && playing) {                                      // the throw's timeline
       thrT += dt;
@@ -13456,11 +13465,12 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
-  { v: 'v213', d: 'Dec 2, 2026', t: 'Path Editor: drawn terrain patches, editing several stamps at once; Rig Editor: Leg Twist', g: [
+  { v: 'v213', d: 'Dec 2, 2026', t: 'Path Editor: drawn terrain patches, editing several stamps at once; Rig Editor: Leg Twist; Comet skims water', g: [
     ['New', [
       'Path Editor: with Draw on and Terrain Patch chosen, drag round the border you want and the stroke closes into a drawn patch (Shape: Drawn). The game follows its outline, soft edge and all, and trees on a toxic one go toxic inside the outline. Width and Length stretch the outline; a click still stamps an ordinary patch.',
       'Path Editor: with several stamps selected, the inspector lists each kind of stamp with its own fields. A field shows (mixed) where they differ; setting it sets it on every selected stamp of that kind. Every box a single stamp has is there, position and Y included.',
-      'Rig Editor: Left Leg Twist and Right Leg Twist in every animation\'s legs (Idle, the three runs, Sidestep, Jump, Slide, Faceplant, Runner\'s Pose, Drift, and Comet\'s and Brass\'s poses). Each turns the whole leg round its own length at the hip; + turns the toes out. They start at 0. Molly\'s show in the game once you save her from the Rig Editor; Comet\'s and Brass\'s show straight away.'
+      'Rig Editor: Left Leg Twist and Right Leg Twist in every animation\'s legs (Idle, the three runs, Sidestep, Jump, Slide, Faceplant, Runner\'s Pose, Drift, and Comet\'s and Brass\'s poses). Each turns the whole leg round its own length at the hip; + turns the toes out. They start at 0. Molly\'s show in the game once you save her from the Rig Editor; Comet\'s and Brass\'s show straight away.',
+      'Comet: in Hover at 25 Zips or more she skims across water, the sea or a lake, instead of sinking. Slow down below 25 Zips or leave Hover and she drops in. Already under the surface, she stays under.'
     ]]
   ] },
   { v: 'v212', d: 'Dec 1, 2026', t: 'Rig Editor: the Points tool', g: [
