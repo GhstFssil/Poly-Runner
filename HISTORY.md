@@ -200,3 +200,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-02 18:25 | next | Water Slowdown stat (stat.water, per character): % off top speed fully under water, in proportion to depth; test fu/wslow1.py, test hooks __cfgSet / __wTop
 - 2026-12-02 22:33 | next | Water Slowdown also takes its share off acceleration and gravity (falling and the slope's pull) and adds it to friction; test hook __simT; fu/skim1.py lake made bigger (she could run off its edge)
 - 2026-12-03 10:06 | next | Relative Slope Check: running at 10 Zips or more, too-steep ground and the per-step climb are judged against the slope she is on (never stricter than from level); test fu/slope2.py; BACKLOG answers for faceplant and 360-degree paths
+- 2026-12-03 11:55 | next | Relative Slope Check: no 85-degree cap; a steep surface counts only if at least a unit wide (slopeWide), so lips and steps stay walls; fu/slope2.py ledge cases

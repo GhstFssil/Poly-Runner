@@ -36,4 +36,18 @@ if spot:
     chk('15 Zips, already on that slope: keeps her footing', all(onit))
     chk('15 Zips, coming from level ground: loses her footing', not any(flat))
     chk('standing still on it: loses her footing (judged against level ground)', not any(slow))
+    chk('that hill face is a surface at least a unit wide', pg.evaluate("a=>__wide(a[0],a[1],a[2],a[3])",[x,z,gx,gz]))
+# Only steep surfaces at least a unit wide count: off an 80 deg slope she runs up a 3-high ledge face, but a 0.6 lip stops her
+def ledge(H, ref):
+    J={'version':2,'width':9,'terrain':'grass','pieces':[{'len':400}],'objects':[{'type':'start','id':1,'s':10,'u':0},{'type':'ledge','id':2,'s':30,'u':0,'height':H,'thickness':4}]}
+    pg.evaluate("j=>__sbStart(j)", J); pg.wait_for_timeout(1200)
+    pg.evaluate("a=>{__pos(0,0,-25);__st({speed:30,vy:0,heading:0,yaw:0});__sg(0,a);}",-math.tan(math.radians(ref)))
+    for i in range(20):   # until she is past the ledge's face (z -28) or stopped: frame rates vary
+        pg.wait_for_timeout(50); s=pg.evaluate("__state()")
+        if s['z']<-29.5 or s['speed']<0.1: break
+    return round(s['y'],2), round(s['speed']/2,1), round(s['z'],1)
+a=ledge(3,0); b=ledge(3,80); c=ledge(0.6,80); print('  ledge 3 from level',a,' ledge 3 off 80 deg',b,' lip 0.6 off 80 deg',c)
+chk('3-high ledge from level ground: a wall', a[0]<0.5)
+chk('3-high ledge off an 80 deg slope: she runs up onto it (no cap)', b[0]>2.5 and b[1]>5)
+chk('0.6 lip off an 80 deg slope: a micro-slope, still a wall', c[0]<0.5)
 print('ALL PASS' if ok else 'SOME FAILED'); g.close()

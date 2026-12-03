@@ -9,13 +9,13 @@ Work through BACKLOG.md's Planned groups (sorted 2026-12-02). Path Editor tools,
 - Leg Twist: `tL` / `tR` in `KD` and `CQ_KEYS` (Jump, Slide, Faceplant, Runner's Pose, Drift adds, Comet's and Brass's poses), `__cometQ` / `toPose` / `poseDrift` turn the hip by qy after its swing (L +, R -: + toes out); mirrors swap them. Loops (`idle.`, `step.`, `runS/M/F.`) via `legTw`. Test `fu/legtw1.py` (measures the turn round the thigh's axis: exactly the stat).
 - Water Skim: `skimOn` (comet.js, each step: Hover and speed >= `HOV_SKIM` 25 Zips) makes `groundH` take `sbWaterTop` (sea `SB.waterY` or a lake's `wy`) when it is above the ground and she is not under it; `groundGrad` gives it flat. Test `fu/skim1.py`.
 - Water Slowdown (Ricky: in proportion to depth, per character): `stat.water` (0-100, default 0) -> `WATER_SLOW`; loop.js, top of the frame: `wSlow` = WATER_SLOW x `wDepth` (depth = (surface - her feet) / PLAYER_H, 0 in a cave) takes that share off top speed (`wTop`), acceleration, gravity (falling, and `slA`, the slope's pull) and adds it to friction (Ricky: one stat for all). Test `fu/wslow1.py` (rates over sim time: test hooks `__cfgSet`, `__wTop`, `__simT` in mk_test.py).
-- Relative Slope Check (Ricky: landing = level, slow = level): `STEEP_REL_MIN` 10 Zips; `tooSteep(x, z, rx, rz)` judges against a reference slope by the angle between normals; loop.js passes `sgx`/`sgz` when running that fast; the per-step wall check (`climbRise`) allows CLIMB_SLOPE's angle above her slope along her heading, up to 85°. Never stricter than from level. Brass's climb and molly-moves.js keep the absolute check. Test `fu/slope2.py`.
+- Relative Slope Check (Ricky: landing = level, slow = level): `STEEP_REL_MIN` 10 Zips; `tooSteep(x, z, rx, rz)` judges against a reference slope by the angle between normals; loop.js passes `sgx`/`sgz` when running that fast; the per-step wall check (`climbRise`) allows CLIMB_SLOPE's angle above her slope along her heading, no cap (Ricky), only onto a steep surface at least 1 unit wide along it (`slopeWide`, Ricky's micro-slope rule; checked around the step's midpoint since ledge faces are true jumps). Never stricter than from level. Brass's climb and molly-moves.js keep the absolute check. Test `fu/slope2.py`.
 
 ## In progress
 - Nothing.
 
 ## Decisions
-- (Claude, unreviewed) Relative Slope Check only ever allows more than before (downhill into an uphill is not stricter); climbing capped at 85°.
+- (Claude, unreviewed) Relative Slope Check only ever allows more than before (downhill into an uphill is not stricter).
 - (Claude, unreviewed) A drawn patch is picked by its bounding box on the map. Leg Twist range -90..90 on the sliders, held to -180..180 when typed.
 
 ## Next steps

@@ -57,11 +57,20 @@
   function tooSteep(x, z, rx, rz) {                             // open ground too steep to stand on: more than CLIMB_SLOPE's angle steeper than the slope (gradient rx, rz) she is on, level ground if none is given. Paths keep their banks and slopes, as do decks, platforms and lanes; she can always stand on those
     gradAt(x, z); if (ggx * ggx + ggz * ggz <= CLIMB_SLOPE * CLIMB_SLOPE || ggPath) return false;
     if (level === 3 && SB) { worldH0(x, z); if (wL2 === 1) return false; }
-    if (rx || rz) {                                               // the angle between the two surfaces (their normals), not the ground's own steepness
+    if ((rx || rz) && slopeWide(x, z, ggx, ggz)) {                // the angle between the two surfaces (their normals), not the ground's own steepness; a steep blip under a unit wide does not count
       var cs = (1 + ggx * rx + ggz * rz) / Math.sqrt((1 + ggx * ggx + ggz * ggz) * (1 + rx * rx + rz * rz));
       if (cs >= 1 / Math.sqrt(1 + CLIMB_SLOPE * CLIMB_SLOPE)) return false;
     }
     return true;
+  }
+  function slopeWide(x, z, dx, dz) {                            // Relative Slope Check: is there a steep surface (steeper than CLIMB_SLOPE) at least a unit wide, measured along it, within 0.45 of (x, z) on the line (dx, dz) through it? A micro-slope (a lip, a step) is not
+    var dl = Math.sqrt(dx * dx + dz * dz); if (dl < 1e-9) return false; dx /= dl; dz /= dl;
+    var k, t, h, hp = groundH(x - dx, z - dz), L = 0, near = false;
+    for (k = 1; k <= 40; k++) { t = -1 + k * 0.05; h = groundH(x + dx * t, z + dz * t);
+      if (Math.abs(h - hp) > CLIMB_SLOPE * 0.05) { L += Math.sqrt(0.0025 + (h - hp) * (h - hp)); if (Math.abs(t - 0.025) <= 0.475) near = true; if (near && L >= 1) return true; }
+      else { L = 0; near = false; }
+      hp = h; }
+    return false;
   }
   function lowPoint(x, z) {                                     // the bottom of a cone or V too narrow for the ground grid to have a flat spot: steep wherever she stands, but nothing within 1.2 is lower, so there is nowhere to slide to and she can stand
     var g0 = groundH(x, z), r, a;

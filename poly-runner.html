@@ -9450,11 +9450,20 @@ requestAnimationFrame(tick);
   function tooSteep(x, z, rx, rz) {                             // open ground too steep to stand on: more than CLIMB_SLOPE's angle steeper than the slope (gradient rx, rz) she is on, level ground if none is given. Paths keep their banks and slopes, as do decks, platforms and lanes; she can always stand on those
     gradAt(x, z); if (ggx * ggx + ggz * ggz <= CLIMB_SLOPE * CLIMB_SLOPE || ggPath) return false;
     if (level === 3 && SB) { worldH0(x, z); if (wL2 === 1) return false; }
-    if (rx || rz) {                                               // the angle between the two surfaces (their normals), not the ground's own steepness
+    if ((rx || rz) && slopeWide(x, z, ggx, ggz)) {                // the angle between the two surfaces (their normals), not the ground's own steepness; a steep blip under a unit wide does not count
       var cs = (1 + ggx * rx + ggz * rz) / Math.sqrt((1 + ggx * ggx + ggz * ggz) * (1 + rx * rx + rz * rz));
       if (cs >= 1 / Math.sqrt(1 + CLIMB_SLOPE * CLIMB_SLOPE)) return false;
     }
     return true;
+  }
+  function slopeWide(x, z, dx, dz) {                            // Relative Slope Check: is there a steep surface (steeper than CLIMB_SLOPE) at least a unit wide, measured along it, within 0.45 of (x, z) on the line (dx, dz) through it? A micro-slope (a lip, a step) is not
+    var dl = Math.sqrt(dx * dx + dz * dz); if (dl < 1e-9) return false; dx /= dl; dz /= dl;
+    var k, t, h, hp = groundH(x - dx, z - dz), L = 0, near = false;
+    for (k = 1; k <= 40; k++) { t = -1 + k * 0.05; h = groundH(x + dx * t, z + dz * t);
+      if (Math.abs(h - hp) > CLIMB_SLOPE * 0.05) { L += Math.sqrt(0.0025 + (h - hp) * (h - hp)); if (Math.abs(t - 0.025) <= 0.475) near = true; if (near && L >= 1) return true; }
+      else { L = 0; near = false; }
+      hp = h; }
+    return false;
   }
   function lowPoint(x, z) {                                     // the bottom of a cone or V too narrow for the ground grid to have a flat spot: steep wherever she stands, but nothing within 1.2 is lower, so there is nowhere to slide to and she can stand
     var g0 = groundH(x, z), r, a;
@@ -13476,7 +13485,7 @@ var CHANGELOG = [
       'Path Editor: with Draw on and Terrain Patch chosen, drag round the border you want and the stroke closes into a drawn patch (Shape: Drawn). The game follows its outline, soft edge and all, and trees on a toxic one go toxic inside the outline. Width and Length stretch the outline; a click still stamps an ordinary patch.',
       'Path Editor: with several stamps selected, the inspector lists each kind of stamp with its own fields. A field shows (mixed) where they differ; setting it sets it on every selected stamp of that kind. Every box a single stamp has is there, position and Y included.',
       'Rig Editor: Left Leg Twist and Right Leg Twist in every animation\'s legs (Idle, the three runs, Sidestep, Jump, Slide, Faceplant, Runner\'s Pose, Drift, and Comet\'s and Brass\'s poses). Each turns the whole leg round its own length at the hip; + turns the toes out. They start at 0. Molly\'s show in the game once you save her from the Rig Editor; Comet\'s and Brass\'s show straight away.',
-      'Slopes: running at 10 Zips or more, Molly, Comet and Brass can run onto ground up to about 46 degrees steeper than the slope they are already on (it used to be 46 degrees from level, whatever they were on). Slower than 10 Zips, standing, or landing, it is judged from level ground as before, so they still slide off steep ground when they stop. Ground they could run on before is never too steep now.',
+      'Slopes: running at 10 Zips or more, Molly, Comet and Brass can run onto ground up to about 46 degrees steeper than the slope they are already on (it used to be 46 degrees from level, whatever they were on). Slower than 10 Zips, standing, or landing, it is judged from level ground as before, so they still slide off steep ground when they stop. Ground they could run on before is never too steep now. A steep bit under a unit across (a lip or a step) never counts as a slope, so it still stops them like a wall.',
       'Comet: in Hover at 25 Zips or more she skims across water, the sea or a lake, instead of sinking. Slow down below 25 Zips or leave Hover and she drops in. Already under the surface, she stays under.',
       'New stat for each character, Water Slowdown: once she is fully under, water takes that % off her top speed, her acceleration and her gravity (she sinks and slides slower) and adds it to her friction (50%: friction x 1.5); less in shallower water, in proportion to how deep she is. It starts at 0 (no change). Skimming on the surface is not in the water.'
     ]]
@@ -15547,9 +15556,9 @@ function showScreen(name) {                                // the menu shows one
     var stepLen = moveDist / steps, hdt = sdt / steps;
     var pp = player.position, blocked = false, bumpTurned = false;
     // Relative Slope Check: running (10 Zips or more) she can climb ground up to CLIMB_SLOPE's angle steeper than the slope she is on
-    // along her heading (up to 85 degrees), never less than she could from level ground
+    // along her heading, never less than she could from level ground, and only onto a steep surface at least a unit wide (slopeWide)
     var climbRise = CLIMB_SLOPE;
-    if (grounded && Math.abs(speed) >= STEEP_REL_MIN) { var crA = Math.atan(sgx * fx + sgz * fz) + Math.atan(CLIMB_SLOPE); if (crA > Math.atan(CLIMB_SLOPE)) climbRise = Math.tan(Math.min(crA, 85 / 57.29578)); }
+    if (grounded && Math.abs(speed) >= STEEP_REL_MIN) { var crA = Math.atan(sgx * fx + sgz * fz) + Math.atan(CLIMB_SLOPE); if (crA > Math.atan(CLIMB_SLOPE)) climbRise = crA >= Math.PI / 2 ? Infinity : Math.tan(crA); }
     for (var si = 0; si < steps; si++) {
       var bumpedStep = false;
       if (grounded || ballOn) fallTop = pp.y; else if (pp.y > fallTop) fallTop = pp.y;
@@ -15564,7 +15573,7 @@ function showScreen(name) {                                // the menu shows one
         var bumpNX = 0, bumpNZ = 0, bumped = false, ledgeHit = false;
         if (hitSolid) {
           bumpNX = pp.x - c0x; bumpNZ = pp.z - c0z; bumped = true;          // pushed out of a trunk or wall: the way she was pushed is its surface normal
-        } else if (gH > pp.y + climbRise * stepLen + 0.03) {
+        } else if (gH > pp.y + CLIMB_SLOPE * stepLen + 0.03 && !(gH <= pp.y + climbRise * stepLen + 0.03 && slopeWide((ox + c0x) / 2, (oz + c0z) / 2, fx, fz))) {
           bumpNX = groundH(c0x - 1.25, c0z) - groundH(c0x + 1.25, c0z) + 0.5 * (groundH(c0x - 3.5, c0z) - groundH(c0x + 3.5, c0z));     // a ledge face: it faces downhill (sampled wide, so a rough rock face cannot send her off at an odd angle)
           bumpNZ = groundH(c0x, c0z - 1.25) - groundH(c0x, c0z + 1.25) + 0.5 * (groundH(c0x, c0z - 3.5) - groundH(c0x, c0z + 3.5));
           pp.x = ox; pp.z = oz; bumped = true; ledgeHit = true;
