@@ -195,6 +195,10 @@
     var steps = wallOn || clmOn ? 0 : Math.max(1, Math.ceil(moveDist / 0.4), Math.ceil(sdt / 0.017));
     var stepLen = moveDist / steps, hdt = sdt / steps;
     var pp = player.position, blocked = false, bumpTurned = false;
+    // Relative Slope Check: running (10 Zips or more) she can climb ground up to CLIMB_SLOPE's angle steeper than the slope she is on
+    // along her heading (up to 85 degrees), never less than she could from level ground
+    var climbRise = CLIMB_SLOPE;
+    if (grounded && Math.abs(speed) >= STEEP_REL_MIN) { var crA = Math.atan(sgx * fx + sgz * fz) + Math.atan(CLIMB_SLOPE); if (crA > Math.atan(CLIMB_SLOPE)) climbRise = Math.tan(Math.min(crA, 85 / 57.29578)); }
     for (var si = 0; si < steps; si++) {
       var bumpedStep = false;
       if (grounded || ballOn) fallTop = pp.y; else if (pp.y > fallTop) fallTop = pp.y;
@@ -209,7 +213,7 @@
         var bumpNX = 0, bumpNZ = 0, bumped = false, ledgeHit = false;
         if (hitSolid) {
           bumpNX = pp.x - c0x; bumpNZ = pp.z - c0z; bumped = true;          // pushed out of a trunk or wall: the way she was pushed is its surface normal
-        } else if (gH > pp.y + CLIMB_SLOPE * stepLen + 0.03) {
+        } else if (gH > pp.y + climbRise * stepLen + 0.03) {
           bumpNX = groundH(c0x - 1.25, c0z) - groundH(c0x + 1.25, c0z) + 0.5 * (groundH(c0x - 3.5, c0z) - groundH(c0x + 3.5, c0z));     // a ledge face: it faces downhill (sampled wide, so a rough rock face cannot send her off at an odd angle)
           bumpNZ = groundH(c0x, c0z - 1.25) - groundH(c0x, c0z + 1.25) + 0.5 * (groundH(c0x, c0z - 3.5) - groundH(c0x, c0z + 3.5));
           pp.x = ox; pp.z = oz; bumped = true; ledgeHit = true;
@@ -258,7 +262,7 @@
         var dNow = -(ggx * fx + ggz * fz), runDrop = -(sgx * fx + sgz * fz);
         if (pp.y - g > 0.05 && (Math.atan(dNow) - Math.atan(runDrop) > LAUNCH_ANGLE || pp.y - g > 0.35 + Math.max(0, dNow, runDrop) * Math.max(stepLen, 0.4))) {
           grounded = false; speed *= 1 / Math.sqrt(1 + runDrop * runDrop); cfac = 1; vy = Math.max(-FALL_MAX, Math.min(40, -speed * runDrop));
-        } else if (!ballOn && tooSteep(pp.x, pp.z) && !lowPoint(pp.x, pp.z)) {
+        } else if (!ballOn && (Math.abs(speed) >= STEEP_REL_MIN ? tooSteep(pp.x, pp.z, sgx, sgz) : tooSteep(pp.x, pp.z)) && !lowPoint(pp.x, pp.z)) {   // Relative Slope Check: running, judged against the slope she is on (sgx, sgz); slow, against level ground
           pp.y = g; grounded = false; vy = Math.min(vy, 0); cfac = 1;   // ground this steep is not somewhere to stand: she loses her footing and slides down it
         } else {
           pp.y = g;

@@ -25,6 +25,7 @@ hooks=r"""
   window.__l3m = function (x, z) { return level3H(x, z); };
   window.__L3X = function () { return L3_X; };
   window.__wTop = function (x, z) { return sbWaterTop(x, z); };
+  window.__steep = function (x, z, rx, rz) { return tooSteep(x, z, rx, rz); }; window.__sg = function (a, b) { if (a !== undefined) { sgx = a; sgz = b; } return [sgx, sgz, STEEP_REL_MIN]; };   // Relative Slope Check
   window.__cfgSet = function (k, v) { RIGCFG[k] = v; applyStats(); return RIGCFG[k]; };   // a character stat, as the Rig Editor would set it
   window.__l3f = function (x, z) { var y = level3H(x, z); return [y, sbDeckTop(x, z, null) > -1e8 ? 1 : 0, wL2, l3Tx, l3Bk]; };
   window.__tb = function (k, x, z, t) { return sbTerrBase(k, x, z, t); };

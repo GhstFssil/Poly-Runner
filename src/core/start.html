@@ -53,9 +53,14 @@
   var LAUNCH_ANGLE = 0.4;  // how sharply the slope under her must steepen (radians, about 23 degrees) to throw her into the air
   var sgx = 0, sgz = 0;    // the ground's gradient as she has been running over it (smoothed over a few units), so turning does not look like a change in slope
   function gradAt(x, z) { groundGrad(x, z); }
-  function tooSteep(x, z) {                                     // open ground too steep to stand on: steeper than she can walk up (CLIMB_SLOPE). Paths keep their banks and slopes, as do decks, platforms and lanes; she can always stand on those
+  var STEEP_REL_MIN = 10 * TILE;   // Relative Slope Check: at this speed (10 Zips) or more, "too steep" is judged against the slope she is running on; slower, or landing, against level ground
+  function tooSteep(x, z, rx, rz) {                             // open ground too steep to stand on: more than CLIMB_SLOPE's angle steeper than the slope (gradient rx, rz) she is on, level ground if none is given. Paths keep their banks and slopes, as do decks, platforms and lanes; she can always stand on those
     gradAt(x, z); if (ggx * ggx + ggz * ggz <= CLIMB_SLOPE * CLIMB_SLOPE || ggPath) return false;
     if (level === 3 && SB) { worldH0(x, z); if (wL2 === 1) return false; }
+    if (rx || rz) {                                               // the angle between the two surfaces (their normals), not the ground's own steepness
+      var cs = (1 + ggx * rx + ggz * rz) / Math.sqrt((1 + ggx * ggx + ggz * ggz) * (1 + rx * rx + rz * rz));
+      if (cs >= 1 / Math.sqrt(1 + CLIMB_SLOPE * CLIMB_SLOPE)) return false;
+    }
     return true;
   }
   function lowPoint(x, z) {                                     // the bottom of a cone or V too narrow for the ground grid to have a flat spot: steep wherever she stands, but nothing within 1.2 is lower, so there is nowhere to slide to and she can stand
