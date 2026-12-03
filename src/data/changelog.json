@@ -2,7 +2,7 @@
   {
     "v": "v213",
     "d": "Dec 2, 2026",
-    "t": "Path Editor: drawn terrain patches, editing several stamps at once; Rig Editor: Leg Twist; Comet skims water",
+    "t": "Path Editor: drawn terrain patches, editing several stamps at once; Rig Editor: Leg Twist; Comet skims water; Water Slowdown",
     "g": [
       [
         "New",
@@ -10,7 +10,8 @@
           "Path Editor: with Draw on and Terrain Patch chosen, drag round the border you want and the stroke closes into a drawn patch (Shape: Drawn). The game follows its outline, soft edge and all, and trees on a toxic one go toxic inside the outline. Width and Length stretch the outline; a click still stamps an ordinary patch.",
           "Path Editor: with several stamps selected, the inspector lists each kind of stamp with its own fields. A field shows (mixed) where they differ; setting it sets it on every selected stamp of that kind. Every box a single stamp has is there, position and Y included.",
           "Rig Editor: Left Leg Twist and Right Leg Twist in every animation's legs (Idle, the three runs, Sidestep, Jump, Slide, Faceplant, Runner's Pose, Drift, and Comet's and Brass's poses). Each turns the whole leg round its own length at the hip; + turns the toes out. They start at 0. Molly's show in the game once you save her from the Rig Editor; Comet's and Brass's show straight away.",
-          "Comet: in Hover at 25 Zips or more she skims across water, the sea or a lake, instead of sinking. Slow down below 25 Zips or leave Hover and she drops in. Already under the surface, she stays under."
+          "Comet: in Hover at 25 Zips or more she skims across water, the sea or a lake, instead of sinking. Slow down below 25 Zips or leave Hover and she drops in. Already under the surface, she stays under.",
+          "New stat for each character, Water Slowdown: the % of her top speed water takes once she is fully under, less in shallower water (in proportion to how deep she is). It starts at 0 (no change). Skimming on the surface is not in the water."
         ]
       ]
     ]

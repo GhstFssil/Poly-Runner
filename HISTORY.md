@@ -197,3 +197,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-02 14:10 | next | Path Editor type sections: every box a single stamp has (position, Y, Starts From, Link to, layer, text); (mixed) dropdown choice changes nothing
 - 2026-12-02 14:31 | next | Rig Editor: Left / Right Leg Twist (tL, tR) in every animation (pose stat sets, __cometQ, loops via legTw), mirrors swap them; test fu/legtw1.py
 - 2026-12-02 18:04 | next | Comet's Water Skim: in Hover at 25 Zips or more, water (sea or lake) is her ground (skimOn, sbWaterTop in groundH / groundGrad); test fu/skim1.py
+- 2026-12-02 18:25 | next | Water Slowdown stat (stat.water, per character): % off top speed fully under water, in proportion to depth; test fu/wslow1.py, test hooks __cfgSet / __wTop
