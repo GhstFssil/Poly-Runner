@@ -1,5 +1,6 @@
-# circular decks: editor and game agree on the path; the ground (and the Oceana deck) is the deck's surface; the next segment leaves where the heading says
+# Circular decks: the Path Editor and the game agree on the path; the ground (and the Oceana deck) is the deck's surface; the next segment leaves where the heading says
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 from build import *
 import json,sys,math
 
@@ -19,7 +20,7 @@ with sync_playwright() as p:
         if c[2] is None: del L['pieces'][1]['h']
         pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(L)); pg.wait_for_timeout(200)
         E.append(pg.evaluate("window.__pe.samples().map(q=>[+q.x.toFixed(3),+q.z.toFixed(3),+q.y.toFixed(3)])"))
-    print('editor errors',errs); b.close()
+    chk('no editor errors', not errs, errs[:3]); b.close()
 g=Rig(w=480,h=320,draw=False); pg=g.pg; pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 X=0
 for ci,c in enumerate(cases):
@@ -35,9 +36,11 @@ for ci,c in enumerate(cases):
     gy=pg.evaluate("ps=>ps.map(p=>__gH(p[0]+0,p[1]))",pts)
     gerr=max(abs(gy[i]-f(*pts[i])) for i in range(len(pts)))
     last=Gs[-1]; exitp=Gs[len(Gs)-1-25]
+    chk('slope %s bank %s heading %s: the game matches the editor and the ground is the deck'%c[:3], dmax==0 and gerr<0.05, (dmax,round(gerr,3)))
     print('case slope %s bank %s heading %s: editor vs game %s | ground vs deck formula max %.3f | entry y %.2f | exit point (%.1f, %.1f) | end of path (%.1f, %.1f, y %.2f)'%(c[0],c[1],c[2],dmax,gerr,Gs[25][2],exitp[0],exitp[1],last[0],last[1],last[2]))
 # Oceana: the deck top
 L=lay(-10,5,90,'level2'); pg.evaluate("j=>__sbStart(j)",L); pg.wait_for_timeout(2000)
 D=pg.evaluate("__dbg().SB.discs[0]")
+t=pg.evaluate("([x,z])=>__gH(x,z)",[X+D['cx'],D['cz']]); chk('Oceana: the ground at the centre is the deck top', abs(t-(D['base']+D['R']*D['tanC']))<0.05, round(t,2))
 print('Oceana deck top at centre:',round(pg.evaluate("([x,z])=>__l3f(x,z)[0]",[X+D['cx'],D['cz']]),2),'vs formula',round(D['base']+D['R']*D['tanC'],2),'| l3Top:',round(pg.evaluate("([x,z])=>{return __gH(x,z)}",[X+D['cx'],D['cz']]),2))
-print('errors',[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e][:3]); g.close()
+chk_errors(g); done(g)

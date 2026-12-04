@@ -1,3 +1,4 @@
+# Rig views sheet: renders each variant (JSON [[name, {stat: value}]]) at Rest from several views round the left hip into one image. Args: VARS OUT [VIEWS] [DIST]
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig_visual import *
 import sys

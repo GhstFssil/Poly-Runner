@@ -16,6 +16,6 @@ chk('charging: wind-up phase, star in hand, aim marker shown', seen[-1][:3]==(1,
 pg.keyboard.up('KeyE'); tl=[]
 for i in range(20):
     c=C(); tl.append((c['thr'],c['held'],len(c['stars']),c['aim'])); pg.wait_for_timeout(40)
-ph=[t for i,t in enumerate(tl) if i==0 or t!=tl[i-1]]; chk('letting go: star leaves her hand, aim marker hides, phases run to 0', all(not t[1] and not t[3] for t in tl) and ph[-1][0]==0, ph)
+ph=[t for i,t in enumerate(tl) if i==0 or t!=tl[i-1]]; chk('letting go: once the star flies it is out of her hand, the aim marker hides, phases run to 0', all(not t[1] for t in tl if t[2]>0) and any(t[2]>0 for t in tl) and all(not t[3] for t in tl) and ph[-1][0]==0 and not ph[-1][1], ph)
 pg.evaluate("__setChar('molly')"); pg.wait_for_timeout(1200); c=C(); chk('back to Molly: red again', c['segCol']=='ff2a1f' and c['line']=='', (c['segCol'],c['line']))
 chk_errors(g); done(g)

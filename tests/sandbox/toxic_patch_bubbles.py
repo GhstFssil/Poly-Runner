@@ -1,4 +1,6 @@
+# Toxic patch bubbles: bubbles rise over a toxic terrain patch
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys
 
 from rig import *
@@ -10,7 +12,6 @@ pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeo
 pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1500)
 yy=pg.evaluate("([x,z])=>__gH(x,z)",[X+40,200]); pg.evaluate("([x,y,z])=>__put(x,y,z)",[X+40,yy,200]); pg.wait_for_timeout(600)
 info=pg.evaluate("""()=>{var b=typeof __bubInfo==="function"?__bubInfo():null;return {n:__bub(),b:b};}""")
-print('bubbles near the toxic terrain patch:',info['n'])
+chk('bubbles near the toxic terrain patch', info['n']>0, info['n'])
 if info['b']: print('first bubbles (x,y,z):',info['b'][:3],' ground at patch',round(yy,2))
-print('errors',[e for e in g.errs if 'GPU stall' not in e and 'flatShading' not in e and 'ERR_FAILED' not in e] if hasattr(g,'errs') else '')
-g.close()
+chk_errors(g); done(g)

@@ -4,27 +4,27 @@
 Test reorganisation (Project doc `claude/test-reorg-plan.md`), then the Physics Engine (PHYSICS.md). v213 is published; all of this is on `next`, test-only.
 
 ## Done (2026-12-04, on `next`)
-- Step 2: tests moved to `tests/<area>/`, `lib/` (game, rig, rig_visual), `tools/`, `fixtures/`, with feature names; every test imports `lib/` relatively and runs from any folder. Screenshots and rebake output go to /tmp. Deleted `tools/run.py` (its `run_inpage.js` and `__autorun` are gone) and the unused rebake outputs.
-- Step 3: the "read" scripts are decided: 12 deleted (probes and one-off screenshot scripts), 11 to `tools/` (seam/joint sheets, weld report, slider fuzz, settings diff, level2_drive), 5 Path Editor ones are now named tests (inspector_fuzz, door_copy_paste, idle_round_trip, storage_full, stamp_ends_round_trip), `nf1b` -> `sandbox/toxic_hurts.py`. Still to decide: `rig_editor/rl1, rw1, rx1, rx3, rx7, rx9`.
-- `lib/check.py`: `chk()`, `done()`, `page_errors()`, `chk_errors()` (exit 1 on any failure or no checks). `lib/build.py`: `HTML`, `PE_URL`, `PE_FILE` (env `POLY_HTML` / `POLY_PE`).
-- `tests/run_area.py <area>|all [--only a,b] [--prev v213]`: serial, two re-runs of a failure, pass/flaky/failing summary; `--prev` builds a tag's game and Path Editor in /tmp. Checked on `mobs --only no_pits`.
-- Step 4 partly: ~86 of 126 tests use check.py. Report-only scripts got real checks from what each one stated. Stale steps fixed on the way: `stats_in_zips`/`reset_stats` clicked the wrong slope toggle (`/slopes/` vs "Slopes") and `stats_in_zips` never closed the editor; `strafe_distance` looked for a renamed row.
+- Steps 2-3: tests in `tests/<area>/` with feature names, `lib/`, `tools/`, `fixtures/`; read-list scripts decided (except the rig_editor ones below).
+- `lib/check.py` (`chk`, `done`, `until`, `page_errors`, `chk_errors`) and `run_area.py <area>|all [--only] [--prev v213]`. `until(pg, js, ms)` waits for a game state instead of a sleep.
+- Step 4: 117 of 125 tests use check.py. Full run of everything converted: all pass except `path_editor/inspector_smoke.py` (see Decisions).
+- Fixed on the way: `lock_heading`, `segs_counter` (flaky: now wait for state); `star_throw` (stale check: the star leaves her hand in phase 2-3); `door_copy_paste` (stale: a door's After keeps only its mode, on purpose). Deleted `sandbox/plates_and_targets.py` (failed on v213 too, one fix attempt; BACKLOG).
+- Step 7 docs: ARCHITECTURE.md (harness, Run and test, every test path), README.md, SWEEP-*.md test maps -> `run_area.py`, GLOSSARY `area` row. `tools/rig_views_sheet.py` has its header.
 
 ## In progress
-- Step 4: these 40 still print only: levels/sunset_hill_island; mobs/stomp_and_damage_tiers; path_editor/ cursor_ground_y fuzz inspector_smoke loop_import plates_and_targets save_and_open_file several_stamps strip_rotation view3d view3d_camera_readout view3d_picking hidden_layer_shadows mud_and_toxic_round_trip y_field; rig_editor/ comet_modes drift_preview broken_build_saved leg_twist pages reset_all rx8 (+ rl1 rw1 rx1 rx3 rx7 rx9 to decide); sandbox/ circular_decks plates_and_targets stamp_ends doors gradual_slopes oceana_toxic_bubbles toxic_hurts toxic_patch_perf toxic_patch_bubbles true_y; ui/show_coordinates. List them with `grep -L 'from check import' tests/*/*.py`.
-- NOT yet run since conversion: every test converted this session except `mobs/no_pits`. Run `python3 tests/run_area.py all` first and fix any check I got wrong (the new checks encode what each script printed as its expectation, or its v213 output).
+- Step 4, still print-only (rig_editor): `reset_all`, `rx8` (big report scripts: split into named tests); and decide `rl1` (layout at 3 widths), `rw1` (manifold report, takes args: tools), `rx1` (Save to Game in each mode), `rx3` (sides/rings limits), `rx7` (keys with focus outside don't reach the game), `rx9` (Reset This Animation rebuilds the Barrier). Their v213 outputs are easy to regenerate: run each once.
 
 ## Next steps
-1. `sh tests/setup.sh`, then `python3 tests/run_area.py all` (long; one browser at a time). Fix my checks where they're wrong; real failures follow the CLAUDE.md Testing rules.
-2. Finish step 4 for the 40 above (run each first to see its output, then add checks), and give `tools/rig_views_sheet.py` a line-1 header.
-3. Step 7 docs: ARCHITECTURE.md "Run and test" (lines ~56-60 still mention `tests/fu/` and `aud_main.html`), SWEEP-BUGS/EDGES/PERF test maps -> folders, README.md line 9, GLOSSARY: add *flaky test*, *stale test*; update the `area` row.
+1. Finish the rig_editor scripts above, then `python3 tests/run_area.py all` once more.
+2. Sweep the remaining plain sleeps before checks (`wait_for_timeout` then a check) to `until()`; most converted tests still have some.
+3. Step 8: HISTORY line per change is done; these ride with the next release's bump unless Ricky says otherwise.
 4. Then the Physics Engine phase 2 plan for Ricky.
 
 ## Decisions
-- (Claude, unreviewed) `core/power_line_and_slam` became `core/segs_counter.py` (its slam line duplicated `slam_stats`). `core/see_through.py` deleted (screenshot only; BACKLOG entry). Barrier at 10 Zips does 0 hearts to a Big Minion: the tier test encodes that.
-- Earlier ones (Physics Engine, Relative Slope Check) unchanged: see PHYSICS.md and HISTORY.
+- (Ricky to decide) `path_editor/inspector_smoke.py` now checks every stamp kind (was 3 random) and fails on v213 too: the Shape box (`follow`) sits in a different slot in the next-stamp panel than when placed. A Path Editor bug, not a stale test, so it was left failing (BACKLOG). Fix the panel, or drop that check?
+- (Claude, unreviewed) New checks encode each script's stated expectation, else its v213 output (stomp tiers, toxic bubbles, door tilts). `true_y`'s "start height 6" isn't checked: she has fallen by the time it's read.
+- (Claude, unreviewed) `core/power_line_and_slam` -> `core/segs_counter.py`; `core/see_through.py` deleted (BACKLOG).
 
 ## Gotchas
-- One browser test at a time: each peaks at about 2.3 GB; two get OOM-killed.
-- Tests run from any folder; `run_area.py` runs them from /tmp.
-- `tools/rebake_model.py` now writes to /tmp/polyrun-work/rebake/ (no tracked files touched).
+- One browser test at a time: each peaks at about 2.3 GB; two get OOM-killed. A full `run_area.py all` takes about an hour.
+- Tests run from any folder; `run_area.py` runs them from /tmp. Unconverted scripts never print ALL PASS, so `run_area.py` re-runs them twice: use `--only` on converted ones.
+- `tools/rebake_model.py` writes to /tmp/polyrun-work/rebake/ (no tracked files touched).

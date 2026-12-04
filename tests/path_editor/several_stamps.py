@@ -1,6 +1,7 @@
-# Path Editor: several stamps selected -> one inspector section per type; a field differing between them shows (mixed);
+# Several stamps: selected together, -> one inspector section per type; a field differing between them shows (mixed);
 # setting a field sets it on every selected stamp of that type (and no other type); one undo puts it back.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 from build import *
 import json
 from playwright.sync_api import sync_playwright
@@ -35,7 +36,6 @@ with sync_playwright() as p:
     if pg.evaluate("document.querySelectorAll('#insp .grp').length")!=2: bad.append('selection lost after edit')
     hg2=pg.evaluate("document.querySelector('#insp .grp[data-gt=\"ledge\"] [data-ok=\"hgt\"]').value"); print('shown after',hg2)
     if hg2!='21': bad.append(('shown after',hg2))
-    pg.locator('#insp').screenshot(path='/tmp/t/grp.png')
     e=pg.locator('#insp .grp[data-gt="ledge"] [data-ok="X"]'); e.fill('33'); e.press('Tab'); pg.wait_for_timeout(200)
     xs=[o.get('x') for o in objs() if o.get('t',o.get('type'))=='ledge']; print('ledge x',xs)
     if xs!=[33,33,33]: bad.append(('X not set on all',xs))
@@ -48,4 +48,6 @@ with sync_playwright() as p:
     pg.keyboard.press('Control+z'); pg.wait_for_timeout(200)
     hs=sorted(o.get('height',o.get('hgt')) for o in objs() if o.get('t',o.get('type'))=='ledge'); print('after undo',hs)
     if 21 in hs: bad.append(('undo',hs))
-    print('PROBLEMS:',bad or 'none','errors',errs[:2])
+    chk('one section per kind, (mixed), edits reach every stamp of the kind, Y clears, undo', not bad, bad[:4])
+    chk('no page errors', not errs, errs[:2]); b.close()
+done()

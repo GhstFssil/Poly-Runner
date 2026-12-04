@@ -1,4 +1,6 @@
+# Oceana toxic bubbles: bubbles rise off Oceana's poisoned low ground, none on the path, under the cap
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys
 
 from rig import *
@@ -17,6 +19,7 @@ for x,z in [(1672,-1000),(1700,-900),(1620,-1150),(1672,-1300),(1550,-800),(0,-3
 cells=pg.evaluate("(function(){var m=__dbg().SB.toxCells,a=[];if(m)m.forEach(function(v){if(v)a.push(v[1])});a.sort(function(p,q){return p-q});return [m?m.size:0,a.length,a[0],a[a.length-1]]})()")
 print('poisoned cells cached (looked at, poisoned, lowest y, highest y):',cells)
 print('(x, z, ground y, bubbles, hearts lost):',res)
-print('bubbles at every poisoned spot:',all(c>0 for *_,c,h in res[:5]),' none on the plain path:',res[5][3]==0,' all under cap 500:',all(c<=500 for _,_,_,c,_ in res))
-print('errors',[e for e in g.errs if 'GPU stall' not in e and 'flatShading' not in e and 'ERR_FAILED' not in e][:5])
-g.close()
+chk('bubbles at every poisoned spot', all(r[3]>0 for r in res[:5]))
+chk('none on the plain path', res[5][3]==0)
+chk('all under the cap of 500', all(r[3]<=500 for r in res))
+chk_errors(g); done(g)

@@ -1,6 +1,7 @@
-# Rig Editor: Leg Twist (tL / tR) turns each leg round the thigh's own length at the hip, + toes out, in every animation;
+# Leg Twist: (tL / tR) turns each leg round the thigh's own length at the hip, + toes out, in every animation;
 # the knee stays put; the other leg is untouched; all twists load as 0; the game's mirror swaps them.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys
 from rig import *
 g=Rig(w=1100,h=760); g.open(); pg=g.pg; bad=[]
@@ -41,4 +42,5 @@ if 'Left Leg Twist' not in rows or 'Right Leg Twist' not in rows: bad.append('no
 mir=pg.evaluate("window.__cometMirror({tL:5,tR:-7})"); print('mirror',mir)
 if mir.get('tL')!=-7 or mir.get('tR')!=5: bad.append(('mirror',mir))
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GPU stall' not in e]
-print('PROBLEMS:', bad or 'none', 'errors', errs[:3]); g.close()
+chk('Leg Twist turns only that foot, round the thigh, + toes out, in every animation; Comet mirrors it', not bad, bad[:4])
+chk('no page errors', not errs, errs[:3]); done(g)

@@ -1,5 +1,6 @@
-# Path Editor: plates and targets stamp, export and load back the same; door links offer them; every stamp is free by default and still faces along the path
+# Plates and targets: they stamp, export and load back the same; door links offer them; every stamp is free by default and still faces along the path
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 from build import *
 import json,sys
 from playwright.sync_api import sync_playwright
@@ -17,6 +18,7 @@ with sync_playwright() as p:
     out={}
     for t in ['plate','target','door','sign','tree','mud','segchain','checkpoint']: out[t]=stamp(t)
     for t,o in out.items(): print(t,{k:o.get(k) for k in ('s','x','noAttach','rot','heading','follow') if k in o})
+    chk('every stamp is free by default and faces along the path (rot 45 here)', all('s' not in o and o.get('rot')==45 for o in out.values()), {t:(o.get('s'),o.get('rot')) for t,o in out.items()})
     # door link options
     pg.evaluate("document.querySelector('#tools [data-tool=\"select\"]').click()")
     n=pg.evaluate("(function(){var j=JSON.parse(document.getElementById('json').value);return j.objects.length})()")
@@ -29,7 +31,8 @@ with sync_playwright() as p:
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(L)); pg.wait_for_timeout(300)
     R=json.loads(pg.evaluate("document.getElementById('json').value"))['objects']
     for a,b2 in zip(L['objects'],R):
-        diff={k:(a[k],b2.get(k)) for k in a if a[k]!=b2.get(k)}; print('round trip',a['type'],'differences:',diff or 'none')
+        diff={k:(a[k],b2.get(k)) for k in a if a[k]!=b2.get(k)}; chk('round trip %s: no differences'%a['type'], not diff, diff)
     # inspector of the door: linked list names them
     pg.evaluate("(function(){})()")
-    print('errors',errs[:4]); b.close()
+    chk('no page errors', not errs, errs[:4]); b.close()
+done()

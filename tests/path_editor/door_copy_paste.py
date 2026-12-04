@@ -1,4 +1,4 @@
-# Doors: select all, copy, paste and undo leaves both doors with their settings (links, After, slide, tilts, sink)
+# Door copy paste: select all, copy, paste and undo leaves both doors with their settings (links, After's mode, slide, tilts, sink)
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 from build import *
@@ -19,5 +19,6 @@ with sync_playwright() as p:
     chk('after copy, paste and undo: the two doors, as loaded', sorted(doors)==[9,10], sorted(doors))
     for i,w in want.items():
         d=doors.get(i,{}); keep=['mode','links','after','slide','sink','shutTiltX','openTiltX']
-        chk('door %d keeps %s'%(i,', '.join(k for k in keep if k in w)), all(d.get(k)==w[k] for k in keep if k in w), {k:d.get(k) for k in keep})
+        W=dict(w); W.update({'after':{'mode':w['after']['mode']}} if 'after' in w else {})   # a door's After keeps only its mode (one door behaviour)
+        chk('door %d keeps %s'%(i,', '.join(k for k in keep if k in w)), all(d.get(k)==W[k] for k in keep if k in w), {k:d.get(k) for k in keep})
     chk('no page errors', not errs, errs[:3]); b.close(); done()

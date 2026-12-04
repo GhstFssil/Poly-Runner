@@ -1,5 +1,6 @@
-# Sunset Hill's island (centre -4700, -4700): the ring's ravines are about 100 wide on average, the island stands 100 higher, the floors and the ground outside stay put
+# Sunset Hill Island: (centre -4700, -4700): the ring's ravines are about 100 wide on average, the island stands 100 higher, the floors and the ground outside stay put
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys,math
 
 from rig import *
@@ -22,4 +23,9 @@ print('centre: height %.1f (was 1290.0), lift %s'%(r['ctr'][0],r['ctr'][2]))
 print('lift just inside the ravine (expect 100):',round(r['inner'],2),'| at the floor (expect 0):',round(r['floors'],2),'| just outside (expect 0):',r['out'])
 far=pg.evaluate("()=>[__shDbg(-4700,-3900),__shDbg(-3900,-4700),__shDbg(-5500,-5500)].map(d=>d[2])")
 print('far outside, no lift:',far)
-g.close()
+chk('the ring of ravines goes all the way round (72 rays)', r['n']==72, r['n'])
+chk('ravines about 100 wide on average', 80<=avg<=130, '%.0f'%avg)
+chk('the island is lifted 100 at its centre and just inside the ravine', r['ctr'][2]==100 and abs(r['inner']-100)<0.01, (r['ctr'][2],r['inner']))
+chk('the ravine floors stay put', r['floors']<0.5, r['floors'])
+chk('no lift just outside the ring or far outside it', r['out']==0 and far==[0,0,0], (r['out'],far))
+done(g)

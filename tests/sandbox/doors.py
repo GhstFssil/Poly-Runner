@@ -1,5 +1,6 @@
-# doors: one behaviour; slide toward the bottom edge along the lean; linked doors only change mode; old layouts load
+# Doors: one behaviour; slide toward the bottom edge along the lean; linked doors only change mode; old layouts load
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys,json,math
 
 from rig import *
@@ -15,9 +16,11 @@ def state():
 pg.evaluate("j=>__sbStart(j)",door({'mode':'closed','shutTiltX':45,'openTiltX':45,'slide':'edge'})); pg.wait_for_timeout(1500); c=state()
 pg.evaluate("j=>__sbStart(j)",door({'mode':'open','shutTiltX':45,'openTiltX':45,'slide':'edge'})); pg.wait_for_timeout(1500); o=state()
 print('45° lean, shut:',c); print('45° lean, open (slid toward its bottom edge):',o)
+chk('45° lean, shut: in place', c['k']==0 and c['dy']==0 and c['tx']==45, c)
 h=10; print('expected slide: down %.2f and back along the way %.2f; got dy %.2f, horizontal %.2f'%(h*math.cos(math.pi/4),h*math.sin(math.pi/4),o['dy'],math.hypot(o['sx'],o['sz'])))
+chk('45° lean, open: slides its height toward its bottom edge (down 7.07, back 7.07)', abs(o['dy']+h*math.cos(math.pi/4))<0.05 and abs(math.hypot(o['sx'],o['sz'])-h*math.sin(math.pi/4))<0.05, o)
 # straight down, as before
-pg.evaluate("j=>__sbStart(j)",door({'mode':'open'})); pg.wait_for_timeout(1500); print('plain door, open (straight down):',{k:state()[k] for k in ('dy','sx','sz')})
+pg.evaluate("j=>__sbStart(j)",door({'mode':'open'})); pg.wait_for_timeout(1500); s=state(); chk('a plain door opens straight down', s['dy']<-1 and s['sx']==0 and s['sz']==0, {k:s[k] for k in ('dy','sx','sz')})
 # linked: closed before, open after; kill the minion and watch it ease open
 L=door({'mode':'closed','links':[5],'after':{'mode':'open'},'shutTiltX':20,'openTiltX':-30,'slide':'none','speed':1})
 L['objects'].append({'type':'minion','id':5,'x':20,'z':-120,'idle':True})
@@ -28,10 +31,11 @@ pg.evaluate("""(function(){var e=__ens().filter(function(q){return q.act&&q.sbp}
 dead=[q['dead'] for q in pg.evaluate("__ens()") if q['act'] and q['sbp']]
 seq=[]
 for i in range(8): seq.append(state()['tx']); pg.wait_for_timeout(200)
-print('linked door: shut tilt',s0['tx'],'| minion beaten',dead,'| tilt as it opens over 1.6 s:',seq)
+chk('linked door: shut at its own tilt, the minion beaten', s0['tx']==20 and dead==[True], (s0['tx'],dead))
+chk('it eases open toward its open tilt', all(b<=a for a,b in zip(seq,seq[1:])) and seq[-1]<seq[0]-20, seq)
 # an old layout with a whole second set of settings after: loads, and only the mode is used
 old=door({'mode':'closed','links':[5],'after':{'mode':'open','speed':3,'openTiltX':80,'sink':False}})
 old['objects'].append({'type':'minion','id':5,'x':20,'z':-120,'idle':True})
 pg.evaluate("j=>__sbStart(j)",old); pg.wait_for_timeout(800)
-print('old layout: modeA',pg.evaluate("__dbg().SB.movers.filter(function(q){return q.door})[0].o.modeA"),'slide',pg.evaluate("__dbg().SB.movers.filter(function(q){return q.door})[0].o.cfgB.slide"))
-print('errors',[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e][:3]); g.close()
+o=pg.evaluate("__dbg().SB.movers.filter(function(q){return q.door})[0].o"); chk('an old layout with a second set of settings loads, and uses only the mode', o['modeA']=='open' and o['cfgB']['slide']=='down', (o.get('modeA'),o.get('cfgB',{}).get('slide')))
+chk_errors(g); done(g)

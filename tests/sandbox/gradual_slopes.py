@@ -1,5 +1,6 @@
-# gradual slopes: editor and game heights agree; sharp is unchanged; the shape is right
+# Gradual slopes: the Path Editor's and the game's heights agree; sharp is unchanged; the shape is right
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 from build import *
 import json,sys
 
@@ -27,16 +28,17 @@ for sm in (0,1):
 g.close()
 for sm in (0,1):
     d=max(abs(a[1]-c[1]) for a,c in zip(E[sm],G[sm])) if len(E[sm])==len(G[sm]) else 'count differs %d %d'%(len(E[sm]),len(G[sm]))
-    print('sm',sm,'samples',len(E[sm]),'editor vs game max height difference',d)
+    chk('%s: editor and game heights agree'%('gradual' if sm else 'sharp'), d==0, d)
 # shape: around the joint at s=100 (grade 0 -> 0.4, blend 40): expected offset at the joint = 0.4*40/8 = 2; at s=80 and 120 no change
 def y(arr,s0): return min(arr,key=lambda q:abs(q[0]-s0))
-print('sharp at s=100',y(E[0],100),'gradual',y(E[1],100),'(expect +2)')
-print('s=80',y(E[0],80),y(E[1],80),'| s=120',y(E[0],120),y(E[1],120),'(same)')
+chk('the joint at s=100 rises 2 when gradual, not when sharp', y(E[0],100)[1]==0 and abs(y(E[1],100)[1]-2)<0.01, (y(E[0],100),y(E[1],100)))
+chk('s=80 and s=120 are the same either way', y(E[0],80)==y(E[1],80) and y(E[0],120)==y(E[1],120))
 # joint at s=200 (0.4 -> -20/120): offset (g2-g1)*L/8 = (-0.1667-0.4)*40/8 = -2.83
-print('s=200 sharp',y(E[0],200),'gradual',y(E[1],200),'(expect -2.83)')
-print('joint s=320 (segment 3 -> 4) untouched, neither asks:',y(E[0],320),y(E[1],320))
+chk('the joint at s=200 drops 2.83 when gradual', abs(y(E[1],200)[1]-y(E[0],200)[1]+2.83)<0.01, (y(E[0],200),y(E[1],200)))
+chk('a joint where neither piece asks is untouched', y(E[0],320)==y(E[1],320))
 # smoothness: max change in grade between consecutive samples near s=100
 def maxkink(arr,a0,a1):
     gs=[(arr[i+1][1]-arr[i][1])/(arr[i+1][0]-arr[i][0]) for i in range(len(arr)-1) if a0<=arr[i][0]<=a1 and arr[i+1][0]>arr[i][0]]
     return round(max(abs(gs[i+1]-gs[i]) for i in range(len(gs)-1)),4)
-print('largest grade jump between samples near the joints: sharp',maxkink(E[0],60,240),'gradual',maxkink(E[1],60,240))
+chk('gradual joints are smooth (grade jumps a tenth of sharp ones)', maxkink(E[1],60,240)<0.2*maxkink(E[0],60,240), (maxkink(E[0],60,240),maxkink(E[1],60,240)))
+done()

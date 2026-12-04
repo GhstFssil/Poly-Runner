@@ -1,5 +1,6 @@
-# Path Editor cursor readout: the ground's Y under the cursor (game hook __groundY, then the editor's #coord text)
+# Cursor ground Y: the Path Editor's cursor readout shows the ground's Y under the cursor (game hook __groundY, then the editor's #coord text)
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 from build import *
 import sys,json
 
@@ -13,16 +14,18 @@ js=json.dumps(J,separators=(',',':'))
 g=Rig(w=480,h=320,draw=False); pg=g.pg
 pg.click('#bDevT'); pg.click('#dtPath'); pg.wait_for_timeout(2000)
 gy=lambda x,z: pg.evaluate("([j,x,z])=>document.getElementById('peHost').__groundY(j,x,z)",[js,x,z])
-print('hill centre (expect 12):',gy(60,-80),'| open grass (expect 0):',gy(200,-300),'| ledge top (expect 8):',gy(-120,-62),'| patch (expect 4):',gy(-150,-200))
-print('bad layout (expect None):',gy(0,0) if False else pg.evaluate("()=>document.getElementById('peHost').__groundY('{oops',0,0)"))
-print('game errors',[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e][:3]); g.close()
+Y=[gy(60,-80),gy(200,-300),gy(-120,-62),gy(-150,-200)]
+chk('ground Y: hill centre 12, open grass 0, ledge top 8, patch 4', Y==[12,0,8,4], Y)
+chk('a bad layout gives no Y', pg.evaluate("()=>document.getElementById('peHost').__groundY('{oops',0,0)") is None)
+chk_errors(g); g.close()
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.route('**/fonts.*/**',lambda r:r.abort())
     pg.add_init_script("window.HOST={__groundY:function(j,x,z){window.__asked=(window.__asked||0)+1;return 7.25}};")
     pg.goto(PE_URL); pg.wait_for_timeout(1200)
     bb=pg.locator('#cv').bounding_box()
     pg.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2); pg.mouse.move(bb['x']+bb['width']/2+20,bb['y']+bb['height']/2+5)
-    print('right after moving (expect Y …):',pg.locator('#coord').text_content())
-    pg.wait_for_timeout(200)
-    print('after a moment (expect Y 7.3, asked once):',pg.locator('#coord').text_content(),'| asked',pg.evaluate("window.__asked"))
-    print('editor errors',errs[:3]); b.close()
+    t=pg.locator('#coord').text_content(); chk('right after moving: Y …', t.endswith('Y …'), t)
+    until(pg, "document.getElementById('coord').textContent.indexOf('Y 7.3')>=0", 3000)
+    t=pg.locator('#coord').text_content(); chk('a moment later: Y 7.3, asked once', t.endswith('Y 7.3') and pg.evaluate('window.__asked')==1, (t,pg.evaluate('window.__asked')))
+    chk('no editor errors', not errs, errs[:3]); b.close()
+done()

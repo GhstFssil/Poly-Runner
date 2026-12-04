@@ -1,5 +1,6 @@
-# the stomp rules and the damage tiers, in the Sandbox
+# Stomp and damage tiers: with the Barrier, landing on the top quarter of a mob's head costs it a heart and bounces her; without it, the same bounce and no damage; lower on the head is no stomp and harmless
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys,json
 
 from rig import *
@@ -19,13 +20,13 @@ def drop(e,dy,ball,vy0=-6):
     return {'dead':q['dead'],'hearts':q['hearts'],'herVy':round(vy,1),'herHp':pg.evaluate("__dbg().hp"),'hp0':hp0}
 E=start(); m=[e for e in E if not e['big']][0]; b=[e for e in E if e['big']][0]
 print('minion H',round(m['H'],2),'big H',round(b['H'],2),'| stomp speeds (Zips)',m['stomp'],b['stomp'])
-print('Barrier, minion, landing on its head:',drop(m,0.5,True))
+r=drop(m,0.5,True); print(r); chk('Barrier, minion, on its head: the stomp kills it and bounces her, unhurt', r['dead'] and r['herVy']>0 and r['herHp']==r['hp0'], r)
 E=start(); m=[e for e in E if not e['big']][0]
-print('Barrier, minion, feet at half the head (0.45 down):',drop(m,-0.45,True))
+r=drop(m,-0.45,True); print(r); chk('Barrier, minion, feet 0.45 below the top of its head: no stomp', not r['dead'] and r['hearts']==1 and r['herVy']<0, r)
 E=start(); b=[e for e in E if e['big']][0]
-print('Barrier, big, landing on its head:',drop(b,0.5,True))
+r=drop(b,0.5,True); print(r); chk('Barrier, Big Minion, on its head: one heart and the bounce', r['hearts']==2 and r['herVy']>0 and r['herHp']==r['hp0'], r)
 E=start(); b=[e for e in E if e['big']][0]
-print('no Barrier, big, landing on its head:',drop(b,0.5,False))
+r=drop(b,0.5,False); print(r); chk('no Barrier, Big Minion, on its head: the bounce, no damage either way', r['hearts']==3 and r['herVy']>0 and r['herHp']==r['hp0'], r)
 E=start(); m=[e for e in E if not e['big']][0]
-print('no Barrier, minion, into the side of its head (0.45 below the top):',drop(m,-0.45,False,-1))
-print('errors',[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e][:3]); g.close()
+r=drop(m,-0.45,False,-1); print(r); chk('no Barrier, minion, into the side of its head: no bounce, and its head does not hurt her', r['hearts']==1 and r['herVy']<0 and r['herHp']==r['hp0'], r)
+chk_errors(g); done(g)

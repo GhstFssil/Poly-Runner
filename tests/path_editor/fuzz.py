@@ -1,4 +1,6 @@
+# Fuzz: every piece field of the Path Editor, given odd values (0, negatives, huge, empty, text, tiny), leaves no NaN, empty box, null in the JSON or page error. Runs last: several minutes
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 from build import *
 import json,sys,math
 from playwright.sync_api import sync_playwright
@@ -14,7 +16,6 @@ with sync_playwright() as p:
     def load():
         pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(150)
     load()
-    pg.screenshot(path='shots/pe_base.png')
     keys=pg.evaluate("[...new Set([...document.querySelectorAll('#pieces [data-k]')].map(e=>e.dataset.k+'|'+e.tagName))]")
     print('fields',keys)
     bad=[]
@@ -34,5 +35,7 @@ with sync_playwright() as p:
                   return [out.join(','),bj,document.getElementById('stats').textContent.slice(0,80)]}""")
                 if st[0] or st[1] or len(errs)>n0 or 'NaN' in st[2]: bad.append((i,k,v,st,errs[n0:]))
     for x in bad[:60]: print('BAD',x)
-    print('total bad',len(bad),'errs',len(errs))
+    chk('no field value leaves NaN, an empty box, null in the JSON or an error', not bad, len(bad))
+    E=[e for e in errs if 'ERR_FAILED' not in e]; chk('no page errors', not E, E[:3])
     b.close()
+done()

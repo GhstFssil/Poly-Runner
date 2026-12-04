@@ -1,5 +1,6 @@
-# item 10: game footprint of gap / ledge / mud, rounded and squared, against an independent reference
+# Stamp ends: the game's footprint of gaps, ledges and mud, with round and square ends, matches an independent reference
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys,json,math
 
 from rig import *
@@ -68,7 +69,8 @@ for sid,kind,(x,z,h,b,L),half,m,sq in specs:
                 if sid2!=sid and k2==kind:
                     if ref(centre(x2,z2,h2,b2_,L2),half2,m2,sq2,L2,px,pz)>0: others=True
             if not others: b2+=1; sub.append((round(px,1),round(pz,1),round(mg,2),r))
-    print('piece',sid,kind,'square' if sq else 'round','points judged',n,'mismatches',b2, sub[:3])
+    chk('piece %s %s %s: footprint matches (%d points)'%(sid,kind,'square' if sq else 'round',n), n>0 and b2==0, sub[:3])
     tot+=n; bad+=b2
 print('TOTAL judged',tot,'mismatches',bad)
+done()
 g.close()

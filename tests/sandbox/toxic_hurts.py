@@ -1,4 +1,6 @@
+# Toxic hurts: standing on a Toxic Patch or a toxic ledge costs her hearts
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys,json
 
 from rig import *
@@ -15,6 +17,6 @@ def hurt(x,z,secs):
     while pg.evaluate("performance.now()")-t0<secs*1000:
         pg.evaluate("([x,y,z])=>__put(x,y,z)",[X+x,yy,z]); pg.wait_for_timeout(200); hp.append(pg.evaluate("__dbg().hp"))
     return hp[::3]
-print('toxic patch  ',hurt(-200,-60,4))
-print('toxic ledge  ',hurt(-60,-65,4))
-g.close()
+a=hurt(-200,-60,4); chk('a Toxic Patch hurts her', min(a)<3, a)
+b=hurt(-60,-65,4); chk('a toxic ledge hurts her', min(b)<3, b)
+chk_errors(g); done(g)

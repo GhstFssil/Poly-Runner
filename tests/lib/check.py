@@ -1,6 +1,6 @@
 # Shared pass/fail contract for every test: chk() prints a PASS/FAIL line, done() prints ALL PASS / SOME FAILED and exits 1 on any failure
 import sys
-__all__ = ['chk', 'done', 'passing', 'page_errors', 'chk_errors']
+__all__ = ['chk', 'done', 'passing', 'until', 'page_errors', 'chk_errors']
 _fails = []
 _n = 0
 
@@ -16,6 +16,14 @@ def chk(name, c, extra=''):
 def passing():
     """True while no check has failed."""
     return not _fails
+
+def until(pg, js, ms=10000, arg=None):
+    """Wait for a game state: True once the JS expression (or function of arg) is truthy, False after ms. Use instead of a plain sleep."""
+    try:
+        pg.wait_for_function(js, arg=arg, timeout=ms, polling=50)
+        return True
+    except Exception:
+        return False
 
 NOISE = ('flatShading', 'ERR_FAILED', 'GL Driver', 'GPU stall', 'ReadPixels', 'normalized normal')
 

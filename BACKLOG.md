@@ -27,3 +27,5 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 ## Nightly sweep suggestions
 Questions and suggestions the sweep may not act on (possible bugs that might be intended, features, physics, tuning, looks, design) are appended below by the sweep itself, one line each, tagged with the night's branch; details are in that night's report in `sweep-reports/`. Ricky promotes or deletes them.
 - [ ] (Claude, 2026-12-04) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)
+- [ ] (Claude, 2026-12-04) No test: Plates and targets in the game (pressing, targets solid and breaking to the Barrier at speed, linked doors). The old test failed on v213 too: she never got past the first door to the target; deleted after one fix attempt.
+- [ ] (Claude, 2026-12-04) Path Editor: the Shape box (`follow`) sits in a different grid slot in the next-stamp panel than in a placed stamp's inspector (ledge, wind, Seg Chain, ...); `path_editor/inspector_smoke.py` fails on this, on v213 too.

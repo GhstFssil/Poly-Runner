@@ -1,5 +1,6 @@
-# Stamps on a hidden layer are drawn as faint shadows: no stroke may be drawn above that faint alpha.
+# Hidden layer shadows: stamps on a hidden layer are drawn only as faint shadows; no stroke may be drawn above that faint alpha.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 from build import *
 import json
 from playwright.sync_api import sync_playwright
@@ -23,4 +24,6 @@ with sync_playwright() as p:
     strong=lambda L:sum(1 for x in L if x>0.17)
     print('strong draws with ghosts',strong(a),'without',strong(e),'total',len(a),len(e))
     extra=strong(a)-strong(e)
-    print('BAD' if extra>0 else 'OK', errs)
+    chk('a hidden layer adds no draw above the faint alpha', extra==0, extra)
+    chk('no page errors', not errs, errs[:3]); b.close()
+done()

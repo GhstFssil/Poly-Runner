@@ -1,5 +1,6 @@
-# Importing a layout whose joined pieces (after:) form a loop must not hang or throw.
+# Loop import: a layout whose stamps' After links form a loop loads whole, without hanging or throwing
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 from build import *
 import json
 from playwright.sync_api import sync_playwright
@@ -17,7 +18,8 @@ with sync_playwright() as p:
         errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.on('dialog',lambda d:d.accept())
         pg.goto(PE_URL); pg.wait_for_timeout(1000)
         pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(objs))); pg.wait_for_timeout(400)
-        print(name,pg.evaluate("document.getElementById('msg').textContent"),len(json.loads(pg.evaluate("document.getElementById('json').value")).get('objects',[])))
-        if errs: bad.append((name,errs[:2]))
+        msg=pg.evaluate("document.getElementById('msg').textContent"); n=len(json.loads(pg.evaluate("document.getElementById('json').value")).get('objects',[]))
+        chk('%s: loaded with every stamp'%name, msg.startswith('Loaded') and n==len(objs), (msg,n))
+        chk('%s: no page errors'%name, not errs, errs[:2])
         pg.close()
-print('BAD' if bad else 'OK',bad)
+done()
