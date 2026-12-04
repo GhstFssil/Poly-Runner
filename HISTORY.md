@@ -204,3 +204,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-03 17:13 | next | Docs: PHYSICS.md (Physics Engine inventory, phase 1), BACKLOG Physics Engine item, GLOSSARY planned terms (Physics Engine, Gravity Ramp, Terminal Velocity, Overspeed Drag), HANDOFF
 - 2026-12-03 17:25 | v213 | Publish: next merged into main as v213 (label bump, changelog date)
 - 2026-12-03 20:05 | main | Docs: HANDOFF after test-suite audit (v213)
+- 2026-12-03 22:55 | next | Tests: deleted 16 flaky, broken or stale tests (Ricky); doc references removed, BACKLOG lists the uncovered features

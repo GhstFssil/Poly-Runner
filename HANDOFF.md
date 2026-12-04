@@ -27,6 +27,6 @@ Next: the Physics Engine (BACKLOG Movement; PHYSICS.md has the decisions, phases
 
 ## Gotchas
 - Molly's clips are baked into her saved model by the Rig Editor (`clipFrom`); pose changes reach the game only when she is saved. Comet's and Brass's overlays use `__cometQ` live.
-- Test audit (v213, serial): `fu/comet3.py` charging-on-45° fails 3/3 on v213, passed on v212 (1 run): likely a Water Slowdown / Relative Slope Check regression. Broken on v212 too: `fu/climb1.py`, `penext.py`, `rv5.py`. Flaky: `fu/cam1.py`, `fu/wind1.py`, `fu/wind2.py`, `fu/deckstamp.py`, `fu/gazerlos.py`, `fu/flyapex1.py`, `fu/hovtier1.py`. Missing input files: `fu/ends3`, `ends4`, `fu1c`, `steep2`, `steep5`, `lay1`.
+- Test audit (v213): `fu/comet3.py` charging-on-45° fails 3/3 on v213, passed on v212: likely a Water Slowdown / Relative Slope Check regression. The 16 flaky, broken and stale tests were deleted (Ricky, 2026-12-03); their features have no tests now (BACKLOG).
 - One browser test at a time: each peaks at about 2.3 GB, and two get OOM-killed ("Target crashed"). Tests print FAIL but exit 0.
 - `fu/rebake.py` rewrites the tracked `fu/new_glb.b64` and `fu/new_settings.json`: `git checkout` them afterwards.

@@ -4,6 +4,7 @@ Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to
 
 ## Unsorted
 New items go here until they are sorted into a group below.
+- [ ] (Claude, 2026-12-03) No tests now (flaky/broken/stale ones deleted): Camera Zoom and Free Look, Wind push and streaks, Brass's Wall Climb, Comet's Fly apex and Hover tiers, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
