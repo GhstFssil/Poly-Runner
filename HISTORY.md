@@ -213,3 +213,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-04 06:18 | next | Docs: test folders and run_area.py in ARCHITECTURE.md Run and test, README.md, SWEEP-*.md test maps, GLOSSARY area row
 - 2026-12-04 08:03 | next | Tests: 32 more scripts converted to check.py (until() for state waits), flaky lock_heading/segs_counter and stale star_throw/door_copy_paste fixed, sandbox/plates_and_targets deleted (stale on v213; BACKLOG), inspector_smoke checks every stamp kind
 - 2026-12-04 09:07 | next | Tests: deleted path_editor/inspector_smoke.py (Ricky); BACKLOG: no test for the inspector layout
+- 2026-12-04 11:02 | next | Tests: rig_editor print-only scripts done: reset_all, stat_limits, stage_times, save_to_game(_broken), pasted_settings, barrier_preview, screen_widths, key_focus; rw1/rx3 -> tools/rig_manifold, rig_rebuild_times; GLOSSARY stage times; BACKLOG: Save to Game from Barrier mode turned away

@@ -1,3 +1,4 @@
+# Rig manifold report: per stat variant (JSON arg: [[name,{stat:value}],...]), triangle count, rebuild time and open/odd edges of the pelvis+thighs and torso+arms skin. Report only
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig import *
 import sys

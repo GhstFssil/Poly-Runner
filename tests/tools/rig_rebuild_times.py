@@ -1,3 +1,4 @@
+# Rig rebuild times report: triangle count and rebuild ms for sides/rings set past their limits through setP (the editor boxes hold them; see rig_editor/stat_limits.py). Report only
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig import *
 g=Rig(draw=False); g.open()
