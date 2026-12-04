@@ -204,4 +204,15 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-03 17:13 | next | Docs: PHYSICS.md (Physics Engine inventory, phase 1), BACKLOG Physics Engine item, GLOSSARY planned terms (Physics Engine, Gravity Ramp, Terminal Velocity, Overspeed Drag), HANDOFF
 - 2026-12-03 17:25 | v213 | Publish: next merged into main as v213 (label bump, changelog date)
 - 2026-12-03 20:05 | main | Docs: HANDOFF after test-suite audit (v213)
+- 2026-12-03 22:55 | next | Tests: deleted 16 flaky, broken or stale tests (Ricky); doc references removed, BACKLOG lists the uncovered features
+- 2026-12-03 23:30 | next | Tests: deleted fu/comet3.py (Ricky; its failure was the test racing the charge, not a regression)
 - 2026-12-03 23:36 | main | Docs: CLAUDE.md Testing rules (folders, names, check contract, flaky/stale handling; Ricky approved); GLOSSARY flaky test, stale test
+- 2026-12-03 23:38 | next | Docs: HANDOFF next step is the test reorganisation
+- 2026-12-04 05:56 | next | Tests: moved into tests/<area>/, lib/, tools/, fixtures/ with feature names (Project doc test-reorg-plan step 2); relative lib import; shots and rebake output go to /tmp; dropped tools/run.py (its run_inpage.js and __autorun hook are gone) and the unused fu/new_glb.b64, fu/new_settings.json
+- 2026-12-04 06:11 | next | Tests: lib/check.py contract (chk/done, exit 1 on failure), lib/build.py, run_area.py runner (serial, re-runs, --prev tag); read-list scripts sorted into tests, tools or deleted; about 86 of 126 tests switched to real checks (40 left, listed in HANDOFF); stale steps fixed in stats_in_zips, reset_stats, strafe_distance; see_through deleted (BACKLOG)
+- 2026-12-04 06:18 | next | Docs: test folders and run_area.py in ARCHITECTURE.md Run and test, README.md, SWEEP-*.md test maps, GLOSSARY area row
+- 2026-12-04 08:03 | next | Tests: 32 more scripts converted to check.py (until() for state waits), flaky lock_heading/segs_counter and stale star_throw/door_copy_paste fixed, sandbox/plates_and_targets deleted (stale on v213; BACKLOG), inspector_smoke checks every stamp kind
+- 2026-12-04 09:07 | next | Tests: deleted path_editor/inspector_smoke.py (Ricky); BACKLOG: no test for the inspector layout
+- 2026-12-04 11:02 | next | Tests: rig_editor print-only scripts done: reset_all, stat_limits, stage_times, save_to_game(_broken), pasted_settings, barrier_preview, screen_widths, key_focus; rw1/rx3 -> tools/rig_manifold, rig_rebuild_times; GLOSSARY stage times; BACKLOG: Save to Game from Barrier mode turned away
+- 2026-12-04 13:14 | next | Tests: plain sleeps before checks replaced by state waits (check.py ready/pe_ready/ticks/frames; Rig settle/save/close_editor/reopen); toxic, gazer, Lock Heading and tip timers waited on the wall clock; ARCHITECTURE Run and test: waits; BACKLOG: stomp test keeps its sleeps
+- 2026-12-04 14:25 | next | Tests: last flaky fixes (platform_momentum take-off, relative_slope_check one frame, doors from the kill, 3D View waits for Rebuilt); v214 label and CHANGELOG (Under the hood: steadier tests); HANDOFF

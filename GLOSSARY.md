@@ -189,6 +189,7 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | Wind the Other Way | a hair lock's switch: built from the other side and mirrored over, so a ringlet winds the other way (Comet's right-side locks after conversion) | `flip` |
 | Undo / Redo (Rig Editor) | Ctrl+Z undoes the last saved change, Ctrl+Y or Ctrl+Shift+Z redoes it; each runner has her own history (mobs go with Molly), up to 200 steps, kept until the page reloads. Changes within 0.6 s of each other are one step (one slider drag, one wheel spin). Typing in the JSON box keeps the box's own undo | `HIST`, `histPush`, `histStep`, `UNDO_JOIN` |
 | Controls column (Rig Editor) | the column left of the preview listing every control and shortcut (view, keys, Points tool, hair locks, Draw), always shown; hidden on a phone-width screen; the Mobs page shows only the view controls. The Path Editor's is the Shortcuts column | `#keys`, `.kRig` |
+| stage times (Rig Editor) | each stage of an animation has a When It Happens time (% of the move); they stay in order, each at least 1% after the one before, however they are dragged, typed or pasted | `m.<animation>.<stage>.t` |
 | ringlet | a hair lock wound into a corkscrew round its own centre line (Ringlet Turns, Ringlet Width; 0 turns = none). (Hair stats.) Ringlets hang straight down past the head's widest line; a lock on the centre line (front or back) waves to and fro instead, so it stays its own mirror image. Comet's hair | `hair.ring`, `hair.ringW` |
 | Ponytail (switch) | on / off under Ponytail Pose: off builds no ponytail parts (its bones stay, so every clip still fits). Comet's is off | `ponyOn` |
 
@@ -200,7 +201,7 @@ The rows for src, part, build and the game file describe the source split, which
 | src, part | the source files in `src/`; a part is one file the build joins: a source file as it is, or a data file in `src/data/` (JSON, `.glb`) that the build wraps | `src/manifest.json` |
 | build | join the parts, byte for byte, into the game file | `python3 tools/build.py` |
 | the game file | the generated, committed single HTML file | `poly-runner.html` |
-| area | a group of source files by function (core, level1, level2, sandbox, characters, mobs, ui; level1 and level2 now hold only the old levels' terrain). One task works in one area. The tests are mapped by area (one `tests/<area>/` folder each, once the reorganisation lands) | |
+| area | a group of source files by function (core, level1, level2, sandbox, characters, mobs, ui; level1 and level2 now hold only the old levels' terrain). One task works in one area. The tests are grouped by area too, in their own folders: `tests/<area>/` (core, sandbox, characters, mobs, ui, levels, path_editor, rig_editor) | |
 | play world | where she runs: the loaded layout, at the origin | `worldH0`, `ledgeH` |
 | old levels | the original hand-made Grass Canyon and Oceana Crags; only their terrain is left, sampled by a layout's `level1` and `level2` grounds in the old levels' own coordinates | `oldWorldH`, `oldLedgeH` |
 | version label | the `v184` in `<div class="ver">`; a push to `main` bumps it | |
