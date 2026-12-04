@@ -6,7 +6,7 @@ Test reorganisation (Project doc `claude/test-reorg-plan.md`), then the Physics 
 ## Done (2026-12-04, on `next`)
 - Steps 2-3: tests in `tests/<area>/` with feature names, `lib/`, `tools/`, `fixtures/`; read-list scripts decided (except the rig_editor ones below).
 - `lib/check.py` (`chk`, `done`, `until`, `page_errors`, `chk_errors`) and `run_area.py <area>|all [--only] [--prev v213]`. `until(pg, js, ms)` waits for a game state instead of a sleep.
-- Step 4: 117 of 125 tests use check.py. Full run of everything converted: all pass except `path_editor/inspector_smoke.py` (see Decisions).
+- Step 4: 117 of 124 tests use check.py. Full run of everything converted: all pass. `path_editor/inspector_smoke.py` deleted (Ricky): it failed on a Path Editor bug (Shape box slot), both in BACKLOG.
 - Fixed on the way: `lock_heading`, `segs_counter` (flaky: now wait for state); `star_throw` (stale check: the star leaves her hand in phase 2-3); `door_copy_paste` (stale: a door's After keeps only its mode, on purpose). Deleted `sandbox/plates_and_targets.py` (failed on v213 too, one fix attempt; BACKLOG).
 - Step 7 docs: ARCHITECTURE.md (harness, Run and test, every test path), README.md, SWEEP-*.md test maps -> `run_area.py`, GLOSSARY `area` row. `tools/rig_views_sheet.py` has its header.
 
@@ -20,7 +20,7 @@ Test reorganisation (Project doc `claude/test-reorg-plan.md`), then the Physics 
 4. Then the Physics Engine phase 2 plan for Ricky.
 
 ## Decisions
-- (Ricky to decide) `path_editor/inspector_smoke.py` now checks every stamp kind (was 3 random) and fails on v213 too: the Shape box (`follow`) sits in a different slot in the next-stamp panel than when placed. A Path Editor bug, not a stale test, so it was left failing (BACKLOG). Fix the panel, or drop that check?
+- (Ricky) `path_editor/inspector_smoke.py` deleted rather than fixing the panel now; the Shape box slot bug stays in BACKLOG.
 - (Claude, unreviewed) New checks encode each script's stated expectation, else its v213 output (stomp tiers, toxic bubbles, door tilts). `true_y`'s "start height 6" isn't checked: she has fallen by the time it's read.
 - (Claude, unreviewed) `core/power_line_and_slam` -> `core/segs_counter.py`; `core/see_through.py` deleted (BACKLOG).
 
