@@ -20,7 +20,12 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - `audit-notes.md` is frozen (log up to 2026-11-20, v184): no new entries; read only its last section if you need it. The player-facing log is `var CHANGELOG` in the game, edited in `src/data/changelog.json`.
 
 ## Testing
-- After every edit: `python3 tools/build.py && python3 tests/chk.py && python3 tests/mk_test.py` (`chk.py` fails if the game file is out of sync with `src/`), then only the tests for the area touched (each SWEEP-*.md has the map). Once per fresh session: `sh tests/setup.sh`.
+- After every edit: `python3 tools/build.py && python3 tests/chk.py && python3 tests/mk_test.py` (`chk.py` fails if the game file is out of sync with `src/`), then `python3 tests/run_area.py <area>` for the area touched (until the reorganisation in the Project doc `claude/test-reorg-plan.md` lands: that area's tests in SWEEP-*.md). Once per fresh session: `sh tests/setup.sh`.
+- Folders: `tests/<area>/` per area (core, sandbox, characters, mobs, ui, levels, path_editor, rig_editor). Shared code in `tests/lib/`, scripts that take arguments or only report in `tests/tools/`, committed inputs in `tests/fixtures/`. Nothing new in the `tests/` root.
+- Names: `<area>/<feature>.py`, the feature's GLOSSARY.md term in snake_case. Split with a word suffix (`dash_line_uneven.py`), never a number. Line 1: `# <Feature>: what it proves`.
+- Contract: `lib/check.py` (`chk()`, `done()`): PASS/FAIL lines, exit 1 on any failure. Before a check, wait for the game state (a hook or `wait_for_function`), never a plain sleep. Build every file the test loads; write only to /tmp.
+- One browser test at a time (each peaks at about 2.3 GB).
+- A failing test, without asking Ricky: re-run it alone twice, and on the previous build. Fails only on the new build: a regression; fix the game, not the test. Passes sometimes: a flaky test. Fails on both builds, or can't run (missing file or hook): a stale test; if behaviour changed on purpose, update it in the same commit. Any other flaky or stale test gets one fix attempt (state waits, rebuilding its inputs); if that fails, delete it, add `- [ ] (Claude, date) No test: <feature>` to BACKLOG.md, and list it in the report. Never loosen a check or change the game to make a test pass.
 
 ## Project
 - The game is built from `src/` (`src/manifest.json` lists the parts) into `poly-runner.html` (3.4 MB, generated, committed). Edit `src/`, never `poly-runner.html`, then run `python3 tools/build.py`. Grep and read line ranges only. Never hand-edit between `<!--PE-BEGIN-->` and `<!--PE-END-->`: edit `path-editor.html`, then run `python3 tools/mk_pe_embed.py` (it rebuilds).
@@ -28,7 +33,7 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - No physics changes to compensate for level problems. Units: TILE 2, 1 Zip = 2 u/s; show speeds in Zips.
 - Game-changing sessions: add a CHANGELOG entry at the top of `var CHANGELOG`, under the next version; the label itself only changes in the push that publishes.
 - Nightly sweeps are paused indefinitely (Ricky, 2026-11-27): at session start, don't check for nightly branches or reports to merge. When they resume: `git ls-remote origin 'refs/heads/nightly/*'`, summarize the newest unmerged report of each in 3 lines; merging follows the decimal-version rule in ARCHITECTURE.md.
-- The nightly sweeps (bugs, edges, perf) work only on `nightly/*` branches, never `main`, except appending to `.md` docs there (not sweep reports), then merging `main` into `next`. They never change features, physics, tuning, looks or design: those suggestions go in the report and BACKLOG.md (SWEEP-BUGS.md, SWEEP-EDGES.md, SWEEP-PERF.md).
+- The nightly sweeps (bugs, edges, perf) work only on `nightly/*` branches, never `main`, except appending to `.md` docs there (not sweep reports), then merging `main` into `next`. They never change features, physics, tuning, looks or design: those suggestions go in the report and BACKLOG.md.
 
 ## Shipping
 - Publish means merging `next` into `main` as the next version (rules below); the release workflow does the rest. Never send a zip or publish an artifact unless asked.
