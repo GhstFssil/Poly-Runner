@@ -32,14 +32,14 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - Work in one area at a time (an area is a group of source files by function; see GLOSSARY.md): name it first, edit only its files and tests, and give a reason before touching another.
 - No physics changes to compensate for level problems. Units: TILE 2, 1 Zip = 2 u/s; show speeds in Zips.
 - Game-changing sessions: add a CHANGELOG entry at the top of `var CHANGELOG`, under the next version; the label itself only changes in the push that publishes.
-- Nightly sweeps are paused indefinitely (Ricky, 2026-11-27): at session start, don't check for nightly branches or reports to merge. When they resume: `git ls-remote origin 'refs/heads/nightly/*'`, summarize the newest unmerged report of each in 3 lines; merging follows the decimal-version rule in ARCHITECTURE.md.
-- The nightly sweeps (bugs, edges, perf) work only on `nightly/*` branches, never `main`, except appending to `.md` docs there (not sweep reports), then merging `main` into `next`. They never change features, physics, tuning, looks or design: those suggestions go in the report and BACKLOG.md.
+- Nightly sweeps (SWEEPS.md): at session start, `git ls-remote origin 'refs/heads/Nightly-*'` and summarize each branch's newest unmerged report in 3 lines (SWEEPS.md, Merging).
+- The nightly sweeps work only on their own `Nightly-<tag>` branches, never `main`, except appending to `.md` docs there (not sweep reports), then merging `main` into `next`. They never change features, physics, tuning, looks or design: those suggestions go in the report and BACKLOG.md.
 
 ## Shipping
 - Publish means merging `next` into `main` as the next version (rules below); the release workflow does the rest. Never send a zip or publish an artifact unless asked.
 - Interactive work goes on `next`. Always ask before merging `next` into `main` or any other push to `main`.
 - By default, every push to `main` that isn't docs-only bumps the `<div class="ver">` label to the next whole number (v184 -> v185) in that same push, with its CHANGELOG entry, unless Ricky says otherwise. The release workflow publishes under the label, so an unchanged label overwrites that release.
-- Nightly sweeps: one decimal bump per night (v184 -> v184.1, then v184.1 -> v184.2), applied when the night's first fix branch is merged to `main`; the rest of that night's edits keep the number (details: ARCHITECTURE.md).
+- Nightly sweeps: one decimal bump per merge of `Nightly-*` branches to `main` (v184 -> v184.1, then v184.1 -> v184.2); branches merged in one sitting share it (details: ARCHITECTURE.md).
 - Docs-only pushes (only `.md` files and `.gitattributes`) never change the version unless Ricky explicitly says so. They go straight to `main` by default, then merge `main` into `next`.
 - Commit messages end with the attribution lines the session was given.
 
