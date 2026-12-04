@@ -9,16 +9,18 @@ Test reorganisation (Project doc `claude/test-reorg-plan.md`): done and released
 - Sleeps swept: `check.py` has `ready`, `pe_ready`, `ticks` (game time, `__simT`), `frames`; the `Rig` harness settles after `click`/`typed`/`slide` and has `save()`, `close_editor()`, `reopen()` (ARCHITECTURE Run and test).
 - Full `run_area.py all`: 121 pass, 4 flaky; each flaky one got its fix (wait for take-off, one frame, the door's start, the 3D View's "Rebuilt") and passed twice after.
 - v214: label and CHANGELOG entry (Under the hood), merged to `main`.
+- Nightly sweeps redesigned (on `main`, no bump, Ricky): SWEEPS.md + five SWEEP-*.md, `Nightly-<tag>` branches, `reslice.py` sets, CLAUDE.md bullets. Ricky sets up the five Code scheduled tasks (prompt template in SWEEPS.md).
 
 ## Decisions
 - (Ricky) Publish when the test work is done (this session).
+- (Ricky) Sweeps: one long-lived branch each; one decimal per merge; Rig Editor in gameplay edges; the tests sweep suggests missing tests, never changes the game.
 - (Claude, unreviewed) Things the game times on the wall clock are waited on as states with a wall-clock limit: toxic hurt (1 s cooldown), gazer shots, Lock Heading cooldown, tip linger, Undo's 0.6 s join, the Path Editor's 0.6 s edit delay to the 3D View, desktop backup timer, the level map.
 - (Claude, unreviewed) Checks tuned to wall-clock sleeps (game time ran slower) now wait for the state they check: first hit, take-off, wind-up, contact; `water_skim` keeps her at the asked speed; `brass_page` ledge 200 high; `joined_tunnels` stops past the second joint.
 - (Claude, unreviewed) `save_to_game.py` skips Barrier mode (bug on v213 too, BACKLOG).
 
 ## Next steps
 1. Ricky: the BACKLOG entries from today (Save to Game from Barrier mode; `stomp_and_damage_tiers` still sleeps; its "no stomp" check needs a sharper rule).
-2. CLAUDE.md Testing line still says "until the reorganisation ... lands: that area's tests in SWEEP-*.md": suggest dropping that clause (needs Ricky).
+2. After the first night of each sweep: check its branch, report and the `main` append went as planned.
 3. The Physics Engine phase 2 plan for Ricky.
 
 ## Gotchas

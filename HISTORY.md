@@ -219,3 +219,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-04 16:01 | main | CLAUDE.md Testing: drop the until-the-reorganisation clause (Ricky)
 - 2026-12-04 16:14 | next | Nightly sweeps redesigned (draft, sweeps still off): SWEEPS.md shared rules; five sweeps (bugs, perf, gameplay edges, Path Editor edges, tests) on long-lived Nightly-<tag> branches; SWEEP-EDGES.md split into gameplay and Path Editor; new SWEEP-TESTS.md; reslice.py slices the src/ files by area (sets all, gameplay, path_editor); one decimal per merge
 - 2026-12-04 16:43 | main | CLAUDE.md (Ricky approved): nightly sweep bullets for the Nightly-<tag> branches and one decimal per merge; sweeps redesign pushed to main without a version bump (Ricky)
+- 2026-12-04 16:43 | main | HANDOFF: nightly sweeps redesign done
