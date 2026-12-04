@@ -13,7 +13,7 @@
   var camera = new THREE.PerspectiveCamera(65, 1, 0.1, 700 * GFX.fog);
   // The sunset sky (Sunset Hill): a dome kept round the camera, pale blue overhead fading through peach to deep orange at the horizon. The fog takes the horizon's colour, so far ground fades into it
   var SUNSET_TOP = 0xa9cde8, SUNSET_MID = 0xf4b26a, SUNSET_HZ = 0xe0601e;
-  var skyDome = new THREE.Mesh(new THREE.SphereGeometry(600 * GFX.fog, 32, 16), new THREE.ShaderMaterial({
+  var skyDome = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
     uniforms: { cT: { value: new THREE.Color(SUNSET_TOP) }, cM: { value: new THREE.Color(SUNSET_MID) }, cH: { value: new THREE.Color(SUNSET_HZ) } },
     vertexShader: 'varying vec3 vD;\nvoid main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 cT; uniform vec3 cM; uniform vec3 cH; varying vec3 vD;\nvoid main() { float h = normalize(vD).y; vec3 c = mix(cH, cM, smoothstep(-0.03, 0.08, h)); c = mix(c, cT, smoothstep(0.05, 0.3, h)); gl_FragColor = vec4(c, 1.0); }',
