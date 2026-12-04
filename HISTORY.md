@@ -207,3 +207,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-03 22:55 | next | Tests: deleted 16 flaky, broken or stale tests (Ricky); doc references removed, BACKLOG lists the uncovered features
 - 2026-12-03 23:30 | next | Tests: deleted fu/comet3.py (Ricky; its failure was the test racing the charge, not a regression)
 - 2026-12-03 23:36 | main | Docs: CLAUDE.md Testing rules (folders, names, check contract, flaky/stale handling; Ricky approved); GLOSSARY flaky test, stale test
+- 2026-12-03 23:38 | next | Docs: HANDOFF next step is the test reorganisation

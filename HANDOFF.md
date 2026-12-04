@@ -21,7 +21,7 @@ Next: the Physics Engine (BACKLOG Movement; PHYSICS.md has the decisions, phases
 - (Claude, unreviewed) A drawn patch is picked by its bounding box on the map. Leg Twist range -90..90 on the sliders, held to -180..180 when typed.
 
 ## Next steps
-- Ricky to approve the test reorganisation plan and Testing rules (Project doc `claude/test-reorg-plan.md`).
+- Test reorganisation (Project doc `claude/test-reorg-plan.md`, steps 2-8; the Testing rules are already in CLAUDE.md): moves, renames, `lib/check.py`, `run_area.py`, then the SWEEP-*.md and ARCHITECTURE.md edits.
 - Physics Engine phase 2: propose a short plan to Ricky (module layout, the velocity parts, how loop.js calls it), then move today's rules in with no change in feel; the current movement tests are the check. Then phases 3-5 (dials, new behaviour off by default, test track).
 - Then the faceplant, then paths to 360° (stage a plan first).
 
