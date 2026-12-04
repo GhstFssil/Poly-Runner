@@ -221,3 +221,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-04 16:43 | main | CLAUDE.md (Ricky approved): nightly sweep bullets for the Nightly-<tag> branches and one decimal per merge; sweeps redesign pushed to main without a version bump (Ricky)
 - 2026-12-04 16:43 | main | HANDOFF: nightly sweeps redesign done
 - 2026-12-04 17:10 | main | bugs sweep 2026-12-04: one question added to BACKLOG.md (collision cooldown comments); fix for Sunset Hill sky waits on Nightly-bugs
+- 2026-12-04 17:36 | main | perf sweep 2026-12-04: two notes for Ricky in BACKLOG.md (test paths, flaky sidestep test); report on Nightly-perf
