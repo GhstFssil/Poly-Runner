@@ -29,7 +29,7 @@ chk('no leftover mobs from the last Sandbox run', not stray, stray[:5])
 chk('every minion, Big Minion and Roost Gazer stamp is shown (pools allowing)', not missing or len(shown)>=58, missing[:5])
 st=g.ev("__dbg().playing"); chk('the game stays paused', not st)
 # an edit rebuilds: still matching
-g.ev("(function(){var H=document.getElementById('peHost');var j=JSON.parse(H.__pe.json());j.width=(j.width||9)+1;H.__pe.load(j);})()"); frames(pg, 3)
+g.ev(S+".getElementById('pe3DMsg').textContent=''"); g.ev("(function(){var H=document.getElementById('peHost');var j=JSON.parse(H.__pe.json());j.width=(j.width||9)+1;H.__pe.load(j);})()"); until(pg, "()=>%s.getElementById('pe3DMsg').textContent.indexOf('Rebuilt')>=0"%S, 8000)
 stray, missing=match(pg.evaluate(SHOWN), pg.evaluate(STAMPS)); chk('after an edit, still on their stamps', not stray and not missing, (stray[:3], missing[:3]))
 # 3D View off: she is back at the start with the layout's mobs, paused
 g.ev(S+".getElementById('pe3D').click()"); frames(pg, 3)

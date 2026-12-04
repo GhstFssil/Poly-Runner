@@ -27,7 +27,7 @@ L['objects'].append({'type':'minion','id':5,'x':20,'z':-120,'idle':True})
 pg.evaluate("j=>__sbStart(j)",L); ticks(pg, 1.2); s0=state()
 pg.evaluate("""(function(){var e=__ens().filter(function(q){return q.act&&q.sbp})[0];__put(e.x,e.fy+e.H+0.5,e.z);__vy(-2);document.getElementById('dvpower').click()})()""")
 pg.keyboard.press('Digit2'); ticks(pg, 0.1)
-pg.evaluate("""(function(){var e=__ens().filter(function(q){return q.act&&q.sbp})[0];__put(e.x,e.fy+e.H+0.5,e.z);__vy(-2)})()"""); ticks(pg, 0.3)
+pg.evaluate("""(function(){var e=__ens().filter(function(q){return q.act&&q.sbp})[0];__put(e.x,e.fy+e.H+0.5,e.z);__vy(-2)})()"""); until(pg, "()=>__ens().some(function(q){return q.act&&q.sbp&&q.dead})", 3000)   # beaten: the door starts to open
 dead=[q['dead'] for q in pg.evaluate("__ens()") if q['act'] and q['sbp']]
 seq=[]
 for i in range(8): seq.append(state()['tx']); ticks(pg, 0.2)

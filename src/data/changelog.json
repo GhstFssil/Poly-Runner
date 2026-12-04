@@ -1,5 +1,18 @@
 [
   {
+    "v": "v214",
+    "d": "Dec 4, 2026",
+    "t": "Under the hood: steadier tests",
+    "g": [
+      [
+        "Under the hood",
+        [
+          "Nothing changes in play. The game's automatic tests are now sorted by area and named for what they check, and they wait for the game to be ready instead of waiting a fixed time, so they run faster and fail less often by chance."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v213",
     "d": "Dec 3, 2026",
     "t": "Path Editor: drawn terrain patches, editing several stamps at once; Rig Editor: Leg Twist; Comet skims water; Water Slowdown; slopes judged from the slope you are on",

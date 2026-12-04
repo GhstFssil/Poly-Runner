@@ -30,7 +30,7 @@ if spot:
     def run(spd, ref):
         h=pg.evaluate("a=>__gH(a[0],a[1])",[x,z])
         pg.evaluate("a=>{__pos(a[0],a[1],a[2]);__st({speed:a[3],vy:0,heading:Math.PI/2,yaw:Math.PI/2});__sg(a[4],a[5]);}",[x,h,z,spd*2,gx*ref,gz*ref])
-        ticks(pg, 0.016); s=pg.evaluate("__state()"); return s['grounded']
+        frames(pg, 1); s=pg.evaluate("__state()"); return s['grounded']
     onit=[run(15,1) for i in range(3)]; flat=[run(15,0) for i in range(3)]; slow=[run(0,1) for i in range(3)]
     print('  grounded one frame on: 15 Zips from that slope',onit,' 15 Zips from level',flat,' standing',slow)
     chk('15 Zips, already on that slope: keeps her footing', all(onit))

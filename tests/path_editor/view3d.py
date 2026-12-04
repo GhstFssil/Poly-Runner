@@ -36,7 +36,7 @@ m=d['marks'][0] if d['marks'] else [0,0,0]; dist=math.dist([d['x'],d['y'],d['z']
 chk('F flies to it (expect 20-60 away, looking down)', 20<=dist<=60 and d['pitch']<0, (round(dist,1),round(d['pitch'],2),))
 frames(pg, 3); d=g.ev("__v3dbg()"); chk('camera there, sun just ahead of it (expect True)', math.dist(d['cam'],[d['x'],d['y'],d['z']])<0.01 and math.hypot(d['sun'][0]-d['x'],d['sun'][1]-d['z'])<40, (math.dist(d['cam'],[d['x'],d['y'],d['z']])<0.01, math.hypot(d['sun'][0]-d['x'],d['sun'][1]-d['z'])<40,))
 # an edit rebuilds round the camera, which stays put
-before=g.ev("__v3dbg()"); g.ev("(function(){var H=document.getElementById('peHost');var j=JSON.parse(H.__pe.json());j.width=(j.width||9)+1;H.__pe.load(j);})()"); frames(pg, 3)
+before=g.ev("__v3dbg()"); g.ev(S+".getElementById('pe3DMsg').textContent=''"); g.ev("(function(){var H=document.getElementById('peHost');var j=JSON.parse(H.__pe.json());j.width=(j.width||9)+1;H.__pe.load(j);})()"); until(pg, "()=>%s.getElementById('pe3DMsg').textContent.indexOf('Rebuilt')>=0"%S, 8000)
 after=g.ev("__v3dbg()"); msg=g.ev(S+".getElementById('pe3DMsg').textContent")
 chk('rebuilt, camera kept (expect True)', math.dist([before['x'],before['z']],[after['x'],after['z']])<0.01, (math.dist([before['x'],before['z']],[after['x'],after['z']])<0.01,'|',msg[:40],))
 # fly far: the world is built round the camera, not round her

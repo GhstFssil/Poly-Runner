@@ -17,7 +17,8 @@ def run(move):
         if c: v=math.hypot(c[0],c[2]); vmax=max(vmax,v)
         if c and v>25: break
     s0=S(); pg.keyboard.down('Space'); seq=[]
-    for k in range(8): ticks(pg, 0.06); q=S(); seq.append((q['grounded'],round(q['y'],1),round(q['speed']/2,1)))
+    until(pg, "()=>!__state().grounded", 2000)   # off the platform: then a few looks while she is still in the air
+    for k in range(3): ticks(pg, 0.06); q=S(); seq.append((q['grounded'],round(q['y'],1),round(q['speed']/2,1)))
     pg.keyboard.up('Space'); s=q; print(move, seq, pg.evaluate('__dbg().SB.carry'))
     return vmax, s0, s
 vm,s0,s=run('side')

@@ -22,7 +22,8 @@ pg.mouse.click(r[0],r[1]); chk('free mouse: click at the middle selects it (expe
 g.ev(PE+".clearSel()"); pg.keyboard.press(' '); frames(pg, 3); chk('locked', g.ev('__v3dbg().locked'), (g.ev("__v3dbg().locked"),))
 pg.mouse.click(r[0]+200,r[1]+100); chk('locked: a click selects what is under the crosshair (expect A)', sel()==[A], (sel(),))
 pg.keyboard.press('Delete'); frames(pg, 3); n1=len(g.ev("JSON.parse(%s.json()).objects"%PE)); chk('Delete while locked reaches the editor (expect one fewer)', n1==len(objs)-1, (n1,))
-pg.keyboard.press('Control+z'); frames(pg, 3); chk('Ctrl+Z too (expect all back)', len(g.ev("JSON.parse(%s.json()).objects"%PE))==len(objs), (len(g.ev("JSON.parse(%s.json()).objects"%PE)),))
+g.ev(S+".getElementById('pe3DMsg').textContent=''"); pg.keyboard.press('Control+z'); until(pg, "()=>%s.getElementById('pe3DMsg').textContent.indexOf('Rebuilt')>=0"%S, 8000)   # edits reach the 3D View after 0.6 s
+chk('Ctrl+Z too (expect all back)', len(g.ev("JSON.parse(%s.json()).objects"%PE))==len(objs), (len(g.ev("JSON.parse(%s.json()).objects"%PE)),))
 g.ev(PE+".pickId(%d,false)"%B); pg.keyboard.down('Shift'); pg.mouse.click(r[0],r[1]); pg.keyboard.up('Shift'); s2=sel(); chk('Shift+click adds (expect both)', sorted(s2)==sorted([A,B]), (sorted(s2)==sorted([A,B]),s2,))
 pg.keyboard.down('Shift'); pg.mouse.click(r[0],r[1]); pg.keyboard.up('Shift'); chk('Shift+click again removes (expect B)', sel()==[B], (sel(),))
 g.ev("__v3dbg({pitch:1.4})"); frames(pg, 3); pg.mouse.click(r[0],r[1]); chk('a click on the sky clears (expect [])', sel()==[], (sel(),))
