@@ -200,7 +200,7 @@ The rows for src, part, build and the game file describe the source split, which
 | src, part | the source files in `src/`; a part is one file the build joins: a source file as it is, or a data file in `src/data/` (JSON, `.glb`) that the build wraps | `src/manifest.json` |
 | build | join the parts, byte for byte, into the game file | `python3 tools/build.py` |
 | the game file | the generated, committed single HTML file | `poly-runner.html` |
-| area | a group of source files by function (core, level1, level2, sandbox, characters, mobs, ui; level1 and level2 now hold only the old levels' terrain). One task works in one area. The tests are mapped by area | |
+| area | a group of source files by function (core, level1, level2, sandbox, characters, mobs, ui; level1 and level2 now hold only the old levels' terrain). One task works in one area. The tests are mapped by area (one `tests/<area>/` folder each, once the reorganisation lands) | |
 | play world | where she runs: the loaded layout, at the origin | `worldH0`, `ledgeH` |
 | old levels | the original hand-made Grass Canyon and Oceana Crags; only their terrain is left, sampled by a layout's `level1` and `level2` grounds in the old levels' own coordinates | `oldWorldH`, `oldLedgeH` |
 | version label | the `v184` in `<div class="ver">`; a push to `main` bumps it | |
@@ -212,6 +212,8 @@ The rows for src, part, build and the game file describe the source split, which
 | CHANGELOG | the player-facing log, `var CHANGELOG` in the game | |
 | HISTORY, HANDOFF, BACKLOG | the change record (append-only), the state of the work, the list of bugs and ideas | |
 | audit-notes | the old log, frozen at v184 | |
+| flaky test | a test that passes and fails on the same build with no change; one fix attempt (state waits), else deleted (CLAUDE.md Testing) | |
+| stale test | a test that fails on the previous build too, or can't run (a missing file or hook); updated if behaviour changed on purpose, else one fix attempt, else deleted | |
 
 ## Frozen names (they look old but hold players' saved data)
 Renaming any of these loses saved layouts, settings and models unless the game reads the old name first and writes the new one. The rename task must decide each one; until then they stay as they are.
