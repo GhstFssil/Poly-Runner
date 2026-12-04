@@ -208,3 +208,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-03 23:30 | next | Tests: deleted fu/comet3.py (Ricky; its failure was the test racing the charge, not a regression)
 - 2026-12-03 23:36 | main | Docs: CLAUDE.md Testing rules (folders, names, check contract, flaky/stale handling; Ricky approved); GLOSSARY flaky test, stale test
 - 2026-12-03 23:38 | next | Docs: HANDOFF next step is the test reorganisation
+- 2026-12-04 05:56 | next | Tests: moved into tests/<area>/, lib/, tools/, fixtures/ with feature names (Project doc test-reorg-plan step 2); relative lib import; shots and rebake output go to /tmp; dropped tools/run.py (its run_inpage.js and __autorun hook are gone) and the unused fu/new_glb.b64, fu/new_settings.json
