@@ -1,5 +1,6 @@
 # Stamps on a hidden layer are drawn as faint shadows: no stroke may be drawn above that faint alpha.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import json
 from playwright.sync_api import sync_playwright
 objs=[{"type":"crag","id":1,"x":0,"z":-60,"layer":2},{"type":"spawner","id":2,"x":40,"z":-60,"layer":2},{"type":"tip","id":3,"x":-40,"z":-60,"layer":2},
@@ -8,7 +9,7 @@ lay={"version":2,"width":9,"pieces":[{"len":200}],"layers":[{"id":1,"name":"A"},
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); pg.route('**/fonts.*/**',lambda r:r.abort())
     errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(800)
+    pg.goto(PE_URL); pg.wait_for_timeout(800)
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay)); pg.wait_for_timeout(400)
     def run(l):
       pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(l)); pg.wait_for_timeout(300)

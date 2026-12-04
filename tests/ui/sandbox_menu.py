@@ -1,11 +1,9 @@
 # Sandboxes ask who runs them (Blank, Sandbox, a saved sandbox), Back returns where you came from; Saved Sandboxes rows give the title the room
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 scr=lambda: pg.evaluate("(function(){var s=[].filter.call(document.querySelectorAll('.scr'),function(e){return getComputedStyle(e).display!=='none'&&!e.hidden});return s.map(function(e){return e.id})})()")
 C=lambda q: pg.evaluate("(q)=>document.querySelector(q).click()", q)
 lvl=lambda: pg.evaluate("__dbg().level")
@@ -28,4 +26,4 @@ chk('picking Molly starts it as Molly', lvl()==3 and pg.evaluate("__comet().char
 pg.keyboard.press('Escape'); pg.wait_for_timeout(300); C('#bTitle'); C('#bLevels'); C('#bLevel1'); pg.wait_for_timeout(200); C('#pcBack'); pg.wait_for_timeout(200)
 chk('levels: Back still returns to Levels', 'scr-levels' in scr(), scr())
 errs=[e for e in g.errs if 'GL Driver' not in e and 'flatShading' not in e and 'ERR_FAILED' not in e]; chk('no errors', not errs, errs[:3])
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

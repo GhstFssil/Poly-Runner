@@ -1,5 +1,6 @@
 # The Barrier leans to the ground's cross-slope like her body does (it used to stay level).
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys
 
 from rig import *
@@ -13,11 +14,11 @@ for i in range(40):
     pg.wait_for_timeout(250); b=pg.evaluate("()=>__ballLean()")
     if abs(b[1])>0.1: break
 print('barrier:',b)
-assert b[2] and b[3], 'barrier should be on and grounded'
-assert abs(b[1])>0.1, 'the slope should tilt the frame'
-assert abs(b[0]-b[1])<0.01, 'barrier lean must follow the same tilt'
+chk('barrier should be on and grounded', b[2] and b[3])
+chk('the slope should tilt the frame', abs(b[1])>0.1)
+chk('barrier lean must follow the same tilt', abs(b[0]-b[1])<0.01)
 pg.keyboard.press('Digit2'); pg.wait_for_timeout(500)
-o=pg.evaluate("()=>__ballLean()"); print('barrier off:',o); assert o[0]==0
+o=pg.evaluate("()=>__ballLean()"); print('barrier off:',o); chk('o[0]==0', o[0]==0)
 pg.keyboard.up('KeyW')
-errs=[x for x in g.errs if 'flatShading' not in x and 'ERR_FAILED' not in x and 'GL Driver' not in x]; print('errors',errs[:3]); assert not errs
-g.close(); print('OK')
+errs=[x for x in g.errs if 'flatShading' not in x and 'ERR_FAILED' not in x and 'GL Driver' not in x]; print('errors',errs[:3]); chk('no page errors', not errs)
+done(g)

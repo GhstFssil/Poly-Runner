@@ -1,12 +1,10 @@
 # Rig Editor Mobs page: Save to Game hands the mobs' stats to the game right away (no close needed) and says so on the Mobs page's own status line; Reset This One's message shows there too
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys
 from rig import *
 g=Rig(w=1100,h=760); g.open(); pg=g.pg
 vis=lambda sel: g.ev("s=>{var e=document.getElementById('rigHost').shadowRoot.querySelector(s);return !!e&&getComputedStyle(e).display!=='none'}",sel)
-ok=True
-def chk(name,c):
-    global ok; ok=ok and bool(c); print(('PASS ' if c else 'FAIL ')+name)
 chk('no mobs Save to Game on the Molly page', g.ev(g.q('#saveMobs')+'.getClientRects().length')==0)
 g.click('#pages button[data-pg="mobs"]',1200)
 chk('button and status line shown on Mobs', vis('#saveMobs') and vis('#minStatus'))
@@ -23,4 +21,4 @@ chk('status says saved: '+msg, msg.startswith('Saved.'))
 chk('editor still open', g.ev("document.getElementById('rigHost').__open")==True)
 g.click('#resetMin',300)
 chk('reset message shows on Mobs: '+g.ev(g.q('#minStatus')+'.textContent'), 'reset' in g.ev(g.q('#minStatus')+'.textContent'))
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

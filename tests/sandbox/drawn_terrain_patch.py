@@ -2,12 +2,11 @@
 # a drawn square matches a Rectangle of the same size, a rotated one turns with its rotation; toxic trees use the same outline.
 # Path Editor: Draw with Terrain Patch chosen makes a drawn patch; it saves and loads; Width stretches the outline.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
+from check import *
 import sys, os, json
 from rig import *
 from playwright.sync_api import sync_playwright
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 def P(**k):
     w={'type':'patch','x':80,'z':-150,'shape':'ellipse','width':100,'length':100,'ground':'flat','edge':'hard'}; w.update(k); return w
 def lay(*objs, terrain='crags'):
@@ -33,7 +32,7 @@ g.close() if hasattr(g,'close') else None
 # ---- Path Editor
 with sync_playwright() as p:
     b=p.chromium.launch(); e=b.new_page(viewport={'width':1400,'height':900}); e.route('**/fonts.*/**', lambda r: r.abort()); errs=[]; e.on('pageerror', lambda x: errs.append(str(x)[:200]))
-    e.goto('file:///home/claude/poly-runner/path-editor.html'); e.wait_for_timeout(1500)
+    e.goto(PE_URL); e.wait_for_timeout(1500)
     e.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps({"version":2,"width":9,"pieces":[{"len":400}],"objects":[]})); e.wait_for_timeout(200)
     e.evaluate("document.querySelector('#tools [data-tool=\"patch\"]').click()"); e.evaluate("(()=>{var c=document.getElementById('drawOn');if(!c.checked)c.click()})()")
     cv=e.locator('#cv').bounding_box(); cx,cy=cv['x']+cv['width']*0.5, cv['y']+cv['height']*0.5
@@ -62,4 +61,4 @@ with sync_playwright() as p:
         p4=[o for o in json.loads(e.evaluate("document.getElementById('json').value"))['objects'] if o['type']=='patch']
         chk('a click still stamps a plain patch', len(p4)==2 and p4[1]['shape']!='drawn', [q['shape'] for q in p4])
     chk('no page errors', not errs, errs[:2])
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

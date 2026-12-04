@@ -1,5 +1,6 @@
-# damage tiers from the Barrier's speed (settings saved by the Rig Editor): she runs north into a Big Minion from 9 units south of it
+# Barrier Damage Tiers: the Barrier's speed sets the hearts it takes off a Big Minion (tiers from settings saved by the Rig Editor)
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys,json
 
 from rig import *
@@ -13,6 +14,6 @@ def hit(zips):
     pg.evaluate("([x,y,z])=>{__put(x,y,z)}",[b['x'],b['fy'],b['z']+9]); pg.wait_for_timeout(150)
     pg.evaluate("__spd(%f)"%(zips*2)); pg.wait_for_timeout(400)
     q=[e for e in pg.evaluate("__ens()") if e['i']==b['i']][0]; return 5-q['hearts']
-print('settings in game: big hearts',[e for e in pg.evaluate("__ens()") if e['big']][0]['hearts'])
-for z in (10,25,50,70,85): print('Barrier into a Big Minion at %d Zips: hearts of damage %d'%(z,hit(z)))
-g.close()
+chk('saved mob settings reach the game: big minion 5 hearts', [e for e in pg.evaluate("__ens()") if e['big']][0]['hearts']==5)
+for z,want in ((10,0),(25,1),(50,2),(70,2),(85,3)): d=hit(z); chk('Barrier into a Big Minion at %d Zips: %d heart(s) (none at 10, tiers at 40 and 80)'%(z,want), d==want, d)
+chk_errors(g); done(g)

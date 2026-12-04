@@ -1,13 +1,11 @@
 # Menu checkerboard (every screen but the pause family), the underwater tint (camera below the surface) and the pointer-lock retry after a refused request.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys
 
 from rig import *
 g=Rig(w=640,h=400,draw=False); pg=g.pg
 spl=lambda: pg.evaluate("document.getElementById('start').classList.contains('splash')")
-ok=True
-def chk(n,c):
-    global ok; ok=ok and bool(c); print(n,'ok' if c else 'FAIL')
 chk('main splash', spl())
 pg.click('#bChars'); chk('characters splash', spl()); pg.click('#chBack')
 pg.click('#bDevT'); chk('dev mode (title) splash', spl())
@@ -26,4 +24,4 @@ chk('tinted under water', pg.evaluate("document.getElementById('uw').classList.c
 pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
 chk('pause screen is not splash', not spl())
 errs=[x for x in g.errs if 'flatShading' not in x and 'ERR_FAILED' not in x and 'GL Driver' not in x]; print('errors',errs[:3]); chk('no errors', not errs)
-g.close(); print('OK' if ok else 'FAIL'); sys.exit(0 if ok else 1)
+done(g)

@@ -1,11 +1,12 @@
 # Path Editor: plates and targets stamp, export and load back the same; door links offer them; every stamp is free by default and still faces along the path
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import json,sys
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:260]))
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1500)
+    pg.goto(PE_URL); pg.wait_for_timeout(1500)
     base={"version":2,"width":9,"pieces":[{"len":200,"ang":90,"r":127.3}],"objects":[]}
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(300)
     cv=pg.locator('#cv').bounding_box(); cx=cv['x']+cv['width']*0.5; cy=cv['y']+cv['height']*0.5

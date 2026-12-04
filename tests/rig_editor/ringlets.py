@@ -2,11 +2,9 @@
 # winds round its centre line (more faces), partners still mirror, the mesh stays sound. Ponytail off builds no ponytail parts; on brings them back.
 # Comet's shipped look: ringlets, no ponytail; her Faceplant keys are shipped (since v209 the same as Molly's), and her baked model has the clip.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, json, struct
 from rig import *
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D="document.getElementById('rigHost').__rigdbg()"
 LOCKS="()=>%s.hairLocks().map(function(l){return [l.i,l.k,l.t1-l.t0]})"%D
@@ -46,4 +44,4 @@ ms=json.load(open(ROOT+'/src/data/molly-settings.json')); cs=json.load(open(ROOT
 chk("Comet ships Faceplant keys", sum(1 for k in cs if k.startswith('m.fall.'))>=20)
 b=open(ROOT+'/src/data/comet.glb','rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n])
 chk("Comet's baked model has the Faceplant clip", 'Faceplant' in [a['name'] for a in j.get('animations',[])])
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

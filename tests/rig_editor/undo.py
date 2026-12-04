@@ -1,11 +1,9 @@
 # Rig Editor undo (stage 5, 2026-12-01): Ctrl+Z undoes each saved change and Ctrl+Y (or Ctrl+Shift+Z) redoes it; one slider drag is one step; a new change after
 # an undo drops what could be redone; each runner has her own history; locks added and Ctrl+R mirror copies undo too; the undone stats are what is saved
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, json
 from rig import *
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 def key(k, w=700): g.pg.keyboard.press(k); g.pg.wait_for_timeout(w)
 def saved(k, store='runnerRig2'): return g.ev("([s,k])=>JSON.parse(localStorage.getItem(s))[k]", [store,k])
@@ -49,4 +47,4 @@ chk('Comet\'s undo is her own', g.P('hair.spread')==c0 and saved('hair.spread','
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GPU stall' not in e]
 chk('no errors', not errs, errs[:3])
 g.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

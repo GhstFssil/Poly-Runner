@@ -3,13 +3,11 @@
 # See-through switch draws a part faint, lets clicks through it, and is the editor's own setting (not a saved stat).
 # Run with --base on the old build to write points1_base.json.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, json
 from rig import *
 BASE=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'fixtures','points1_base.json')
 g=Rig(w=1100,h=800,draw=False); g.open()
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 FP="""()=>{var d=%s,m=d.sk,g=m.geometry.attributes,p=g.position.array,c=g.color.array,si=g.skinIndex.array,sw=g.skinWeight.array,n=p.length/9,T=[],i,k;
   function r(x,q){return Math.round(x*q);}
@@ -54,5 +52,5 @@ g.click('#seeThru',600)
 chk('See-through off again: one solid run', not g.ev(D+".seeThru()").get('Hair') and len(g.ev(D+".groups()"))==1, g.ev(D+".groups()"))
 errs=[e for e in g.errs if not e.startswith('C:')]
 chk('no page errors', not errs, errs[:3])
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

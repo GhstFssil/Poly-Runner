@@ -1,13 +1,12 @@
 # Dash Line: shown only while a Dodecadash charges, 200 units ahead along her heading, on the ground
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
+from check import *
 from rig import *
 import sys, math
-html = sys.argv[1] if len(sys.argv) > 1 else 'aud.html'
+html = sys.argv[1] if len(sys.argv) > 1 else HTML
 g = Rig(w=320, h=200, draw=False, html=html); pg = g.pg
 pg.evaluate("(ids)=>ids.forEach(function(i){var e=document.getElementById(i);if(e)e.click()})", ['bLevels', 'bLevel1', 'pcLast']); pg.wait_for_timeout(6000)
-ok = True
-def chk(name, c):
-    global ok; ok = ok and c; print(('PASS ' if c else 'FAIL ') + name)
 chk('hidden before charging', not pg.evaluate("__dashLine()[0]"))
 pg.evaluate("__st({segs:100,ballOn:true,speed:0})"); pg.wait_for_timeout(300)
 pg.evaluate("__keys({s:true,w:false})"); pg.wait_for_timeout(1200)
@@ -22,4 +21,4 @@ pg.evaluate("__keys({s:false})"); pg.wait_for_timeout(300)
 chk('hidden after launch', not pg.evaluate("__dashLine()[0]"))
 errs = [e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GL Driver' not in e]
 chk('no page errors %s' % errs[:2], not errs)
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

@@ -1,8 +1,9 @@
 # the editor's Y field: shows the game's height, takes a typed Y, puts it back on the ground
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import json
 from playwright.sync_api import sync_playwright
-s=open('/home/claude/poly-runner/path-editor.html').read()
+s=open(PE_FILE).read()
 s=s.replace("  function w2s(x, z) {","  window.__S = function () { return S; }; window.__sel = function (i) { setSelList([S.objs[i]]); renderInsp(); draw(); };\n  function w2s(x, z) {",1)
 open('/tmp/polyrun-work/pe_y.html','w').write(s)
 J={'version':2,'width':9,'pieces':[{'len':400}],'objects':[{'type':'tree','id':2,'x':60,'z':-80},{'type':'seg','id':5,'x':0,'z':-50,'yAbs':4},{'type':'gap','id':8,'s':150,'u':0,'length':10,'width':12}]}

@@ -1,11 +1,9 @@
 # Stamped trees: one on toxic ground (patch or Toxic Patch stamp) is a Toxic Tree (its own set); one standing on or cut by a platform (also a moving one's travel) is left out; one well under a high platform stays
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 T=lambda i,x,z: {'type':'tree','id':i,'x':x,'z':z}
 J={'width':9,'pieces':[{'t':'straight','len':600}],'objects':[
  {'type':'patch','id':1,'x':60,'z':100,'shape':'rect','width':40,'length':40,'ground':'toxic','edge':'hard'}, T(2,60,100),
@@ -25,5 +23,5 @@ chk('tree on a platform left out', (60,400) not in pts)
 chk('tree far under a high platform kept', (-60,300) in pts)
 chk('tree in a moving platform\'s travel left out', (-80,400) not in pts)
 chk('four trees in all', len(pts)==4, len(pts))
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

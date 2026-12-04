@@ -1,4 +1,7 @@
+# Inspector fuzz: stamp every tool, push odd values (0, -50, 1e6, empty, text, 0.0001) through every inspector field; no errors, no NaN or null anywhere, and the level round-trips
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
+from build import *
 import json,sys
 from playwright.sync_api import sync_playwright
 VALS=['0','-50','1000000','','abc','0.0001']
@@ -8,7 +11,7 @@ with sync_playwright() as p:
     pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:260]))
     pg.on('dialog', lambda d: d.accept())
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1500)
+    pg.goto(PE_URL); pg.wait_for_timeout(1500)
     base={"version":2,"width":9,"pieces":[{"len":200},{"len":80,"ang":45,"r":101.86},{"len":100}],"objects":[{"type":"start","id":1,"s":10,"u":0}]}
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(200)
     tools=pg.evaluate("[...document.querySelectorAll('#tools [data-tool]')].map(e=>e.dataset.tool)")
@@ -41,12 +44,12 @@ with sync_playwright() as p:
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",j1); pg.wait_for_timeout(300)
     j2=pg.evaluate("document.getElementById('json').value")
     a=json.loads(j1); c=json.loads(j2)
-    print('round trip equal:',a==c)
+    chk('export, load, export gives the same level', a==c)
     if a!=c:
         for o1,o2 in zip(a.get('objects',[]),c.get('objects',[])):
             if o1!=o2: print(' DIFF',json.dumps(o1)[:200],'=>',json.dumps(o2)[:200])
         for kk in a:
             if kk!='objects' and a[kk]!=c.get(kk): print(' DIFF key',kk,str(a[kk])[:150],'=>',str(c.get(kk))[:150])
-    pg.screenshot(path='shots/pe_objs.png')
-    for x in bad[:50]: print('BAD',str(x)[:330])
-    print('bad',len(bad),'errs',len(errs)); b.close()
+        for x in bad[:50]: print('BAD',str(x)[:330])
+    chk('every stamp tool and every inspector value: no errors, no NaN/null in the level or the fields', not bad and not errs, (len(bad),len(errs)))
+    b.close(); done()

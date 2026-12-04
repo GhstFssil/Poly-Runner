@@ -1,11 +1,9 @@
 # Hair Volume (Rig Editor): the hair cap's edge stays welded to the head and only its inside swells. The same patches are built at every volume,
 # the hair locks don't move, some cap triangles join an unmoved edge point to a moved one (the weld), and the crown rises with the volume.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 # the Hair part's triangles before the first hair lock (the hair cap), as rounded corner keys
 TRIS="""()=>{var d=%s,p=d.sk.geometry.attributes.position.array,h=d.ranges.Hair[0],t1=d.hairLocks()[0].t0,o=[];
@@ -29,4 +27,4 @@ m=g.mesh(); chk('mesh sound', m['nan']==0 and m['wnan']==0, m)
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GPU stall' not in e]
 chk('no errors', not errs, errs[:3])
 g.close()
-print('ALL PASS' if ok else 'SOME FAILED'); sys.exit(0 if ok else 1)
+done()

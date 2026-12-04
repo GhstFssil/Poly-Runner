@@ -2,12 +2,10 @@
 # part, the other half of a middle part, the hair cap and locks. Point edits and added / deleted points are copied mirrored; the target side's own are replaced.
 # Nothing mirrors by itself. The browser's own Ctrl+R / Ctrl+L are held off while the editor is open; the desktop app's Reload is F5.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, json
 from rig import *
 g=Rig(w=1100,h=800,draw=False); g.open()
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 def wait(ms=800): g.pg.wait_for_timeout(ms)
 def setp(pts, ops): g.ev("a=>{var d=%s;d.P.pts=a[0];d.P.ptOps=a[1];d.setP('jit',d.P.jit)}"%D, [pts,ops]); wait()
@@ -67,4 +65,4 @@ setp({},[])
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','desktop','main.js')).read()
 chk("the desktop app's Reload is F5", "label: 'Reload', accelerator: 'F5'" in src and "CmdOrCtrl+R" not in src)
 chk('no page errors', not [x for x in g.errs if not x.startswith('C:')], g.errs[:5])
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

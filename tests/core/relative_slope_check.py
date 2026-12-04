@@ -1,11 +1,10 @@
 # Relative Slope Check: open ground is too steep when it is more than CLIMB_SLOPE's angle (~46 deg) steeper than the slope she is
 # running on; slower than 10 Zips, or landing, it is judged against level ground (as before).
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, math
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg; ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 HILL={'version':2,'width':9,'terrain':'grass','pieces':[{'len':400}],'objects':[{'type':'start','id':1,'s':10,'u':0},{'type':'hill','id':2,'x':120,'z':-200,'radius':40,'height':60}]}
 pg.evaluate("j=>__sbStart(j)", HILL); pg.wait_for_timeout(1500); X=pg.evaluate("__L3X()")
 pg.evaluate("document.getElementById('dvinvBtn').click()")
@@ -51,4 +50,4 @@ a=ledge(3,0); b=ledge(3,80); c=ledge(0.6,80); print('  ledge 3 from level',a,' l
 chk('3-high ledge from level ground: a wall', a[0]<0.5)
 chk('3-high ledge off an 80 deg slope: she runs up onto it (no cap)', b[0]>2.5 and b[1]>5)
 chk('0.6 lip off an 80 deg slope: a micro-slope, still a wall', c[0]<0.5)
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

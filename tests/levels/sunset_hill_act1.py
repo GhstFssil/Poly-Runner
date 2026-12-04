@@ -1,11 +1,9 @@
 # Level 3, Sunset Hill Act 1: on Level Select, starts as an official level on the Sunset Hill ground with its own layout, its Map draws, and the Path Editor imports it; no Player start: she spawns at the origin
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 pg.click('#bLevels'); pg.wait_for_timeout(200)
 chk('third level button', pg.evaluate("document.querySelector('#bLevel3 b').textContent")=='Sunset Hill, Act 1')
 pg.click('#bMapL3'); pg.wait_for_timeout(8000)
@@ -18,5 +16,5 @@ pg.click("#pickCards .pickChar[data-ch=comet]"); pg.wait_for_timeout(6000)
 chk('level started', pg.evaluate("document.getElementById('start').hidden"))
 chk('official Sunset Hill layout loaded', pg.evaluate("(function(d){return d.level===3 && d.SB.official===true && d.SB.terrain==='sunset' && !d.SB.startPt && Math.hypot(d.x, d.z)<5;})(__dbg())"), pg.evaluate("(function(d){return [d.level, d.SB.official, d.SB.terrain, d.x, d.z];})(__dbg())"))
 chk('Path Editor hidden from pause', pg.evaluate("document.getElementById('bPE').hidden"))
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

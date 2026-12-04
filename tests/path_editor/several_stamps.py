@@ -1,11 +1,12 @@
 # Path Editor: several stamps selected -> one inspector section per type; a field differing between them shows (mixed);
 # setting a field sets it on every selected stamp of that type (and no other type); one undo puts it back.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import json
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); pg.route('**/fonts.*/**', lambda r: r.abort()); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1500)
+    pg.goto(PE_URL); pg.wait_for_timeout(1500)
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps({"version":2,"width":9,"pieces":[{"len":400}],"objects":[]})); pg.wait_for_timeout(200)
     cv=pg.locator('#cv').bounding_box(); bad=[]
     def stamp(t,fx,fy):

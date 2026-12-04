@@ -1,3 +1,4 @@
+# Joint see-inside table by settings (tool): like joint_see_inside for four poses, once per settings variant (arg: JSON list of [name, {key: value}])
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig_visual import *
 import sys

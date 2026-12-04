@@ -1,5 +1,6 @@
 # Importing a layout whose joined pieces (after:) form a loop must not hang or throw.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import json
 from playwright.sync_api import sync_playwright
 def lay(objs): return {"version":2,"width":9,"pieces":[{"len":200}],"objects":objs}
@@ -14,7 +15,7 @@ with sync_playwright() as p:
     for name,objs in CASES.items():
         pg=b.new_page(viewport={'width':1400,'height':900}); pg.route('**/fonts.*/**',lambda r:r.abort())
         errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.on('dialog',lambda d:d.accept())
-        pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1000)
+        pg.goto(PE_URL); pg.wait_for_timeout(1000)
         pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(objs))); pg.wait_for_timeout(400)
         print(name,pg.evaluate("document.getElementById('msg').textContent"),len(json.loads(pg.evaluate("document.getElementById('json').value")).get('objects',[])))
         if errs: bad.append((name,errs[:2]))

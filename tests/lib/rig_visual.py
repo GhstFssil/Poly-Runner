@@ -16,7 +16,7 @@ CAM="""([t,dir,dist])=>{var d=document.getElementById('rigHost').__rigdbg();d.ca
 BONE="""(n)=>{var d=document.getElementById('rigHost').__rigdbg(),b=d.bones[n];if(!b)return null;d.rigRoot.updateMatrixWorld(true);var v=new THREE.Vector3();b.getWorldPosition(v);return [v.x,v.y,v.z]}"""
 VIEWS={'front':[0,0.12,1],'back':[0,0.12,-1],'left':[1,0.12,0],'right':[-1,0.12,0],'fl':[0.7,0.15,0.7],'fr':[-0.7,0.15,0.7],'bl':[0.7,0.15,-0.7],'br':[-0.7,0.15,-0.7],'top':[0,1,0.05],'under':[0,-0.9,0.4]}
 import os
-HTML=os.environ.get('RIGHTML','aud.html')
+HTML=os.environ.get('RIGHTML',HTML)
 class V(Rig):
     def __init__(self, w=1040, h=800, **k):
         Rig.__init__(self, w=w, h=h, html=HTML, **k); self.ev('window.__noRender=true'); self.open(); self.ev(PREP); self.green=True; self.fix()

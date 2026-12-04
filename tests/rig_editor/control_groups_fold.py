@@ -1,11 +1,9 @@
 # Rig Editor: the selected part's control groups fold (Collapse All / Open All, or one at a time), and which are open is remembered (rigFold)
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 g=Rig(w=1100,h=800,draw=False); g.open()
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 def opens(): return g.ev("()=>Array.prototype.map.call(%s.querySelectorAll('.editor details.fold'),function(d){return d.open?1:0})"%R)
 o=opens()
 chk('seven groups, all open at first', len(o)==7 and all(o), o)
@@ -20,4 +18,4 @@ g.pg.reload(); g.pg.wait_for_timeout(6000); g.open()
 chk('remembered after a reload', opens()[5]==0, opens())
 g.click('#openAll',200)
 g.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

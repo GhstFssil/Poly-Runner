@@ -1,12 +1,10 @@
 # Brass's Punch (v210): tap Q/E punches for half a heart and knocks the mob back; held, each second (up to 2) adds half a heart, more knockback and a lunge;
 # only what is within her reach straight ahead is hit; a punch breaks a Target; a charged punch kills a Minion; cooldown; no Power used; Molly's E still strafes
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys
 from rig import *
 g=Rig(w=640,h=420,draw=False); pg=g.pg
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 B=lambda: pg.evaluate("__brass()")
 pg.evaluate("__setChar('brass')"); pg.wait_for_timeout(1500)
 pg.evaluate("document.getElementById('chBack').click()"); pg.evaluate("document.getElementById('bDevT').click()"); pg.evaluate("document.getElementById('dtBlank').click(); document.getElementById('pcLast').click()"); pg.wait_for_timeout(2000)
@@ -53,5 +51,5 @@ pg.evaluate("__setChar('molly')"); pg.wait_for_timeout(1200); put(0,0); x0=pg.ev
 chk('Molly: E still strafes', abs(pg.evaluate("__dbg().x")-x0)>0.5)
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GPU stall' not in e]
 chk('no page errors', not errs, errs[:3])
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

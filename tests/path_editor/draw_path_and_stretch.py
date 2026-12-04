@@ -1,10 +1,9 @@
 # Path Editor Draw Path and Stretch: a stroke from a path's end extends it, one elsewhere starts a new path, and both follow the stroke; Stretch handles move a path joint (the piece before it reshapes, the rest follows) and a strip's ends; one undo per drag
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
+from check import *
 import json,math
 from playwright.sync_api import sync_playwright
-ok=True
-def chk(n,c):
-    global ok; ok=ok and bool(c); print(('PASS ' if c else 'FAIL ')+n)
 def pts_of(pcs, x, z, h):
     out=[(x,z)]
     for p in pcs:
@@ -20,7 +19,7 @@ def pts_of(pcs, x, z, h):
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':850}); pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pg.wait_for_timeout(1200)
     base={"version":2,"width":9,"pieces":[{"len":150}],"objects":[{"type":"start","id":1,"s":10,"u":0},{"type":"ledge","id":2,"x":120,"z":-60,"rot":0,"bend":0,"length":40,"thickness":4,"height":5}]}
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(300)
     JJ=lambda: json.loads(pg.evaluate("document.getElementById('json').value"))
@@ -73,4 +72,4 @@ with sync_playwright() as p:
     chk('a sharp corner starts the next piece on its own heading (sh %s), path still follows (%.1f px)'%([q.get('sh') for q in pc if 'sh' in q],dv/kx), any('sh' in q for q in pc[1:]) and dv/kx<8)
     chk('no page errors %s'%errs, not errs)
     b.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

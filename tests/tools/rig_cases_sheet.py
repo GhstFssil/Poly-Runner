@@ -1,3 +1,4 @@
+# Rig cases sheet (tool): close-ups as drawn and with back faces green (args: JSON list of [mode, phase, bone, dy, view, dist], output png)
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig_visual import *
 import sys

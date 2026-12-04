@@ -3,12 +3,10 @@
 # when stats change; the tool's dots can be clicked, dragged over the surface and wheeled in or out. The old flat eye and mouth patches (and the Drawn Face
 # switch) are gone: the drawn face is the only one.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, json, math
 from rig import *
 g=Rig(w=1100,h=800,draw=False); g.open()
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 def wait(): g.pg.wait_for_timeout(700)
 def ids(part): return g.ev("p=>Object.keys(%s.ptv()[p]||{})"%D, part)
@@ -95,4 +93,4 @@ g.pg.reload(); g.pg.wait_for_timeout(6000); g.open()
 chk('edits come back after a reload', g.ev(D+".P.pts['ThighL:max.2']")==[0,0,0.7], g.ev(D+".P.pts"))
 g.ev("()=>{var d=%s;d.P.pts={};d.setP('jit',d.P.jit)}"%D); wait()
 chk('no page errors', not [e for e in g.errs if not e.startswith('C:')], g.errs[:5])
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

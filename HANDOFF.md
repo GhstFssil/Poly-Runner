@@ -1,32 +1,30 @@
 # Handoff
 
 ## Goal
-Next: the Physics Engine (BACKLOG Movement; PHYSICS.md has the decisions, phases and inventory). v213 published 2026-12-03 (Path Editor tools, Leg Twist, Water Skim, Water Slowdown, Relative Slope Check). Test-suite audit done before the engine: report in the Project doc `claude/test-audit-2026-12-03.md`.
+Test reorganisation (Project doc `claude/test-reorg-plan.md`), then the Physics Engine (PHYSICS.md). v213 is published; all of this is on `next`, test-only.
 
-## Done (published in v213)
-- Type sections: several stamps selected -> one inspector per kind (`renderGroup` -> `groupSection` / `groupChange`), every box a single stamp has (Ricky: no nudges or special cases); (mixed) where they differ (`MIXED` in dropdowns); buttons stay out. `renderInsp`'s body is `inspHTML(o, ghost)`; one field on one stamp is `applyOk`. Test `fu/pegrp1.py`.
-- Drawn terrain patches: Draw + Terrain Patch -> `drawPatch`; `shape: 'drawn'`, `points` centred in the patch's frame. Game: `patchRec` gives every patch `pd` (signed distance); `level3H` and props.js's toxic-tree check use it. Test `fu/patch2.py`.
-- Leg Twist: `tL` / `tR` in `KD` and `CQ_KEYS` (Jump, Slide, Faceplant, Runner's Pose, Drift adds, Comet's and Brass's poses), `__cometQ` / `toPose` / `poseDrift` turn the hip by qy after its swing (L +, R -: + toes out); mirrors swap them. Loops (`idle.`, `step.`, `runS/M/F.`) via `legTw`. Test `fu/legtw1.py` (measures the turn round the thigh's axis: exactly the stat).
-- Water Skim: `skimOn` (comet.js, each step: Hover and speed >= `HOV_SKIM` 25 Zips) makes `groundH` take `sbWaterTop` (sea `SB.waterY` or a lake's `wy`) when it is above the ground and she is not under it; `groundGrad` gives it flat. Test `fu/skim1.py`.
-- Water Slowdown (Ricky: in proportion to depth, per character): `stat.water` (0-100, default 0) -> `WATER_SLOW`; loop.js, top of the frame: `wSlow` = WATER_SLOW x `wDepth` (depth = (surface - her feet) / PLAYER_H, 0 in a cave) takes that share off top speed (`wTop`), acceleration, gravity (falling, and `slA`, the slope's pull) and adds it to friction (Ricky: one stat for all). Test `fu/wslow1.py` (rates over sim time: test hooks `__cfgSet`, `__wTop`, `__simT` in mk_test.py).
-- Relative Slope Check (Ricky: landing = level, slow = level): `STEEP_REL_MIN` 10 Zips; `tooSteep(x, z, rx, rz)` judges against a reference slope by the angle between normals; loop.js passes `sgx`/`sgz` when running that fast; the per-step wall check (`climbRise`) allows CLIMB_SLOPE's angle above her slope along her heading, no cap (Ricky), only onto a steep surface at least 1 unit wide along it (`slopeWide`, Ricky's micro-slope rule; checked around the step's midpoint since ledge faces are true jumps). Never stricter than from level. Brass's climb and molly-moves.js keep the absolute check. Test `fu/slope2.py`.
-- Physics Engine phase 1: PHYSICS.md, the inventory of every physics stat, constant and rule, with overlaps found.
+## Done (2026-12-04, on `next`)
+- Step 2: tests moved to `tests/<area>/`, `lib/` (game, rig, rig_visual), `tools/`, `fixtures/`, with feature names; every test imports `lib/` relatively and runs from any folder. Screenshots and rebake output go to /tmp. Deleted `tools/run.py` (its `run_inpage.js` and `__autorun` are gone) and the unused rebake outputs.
+- Step 3: the "read" scripts are decided: 12 deleted (probes and one-off screenshot scripts), 11 to `tools/` (seam/joint sheets, weld report, slider fuzz, settings diff, level2_drive), 5 Path Editor ones are now named tests (inspector_fuzz, door_copy_paste, idle_round_trip, storage_full, stamp_ends_round_trip), `nf1b` -> `sandbox/toxic_hurts.py`. Still to decide: `rig_editor/rl1, rw1, rx1, rx3, rx7, rx9`.
+- `lib/check.py`: `chk()`, `done()`, `page_errors()`, `chk_errors()` (exit 1 on any failure or no checks). `lib/build.py`: `HTML`, `PE_URL`, `PE_FILE` (env `POLY_HTML` / `POLY_PE`).
+- `tests/run_area.py <area>|all [--only a,b] [--prev v213]`: serial, two re-runs of a failure, pass/flaky/failing summary; `--prev` builds a tag's game and Path Editor in /tmp. Checked on `mobs --only no_pits`.
+- Step 4 partly: ~86 of 126 tests use check.py. Report-only scripts got real checks from what each one stated. Stale steps fixed on the way: `stats_in_zips`/`reset_stats` clicked the wrong slope toggle (`/slopes/` vs "Slopes") and `stats_in_zips` never closed the editor; `strafe_distance` looked for a renamed row.
 
 ## In progress
-- Nothing.
-
-## Decisions
-- (Ricky) Physics Engine: formulas in `src/physics/`, character stats are only its inputs. Gravity Ramp: uncapped growth, resets when gravity's own velocity is 0. Terminal Velocity: one stat capping gravity's velocity in every case; Max Fall Speed to be scrapped (migrate `stat.fall`). Faceplant paused until the engine lands. 360° loops come after, on the same engine.
-- (Claude, unreviewed) Relative Slope Check only ever allows more than before (downhill into an uphill is not stricter).
-- (Claude, unreviewed) A drawn patch is picked by its bounding box on the map. Leg Twist range -90..90 on the sliders, held to -180..180 when typed.
+- Step 4: these 40 still print only: levels/sunset_hill_island; mobs/stomp_and_damage_tiers; path_editor/ cursor_ground_y fuzz inspector_smoke loop_import plates_and_targets save_and_open_file several_stamps strip_rotation view3d view3d_camera_readout view3d_picking hidden_layer_shadows mud_and_toxic_round_trip y_field; rig_editor/ comet_modes drift_preview broken_build_saved leg_twist pages reset_all rx8 (+ rl1 rw1 rx1 rx3 rx7 rx9 to decide); sandbox/ circular_decks plates_and_targets stamp_ends doors gradual_slopes oceana_toxic_bubbles toxic_hurts toxic_patch_perf toxic_patch_bubbles true_y; ui/show_coordinates. List them with `grep -L 'from check import' tests/*/*.py`.
+- NOT yet run since conversion: every test converted this session except `mobs/no_pits`. Run `python3 tests/run_area.py all` first and fix any check I got wrong (the new checks encode what each script printed as its expectation, or its v213 output).
 
 ## Next steps
-- Test reorganisation (Project doc `claude/test-reorg-plan.md`, steps 2-8; the Testing rules are already in CLAUDE.md): moves, renames, `lib/check.py`, `run_area.py`, then the SWEEP-*.md and ARCHITECTURE.md edits.
-- Physics Engine phase 2: propose a short plan to Ricky (module layout, the velocity parts, how loop.js calls it), then move today's rules in with no change in feel; the current movement tests are the check. Then phases 3-5 (dials, new behaviour off by default, test track).
-- Then the faceplant, then paths to 360° (stage a plan first).
+1. `sh tests/setup.sh`, then `python3 tests/run_area.py all` (long; one browser at a time). Fix my checks where they're wrong; real failures follow the CLAUDE.md Testing rules.
+2. Finish step 4 for the 40 above (run each first to see its output, then add checks), and give `tools/rig_views_sheet.py` a line-1 header.
+3. Step 7 docs: ARCHITECTURE.md "Run and test" (lines ~56-60 still mention `tests/fu/` and `aud_main.html`), SWEEP-BUGS/EDGES/PERF test maps -> folders, README.md line 9, GLOSSARY: add *flaky test*, *stale test*; update the `area` row.
+4. Then the Physics Engine phase 2 plan for Ricky.
+
+## Decisions
+- (Claude, unreviewed) `core/power_line_and_slam` became `core/segs_counter.py` (its slam line duplicated `slam_stats`). `core/see_through.py` deleted (screenshot only; BACKLOG entry). Barrier at 10 Zips does 0 hearts to a Big Minion: the tier test encodes that.
+- Earlier ones (Physics Engine, Relative Slope Check) unchanged: see PHYSICS.md and HISTORY.
 
 ## Gotchas
-- Molly's clips are baked into her saved model by the Rig Editor (`clipFrom`); pose changes reach the game only when she is saved. Comet's and Brass's overlays use `__cometQ` live.
-- Test audit (v213): no regression after all (`fu/comet3.py` raced the 100 ms before the charge; v212 behaves the same). It and 16 other flaky, broken or stale tests were deleted (Ricky, 2026-12-03); their features have no tests now (BACKLOG).
-- One browser test at a time: each peaks at about 2.3 GB, and two get OOM-killed ("Target crashed"). Tests print FAIL but exit 0.
-- `fu/rebake.py` rewrites the tracked `fu/new_glb.b64` and `fu/new_settings.json`: `git checkout` them afterwards.
+- One browser test at a time: each peaks at about 2.3 GB; two get OOM-killed.
+- Tests run from any folder; `run_area.py` runs them from /tmp.
+- `tools/rebake_model.py` now writes to /tmp/polyrun-work/rebake/ (no tracked files touched).

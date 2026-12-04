@@ -1,15 +1,17 @@
 # Path Editor Draw for Platform and Wind: wind comes out as joined pieces; platforms as separate pieces laid end to end (no joins); both follow the stroke and the game builds them
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
+from build import *
 import json,math,sys
 
 from playwright.sync_api import sync_playwright
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'draw_strip_stamps.py')).read()
-exec(src[src.index('ok=True'):src.index('with sync_playwright()')])
+exec(src[src.index('def shape'):src.index('with sync_playwright()')])
 lay=None
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':850}); pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pg.wait_for_timeout(1200)
     base={"version":2,"width":9,"pieces":[{"len":300}],"objects":[{"type":"start","id":1,"s":10,"u":0}]}
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(300)
     J=lambda: json.loads(pg.evaluate("document.getElementById('json').value"))['objects']
@@ -39,5 +41,4 @@ g=Rig(w=480,h=320,draw=False); pg=g.pg
 pg.click('#bDevT'); pg.click('#dtPath'); pg.wait_for_timeout(2000)
 r=pg.evaluate("j=>document.getElementById('peHost').__yInfo(j)",lay)
 chk('the game builds the drawn layout (err %s, %d stamps measured)'%(r.get('err'),len(r['ys'])), not r.get('err') and len(r['ys'])>=len(lay['objects'])-1)
-g.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done(g)

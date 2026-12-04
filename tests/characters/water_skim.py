@@ -1,11 +1,10 @@
 # Comet's Water Skim: in Hover at 25 Zips or more, water holds her up (the sea and a lake); slower, or out of Hover, or
 # another character, she sinks; already under the surface, she is not lifted out.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg; ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 S=lambda: pg.evaluate("__state()")
 def start(lay, ch):
     pg.evaluate("j=>__sbStart(j)", lay); pg.wait_for_timeout(1200); pg.evaluate("c=>__setChar(c)", ch); pg.wait_for_timeout(1500)
@@ -33,4 +32,4 @@ X=start(LAKE,'comet'); wy=pg.evaluate("(function(){var r=null;try{r=__l3?null:nu
 gb=pg.evaluate("a=>__gH(a[0],a[1])",[X+120,-300]); print('lake bed', round(gb,2))
 ys,s=run(X+120,gb+40,-180,35,True,t=2500); print('lake, hover 35', ys[-6:])
 chk('lake, Hover, 35 Zips: held up above the bed', ys[-1] > gb + 3 and max(ys[-4:])-min(ys[-4:]) < 0.05, (ys[-1], round(gb,2)))
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

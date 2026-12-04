@@ -1,5 +1,6 @@
 # Path Editor cursor readout: the ground's Y under the cursor (game hook __groundY, then the editor's #coord text)
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import sys,json
 
 from rig import *
@@ -18,7 +19,7 @@ print('game errors',[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.route('**/fonts.*/**',lambda r:r.abort())
     pg.add_init_script("window.HOST={__groundY:function(j,x,z){window.__asked=(window.__asked||0)+1;return 7.25}};")
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pg.wait_for_timeout(1200)
     bb=pg.locator('#cv').bounding_box()
     pg.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2); pg.mouse.move(bb['x']+bb['width']/2+20,bb['y']+bb['height']/2+5)
     print('right after moving (expect Y …):',pg.locator('#coord').text_content())

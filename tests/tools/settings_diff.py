@@ -1,3 +1,4 @@
+# Settings diff (tool): compare the Rig Editor defaults with the settings embedded in the game and print the differences
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig import *
 g=Rig(draw=False); g.open()

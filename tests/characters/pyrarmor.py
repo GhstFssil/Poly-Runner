@@ -1,12 +1,10 @@
 # Brass's Pyrarmor (2): costs 6 Power then 2 a second, comes off at 0 (or with too little Power, doesn't go on); armor shows (6 pieces); top speed 40 Zips;
 # damage taken halved, rounded down to the half heart; toxic ground does nothing; her punch does double; spawn takes it off; Molly's 2 is still the Barrier
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys
 from rig import *
 g=Rig(w=640,h=420,draw=False); pg=g.pg
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 B=lambda: pg.evaluate("__brass()")
 P=lambda: pg.evaluate("__comet().power")
 hp=lambda: pg.evaluate("__dbg().hp")
@@ -53,5 +51,5 @@ pg.evaluate("__setChar('molly')"); pg.wait_for_timeout(1200); put(0,-10); pg.eva
 chk('Molly: 2 is still the Barrier', pg.evaluate("__dbg().ballOn") and not B()['pyr'], B()['char'])
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GPU stall' not in e]
 chk('no page errors', not errs, errs[:3])
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

@@ -2,12 +2,10 @@
 # version, and a second click installs it; in a browser it opens the Downloads page. desktop/update.js: unzips the game zip's game/ folder and merges it
 # into the update folder (other files kept), refuses a zip without game/index.html or with a path out of the folder, and only fetches a game zip by name
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, json, subprocess, tempfile, zipfile, io
 from rig import *
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 
 # desktop/update.js under node
 T=tempfile.mkdtemp();
@@ -69,4 +67,4 @@ chk('newer: offers it, installs nothing yet (%s)'%txt(), txt()=='Get %s?'%nv and
 pg.click('#bUpd'); pg.wait_for_timeout(300)
 chk('second click installs once and says so', pg.evaluate("window.__inst")==1 and txt()=='Updated to '+nv, txt())
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GL Driver' not in e and 'ERR_' not in e]; chk('no page errors', not errs, errs[:2])
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

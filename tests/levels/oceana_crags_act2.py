@@ -1,12 +1,10 @@
 # Oceana Crags Act 2's ground ('crags2', Level 4): Crags 1's rock shelf and spikes, endless east, west and north (-Z), to a jagged east-west shore averaging Z +100
 # with inlets 30 to 100 across, then Crags 1's sea (following her east and west); no Sink (nothing poisoned); the path is a deck at Crags 1's height; the Path Editor offers it
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 g=Rig(w=640,h=420,draw=False); pg=g.pg
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 c2=lambda x,z: pg.evaluate("([x,z])=>__c2(x,z)",[x,z])
 xs=list(range(-6000,6000,7))
 sh=pg.evaluate("xs=>xs.map(function(x){return __c2(x,0)[2]})", xs)
@@ -53,5 +51,5 @@ chk('the sea follows her east', sx is not None and abs(sx-8000)<=500, sx)
 chk('far east the rock is still there', pg.evaluate("__gH(8000,-400)")>=34.9, pg.evaluate("__gH(8000,-400)"))
 errs=[e for e in g.errs if not e.startswith('C:')]
 chk('no page errors', not errs, errs[:3])
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

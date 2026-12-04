@@ -2,12 +2,10 @@
 # facet adds a point joined to its corners, Ctrl+Right-click on a dot deletes the point and its edges and fills the hole flat. Added points get IDs <part>:n<k>,
 # follow their parents when stats change, take edits like any point, and are saved (ptOps). Right-drag still pans.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, json, math
 from rig import *
 g=Rig(w=1100,h=800,draw=False); g.open()
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 def wait(ms=800): g.pg.wait_for_timeout(ms)
 def ops(): return g.ev(D+".P.ptOps")
@@ -87,4 +85,4 @@ chk('and come back after a reload', len(ops())==len(saved['ptOps']) and pos('For
 g.ev("()=>{var d=%s;d.P.pts={};d.P.ptOps=[];d.setP('jit',d.P.jit)}"%D); wait()
 chk('all gone: the forearm is as it was', ntri('Forearm')==n0)
 chk('no page errors', not [x for x in g.errs if not x.startswith('C:')], g.errs[:5])
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

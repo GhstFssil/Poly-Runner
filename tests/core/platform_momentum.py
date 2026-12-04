@@ -1,11 +1,9 @@
 # Platform momentum: jumping off a moving platform keeps its velocity (added to hers as a vector sum); off a still platform she keeps none
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, math
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 S=lambda: pg.evaluate("__state()")
 pg.evaluate("document.getElementById('bDevT').click()"); pg.evaluate("document.getElementById('dtBlank').click(); document.getElementById('pcLast').click()"); pg.wait_for_timeout(2000)
 def run(move):
@@ -27,4 +25,4 @@ chk('rode a side-moving platform (its speed %.1f Zips)'%(vm/2), vm>20, round(s0[
 chk('jumping off keeps its momentum', not s['grounded'] and s['speed']>20, (round(s['speed']/2,1),'Zips', s['grounded']))
 vm,s0,s=run('none')
 chk('off a still platform she keeps none', s['speed']<1, round(s['speed']/2,2))
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

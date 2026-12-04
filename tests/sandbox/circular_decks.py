@@ -1,10 +1,11 @@
 # circular decks: editor and game agree on the path; the ground (and the Oceana deck) is the deck's surface; the next segment leaves where the heading says
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import json,sys,math
 
 from playwright.sync_api import sync_playwright
 from rig import *
-s=open('/home/claude/poly-runner/path-editor.html').read()
+s=open(PE_FILE).read()
 s=s.replace("  function at(s) {\n","  window.__pe = { samples: function () { return samples; }, discs: function () { return DISCS; } };\n  function at(s) {\n",1)
 open('/tmp/polyrun-work/pe_disc.html','w').write(s)
 def lay(cs,bk,h,terrain=''):

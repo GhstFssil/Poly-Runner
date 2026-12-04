@@ -1,11 +1,10 @@
 # Water Slowdown (stat.water, per character): her top speed loses that % fully under, in proportion to depth; 0 changes nothing;
 # skimming on the surface (Comet's Water Skim) is not in the water.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg; ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 S=lambda: pg.evaluate("__state()")
 LAKE={'version':2,'width':9,'terrain':'grass','pieces':[{'len':800}],'objects':[{'type':'start','id':1,'s':10,'u':0},{'type':'lake','id':2,'x':150,'z':-400,'radius':3000,'depth':40}]}
 pg.evaluate("j=>__sbStart(j)", LAKE); pg.wait_for_timeout(1200); X=pg.evaluate("__L3X()")
@@ -78,4 +77,4 @@ pg.evaluate("j=>__sbStart(j)", SEA); pg.wait_for_timeout(1200); pg.evaluate("__s
 pg.evaluate("__cfgSet('stat.water',100)"); pg.evaluate("__setPower(200)"); pg.keyboard.press('Digit2'); pg.wait_for_timeout(200)
 pg.evaluate("a=>{__pos(a[0],a[1],a[2]);__st({speed:60,vy:0,heading:0,yaw:0})}",[X+80,-10,-200]); pg.keyboard.down('KeyW'); pg.wait_for_timeout(1500); s=S(); pg.keyboard.up('KeyW')
 chk('Comet skimming (100% slowdown): on the surface is not in the water', s['speed']/2>25 and abs(s['y']+10)<0.6, (round(s['speed']/2,1), round(s['y'],2)))
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

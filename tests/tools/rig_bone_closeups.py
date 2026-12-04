@@ -1,3 +1,4 @@
+# Rig bone close-ups (tool): one bone from several views across poses (args: JSON poses, output png, bone, JSON views, distance [dy])
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig_visual import *
 import sys

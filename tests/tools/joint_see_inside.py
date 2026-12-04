@@ -1,3 +1,4 @@
+# Joint see-inside table (tool): worst see-inside pixel count per joint and view, per pose (arg: optional JSON list of [mode, phase])
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig_visual import *
 import sys

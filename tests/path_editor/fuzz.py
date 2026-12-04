@@ -1,4 +1,5 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import json,sys,math
 from playwright.sync_api import sync_playwright
 VALS=['0','-50','1000000','','abc','0.0001','720','-720','1e-9','-0']
@@ -8,7 +9,7 @@ with sync_playwright() as p:
     pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('console', lambda m: errs.append('console:'+m.text[:200]) if m.type=='error' else None)
     pg.on('dialog', lambda d: d.accept())
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1500)
+    pg.goto(PE_URL); pg.wait_for_timeout(1500)
     base={"version":2,"width":9,"pieces":[{"len":60},{"len":80,"ang":45,"r":101.86},{"len":40,"dy":10,"roll":20},{"len":50,"w":14}],"objects":[{"type":"start","id":1,"s":10,"u":0},{"type":"minion","id":2,"s":70,"u":2}]}
     def load():
         pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(150)

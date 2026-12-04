@@ -1,5 +1,7 @@
-# follow-up 6: the saved model lives in IndexedDB
+# Saved Model: Save to Game keeps her model in IndexedDB (big builds too), moves an old localStorage copy over, and falls back when IndexedDB is missing or silent
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
+from build import *
 import sys,json
 
 from rig import *
@@ -8,14 +10,14 @@ def info(g):
     m=g.ev("__molly()"); ph=g.ev("__phys()")
     return {'on':m['on'],'verts':m['verts'],'height':round(m['bb'][1]-m['bb'][0],3) if m['bb'] else None,'scale':ph['mollyScale'],'idbBytes':m['stored'],'lsChars':m['storedLS']}
 IDB="""()=>new Promise(function(res){var r=indexedDB.open('polyrunner',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){try{var q=r.result.transaction('kv','readonly').objectStore('kv').get('mollyGlb');q.onsuccess=function(){res(q.result?q.result.byteLength:0)};q.onerror=function(){res(-1)}}catch(e){res(-2)}};r.onerror=function(){res(-3)}})"""
-def errs(g): return [e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'normalized normal' not in e][:4]
+def errs(g): return page_errors(g)[:4]
 # 1 fresh browser
-g=Rig(draw=False); print('1 fresh:',info(g),'in the database:',g.ev(IDB))
-g.open(); g.typed('scale',1.1,900); g.click('#exportGlb',4500); print('  save:',g.status(),'|',info(g),'| database bytes',g.ev(IDB))
-g.pg.reload(); g.pg.wait_for_timeout(6500); print('  after a reload:',info(g))
+g=Rig(draw=False); i=info(g); chk('1 fresh: built-in model, nothing stored', i['on'] and i['scale']==1 and i['idbBytes']==0 and g.ev(IDB)==0, i)
+g.open(); g.typed('scale',1.1,900); g.click('#exportGlb',4500); i=info(g); chk('  save: in the game and in IndexedDB, not localStorage', 'Saved' in g.status() and i['scale']==1.1 and i['idbBytes']>0 and i['lsChars']==0 and g.ev(IDB)==i['idbBytes'], i)
+g.pg.reload(); g.pg.wait_for_timeout(6500); i2=info(g); chk('  kept after a reload', i2==i, i2)
 # 3 a big build
-g.open(); g.typed('sides',48); g.typed('rings',8,2500); g.click('#exportGlb',14000); print('3 big build:',g.status(),'|',info(g),'| database bytes',g.ev(IDB))
-g.pg.reload(); g.pg.wait_for_timeout(9000); print('  after a reload:',info(g)); print('  errors',errs(g))
+g.open(); g.typed('sides',48); g.typed('rings',8,2500); g.click('#exportGlb',14000); i=info(g); chk('3 big build (over 3 MB) saves', i['verts']>40000 and i['idbBytes']>3e6 and g.ev(IDB)==i['idbBytes'], i)
+g.pg.reload(); g.pg.wait_for_timeout(9000); i2=info(g); chk('  kept after a reload', i2==i, i2); chk('  no page errors', not errs(g), errs(g))
 # capture a small saved model as base64 for the migration test (as an old build would have stored it)
 g.open(); g.click('#resetAll',1200); g.typed('scale',0.9,900)
 g.ev("window.__cap=null;(function(){var h=document.getElementById('rigHost'),s=h.__save;h.__save=function(b,j,d){window.__cap=b;return s(b,j,d)}})()")
@@ -24,13 +26,9 @@ b64=g.ev("(function(){var u=new Uint8Array(window.__cap),t='';for(var i=0;i<u.le
 g.close()
 # 2 migration from localStorage
 g=Rig(draw=False, storage={'mollyGlb':b64}); g.pg.wait_for_timeout(1500)
-print('2 old text copy in localStorage (%d chars): first load'%len(b64),info(g),'| database bytes',g.ev(IDB))
-g.pg.reload(); g.pg.wait_for_timeout(6500); print('  after a reload:',info(g),'| errors',errs(g)); g.close()
+i=info(g); chk('2 old text copy in localStorage moves to IndexedDB on first load', i['scale']==0.9 and i['idbBytes']>0 and i['lsChars']==0 and g.ev(IDB)==i['idbBytes'], i)
+g.pg.reload(); g.pg.wait_for_timeout(6500); i2=info(g); chk('  kept after a reload', i2==i, i2); chk('  no page errors', not errs(g), errs(g)); g.close()
 # 4 no IndexedDB at all
-class NoIdb(Rig):
-    pass
-import rig
-g=Rig.__new__(Rig)
 from playwright.sync_api import sync_playwright
 def mk(extra):
     r=Rig.__new__(Rig)
@@ -42,10 +40,10 @@ def mk(extra):
         pg.route('**/'+n, (lambda path: (lambda route, request=None: route.fulfill(path=path, content_type='application/javascript')))(OUT+'t/node_modules/three/examples/js/'+fl))
     pg.route('**/fonts.*/**', lambda rt: rt.abort())
     r.errs=[]; pg.on('pageerror', lambda e: r.errs.append(str(e)[:300])); pg.on('console', lambda m: r.errs.append('C:'+m.text[:200]) if m.type in('error','warning') else None)
-    r.html='aud.html'; pg.goto('file://'+OUT+'t/aud.html'); pg.wait_for_timeout(6000); return r
+    r.html=HTML; pg.goto('file://'+OUT+'t/'+HTML); pg.wait_for_timeout(6000); return r
 g=mk("Object.defineProperty(window,'indexedDB',{get:function(){return undefined}})")
-print('4 no IndexedDB: fresh',info(g))
-g.open(); g.typed('scale',1.2,900); g.click('#exportGlb',4500); print('  save:',g.status(),'|',info(g))
-g.pg.reload(); g.pg.wait_for_timeout(6500); print('  after a reload:',info(g),'| errors',errs(g)); g.close()
+i=info(g); chk('4 no IndexedDB: fresh load still has the built-in model', i['on'] and i['scale']==1, i)
+g.open(); g.typed('scale',1.2,900); g.click('#exportGlb',4500); i=info(g); chk('  save falls back to localStorage', 'Saved' in g.status() and i['scale']==1.2 and i['lsChars']>0, i)
+g.pg.reload(); g.pg.wait_for_timeout(6500); i2=info(g); chk('  kept after a reload', i2['scale']==1.2 and i2['lsChars']>0, i2); chk('  no page errors', not errs(g), errs(g)); g.close()
 g=mk("(function(){var o=window.indexedDB;Object.defineProperty(window,'indexedDB',{get:function(){return {open:function(){return {}}}}})})()")
-print('5 an IndexedDB that never answers: fresh',info(g)); g.pg.wait_for_timeout(1500); print('  1.5 s later',info(g)); g.close()
+i=info(g); g.pg.wait_for_timeout(1500); i2=info(g); chk('5 an IndexedDB that never answers: the built-in model plays', i['on'] and i2['on'] and i2['scale']==1, (i,i2)); done(g)

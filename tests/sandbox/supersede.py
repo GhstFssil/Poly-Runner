@@ -1,11 +1,10 @@
 # Supersede (Height With Others on a Hill, Crags or a Ledge): everything under its footprint is flat at its bottom, the stamp stands on that, easing back over a short slope; ledges are cut too. Path Editor round trip
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
+from check import *
 import sys,json,math
 
 from rig import *
-ok=True
-def chk(n,c):
-    global ok; ok=ok and bool(c); print(('PASS ' if c else 'FAIL ')+n)
 def sm(t): t=max(0,min(1,t)); return t*t*(3-2*t)
 def lay(mode, crag=None):
     S={'type':'hill','id':2,'x':80,'z':-240,'radius':30,'height':10}
@@ -65,11 +64,11 @@ g.close() if hasattr(g,'close') else None
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(); pg.route('**/fonts.*/**', lambda r: r.abort())
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pg.wait_for_timeout(1200)
     j=lay('supersede',dict(cr)); j['objects'][3]['heightMode']='supersede'
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(j)); pg.wait_for_timeout(400)
     o=json.loads(pg.evaluate("document.getElementById('json').value"))['objects']
     m={x['id']:x.get('heightMode') for x in o}
     chk('Path Editor keeps it: hill %s, crags %s, ledge %s'%(m.get(2),m.get(4),m.get(3)), m.get(2)=='supersede' and m.get(4)=='supersede' and m.get(3)=='supersede')
     b.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

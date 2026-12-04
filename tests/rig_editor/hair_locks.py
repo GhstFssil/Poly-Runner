@@ -3,11 +3,9 @@
 # one where the cap is clicked; with Points on, its root dot drags it over the cap, the wheel lifts it, Ctrl+Right-click deletes it; Reset Part puts the hair back;
 # old saves (Lock Count, side and back lengths, Bang Length) are converted once
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, json
 from rig import *
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 IDS="()=>%s.locks().map(function(l){return l.id})"%D
 LK="id=>JSON.parse(JSON.stringify(%s.lockData(id)))"%D
@@ -85,4 +83,4 @@ g=Rig(w=900,h=700,draw=False); g.open(); f0=g.ev(LK,'lock0')['len']; g.close()
 g=Rig(w=900,h=700,draw=False,storage={'runnerRig2':json.dumps({'bangL':1.6,'fmt':2})}); g.open()
 chk('old Bang Length: the front lock 1.6 times as long', abs(g.ev(LK,'lock0')['len']/f0-1.6)<1e-9, (g.ev(LK,'lock0')['len'],f0))
 g.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

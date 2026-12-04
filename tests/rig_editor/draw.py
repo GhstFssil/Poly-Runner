@@ -1,12 +1,10 @@
 # Rig Editor Draw: fits a hair lock's own Length, Extra Curl and Angle to a stroke started on its root; it poses her at Rest and gives the old
 # pose back when turned off. (Stretch and its Length dots were removed 2026-11-30: there is no Stretch button.)
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, math
 from rig import *
 g=Rig(w=1100,h=800,draw=False); g.open()
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 def stage(): return g.ev("()=>{var r=%s.querySelector('#stage').getBoundingClientRect();return [r.left,r.top]}"%R)
 def drag(pts, button='left'):
@@ -46,5 +44,5 @@ g.click('#pages button[data-pg="mobs"]',1500)
 chk('the Mobs page turns the tools off', g.ev(D+".tool()") is None)
 errs=[e for e in g.errs if not e.startswith('C:')]
 chk('no page errors', not errs, errs[:3])
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

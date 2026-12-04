@@ -1,5 +1,6 @@
 # Rotation (rot) on strip stamps (gap, ledge, mud, Seg Chain): old saves say heading and must still load; the Path Editor now writes rot
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import sys,json
 
 from rig import *
@@ -17,7 +18,7 @@ J=lay(heading=90)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
-    pg.route('**/fonts.*/**',lambda r:r.abort()); pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1200)
+    pg.route('**/fonts.*/**',lambda r:r.abort()); pg.goto(PE_URL); pg.wait_for_timeout(1200)
     def rt(j):
         pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(j)); pg.wait_for_timeout(300)
         return json.loads(pg.evaluate("document.getElementById('json').value"))['objects'][0]

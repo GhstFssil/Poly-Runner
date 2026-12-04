@@ -1,11 +1,9 @@
 # Mob hearts go in half-heart steps: the Mobs page rounds typed values to the nearest half (least 0.5), and the game keeps the half
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys,json
 
 from rig import *
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 g=Rig(w=480,h=320,draw=False); g.open()
 g.click('#pages button[data-pg="mobs"]',1200)
 for v,want in ((1.3,1.5),(2.7,2.5),(0.2,0.5),(3,3)):
@@ -19,4 +17,4 @@ E=[e for e in pg.evaluate("__ens()") if e['act'] and e['sbp']]
 h={('big' if e['big'] else 'min'):e['hearts'] for e in E}
 chk('game: a minion set to 0.5 has half a heart', h.get('min')==0.5, h)
 chk('game: a saved 2.3 rounds to 2.5', h.get('big')==2.5, h)
-print('ALL PASS' if ok else 'SOME FAILED'); g.close()
+done(g)

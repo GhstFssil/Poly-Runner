@@ -1,11 +1,9 @@
 # Face controls (Rig Editor): Iris Spacing / Height, Pupil Width / Height, Nose Width / Length / Depth / Height, and each mouth corner's own raise and out.
 # Each changes the drawn face (or, for the nose, the Head part); a left mouth corner changes only her left half of the face canvas (+x, the canvas's right half).
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 # the face canvas's alpha+colour sums, split into its left and right halves
 SHEET="()=>{var c=%s.faceSheet(),W=c.width,d=c.getContext('2d').getImageData(0,0,W,W).data,s=[0,0];for(var i=0;i<d.length;i+=4){var x=(i/4)%%W;s[x<W/2?0:1]+=d[i]*3+d[i+1]*5+d[i+2]*7+d[i+3];}return s;}"%D
@@ -32,4 +30,4 @@ m=g.mesh(); chk('mesh sound', m['nan']==0 and m['wnan']==0, m)
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GPU stall' not in e]
 chk('no errors', not errs, errs[:3])
 g.close()
-print('ALL PASS' if ok else 'SOME FAILED'); sys.exit(0 if ok else 1)
+done()

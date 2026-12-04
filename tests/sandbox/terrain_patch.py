@@ -2,11 +2,10 @@
 # the ground keeps its shape, lifted by the patch's Y minus the ground at its centre; Bumpy Grass adds bumps, Toxic paints and hurts,
 # kept over hills on it; Open Ocean adds its sea). Path Editor: the inspector choice takes, saves and loads
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
+from check import *
 import sys, os, json
 from rig import *
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 def P(**k):
     w={'type':'patch','x':80,'z':-150,'shape':'ellipse','width':120,'length':120,'ground':'toxic','edge':'hard'}; w.update(k); return w
 def lay(*objs, terrain='crags'):
@@ -47,7 +46,7 @@ chk('and puts the sea over them', pg.evaluate("__dbg().SB.waterY")==-10)
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_' not in e and 'GL Driver' not in e]; chk('no page errors', not errs, errs[:2])
 g.close()
 
-s=open('/home/claude/poly-runner/path-editor.html').read()
+s=open(PE_FILE).read()
 s=s.replace("  function w2s(x, z) {","  window.__sel = function (i) { setSelList([S.objs[i]]); renderInsp(); draw(); };\n  function w2s(x, z) {",1)
 open('/tmp/polyrun-work/pe_p1.html','w').write(s)
 from playwright.sync_api import sync_playwright
@@ -65,4 +64,4 @@ with sync_playwright() as p:
     chk('choosing Supersede again takes it off', 'heightMode' not in pats()[0], pats()[0])
     chk('no editor errors', not errs, errs[:2])
     b.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

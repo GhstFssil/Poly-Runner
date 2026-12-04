@@ -1,3 +1,4 @@
+# Rig variants sheet (tool): close-ups per settings variant with see-inside counts (args: JSON variants, output png, JSON list of [bone, dy, view, dist])
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig_visual import *
 import sys

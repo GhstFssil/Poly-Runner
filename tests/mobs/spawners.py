@@ -1,11 +1,9 @@
 # Spawners: Spawns (JSON mob: minion / bigminion / gazer, default minion) survives the Path Editor and the game spawns that kind; a spawner never reuses a placed mob
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 S=lambda i,x,mob: dict({'type':'spawner','id':i,'x':x,'z':200,'radius':30,'every':0.5,'max':3}, **({'mob':mob} if mob else {}))
 J={'width':9,'pieces':[{'t':'straight','len':600}],'objects':[S(1,-120,'bigminion'),S(2,0,'gazer'),S(3,120,None),{'type':'bigminion','id':4,'x':300,'z':500}]}
 pg.click('#bDevT'); pg.click('#dtPath'); pg.wait_for_timeout(2000)
@@ -23,5 +21,5 @@ chk('Roost Gazer spawner made Roost Gazers only', r['gz']>=1 and r.get('gzok',0)
 chk('default spawner still makes minions', r['min']>=1 and r.get('minok',0)==r['min'])
 chk('at most 3 each', max(r['big'],r['gz'],r['min'])<=3)
 chk('the placed Big Minion is untouched', r['placed']==1)
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

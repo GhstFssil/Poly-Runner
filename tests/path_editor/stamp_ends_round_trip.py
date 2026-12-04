@@ -1,4 +1,7 @@
+# Stamp Ends: a gap's and mud's Ends (round or square) survive a load and export in the Path Editor
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
+from build import *
 import json,sys
 from playwright.sync_api import sync_playwright
 J={"version":2,"width":9,"pieces":[{"len":400}],"objects":[
@@ -9,13 +12,9 @@ J={"version":2,"width":9,"pieces":[{"len":400}],"objects":[
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900})
     pg.route('**/fonts.*/**', lambda r: r.abort()); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('dialog', lambda d: d.accept())
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1500)
+    pg.goto(PE_URL); pg.wait_for_timeout(1500)
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(J)); pg.wait_for_timeout(300)
     out=json.loads(pg.evaluate("document.getElementById('json').value"))
-    print('export ends:',[(o['type'],o['id'],o.get('ends')) for o in out['objects']])
-    print('w2s visible:',pg.evaluate("typeof w2s"), 'view:',pg.evaluate("typeof view"))
-    print('select present:', pg.evaluate("1"))
-    print('errors',errs)
-    # inspector: select object 3 by clicking its centre, then flip Ends
-    print(pg.evaluate("typeof S"))
-    b.close()
+    ends={o['id']:o.get('ends') for o in out['objects']}
+    chk('Ends survive a load and export (round, square, square on mud)', ends[1]=='round' and ends[2]=='square' and ends[4]=='square', ends)
+    chk('no page errors', not errs, errs[:3]); b.close(); done()

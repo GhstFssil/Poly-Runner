@@ -1,9 +1,11 @@
-# joined tunnels of different angles (and heights): she runs across each joint instead of stalling on the step between their floors
+# Joined Tunnels: across joined tunnels of different angles and heights she runs over each joint instead of stalling on the step between floors
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
+from build import *
 import sys
 
 from rig import *
-html=sys.argv[1] if len(sys.argv)>1 else 'aud.html'
+html=sys.argv[1] if len(sys.argv)>1 else HTML
 g=Rig(w=480,h=320,draw=False,html=html); pg=g.pg
 pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
 cases=[([30,0,-35],(8,8),15),([30,0,-20],(8,8),15),([30,10,-35],(8,8),15),([30,10,-20],(8,8),15),([30,25,-35],(8,8),15),([30,10,-10],(10,8),30)]   # each stalled at the second joint every time before the fix
@@ -26,4 +28,4 @@ bad=[]
 for angs,(h1,h2),zips in cases:
   r=[once(angs,h1,h2,zips) for _ in range(3)]
   if all(r): bad.append((angs,(h1,h2),zips,r[0]))
-print('PASS' if not bad else 'FAIL'); print(html,'cases',len(cases),'stalled at a joint in 3 of 3 tries:',len(bad)); [print(' ',b) for b in bad]; g.close()
+chk('runs across every joint (%d cases)'%len(cases), not bad, bad[:6]); done(g)

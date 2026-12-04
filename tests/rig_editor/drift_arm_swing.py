@@ -1,13 +1,11 @@
 # Rig Editor drift: Arm Swing (dA.swingL / dA.swingR) scales each arm's run swing; 0 holds that arm still, the other keeps swinging; drifting right mirrors it
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 import json
 SHIP=json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),'src','data','molly-settings.json')))
 g=Rig(w=1100,h=800,draw=False); g.open()
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 def spread(mode, bone):   # how far a bone's rotation moves over a cycle (radians)
     return g.ev("""([m,b])=>{var d=%s,qs=[];for(var i=0;i<12;i++){var o=d.poseFor(m,i/12*2*Math.PI);qs.push(o[b].q.clone());}
@@ -28,4 +26,4 @@ g.typed('dA.swingL',0,300)
 m=g.mesh(); chk('the model still builds', m.get('nan',1)==0, m)
 chk('no page errors', not [e for e in g.errs if not e.startswith('C:')], g.errs[:3])
 g.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

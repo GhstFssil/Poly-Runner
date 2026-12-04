@@ -1,5 +1,6 @@
 # Path Editor: free mud and toxic surfaces round-trip; mud stamped away from the path is free
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import json
 from playwright.sync_api import sync_playwright
 J={"version":2,"width":9,"pieces":[{"len":400}],"objects":[
@@ -9,7 +10,7 @@ J={"version":2,"width":9,"pieces":[{"len":400}],"objects":[
  {"type":"platform","id":4,"x":120,"z":-150,"heading":0,"bend":0,"length":30,"width":12,"height":10,"thick":2,"toxic":True,"move":"none"}]}
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.route('**/fonts.*/**',lambda r:r.abort())
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pg.wait_for_timeout(1200)
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(J)); pg.wait_for_timeout(300)
     out=json.loads(pg.evaluate("document.getElementById('json').value"))
     for o in out['objects']: print({k:o.get(k) for k in ['type','id','s','x','z','heading','bend','length','width','slowdown','ends','toxic']})

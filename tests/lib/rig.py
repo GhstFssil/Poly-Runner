@@ -1,10 +1,11 @@
 # harness for the Rig Editor: open it in the hooked test copy
 import json,sys,re,time
 from playwright.sync_api import sync_playwright
+from build import HTML
 OUT='/tmp/polyrun-work/'
 R="document.getElementById('rigHost').shadowRoot"
 class Rig:
-    def __init__(self, w=1280, h=900, html='aud.html', dark=False, draw=True, storage=None):
+    def __init__(self, w=1280, h=900, html=None, dark=False, draw=True, storage=None):
         self.pw=sync_playwright().start()
         self.b=self.pw.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         self.ctx=self.b.new_context(viewport={'width':w,'height':h}, color_scheme='dark' if dark else 'light')
@@ -16,7 +17,7 @@ class Rig:
             pg.route('**/'+n, (lambda path: (lambda route, request=None: route.fulfill(path=path, content_type='application/javascript')))(OUT+'t/node_modules/three/examples/js/'+fl))
         pg.route('**/fonts.*/**', lambda r: r.abort())
         self.errs=[]; pg.on('pageerror', lambda e: self.errs.append(str(e)[:300])); pg.on('console', lambda m: self.errs.append('C:'+m.text[:200]) if m.type in('error','warning') else None)
-        self.html=html
+        self.html=html=html or HTML
         pg.goto('file://'+OUT+'t/'+html); pg.wait_for_timeout(6000)
     def open(self):
         self.pg.click('#bDevT'); self.pg.click('#dtRig'); self.pg.wait_for_timeout(2500)

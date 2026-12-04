@@ -1,12 +1,10 @@
 # Brass's Rig Editor page (stage 4): each hand's own punch poses (E: brass.pc / ps, Q: brass.qc / qs), Pyrarmor's changes to her idle / run (brass.ai / ar),
 # the armor's shapes (brass.arm.*), the Climb Pose (brass.cl, and its mirror, taking turns) and Pull-Up Pose (brass.cu); in the game and in the Rig Editor
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 g=Rig(w=900,h=640,draw=False); pg=g.pg
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 B=lambda: pg.evaluate("__brass()")
 bone=lambda n: pg.evaluate("n=>__brassBone(n)", n)
 kb=pg.keyboard
@@ -98,5 +96,5 @@ g.click('#pages button[data-pg="comet"]',1500)
 chk('Comet page: no Brass animations', not vis('bPunch'))
 errs=[e for e in g.errs if not e.startswith('C:')]
 chk('no page errors (Rig Editor)', not errs, errs[:3])
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

@@ -26,3 +26,4 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 
 ## Nightly sweep suggestions
 Questions and suggestions the sweep may not act on (possible bugs that might be intended, features, physics, tuning, looks, design) are appended below by the sweep itself, one line each, tagged with the night's branch; details are in that night's report in `sweep-reports/`. Ricky promotes or deletes them.
+- [ ] (Claude, 2026-12-04) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)

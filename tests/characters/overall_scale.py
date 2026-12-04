@@ -1,5 +1,6 @@
-# follow-up 5: Overall scale reaches the game
+# Overall Scale: the Rig Editor's scale reaches the game (model, height, radius, slide height) and the stat card
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys,json
 
 from rig import *
@@ -10,8 +11,7 @@ g.open()
 for sc in [1.25,0.8,1]:
     g.typed('scale',sc,900); g.click('#exportGlb',4000)
     m=g.ev("__molly()"); ph=g.ev("__phys()")
-    print('scale',sc,'->',g.status(),'| model box [minY,maxY,width]',[round(x,3) for x in m['bb']],'| H',round(ph['PLAYER_H'],3),'R',round(ph['PLAYER_RADIUS'],3),'slide',ph['SLIDE_H'],'mollyScale',ph['mollyScale'])
+    chk('scale %s saved: model, height, radius and slide height scale with it'%sc, 'Saved' in g.status() and abs(m['bb'][1]-3.6*sc)<0.01 and abs(ph['PLAYER_H']-3.6*sc)<0.01 and abs(ph['PLAYER_RADIUS']-0.5*sc)<0.01 and abs(ph['SLIDE_H']-sc)<0.01 and ph['mollyScale']==sc, (m['bb'],ph['PLAYER_H'],ph['PLAYER_RADIUS'],ph['SLIDE_H']))
 g.ev(g.q('#statBox')+".open=true"); g.typed('scale',1.25,500)
-card=g.ev(g.q('#statLive')+".innerText"); print('editor card at 1.25:',card.replace('\n',' | ')[:120])
-print('errors',[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e][:4])
-g.close()
+card=g.ev(g.q('#statLive')+".innerText"); chk('editor card at 1.25 shows height 4.5', 'HEIGHT\n4.5' in card or 'HEIGHT | 4.5' in card.replace('\n',' | '), card.replace('\n',' | ')[:80])
+chk_errors(g); done(g)

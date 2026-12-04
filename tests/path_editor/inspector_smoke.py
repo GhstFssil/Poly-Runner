@@ -1,13 +1,14 @@
 # inspector smoke test on three randomly picked stamp kinds (pass a seed, or one is printed):
 # labels of at most two words, boxes in their fixed grid slots (same place in the next-stamp panel and the placed one), no overflow, typed values still land on the stamp
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import json,random,sys
 from playwright.sync_api import sync_playwright
 seed=int(sys.argv[1]) if len(sys.argv)>1 else random.randrange(10**6); random.seed(seed); print('seed',seed)
 SLOT={'noat':(1,1),'after':(1,1),'layer':(1,2),'X':(2,1),'s':(2,1),'Z':(2,2),'u':(2,2),'rot':(3,1),'th':(3,1),'turn':(3,1),'ya':(3,2),'len':(4,1),'d':(4,1),'r':(4,1),'w':(4,2),'hgt':(5,1),'h':(5,1),'bend':(5,2)}
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); pg.route('**/fonts.*/**', lambda r: r.abort()); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1500)
+    pg.goto(PE_URL); pg.wait_for_timeout(1500)
     base={"version":2,"width":9,"pieces":[{"len":400}],"objects":[]}
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(200)
     tools=[t for t in pg.evaluate("[...document.querySelectorAll('#tools [data-tool]')].map(e=>e.dataset.tool)") if t not in ('select','erase','preset','forest','crag')]

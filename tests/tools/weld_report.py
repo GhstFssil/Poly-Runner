@@ -1,3 +1,4 @@
+# Weld report (tool): per settings variant, open/odd edges at the hips and arms and the weld log of each loop (arg: JSON list of [name, {key: value}])
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig import *
 import sys

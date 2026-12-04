@@ -1,12 +1,10 @@
 # Brass (v210): Character Select offers her; playing as her is remembered; her card shows 70 Zips, twice Molly's collision box and no Strafe/Runner's Pose/Barrier;
 # 2 raises no Barrier and Q/E no strafe; her Power Line takes her yellow; the Rig Editor has a Brass page with her own defaults (twice the size), stored in brassRig
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 g=Rig(w=900,h=600,draw=False); pg=g.pg
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 pg.evaluate("localStorage.removeItem('pr_char');localStorage.removeItem('brassRig')")
 pg.click('#bChars'); pg.wait_for_timeout(300)
 chk('Characters page: three cards', pg.evaluate("document.querySelectorAll('#charStats > div').length")==3)
@@ -33,5 +31,5 @@ chk('Brass page heading', 'Brass' in g.ev(g.q('#rigH1')+".textContent"))
 chk('Barrier, Runner\'s Pose and Sidestep modes hidden', g.ev("['barrier','set','step'].every(m=>getComputedStyle("+R+".querySelector('[data-m='+m+']')).display==='none')"))
 g.slide('stat.top', 65, 200); g.click('#pages button[data-pg="molly"]', 1500)
 chk('her stats are her own (Molly untouched, kept in brassRig)', g.P('stat.top')==80 and '"stat.top":65' in (pg.evaluate("localStorage.getItem('brassRig')") or ''), g.P('stat.top'))
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

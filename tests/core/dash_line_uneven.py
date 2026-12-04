@@ -1,11 +1,9 @@
 # Dash Line on uneven ground: each dot lies flat on the surface under it (a bank, a slope), and on a path that banks up into a wall
 # (past 80 degrees) the line climbs onto the wall's face and runs along it
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, math
 from rig import *
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 g=Rig(w=320,h=200,draw=False); pg=g.pg
 def start(j): pg.evaluate("j=>__sbStart(j)", j); pg.wait_for_timeout(1200); return pg.evaluate("__L3X()")
 def charge(x, z, h=0):
@@ -53,4 +51,4 @@ chk('running straight at a wall from flat ground the line stays on the ground', 
 pg.evaluate("__keys({s:false})")
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_' not in e and 'GL Driver' not in e]; chk('no page errors', not errs, errs[:2])
 g.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

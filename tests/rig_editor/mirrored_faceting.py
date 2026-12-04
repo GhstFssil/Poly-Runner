@@ -2,12 +2,10 @@
 # quads across the centre plane are fanned into four round their middle; the welds are made mirrored when the body is its own mirror image, which it is with Mirror Bulge 1
 # on for both torso parts (shipped that way since v200); nearly all of it is mirrored then (the hair locks are still not)
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os
 from rig import *
 g=Rig(w=700,h=600,draw=False); g.open()
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 STAT="""()=>{var m=document.getElementById('rigHost').__rigdbg().sk,geo=m.geometry,p=geo.attributes.position.array,c=geo.attributes.color.array,si=geo.attributes.skinIndex.array,tri=p.length/9,bones=m.skeleton.bones.map(function(b){return b.name});
   var key=function(x,y,z){return Math.round(x*2e3)+','+Math.round(y*2e3)+','+Math.round(z*2e3)},tv=function(t,neg){var a=[];for(var k=0;k<3;k++){var v=3*t+k;a.push(key(neg?-p[3*v]:p[3*v],p[3*v+1],p[3*v+2]))}return a.sort().join('|')};
   var col=function(t){return [c[9*t],c[9*t+1],c[9*t+2]].map(function(q){return Math.round(q*255)}).join(',')};
@@ -25,5 +23,5 @@ for page in ['molly','comet']:
 g.click('#pages button[data-pg="molly"]',2500)
 g.ev("()=>{var d=document.getElementById('rigHost').__rigdbg();d.setP('LowerTorso.umir',1);d.setP('UpperTorso.umir',1);d.setP('jit',0.2);}"); g.pg.wait_for_timeout(1500)
 r=g.ev(STAT); chk('Mirror Bulge 1 on both torso parts: the welds are mirrored too, at least 98% of facets', r["mirrored"]>=0.98*r["tris"] and r['shadeDiffers']==0, r)
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

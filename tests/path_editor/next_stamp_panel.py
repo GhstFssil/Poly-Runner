@@ -1,16 +1,15 @@
 # Path Editor: the next-stamp panel has every option the inspector has for a placed stamp of the same kind, and what it sets lands on the stamp
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
+from check import *
 import json,sys
 from playwright.sync_api import sync_playwright
-ok=True
-def chk(n,c):
-    global ok; ok=ok and bool(c); print(('PASS ' if c else 'FAIL ')+n)
 POS={'s','u'}                                   # where a placed stamp is along the path: the next one gets it from the click
 SKIP={'select','erase','pathdraw','stretch','forest','preset'}
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1500,'height':900}); pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pg.wait_for_timeout(1200)
     base={"version":2,"width":9,"pieces":[{"len":300}],"objects":[{"type":"start","id":1,"s":10,"u":0}]}
     load=lambda j: (pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(j)),pg.wait_for_timeout(250))
     load(base)
@@ -73,4 +72,4 @@ with sync_playwright() as p:
     chk('a door linked before placing comes out linked', 5 in (d.get('links') or []))
     chk('no page errors %s'%errs, not errs)
     b.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

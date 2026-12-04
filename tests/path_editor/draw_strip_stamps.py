@@ -1,10 +1,9 @@
 # Path Editor Draw: with Draw on and Ledge (or Seg Chain, Gap, Mud) chosen, a drag becomes a chain of joined pieces that follows the stroke; off, a drag still pans; a short stroke makes nothing; undo takes the whole chain back
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
+from check import *
 import json,math
 from playwright.sync_api import sync_playwright
-ok=True
-def chk(n,c):
-    global ok; ok=ok and bool(c); print(('PASS ' if c else 'FAIL ')+n)
 def shape(objs):
     by={o['id']:o for o in objs}; memo={}
     def base(o):
@@ -20,7 +19,7 @@ def shape(objs):
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':850}); pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto('file:///home/claude/poly-runner/path-editor.html'); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pg.wait_for_timeout(1200)
     base={"version":2,"width":9,"pieces":[{"len":300}],"objects":[{"type":"start","id":1,"s":10,"u":0}]}
     pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(300)
     J=lambda: json.loads(pg.evaluate("document.getElementById('json').value"))['objects']
@@ -63,4 +62,4 @@ with sync_playwright() as p:
     chk('a sharp corner turns at a joint (turns %s)'%[x.get('turn') for x in gp[1:]], any(abs(x.get('turn',0))>35 for x in gp[1:]))
     chk('no page errors %s'%errs, not errs)
     b.close()
-print('ALL PASS' if ok else 'SOME FAILED')
+done()

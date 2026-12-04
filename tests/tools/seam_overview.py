@@ -1,3 +1,4 @@
+# Seam overview (tool): Molly at rest and running, from four sides, with the count of see-inside pixels; writes a contact sheet to /tmp/polyrun-work/shots/
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from rig_visual import *
 g=V()

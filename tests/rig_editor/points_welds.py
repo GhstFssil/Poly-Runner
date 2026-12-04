@@ -2,12 +2,10 @@
 # 0 changes nothing: fu/points1.py) and their points: the cut edges and the bridge rows get lasting IDs under the limb (<limb key>:weld.<row>@<angle>), and the
 # Points tool's edits, added / deleted points and Ctrl+R / Ctrl+L work on them. The skin stays closed at the hips throughout.
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
 import sys, os, json
 from rig import *
 g=Rig(w=1100,h=800,draw=False); g.open()
-ok=True
-def chk(name, c, extra=''):
-    global ok; ok = ok and bool(c); print('PASS' if c else 'FAIL', name, extra)
 D="document.getElementById('rigHost').__rigdbg()"
 def wait(ms=900): g.pg.wait_for_timeout(ms)
 def setp(pts, ops): g.ev("a=>{var d=%s;d.P.pts=a[0];d.P.ptOps=a[1];d.setP('jit',d.P.jit)}"%D, [pts,ops]); wait()
@@ -84,5 +82,5 @@ pa=vpos('Thigh',bL); pb=vpos('Thigh',mR[0])
 chk('the two moved points are mirror images', pa and pb and dist([-pa[0],pa[1],pa[2]],pb)<.0005, dist([-pa[0],pa[1],pa[2]],pb) if pa and pb else None)
 chk('closed after mirroring', g.ev(MAN,HIPS)==[0,0], g.ev(MAN,HIPS))
 setp({},[])
-print('ALL PASS' if ok else 'SOME FAILED')
+done()
 g.close()

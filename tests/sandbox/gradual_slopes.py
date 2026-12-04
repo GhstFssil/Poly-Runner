@@ -1,10 +1,11 @@
 # gradual slopes: editor and game heights agree; sharp is unchanged; the shape is right
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from build import *
 import json,sys
 
 from playwright.sync_api import sync_playwright
 from rig import *
-s=open('/home/claude/poly-runner/path-editor.html').read()
+s=open(PE_FILE).read()
 s=s.replace("  function at(s) {\n","  window.__pe = { at: function (q) { return at(q); }, samples: function () { return samples; } };\n  function at(s) {\n",1)
 open('/tmp/polyrun-work/pe_vc.html','w').write(s)
 def lay(sm):

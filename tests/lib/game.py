@@ -1,9 +1,10 @@
 # common harness for the audit: open the test copy, load a level into the sandbox and play it
 import json,sys,math
 from playwright.sync_api import sync_playwright
+from build import HTML
 OUT='/tmp/polyrun-work/'
 class Game:
-    def __init__(self, html='aud.html', w=320, h=200, draw=False):
+    def __init__(self, html=None, w=320, h=200, draw=False):
         self.pw=sync_playwright().start()
         self.b=self.pw.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         self.pg=self.b.new_page(viewport={'width':w,'height':h})
@@ -14,7 +15,7 @@ class Game:
             pg.route('**/'+n, (lambda path: (lambda route, request=None: route.fulfill(path=path, content_type='application/javascript')))(OUT+'t/node_modules/three/examples/js/'+fl))
         pg.route('**/fonts.*/**', lambda r: r.abort())
         self.errs=[]; pg.on('pageerror', lambda e: self.errs.append(str(e)[:400]))
-        pg.goto('file://'+OUT+'t/'+html); pg.wait_for_timeout(7000)
+        pg.goto('file://'+OUT+'t/'+(html or HTML)); pg.wait_for_timeout(7000)
         pg.click('#bDevT'); pg.click('#dtPath'); pg.wait_for_timeout(1500)
     def load(self, j, wait=4000):
         if not isinstance(j,str): j=json.dumps(j)
