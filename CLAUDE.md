@@ -20,7 +20,7 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - `audit-notes.md` is frozen (log up to 2026-11-20, v184): no new entries; read only its last section if you need it. The player-facing log is `var CHANGELOG` in the game, edited in `src/data/changelog.json`.
 
 ## Testing
-- After every edit: `python3 tools/build.py && python3 tests/chk.py && python3 tests/mk_test.py` (`chk.py` fails if the game file is out of sync with `src/`), then `python3 tests/run_area.py <area>` for the area touched (until the reorganisation in the Project doc `claude/test-reorg-plan.md` lands: that area's tests in SWEEP-*.md). Once per fresh session: `sh tests/setup.sh`.
+- After every edit: `python3 tools/build.py && python3 tests/chk.py && python3 tests/mk_test.py` (`chk.py` fails if the game file is out of sync with `src/`), then `python3 tests/run_area.py <area>` for the area touched. Once per fresh session: `sh tests/setup.sh`.
 - Folders: `tests/<area>/` per area (core, sandbox, characters, mobs, ui, levels, path_editor, rig_editor). Shared code in `tests/lib/`, scripts that take arguments or only report in `tests/tools/`, committed inputs in `tests/fixtures/`. Nothing new in the `tests/` root.
 - Names: `<area>/<feature>.py`, the feature's GLOSSARY.md term in snake_case. Split with a word suffix (`dash_line_uneven.py`), never a number. Line 1: `# <Feature>: what it proves`.
 - Contract: `lib/check.py` (`chk()`, `done()`): PASS/FAIL lines, exit 1 on any failure. Before a check, wait for the game state (a hook or `wait_for_function`), never a plain sleep. Build every file the test loads; write only to /tmp.
