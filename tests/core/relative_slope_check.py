@@ -6,7 +6,7 @@ import sys, os, math
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg; ok=True
 HILL={'version':2,'width':9,'terrain':'grass','pieces':[{'len':400}],'objects':[{'type':'start','id':1,'s':10,'u':0},{'type':'hill','id':2,'x':120,'z':-200,'radius':40,'height':60}]}
-pg.evaluate("j=>__sbStart(j)", HILL); pg.wait_for_timeout(1500); X=pg.evaluate("__L3X()")
+pg.evaluate("j=>__sbStart(j)", HILL); ticks(pg, 1.5); X=pg.evaluate("__L3X()")
 pg.evaluate("document.getElementById('dvinvBtn').click()")
 # the hill's peak, then walk out from it (+x) to the first spot 60 degrees steep
 cx,cz=None,None; best=-1e9
@@ -30,7 +30,7 @@ if spot:
     def run(spd, ref):
         h=pg.evaluate("a=>__gH(a[0],a[1])",[x,z])
         pg.evaluate("a=>{__pos(a[0],a[1],a[2]);__st({speed:a[3],vy:0,heading:Math.PI/2,yaw:Math.PI/2});__sg(a[4],a[5]);}",[x,h,z,spd*2,gx*ref,gz*ref])
-        pg.wait_for_timeout(16); s=pg.evaluate("__state()"); return s['grounded']
+        ticks(pg, 0.016); s=pg.evaluate("__state()"); return s['grounded']
     onit=[run(15,1) for i in range(3)]; flat=[run(15,0) for i in range(3)]; slow=[run(0,1) for i in range(3)]
     print('  grounded one frame on: 15 Zips from that slope',onit,' 15 Zips from level',flat,' standing',slow)
     chk('15 Zips, already on that slope: keeps her footing', all(onit))
@@ -40,10 +40,10 @@ if spot:
 # Only steep surfaces at least a unit wide count: off an 80 deg slope she runs up a 3-high ledge face, but a 0.6 lip stops her
 def ledge(H, ref):
     J={'version':2,'width':9,'terrain':'grass','pieces':[{'len':400}],'objects':[{'type':'start','id':1,'s':10,'u':0},{'type':'ledge','id':2,'s':30,'u':0,'height':H,'thickness':4}]}
-    pg.evaluate("j=>__sbStart(j)", J); pg.wait_for_timeout(1200)
+    pg.evaluate("j=>__sbStart(j)", J); ticks(pg, 1.2)
     pg.evaluate("a=>{__pos(0,0,-25);__st({speed:30,vy:0,heading:0,yaw:0});__sg(0,a);}",-math.tan(math.radians(ref)))
     for i in range(20):   # until she is past the ledge's face (z -28) or stopped: frame rates vary
-        pg.wait_for_timeout(50); s=pg.evaluate("__state()")
+        ticks(pg, 0.05); s=pg.evaluate("__state()")
         if s['z']<-29.5 or s['speed']<0.1: break
     return round(s['y'],2), round(s['speed']/2,1), round(s['z'],1)
 a=ledge(3,0); b=ledge(3,80); c=ledge(0.6,80); print('  ledge 3 from level',a,' ledge 3 off 80 deg',b,' lip 0.6 off 80 deg',c)

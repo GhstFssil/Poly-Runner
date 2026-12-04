@@ -12,7 +12,7 @@ J={'width':9,'pieces':[{'t':'straight','len':400}],'objects':[
  {'type':'patch','id':3,'x':-150,'z':-200,'width':30,'depth':30,'shape':'rect','ground':'grass','hard':True,'soft':4,'yAbs':4}]}
 js=json.dumps(J,separators=(',',':'))
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtPath'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtPath'); until(pg, "()=>{var h=document.getElementById('peHost');return !!(h&&h.__pe&&h.shadowRoot&&h.shadowRoot.getElementById('pePlay'))}", 15000)
 gy=lambda x,z: pg.evaluate("([j,x,z])=>document.getElementById('peHost').__groundY(j,x,z)",[js,x,z])
 Y=[gy(60,-80),gy(200,-300),gy(-120,-62),gy(-150,-200)]
 chk('ground Y: hill centre 12, open grass 0, ledge top 8, patch 4', Y==[12,0,8,4], Y)
@@ -21,7 +21,7 @@ chk_errors(g); g.close()
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.route('**/fonts.*/**',lambda r:r.abort())
     pg.add_init_script("window.HOST={__groundY:function(j,x,z){window.__asked=(window.__asked||0)+1;return 7.25}};")
-    pg.goto(PE_URL); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pe_ready(pg)
     bb=pg.locator('#cv').bounding_box()
     pg.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2); pg.mouse.move(bb['x']+bb['width']/2+20,bb['y']+bb['height']/2+5)
     t=pg.locator('#coord').text_content(); chk('right after moving: Y …', t.endswith('Y …'), t)

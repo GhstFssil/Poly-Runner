@@ -16,8 +16,8 @@ with sync_playwright() as p:
     for name,objs in CASES.items():
         pg=b.new_page(viewport={'width':1400,'height':900}); pg.route('**/fonts.*/**',lambda r:r.abort())
         errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.on('dialog',lambda d:d.accept())
-        pg.goto(PE_URL); pg.wait_for_timeout(1000)
-        pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(objs))); pg.wait_for_timeout(400)
+        pg.goto(PE_URL); pe_ready(pg)
+        pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(objs))); frames(pg)
         msg=pg.evaluate("document.getElementById('msg').textContent"); n=len(json.loads(pg.evaluate("document.getElementById('json').value")).get('objects',[]))
         chk('%s: loaded with every stamp'%name, msg.startswith('Loaded') and n==len(objs), (msg,n))
         chk('%s: no page errors'%name, not errs, errs[:2])

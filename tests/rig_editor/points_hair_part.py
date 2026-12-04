@@ -17,19 +17,19 @@ FP="""()=>{var d=%s,m=d.sk,g=m.geometry.attributes,p=g.position.array,c=g.color.
   T.sort();var h=0,s=T.join('#');for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return {n:n,h:h}}"""%D
 fps={}
 for pg in ('molly','comet','brass'):
-    g.click('#pages button[data-pg="%s"]'%pg,2500)
+    g.click('#pages button[data-pg="%s"]'%pg)
     fps[pg]=g.ev(FP)
 if '--base' in sys.argv:
     json.dump(fps,open(BASE,'w')); print('wrote',BASE,fps); g.close(); sys.exit(0)
 base=json.load(open(BASE))
 for pg in ('molly','comet','brass'):
     chk(pg+': model unchanged (triangles, colours, weights)', fps[pg]==base[pg], (fps[pg],base[pg]))
-g.click('#pages button[data-pg="molly"]',2500)
+g.click('#pages button[data-pg="molly"]')
 chk('no Rings per Side of the Max row', g.ev("()=>!%s.querySelector('#s_rings')"%R) and g.P('rings') is None)
 chk('Hair has its own chip and mesh range', g.ev("()=>!!%s.querySelector('#chips .chip[data-id=\"Hair\"]')"%R) and g.ev(D+".ranges.Hair")[1]>0, g.ev(D+".ranges.Hair"))
-g.click('#chips .chip[data-id="Hair"]',800)
+g.click('#chips .chip[data-id="Hair"]')
 chk('the Hair panel holds the hair stats and no shape boxes', g.ev("()=>!!%s.querySelector('#s_hairVol')&&!!%s.querySelector('#addLock')&&%s.querySelector('details.fold[data-f=\"size\"]').hidden"%(R,R,R)))
-g.click('#chips .chip[data-id="Head"]',800)
+g.click('#chips .chip[data-id="Head"]')
 chk('the Head panel has no hair stats', g.ev("()=>!%s.querySelector('#s_hair_thick')"%R))
 # See-through
 saved0=g.ev("()=>localStorage.getItem('runnerRig2')")
@@ -38,17 +38,17 @@ CROWN="""()=>{var d=%s,m=d.sk,h=d.ranges.Hair[0],best=null,v=new THREE.Vector3()
   return {o:[best[0],best[1]+1,best[2]+.01],t:[best[0],best[1]-.05,best[2]+.01]}}"""%D
 ray=g.ev(CROWN)
 chk('a click on the crown picks the Hair', g.ev("([o,t])=>%s.pickRay(o,t)"%D,[ray['o'],ray['t']])=='Hair')
-g.click('#chips .chip[data-id="Hair"]',600)
-g.click('#seeThru',600)
+g.click('#chips .chip[data-id="Hair"]')
+g.click('#seeThru')
 gr=g.ev(D+".groups()"); hr=g.ev(D+".ranges.Hair")
 chk('See-through on Hair: its triangles drawn with the see-through material', g.ev(D+".seeThru()").get('Hair')==1 and [hr[0],hr[1],1] in gr, (gr,hr))
 chk('the chip shows it', g.ev("()=>%s.querySelector('#chips .chip[data-id=\"Hair\"]').classList.contains('faint')"%R))
 chk('See-through is not a saved stat', g.ev("()=>localStorage.getItem('runnerRig2')")==saved0)
 chk('a click on the see-through hair goes through to the head', g.ev("([o,t])=>%s.pickRay(o,t)"%D,[ray['o'],ray['t']])=='Head')
-g.pg.reload(); g.pg.wait_for_timeout(6000); g.open()
+g.pg.reload(); ready(g.pg); g.open()
 chk('remembered after a reload', g.ev(D+".seeThru()").get('Hair')==1 and len(g.ev(D+".groups()"))>1)
-g.click('#chips .chip[data-id="Hair"]',600)
-g.click('#seeThru',600)
+g.click('#chips .chip[data-id="Hair"]')
+g.click('#seeThru')
 chk('See-through off again: one solid run', not g.ev(D+".seeThru()").get('Hair') and len(g.ev(D+".groups()"))==1, g.ev(D+".groups()"))
 errs=[e for e in g.errs if not e.startswith('C:')]
 chk('no page errors', not errs, errs[:3])

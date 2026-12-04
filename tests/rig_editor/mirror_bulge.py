@@ -13,12 +13,12 @@ STAT="""()=>{var m=document.getElementById('rigHost').__rigdbg().sk,geo=m.geomet
   return {tris:tri,mirrored:ok,shadeDiffers:shade,limbOff:limbOff,limbShade:limbShade}}"""
 D="document.getElementById('rigHost').__rigdbg()"
 # the shipped torso has Mirror Bulge 1 on (v200): start from the old lopsided bulges, Mirror Bulge 1 off
-g.ev("()=>{var d=%s;d.setP('LowerTorso.umir',0);d.setP('UpperTorso.umir',0);d.setP('LowerTorso.u2a',-155);d.setP('UpperTorso.u2ws',0.2);d.setP('jit',0.2);}"%D); g.pg.wait_for_timeout(1200); r0=g.ev(STAT)
-g.ev("()=>{var d=%s;d.setP('LowerTorso.umir',1);}"%D); g.pg.wait_for_timeout(1200)
+g.ev("()=>{var d=%s;d.setP('LowerTorso.umir',0);d.setP('UpperTorso.umir',0);d.setP('LowerTorso.u2a',-155);d.setP('UpperTorso.u2ws',0.2);d.setP('jit',0.2);}"%D); g.settle(); r0=g.ev(STAT)
+g.ev("()=>{var d=%s;d.setP('LowerTorso.umir',1);}"%D); g.settle()
 v=g.ev("()=>{var P=%s.P,a='LowerTorso.u1',b='LowerTorso.u2';return [P[a+'a'],P[b+'a'],P[a+'wl'],P[b+'wr'],P[a+'wr'],P[b+'wl'],P[a+'d'],P[b+'d'],P[a+'p'],P[b+'p']]}"%D)
 chk('bulge 2 mirrors bulge 1', v[1]==-v[0] and v[2]==v[3] and v[4]==v[5] and v[6]==v[7] and v[8]==v[9], v)
 r1=g.ev(STAT); chk('more facets mirrored than before (%d -> %d of %d)'%(r0['mirrored'],r1['mirrored'],r1['tris']), r1['mirrored']/r1['tris']>r0['mirrored']/r0['tris'])
-g.ev("()=>{var d=%s;d.setP('LowerTorso.u1a',140);}"%D); g.pg.wait_for_timeout(900)
+g.ev("()=>{var d=%s;d.setP('LowerTorso.u1a',140);}"%D); g.settle()
 chk('follows a change to bulge 1', g.ev("()=>%s.P['LowerTorso.u2a']"%D)==-140)
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GL Driver' not in e]; chk('no page errors', not errs, errs[:2])
 done(g)

@@ -10,24 +10,24 @@ def stage(): return g.ev("()=>{var r=%s.querySelector('#stage').getBoundingClien
 def drag(pts, button='left'):
     m=g.pg.mouse; m.move(pts[0][0],pts[0][1]); m.down(button=button)
     for p in pts[1:]: m.move(p[0],p[1],steps=3)
-    m.up(button=button); g.pg.wait_for_timeout(900)
+    m.up(button=button); g.settle()
 mode0=g.ev(D+".ui.mode"); sx,sy=stage()
 chk('no Stretch button', g.ev("()=>!%s.querySelector('#tools button[data-t=\"stretch\"]')"%R))
-g.ev(D+".pickLock('lock1')"); g.pg.wait_for_timeout(900)
+g.ev(D+".pickLock('lock1')"); g.settle()
 # the lock's centre line sits inside the lock built on the model
 r=g.ev("""()=>{var d=%s,lk=d.hairLocks().filter(function(l){return l.i==='lock1'})[0],L=d.lockData('lock1'),c=lk.path({len:L.len,curl:L.curl,ang:L.ang}),m=d.sk,
   r0=d.ranges.Hair[0],V=[],i,worst=0;for(i=r0+lk.t0*3;i<r0+lk.t1*3;i++)V.push(m.boneTransform(i,new THREE.Vector3()).applyMatrix4(m.matrixWorld));
   c.forEach(function(p){var w=new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(d.bones.Head.matrixWorld),b=1e9;V.forEach(function(v){b=Math.min(b,v.distanceTo(w));});worst=Math.max(worst,b);});return worst}"""%D)
 chk('the lock\'s centre line runs inside the built lock (within 2 cm)', r<.02, r)
 # Draw: a stroke traced along lock13 (lock1's mirror copy) with known changes is fitted back to lock13 alone
-g.click('#tools button[data-t="draw"]',600)
+g.click('#tools button[data-t="draw"]')
 chk('Draw on: posed at Rest', g.ev(D+".ui.mode")=='rest' and g.ev(D+".tool()")=='draw')
-g.click('#views button[data-v="tq"]',600)
+g.click('#views button[data-v="tq"]')
 tgt={'len':9.5,'curl':110,'ang':20}
 pts=g.ev("""(o)=>{var d=%s,lk=d.hairLocks().filter(function(l){return l.i==='lock13'})[0],r=document.getElementById('rigHost').shadowRoot.querySelector('#stage').getBoundingClientRect(),c=lk.path(o),out=[];
   d.rigRoot.updateMatrixWorld(true);for(var j=0;j+1<c.length;j++)for(var f=0;f<4;f++){var p=[0,1,2].map(function(q){return c[j][q]+(c[j+1][q]-c[j][q])*f/4}),v=new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(d.bones.Head.matrixWorld).project(d.camera);
   out.push([r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]);}var e=c[c.length-1],v=new THREE.Vector3(e[0],e[1],e[2]).applyMatrix4(d.bones.Head.matrixWorld).project(d.camera);out.push([r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height]);return out}"""%D, tgt)
-g.ev("()=>{var d="+D+",L=d.lockData('lock13');L.len=6;L.curl=0;L.ang=0;d.setP('hairVol',d.P.hairVol)}"); g.pg.wait_for_timeout(900)
+g.ev("()=>{var d="+D+",L=d.lockData('lock13');L.len=6;L.curl=0;L.ang=0;d.setP('hairVol',d.P.hairVol)}"); g.settle()
 cam0=g.ev(D+".camera.position.toArray()")
 import time; t0=time.time(); drag(pts); dt=time.time()-t0
 last=g.ev(D+".drawLast()")
@@ -40,7 +40,7 @@ drag([[sx+40,sy+60],[sx+120,sy+90]])
 chk('a stroke away from any root changes nothing and says why', 'leaves the cap' in g.status() and g.ev("()=>"+D+".lockData('lock13').curl")==got['curl'], g.status())
 drag([[sx+300,sy+300],[sx+420,sy+320]],'right')
 chk('right-drag turns the view while Draw is on', g.ev(D+".camera.position.toArray()")!=cam0)
-g.click('#pages button[data-pg="mobs"]',1500)
+g.click('#pages button[data-pg="mobs"]')
 chk('the Mobs page turns the tools off', g.ev(D+".tool()") is None)
 errs=[e for e in g.errs if not e.startswith('C:')]
 chk('no page errors', not errs, errs[:3])

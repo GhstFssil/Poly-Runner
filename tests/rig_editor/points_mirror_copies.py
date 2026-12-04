@@ -7,7 +7,7 @@ import sys, os, json
 from rig import *
 g=Rig(w=1100,h=800,draw=False); g.open()
 D="document.getElementById('rigHost').__rigdbg()"
-def wait(ms=800): g.pg.wait_for_timeout(ms)
+def wait(_=None): g.settle()
 def setp(pts, ops): g.ev("a=>{var d=%s;d.P.pts=a[0];d.P.ptOps=a[1];d.setP('jit',d.P.jit)}"%D, [pts,ops]); wait()
 # how far a part's mesh is from being its own mirror image (x to -x): the worst vertex's distance to the nearest mirrored vertex, in mm
 ASYM="""p=>{var d=%s,r=d.ranges_()[p],a=d.sk.geometry.attributes.position,S=[],i,w=0;for(i=r[0];i<r[0]+r[1];i++)S.push([a.getX(i),a.getY(i),a.getZ(i)]);
@@ -18,9 +18,9 @@ ASYM="""p=>{var d=%s,r=d.ranges_()[p],a=d.sk.geometry.attributes.position,S=[],i
 def key(k): g.pg.keyboard.press(k); wait(1200)
 def ops(): return g.ev(D+".P.ptOps")
 def pts(): return g.ev(D+".P.pts")
-g.click('#pages button[data-pg="molly"]',2500); setp({},[])
+g.click('#pages button[data-pg="molly"]'); setp({},[])
 for p in ('Forearm','Head','Hair'): chk(p+' starts symmetric', g.ev(ASYM,p)<0.05, g.ev(ASYM,p))
-g.click('#chips .chip[data-id="Forearm"]',600)
+g.click('#chips .chip[data-id="Forearm"]')
 FAC="""s=>{var d=%s,r=d.ranges_().Forearm,P=d.pidv();for(var i=r[0];i<r[0]+r[1];i+=3)if(P[i]&&P[i+1]&&P[i+2]&&P[i].indexOf(s)===0&&P[i].indexOf(':n')<0)return [P[i],P[i+1],P[i+2]];return null}"""%D
 fc=g.ev(FAC,'ForearmL:')
 L_ops=[{'k':'f','id':'ForearmL:n1','c':fc,'w':[0.2,0.3,0.5]},{'k':'e','id':'ForearmL:n2','a':fc[0],'b':'ForearmL:n1','f':0.4},{'k':'d','id':'ForearmL:max.5'}]
@@ -44,7 +44,7 @@ chk('Ctrl+L: the left now mirrors the right', g.ev(ASYM,'Forearm')<0.05 and pts(
 setp({},[])
 HL="""()=>{var P=%s.ptpos(),o=[];for(var k in P)if(k.indexOf('Head:max.')===0&&P[k][0]>.01)o.push(k);return o}"""%D
 hl=g.ev(HL); nose=[k for k,v in g.ev(D+".ptpos()").items() if k.startswith('Head:nose.') and v[0]>0.002]
-g.click('#chips .chip[data-id="Head"]',600)
+g.click('#chips .chip[data-id="Head"]')
 fh=g.ev("""()=>{var d=%s,r=d.ranges_().Head,P=d.pidv(),X=d.ptpos();for(var i=r[0];i<r[0]+r[1];i+=3)if(P[i]&&P[i+1]&&P[i+2]&&[P[i],P[i+1],P[i+2]].every(function(k){return k.indexOf('Head:max')===0&&X[k][0]>.01||k.indexOf('Head:post')===0&&X[k][0]>.01;}))return [P[i],P[i+1],P[i+2]];return null}"""%D)
 setp({hl[0]:[0.5,5,0.6], nose[0]:[0,0,0.4]},[{'k':'f','id':'Head:n1','c':fh,'w':[0.3,0.3,0.4]}])
 chk('head edited on her left: not symmetric', g.ev(ASYM,'Head')>1, (hl[0],nose[0],fh))
@@ -52,7 +52,7 @@ key('Control+KeyR')
 chk('Ctrl+R: the head\'s right half mirrors its left (ears, nose and added point too)', g.ev(ASYM,'Head')<0.05, (g.ev(ASYM,'Head'),ops()))
 # the hair: a lock and the cap
 setp({},[])
-g.click('#chips .chip[data-id="Hair"]',600)
+g.click('#chips .chip[data-id="Hair"]')
 X=g.ev(D+".ptpos()")
 lk=[k for k in X if k.startswith('Hair:lock') and k.endswith('.2.1') and X[k][0]<-0.02][0]
 cp=[k for k in X if k.startswith('Hair:cap.3.') and X[k][0]<-0.02][0]

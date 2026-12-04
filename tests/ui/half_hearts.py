@@ -5,8 +5,8 @@ import sys
 
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
-pg.evaluate("j=>__sbStart(j)",{'width':9,'pieces':[{'t':'straight','len':300}],'terrain':''}); pg.wait_for_timeout(1500)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
+pg.evaluate("j=>__sbStart(j)",{'width':9,'pieces':[{'t':'straight','len':300}],'terrain':''}); ticks(pg, 1.5)
 def hearts(v):
     pg.evaluate("v=>__setHp(v)",v)
     return pg.evaluate("()=>{var h=document.querySelector('#hp .hearts');return [h.querySelectorAll('.heart-full').length,h.querySelectorAll('.heart-half').length,h.querySelectorAll('.heart-empty').length,h.querySelectorAll('.heart-crack').length]}")

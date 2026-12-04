@@ -7,7 +7,7 @@ from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg; ok=True
 S=lambda: pg.evaluate("__state()")
 def start(lay, ch):
-    pg.evaluate("j=>__sbStart(j)", lay); pg.wait_for_timeout(1200); pg.evaluate("c=>__setChar(c)", ch); pg.wait_for_timeout(1500)
+    pg.evaluate("j=>__sbStart(j)", lay); ticks(pg, 1.2); pg.evaluate("c=>__setChar(c)", ch); ticks(pg, 1.5)
     return pg.evaluate("__L3X()")
 def run(x, y, z, zips, hover, hold=True, t=1500):
     pg.keyboard.up('KeyW'); pg.evaluate("__setPower(200)")
@@ -15,8 +15,12 @@ def run(x, y, z, zips, hover, hold=True, t=1500):
     if not hover and pg.evaluate("__comet().hov"): pg.keyboard.press('Digit2')
     pg.evaluate("a=>{__pos(a[0],a[1],a[2]);__st({speed:a[3],vy:0,heading:0,yaw:0})}", [x, y, z, zips*2])
     if hold: pg.keyboard.down('KeyW')
-    ys=[]
-    for i in range(t//100): pg.wait_for_timeout(100); s=S(); ys.append(round(s['y'],2))
+    ys=[]; z0=pg.evaluate("__dbg().z")
+    for i in range(t//100):   # a look every 0.1 s of game time; holding W, she is kept at the asked speed (W alone would keep speeding her up)
+        ticks(pg, 0.1); s=S()
+        if abs(s['z']-z0)>60 and abs(s['y'])<0.5: break   # drowned and back at the start: the run is over
+        ys.append(round(s['y'],2)); z0=s['z']
+        if hold: pg.evaluate("v=>__st({speed:v})", zips*2)
     pg.keyboard.up('KeyW'); s=S(); return ys, s
 SEA={'version':2,'width':9,'terrain':'ocean','pieces':[{'len':800}],'objects':[{'type':'start','id':1,'s':10,'u':0}]}
 X=start(SEA,'comet')
@@ -30,6 +34,6 @@ X=start(SEA,'molly'); ys,s=run(X+80,-9,-200,40,False); chk('Molly at 40 Zips: sh
 LAKE={'version':2,'width':9,'terrain':'grass','pieces':[{'len':800}],'objects':[{'type':'start','id':1,'s':10,'u':0},{'type':'lake','id':2,'x':120,'z':-300,'radius':500,'depth':30}]}
 X=start(LAKE,'comet'); wy=pg.evaluate("(function(){var r=null;try{r=__l3?null:null}catch(e){}return r})()")
 gb=pg.evaluate("a=>__gH(a[0],a[1])",[X+120,-300]); print('lake bed', round(gb,2))
-ys,s=run(X+120,gb+40,-180,35,True,t=2500); print('lake, hover 35', ys[-6:])
+ys,s=run(X+120,gb+40,-180,35,True,t=1500); print('lake, hover 35', ys[-6:])   # 1.5 s of game time: still over open water (by 2.3 s she reaches the shore)
 chk('lake, Hover, 35 Zips: held up above the bed', ys[-1] > gb + 3 and max(ys[-4:])-min(ys[-4:]) < 0.05, (ys[-1], round(gb,2)))
 done(g)

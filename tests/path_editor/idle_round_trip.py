@@ -7,9 +7,9 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1200,'height':800}); pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto(PE_URL); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pe_ready(pg)
     base={"version":2,"width":9,"pieces":[{"len":300}],"objects":[{"type":"start","id":1,"s":10,"u":0},{"type":"minion","id":2,"s":100,"u":0,"idle":True},{"type":"minion","id":3,"s":150,"u":2},{"type":"bigminion","id":4,"s":200,"u":0,"idle":True}]}
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(300)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); frames(pg)
     out=json.loads(pg.evaluate("document.getElementById('json').value"))
     idle={o['id']:o.get('idle') for o in out['objects']}
     chk('Idle minions stay idle, the others do not', idle.get(2) is True and idle.get(4) is True and not idle.get(3), idle)

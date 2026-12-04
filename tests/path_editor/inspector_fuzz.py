@@ -11,9 +11,9 @@ with sync_playwright() as p:
     pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:260]))
     pg.on('dialog', lambda d: d.accept())
-    pg.goto(PE_URL); pg.wait_for_timeout(1500)
+    pg.goto(PE_URL); pe_ready(pg)
     base={"version":2,"width":9,"pieces":[{"len":200},{"len":80,"ang":45,"r":101.86},{"len":100}],"objects":[{"type":"start","id":1,"s":10,"u":0}]}
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(200)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); frames(pg)
     tools=pg.evaluate("[...document.querySelectorAll('#tools [data-tool]')].map(e=>e.dataset.tool)")
     print('tools',tools)
     cv=pg.locator('#cv').bounding_box()
@@ -23,7 +23,7 @@ with sync_playwright() as p:
         e0=len(errs)
         pg.evaluate("t=>document.querySelector('#tools [data-tool=\"'+t+'\"]').click()",t)
         x=cv['x']+cv['width']*0.5+ (n%5)*14-28; y=cv['y']+cv['height']*0.5+(n//5)*14-28; n+=1
-        pg.mouse.click(x,y); pg.wait_for_timeout(80)
+        pg.mouse.click(x,y); frames(pg)
         cnt=pg.evaluate("JSON.parse(document.getElementById('json').value).objects.length")
         if len(errs)>e0: bad.append(('stamp',t,errs[e0:]))
         # fuzz inspector fields of the selected object
@@ -34,14 +34,14 @@ with sync_playwright() as p:
             for v in vals:
                 e1=len(errs)
                 r=pg.evaluate("([k,v])=>{var e=document.querySelector('#insp [data-ok=\"'+k+'\"]');if(!e)return 'missing';e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));return 'ok'}",[k,v])
-                pg.wait_for_timeout(15)
+                frames(pg)
                 st=pg.evaluate("""()=>{var bj='';try{var o=JSON.parse(document.getElementById('json').value);(function w(x,pth){if(x&&typeof x==='object')for(var q in x)w(x[q],pth+'.'+q);else if(x===null||(typeof x==='number'&&!isFinite(x)))bj+=pth+'='+x+' ';})(o,'');}catch(e){bj='JSON ERR '+e.message}
                   var iv=[...document.querySelectorAll('#insp input[type=number]')].filter(e=>/NaN|undefined|Infinity/.test(e.value)).map(e=>e.dataset.ok+'='+e.value).join(',');return [bj,iv]}""")
                 if st[0] or st[1] or len(errs)>e1: bad.append((t,k,v,st,errs[e1:]))
         print(t,'objs',cnt,'fields',len(ks),flush=True)
     # round trip
     j1=pg.evaluate("document.getElementById('json').value")
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",j1); pg.wait_for_timeout(300)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",j1); frames(pg)
     j2=pg.evaluate("document.getElementById('json').value")
     a=json.loads(j1); c=json.loads(j2)
     chk('export, load, export gives the same level', a==c)

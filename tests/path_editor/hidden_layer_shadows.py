@@ -10,10 +10,10 @@ lay={"version":2,"width":9,"pieces":[{"len":200}],"layers":[{"id":1,"name":"A"},
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); pg.route('**/fonts.*/**',lambda r:r.abort())
     errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
-    pg.goto(PE_URL); pg.wait_for_timeout(800)
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay)); pg.wait_for_timeout(400)
+    pg.goto(PE_URL); pe_ready(pg)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay)); frames(pg)
     def run(l):
-      pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(l)); pg.wait_for_timeout(300)
+      pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(l)); frames(pg)
       return pg.evaluate("""()=>{var P=CanvasRenderingContext2D.prototype,os=P.stroke,of=P.fill,log=[];
       P.stroke=function(){log.push(this.globalAlpha);return os.apply(this,arguments)};P.fill=function(){log.push(this.globalAlpha);return of.apply(this,arguments)};
       window.dispatchEvent(new Event('resize'));

@@ -12,8 +12,8 @@ J={'width':9,'pieces':[{'t':'straight','len':600}],'objects':[
  {'type':'platform','id':6,'x':60,'z':390,'rot':0,'length':20,'width':20,'height':3,'thick':2,'move':'none'}, T(7,60,400),
  {'type':'platform','id':8,'x':-60,'z':290,'rot':0,'length':20,'width':20,'height':200,'thick':2,'move':'none'}, T(9,-60,300),
  {'type':'platform','id':10,'x':-60,'z':390,'rot':0,'length':10,'width':10,'height':3,'thick':2,'move':'side','travel':60,'period':6}, T(11,-80,400)]}
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2500)
-pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1500)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
+pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 1.5)
 r=pg.evaluate("__treeDbg(0,250)")
 pts=set((round(x),round(z)) for x,z in zip(r[3],r[4]))
 print('sets',r[2],'trees',sorted(pts))

@@ -12,8 +12,8 @@ W=lambda i,x,z,bend: {'type':'wind','id':i,'x':x,'z':z,'rot':0,'length':100,'ben
 J={'width':9,'pieces':[{'t':'straight','len':50}],'objects':[W(1,0,-1000,0),W(2,3000,-1000,90)]}
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.route('**/fonts.*/**',lambda r:r.abort())
-    pg.goto('file:///tmp/polyrun-work/t/pe_hit.html'); pg.wait_for_timeout(1200)
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(J)); pg.wait_for_timeout(300)
+    pg.goto('file:///tmp/polyrun-work/t/pe_hit.html'); pe_ready(pg)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(J)); frames(pg)
     out=json.loads(pg.evaluate("document.getElementById('json').value"))
     w1=[o for o in out['objects'] if o['id']==1][0]; x0,z0=w1.get('x',0),w1.get('z',0)
     pk=lambda x,z: pg.evaluate("([x,z])=>window.__pick(x,z)",[x,z])

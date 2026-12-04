@@ -20,8 +20,8 @@ J={'width':9,'pieces':[{'t':'straight','len':400}],'objects':[
  {'type':'door','id':11,'x':200,'z':-150,'width':12,'height':10,'yAbs':5,'mode':'closed'},
  {'type':'start','id':12,'x':0,'z':-30,'yAbs':6},
 ]}
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
-pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(2500)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
+pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 2.5)
 gH=lambda x,z: round(pg.evaluate("([x,z])=>__gH(x,z)",[X+x,z]),2)
 print('y0',pg.evaluate("__dbg().SB.y0"))
 chk('ledge top at its start 8, ground before it 0', [gH(-120,-62),gH(-120,-50)]==[8,0], [gH(-120,-62),gH(-120,-50)])

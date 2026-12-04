@@ -11,9 +11,10 @@ with sync_playwright() as p:
     pg.add_init_script("""window.__ext=[1e18,-1e18,1e18,-1e18];window.HOST={__terrain:function(kind,x0,z0,nx,nz,cell){var e=window.__ext;
       e[0]=Math.min(e[0],x0);e[1]=Math.max(e[1],x0+nx*cell);e[2]=Math.min(e[2],z0);e[3]=Math.max(e[3],z0+nz*cell);
       return {h:new Float32Array(nx*nz),k:new Uint8Array(nx*nz)};}};""")
-    pg.goto(PE_URL); pg.wait_for_timeout(1500)
+    pg.goto(PE_URL); pe_ready(pg)
     J = {"version": 2, "width": 9, "terrain": "sunset", "pieces": [{"len": 200}], "objects": []}
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}", json.dumps(J)); pg.wait_for_timeout(4000)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}", json.dumps(J))
+    until(pg, "()=>{var e=window.__ext;return !!e&&e[0]<=-9000&&e[1]>=9000&&e[2]<=-18000&&e[3]>=0}", 30000)   # the hill's ground is read in pieces
     e = pg.evaluate("window.__ext")
     b.close()
     chk('ground read over the whole hill', e[0] <= -9000 and e[1] >= 9000 and e[2] <= -18000 and e[3] >= 0, 'x %.0f..%.0f, z %.0f..%.0f' % tuple(e))

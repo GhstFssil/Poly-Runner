@@ -19,9 +19,9 @@ def pts_of(pcs, x, z, h):
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':850}); pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto(PE_URL); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pe_ready(pg)
     base={"version":2,"width":9,"pieces":[{"len":150}],"objects":[{"type":"start","id":1,"s":10,"u":0},{"type":"ledge","id":2,"x":120,"z":-60,"rot":0,"bend":0,"length":40,"thickness":4,"height":5}]}
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(300)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); frames(pg)
     JJ=lambda: json.loads(pg.evaluate("document.getElementById('json').value"))
     bx=pg.locator('#cv').bounding_box(); cx=bx['x']+bx['width']/2; cy=bx['y']+bx['height']/2
     def world(sx,sy):
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     def stroke(P):
         pg.mouse.move(*P[0]); pg.mouse.down()
         for q in P[1:]: pg.mouse.move(*q)
-        pg.mouse.up(); pg.wait_for_timeout(250)
+        pg.mouse.up(); frames(pg)
     tool=lambda t: pg.evaluate("t=>document.querySelector('#tools [data-tool=\"'+t+'\"]').click()",t)
     j0=JJ()
     tool('pathdraw')
@@ -46,9 +46,9 @@ with sync_playwright() as p:
     tool('pathdraw'); Q=[(cx-300+i*4, cy+200-i*2) for i in range(40)]
     stroke(Q); j=JJ(); mp=j.get('extraPaths') or []
     chk('a stroke elsewhere starts a new path (%d extra)'%len(mp), len(mp)==1 and len(mp[0]['pieces'])>=1)
-    pg.click('#cv',position={'x':5,'y':5}); tool('pathdraw'); n=len(JJ()['pieces']); pg.mouse.click(cx,cy); pg.wait_for_timeout(150)
+    pg.click('#cv',position={'x':5,'y':5}); tool('pathdraw'); n=len(JJ()['pieces']); pg.mouse.click(cx,cy); frames(pg)
     chk('a click with Draw Path makes nothing', len(JJ()['pieces'])==n and len(JJ().get('extraPaths') or [])==1)
-    pg.keyboard.press('Control+z'); pg.wait_for_timeout(200)
+    pg.keyboard.press('Control+z'); frames(pg)
     chk('undo takes the new path back', not (JJ().get('extraPaths') or []))
     # Stretch a joint: the main path's first piece end
     tool('stretch'); pc=JJ()['pieces']; e1=scr(*pts_of(pc[:1],0,0,0)[-1]); tgt=(e1[0]+60,e1[1]+20)
@@ -56,10 +56,10 @@ with sync_playwright() as p:
     ne=pts_of(pc2[:1],0,0,0)[-1]; tw=wl(*tgt)
     chk('Stretch moves the joint to the pointer (%.1f px off; first piece len %s ang %s)'%(math.hypot(ne[0]-tw[0],ne[1]-tw[1])/kx,pc2[0]['len'],pc2[0].get('ang')), math.hypot(ne[0]-tw[0],ne[1]-tw[1])/kx<2)
     chk('the rest of the path keeps its pieces', [q['len'] for q in pc2[1:]]==[q['len'] for q in pc[1:]])
-    pg.keyboard.press('Control+z'); pg.wait_for_timeout(200)
+    pg.keyboard.press('Control+z'); frames(pg)
     chk('one undo per stretch', JJ()['pieces'][0]['len']==pc[0]['len'])
     # Stretch a ledge's end: select it, drag its end handle
-    l=[o for o in JJ()['objects'] if o['type']=='ledge'][0]; mid=scr(120,-80); pg.mouse.click(*mid); pg.wait_for_timeout(150)
+    l=[o for o in JJ()['objects'] if o['type']=='ledge'][0]; mid=scr(120,-80); pg.mouse.click(*mid); frames(pg)
     en=scr(120,-100); t2=(en[0]+50,en[1]-30); stroke([en,(en[0]+20,en[1]-10),t2]); l2=[o for o in JJ()['objects'] if o['type']=='ledge'][0]
     end=pts_of([{'len':l2['length'],'ang':l2['bend']}],l2['x'],l2['z'],math.radians(l2['rot']))[-1]; tw=wl(*t2)
     chk('Stretch moves a ledge\'s end (len %s bend %s, %.1f px off), start kept'%(l2['length'],l2['bend'],math.hypot(end[0]-tw[0],end[1]-tw[1])/kx), math.hypot(end[0]-tw[0],end[1]-tw[1])/kx<2 and (l2['x'],l2['z'])==(120,-60))

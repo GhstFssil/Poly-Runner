@@ -11,10 +11,10 @@ with sync_playwright() as p:
     pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200])); pg.on('console', lambda m: errs.append('console:'+m.text[:200]) if m.type=='error' else None)
     pg.on('dialog', lambda d: d.accept())
-    pg.goto(PE_URL); pg.wait_for_timeout(1500)
+    pg.goto(PE_URL); pe_ready(pg)
     base={"version":2,"width":9,"pieces":[{"len":60},{"len":80,"ang":45,"r":101.86},{"len":40,"dy":10,"roll":20},{"len":50,"w":14}],"objects":[{"type":"start","id":1,"s":10,"u":0},{"type":"minion","id":2,"s":70,"u":2}]}
     def load():
-        pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(150)
+        pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); frames(pg)
     load()
     keys=pg.evaluate("[...new Set([...document.querySelectorAll('#pieces [data-k]')].map(e=>e.dataset.k+'|'+e.tagName))]")
     print('fields',keys)
@@ -29,7 +29,7 @@ with sync_playwright() as p:
                 load(); n0=len(errs)
                 ok=pg.evaluate("([i,k,v])=>{var e=document.querySelector('#pieces [data-i=\"'+i+'\"][data-k=\"'+k+'\"]');if(!e)return 'missing';e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));return 'ok'}",[i,k,v])
                 if ok!='ok': continue
-                pg.wait_for_timeout(30)
+                frames(pg)
                 st=pg.evaluate("""()=>{var out=[];document.querySelectorAll('#pieces input[data-k]').forEach(e=>{if(/NaN|undefined|Infinity|null/.test(e.value)||(e.value===''))out.push(e.dataset.i+'.'+e.dataset.k+'='+e.value)});
                   document.getElementById('copy')&&0; var j=document.getElementById('json').value; var bj=''; try{var o=JSON.parse(j); (function w(x,pth){if(x&&typeof x==='object')for(var q in x)w(x[q],pth+'.'+q);else if(x===null||(typeof x==='number'&&!isFinite(x)))bj+=pth+'='+x+' ';})(o,'');}catch(e){bj='JSON ERR '+e.message}
                   return [out.join(','),bj,document.getElementById('stats').textContent.slice(0,80)]}""")

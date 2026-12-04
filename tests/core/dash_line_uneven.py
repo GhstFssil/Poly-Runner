@@ -5,11 +5,11 @@ from check import *
 import sys, os, math
 from rig import *
 g=Rig(w=320,h=200,draw=False); pg=g.pg
-def start(j): pg.evaluate("j=>__sbStart(j)", j); pg.wait_for_timeout(1200); return pg.evaluate("__L3X()")
+def start(j): pg.evaluate("j=>__sbStart(j)", j); ticks(pg, 1.2); return pg.evaluate("__L3X()")
 def charge(x, z, h=0):
-    pg.evaluate("__keys({s:false,w:false})"); pg.wait_for_timeout(100)
-    pg.evaluate("a=>{__tp(a[0],a[1]);__st({speed:0,heading:a[2],yaw:a[2],vy:0,segs:100,ballOn:true});}",[x,z,h]); pg.wait_for_timeout(300)
-    pg.evaluate("__keys({s:true,w:false})"); pg.wait_for_timeout(800)
+    pg.evaluate("__keys({s:false,w:false})"); ticks(pg, 0.1)
+    pg.evaluate("a=>{__tp(a[0],a[1]);__st({speed:0,heading:a[2],yaw:a[2],vy:0,segs:100,ballOn:true});}",[x,z,h]); ticks(pg, 0.3)
+    pg.evaluate("__keys({s:true,w:false})"); ticks(pg, 0.8)
     return pg.evaluate("__dashDots()") if pg.evaluate("__dashLine()[0]") else None
 def gnorm(x,z,e=0.35):
     gh=lambda a,b: pg.evaluate("p=>__gH(p[0],p[1])",[a,b])

@@ -5,10 +5,10 @@ import sys
 
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 J={'width':9,'terrain':'level2','pieces':[{'t':'straight','len':200}],'objects':[{'type':'sign','id':3,'s':50,'u':0,'yAbs':12,'text':'x'}]}
-pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1500)
+pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 1.5)
 pg.evaluate("()=>{document.getElementById('dvcoordsBtn').click()}")
-pg.evaluate("()=>{__pos(0,__gh(0,-20),-20)}"); pg.wait_for_timeout(400)
+pg.evaluate("()=>{__pos(0,__gh(0,-20),-20)}"); ticks(pg, 0.4)
 until(pg, "document.getElementById('coords').textContent.indexOf('Z -20')>=0", 3000); t=pg.evaluate("document.getElementById('coords').textContent"); chk('Oceana, at the path start (world y 40): the readout says Y 0', ' Y 0.0 ' in t and pg.evaluate('__dbg().SB.y0')==40, (t,pg.evaluate('__dbg().y')))
 chk_errors(g); done(g)

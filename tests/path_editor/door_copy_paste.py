@@ -10,9 +10,9 @@ J={"version":2,"width":9,"pieces":[{"len":300}],"objects":[
  {"type":"minion","id":5,"x":20,"z":-120,"idle":True}]}
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.route('**/fonts.*/**',lambda r:r.abort())
-    pg.goto(PE_URL); pg.wait_for_timeout(1200)
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(J)); pg.wait_for_timeout(300)
-    pg.evaluate("document.querySelector('#tools [data-tool=\"select\"]').click()"); pg.keyboard.press('Control+a'); pg.wait_for_timeout(200); pg.keyboard.press('Control+c'); pg.keyboard.press('Control+v'); pg.wait_for_timeout(300); pg.keyboard.press('Control+z'); pg.wait_for_timeout(300)
+    pg.goto(PE_URL); pe_ready(pg)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(J)); frames(pg)
+    pg.evaluate("document.querySelector('#tools [data-tool=\"select\"]').click()"); pg.keyboard.press('Control+a'); frames(pg); pg.keyboard.press('Control+c'); pg.keyboard.press('Control+v'); frames(pg); pg.keyboard.press('Control+z'); frames(pg)
     out=json.loads(pg.evaluate("document.getElementById('json').value"))
     want={o['id']:o for o in J['objects'] if o['type']=='door'}
     doors={o['id']:o for o in out['objects'] if o['type']=='door'}

@@ -2,6 +2,7 @@
 import json,sys,math
 from playwright.sync_api import sync_playwright
 from build import HTML
+from check import until, ready, ticks
 OUT='/tmp/polyrun-work/'
 class Game:
     def __init__(self, html=None, w=320, h=200, draw=False):
@@ -15,12 +16,13 @@ class Game:
             pg.route('**/'+n, (lambda path: (lambda route, request=None: route.fulfill(path=path, content_type='application/javascript')))(OUT+'t/node_modules/three/examples/js/'+fl))
         pg.route('**/fonts.*/**', lambda r: r.abort())
         self.errs=[]; pg.on('pageerror', lambda e: self.errs.append(str(e)[:400]))
-        pg.goto('file://'+OUT+'t/'+(html or HTML)); pg.wait_for_timeout(7000)
-        pg.click('#bDevT'); pg.click('#dtPath'); pg.wait_for_timeout(1500)
+        pg.goto('file://'+OUT+'t/'+(html or HTML)); ready(pg)
+        pg.click('#bDevT'); pg.click('#dtPath'); until(pg, "()=>{var h=document.getElementById('peHost');return !!(h&&h.__pe&&h.shadowRoot&&h.shadowRoot.getElementById('pePlay'))}", 15000)
     def load(self, j, wait=4000):
         if not isinstance(j,str): j=json.dumps(j)
-        self.pg.evaluate("j=>document.getElementById('peHost').__pe.load(j)", j); self.pg.wait_for_timeout(300)
-        self.pg.evaluate("document.getElementById('peHost').shadowRoot.getElementById('pePlay').click()"); self.pg.wait_for_timeout(wait)
+        self.pg.evaluate("j=>document.getElementById('peHost').__pe.load(j)", j)
+        self.pg.evaluate("document.getElementById('peHost').shadowRoot.getElementById('pePlay').click()")
+        until(self.pg, "()=>__dbg().playing&&!!__dbg().SB", 15000); ticks(self.pg, wait/1000.0)
     def ev(self, js, arg=None):
         return self.pg.evaluate(js, arg) if arg is not None else self.pg.evaluate(js)
     def close(self):

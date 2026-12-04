@@ -18,7 +18,7 @@ def lay(mode, crag=None):
 g=Rig(draw=False); X=None
 def heights(j,pts):
     global X
-    g.ev("j=>__sbStart(j)",j); g.pg.wait_for_timeout(300)
+    g.ev("j=>__sbStart(j)",j); ticks(g.pg, 0.3)
     X=g.ev("__L3X()")
     return g.ev("p=>p.map(q=>[__l3m(q[0],q[1]),__gH(q[0],q[1])])",[[X+a,b] for a,b in pts])
 # reference: the bottom is the ground at its centre without it = the other hill there (25 from its centre)
@@ -64,9 +64,9 @@ g.close() if hasattr(g,'close') else None
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(); pg.route('**/fonts.*/**', lambda r: r.abort())
-    pg.goto(PE_URL); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pe_ready(pg)
     j=lay('supersede',dict(cr)); j['objects'][3]['heightMode']='supersede'
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(j)); pg.wait_for_timeout(400)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(j)); frames(pg)
     o=json.loads(pg.evaluate("document.getElementById('json').value"))['objects']
     m={x['id']:x.get('heightMode') for x in o}
     chk('Path Editor keeps it: hill %s, crags %s, ledge %s'%(m.get(2),m.get(4),m.get(3)), m.get(2)=='supersede' and m.get(4)=='supersede' and m.get(3)=='supersede')

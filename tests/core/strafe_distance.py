@@ -7,11 +7,11 @@ from rig import *
 J={'width':9,'pieces':[{'t':'straight','len':400}],'objects':[]}
 def run(stats):
     g=Rig(w=480,h=320,draw=False,storage=({'runnerRig2':json.dumps(stats)} if stats else None)); pg=g.pg
-    pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
-    pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1500)
-    pg.evaluate("__put(0,0,-30)"); pg.wait_for_timeout(300)
-    a=pg.evaluate("__state()"); pg.keyboard.press('KeyE'); pg.wait_for_timeout(400); b=pg.evaluate("__state()")
-    pg.keyboard.press('KeyQ'); pg.wait_for_timeout(400); c=pg.evaluate("__state()")
+    pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
+    pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 1.5)
+    pg.evaluate("__put(0,0,-30)"); ticks(pg, 0.3)
+    a=pg.evaluate("__state()"); pg.keyboard.press('KeyE'); ticks(pg, 0.4); b=pg.evaluate("__state()")
+    pg.keyboard.press('KeyQ'); ticks(pg, 0.4); c=pg.evaluate("__state()")
     g.close()
     return round(math.hypot(b['x']-a['x'],b['z']-a['z']),2), round(math.hypot(c['x']-b['x'],c['z']-b['z']),2)
 r=run(None); chk('default: E and Q move her one tile (2 units)', r==(2.0,2.0), r)

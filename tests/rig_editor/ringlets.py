@@ -12,10 +12,10 @@ VERTS="""([i,mir])=>{var d=%s,l=d.hairLocks().filter(function(q){return q.i===i}
   for(var t=l.t0;t<l.t1;t++){var tri=[];for(var k=0;k<3;k++){var v=h+3*t+k;tri.push([Math.round((mir?-p[3*v]:p[3*v])*2e3),Math.round(p[3*v+1]*2e3),Math.round(p[3*v+2]*2e3)].join(','));}o.push(tri.sort().join('|'));}
   return o.sort();}"""%D
 PONY="()=>{var r=%s.ranges;return ['Pony1','Pony2','Pony3'].map(function(k){return r[k]?r[k][1]:-1})}"%D
-def setP(k,v,w=900): g.ev("([k,v])=>%s.setP(k,v)"%D,[k,v]); g.pg.wait_for_timeout(w)
+def setP(k,v,_=None): g.ev("([k,v])=>%s.setP(k,v)"%D,[k,v]); g.settle()
 
 g=Rig(w=1000,h=760); g.open()
-g.click('#chips .chip[data-id="Hair"]',600)
+g.click('#chips .chip[data-id="Hair"]')
 L0=g.ev(LOCKS); v0=g.ev(VERTS,[1,0])
 chk('Molly: Ringlet Turns 0 and Ponytail on by default', g.P('hair.ring')==0 and g.P('ponyOn')==1)
 rows=g.ev("()=>['hair_ring','hair_ringW'].map(function(f){return !!%s.querySelector('#s_'+f)})"%R)
@@ -29,11 +29,11 @@ setP('hair.ring',0)
 chk('Ringlet Turns back to 0: the lock is exactly as before', g.ev(VERTS,[1,0])==v0)
 
 chk('ponytail built', all(x>0 for x in g.ev(PONY)), g.ev(PONY))
-setP('ponyOn',0,1200)
+setP('ponyOn',0)
 m=g.mesh(); chk('Ponytail off: no ponytail faces, mesh sound', all(x<=0 for x in g.ev(PONY)) and m.get('nan')==0 and not m.get('none'), (g.ev(PONY),m))
-setP('ponyOn',1,1200); chk('Ponytail on again: it is back', all(x>0 for x in g.ev(PONY)), g.ev(PONY))
+setP('ponyOn',1); chk('Ponytail on again: it is back', all(x>0 for x in g.ev(PONY)), g.ev(PONY))
 
-g.click('#pages button[data-pg="comet"]',2500)
+g.click('#pages button[data-pg="comet"]')
 m=g.mesh()
 chk('Comet ships with ringlets and no ponytail', g.P('hair.ring')>0 and g.P('ponyOn')==0 and all(x<=0 for x in g.ev(PONY)) and m.get('nan')==0, (g.P('hair.ring'),g.P('ponyOn'),m))
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GPU stall' not in e]

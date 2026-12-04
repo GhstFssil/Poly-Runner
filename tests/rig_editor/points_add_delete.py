@@ -7,7 +7,7 @@ import sys, os, json, math
 from rig import *
 g=Rig(w=1100,h=800,draw=False); g.open()
 D="document.getElementById('rigHost').__rigdbg()"
-def wait(ms=800): g.pg.wait_for_timeout(ms)
+def wait(_=None): g.settle()
 def ops(): return g.ev(D+".P.ptOps")
 def ntri(part): return g.ev("p=>%s.ranges_()[p][1]/3"%D, part)
 def pos(part, pid): return g.ev("a=>{var d=%s,i=d.ptv()[a[0]][a[1]];if(i===undefined)return null;var p=d.sk.geometry.attributes.position;return [p.getX(i),p.getY(i),p.getZ(i)]}"%D, [part,pid])
@@ -23,9 +23,9 @@ FRONT="""s=>{var d=%s,r=d.ranges_().Forearm,a=d.sk.geometry.attributes.position,
     var n=new THREE.Vector3().subVectors(q[1],q[0]).cross(new THREE.Vector3().subVectors(q[2],q[0])).normalize();if(n.z<.7)continue;
     if(!best||c.z>best.z){var sc=q.map(function(v){return d.toScr(v);}),cs=d.toScr(c);best={z:c.z,ids:[P[i],P[i+1],P[i+2]],c:[st.left+cs[0],st.top+cs[1]],m:[st.left+(sc[0][0]+sc[1][0])/2,st.top+(sc[0][1]+sc[1][1])/2]};}}
   return best}"""%D
-g.click('#pages button[data-pg="molly"]',2500)
+g.click('#pages button[data-pg="molly"]')
 g.ev("()=>{var d=%s;d.P.pts={};d.P.ptOps=[];d.setP('jit',d.P.jit)}"%D); wait()
-g.click('#chips .chip[data-id="Forearm"]',600); g.click('#tools button[data-t="points"]',900)
+g.click('#chips .chip[data-id="Forearm"]'); g.click('#tools button[data-t="points"]')
 g.ev("()=>{var c=%s.controls;c.target.set(0.25,1.05,0);c.object.position.set(0.25,1.05,1.2);c.update();}"%D); wait(400)   # close in on her left forearm, from the front
 n0=ntri('Forearm'); c0=g.ev(CLOSED,'Forearm')
 chk('the forearm starts closed', c0['odd']==0 and c0['nan']==0, c0)
@@ -80,7 +80,7 @@ chk('right-drag adds no point', len(ops())==k0)
 # saved
 saved=json.loads(g.ev("()=>localStorage.getItem('runnerRig2')") or '{}')
 chk('added and deleted points are saved', len(saved.get('ptOps',[]))>=3, len(saved.get('ptOps',[])))
-g.pg.reload(); wait(6000); g.open()
+g.pg.reload(); ready(g.pg); g.open()
 chk('and come back after a reload', len(ops())==len(saved['ptOps']) and pos('Forearm','ForearmL:n2') is not None)
 g.ev("()=>{var d=%s;d.P.pts={};d.P.ptOps=[];d.setP('jit',d.P.jit)}"%D); wait()
 chk('all gone: the forearm is as it was', ntri('Forearm')==n0)

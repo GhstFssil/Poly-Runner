@@ -5,19 +5,19 @@ import sys, math
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
 S=lambda: pg.evaluate("__state()")
-pg.evaluate("document.getElementById('bDevT').click()"); pg.evaluate("document.getElementById('dtBlank').click(); document.getElementById('pcLast').click()"); pg.wait_for_timeout(2000)
+pg.evaluate("document.getElementById('bDevT').click()"); pg.evaluate("document.getElementById('dtBlank').click(); document.getElementById('pcLast').click()"); until(pg, "()=>__dbg().playing", 15000)
 def run(move):
     J={'width':60,'pieces':[{'t':'straight','len':400}],'terrain':'','objects':[{'type':'platform','id':1,'x':0,'z':-150,'heading':0,'bend':0,'length':16,'width':16,'height':4,'thick':2,'move':move,'travel':40,'period':4}]}
-    pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(2500)
+    pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 2.5)
     vmax=0
     pg.evaluate("()=>{var m=__dbg().SB.movers[0];__put(m.off[0],m.base+m.hgt+m.dy,-150+m.off[1]);__st({speed:0,vy:0})}")
     for i in range(80):   # ride it until it is near its fastest
-        pg.wait_for_timeout(50); c=pg.evaluate("__dbg().SB.carry")
+        ticks(pg, 0.05); c=pg.evaluate("__dbg().SB.carry")
         if move=='none' and i>20: break
         if c: v=math.hypot(c[0],c[2]); vmax=max(vmax,v)
         if c and v>25: break
     s0=S(); pg.keyboard.down('Space'); seq=[]
-    for k in range(8): pg.wait_for_timeout(60); q=S(); seq.append((q['grounded'],round(q['y'],1),round(q['speed']/2,1)))
+    for k in range(8): ticks(pg, 0.06); q=S(); seq.append((q['grounded'],round(q['y'],1),round(q['speed']/2,1)))
     pg.keyboard.up('Space'); s=q; print(move, seq, pg.evaluate('__dbg().SB.carry'))
     return vmax, s0, s
 vm,s0,s=run('side')

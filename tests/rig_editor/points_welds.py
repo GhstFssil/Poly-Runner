@@ -7,7 +7,7 @@ import sys, os, json
 from rig import *
 g=Rig(w=1100,h=800,draw=False); g.open()
 D="document.getElementById('rigHost').__rigdbg()"
-def wait(ms=900): g.pg.wait_for_timeout(ms)
+def wait(_=None): g.settle()
 def setp(pts, ops): g.ev("a=>{var d=%s;d.P.pts=a[0];d.P.ptOps=a[1];d.setP('jit',d.P.jit)}"%D, [pts,ops]); wait()
 def stats(c): g.ev("c=>{var d=%s;for(var k in c)d.setP(k,c[k]);}"%D, c); wait()
 # open edges / edges with more than two facets over a set of parts (the welded skin must stay closed)
@@ -21,7 +21,7 @@ def vpos(seg,id): return g.ev("a=>{var d=%s,i=d.ptv()[a[0]][a[1]],p=d.sk.geometr
 def ntri(): return g.ev("()=>%s.sk.geometry.attributes.position.count/3"%D)
 def dist(a,b): return sum((x-y)**2 for x,y in zip(a,b))**.5
 
-g.click('#pages button[data-pg="molly"]',2500); setp({},[])
+g.click('#pages button[data-pg="molly"]'); setp({},[])
 chk('hips closed at defaults', g.ev(MAN,HIPS)==[0,0], g.ev(MAN,HIPS))
 W=weldIds(); WA=weldIds('UpperArm')
 rows=lambda L: sorted(set(k.split(':weld.')[1].split('@')[0] for k in L))
@@ -73,7 +73,7 @@ chk('delete a limb cut-edge point: closed', g.ev(MAN,HIPS)==[0,0], g.ev(MAN,HIPS
 
 # Ctrl+R: the right hip's weld points take the left's edits
 setp({bL:[0,5,1],lL[2]:[.5,0,-.5]},[])
-g.click('#chips .chip[data-id="Thigh"]',600); g.pg.keyboard.press('Control+KeyR'); wait(1500)
+g.click('#chips .chip[data-id="Thigh"]'); g.pg.keyboard.press('Control+KeyR'); wait()
 P=g.ev(D+".P.pts"); last=g.ev(D+".ptMirror.last")
 mR=[last['map'].get(bL), last['map'].get(lL[2])]
 chk('both weld points matched on the right', all(m and m.startswith('ThighR:weld.') for m in mR), mR)

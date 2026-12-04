@@ -19,9 +19,9 @@ def shape(objs):
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':850}); pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto(PE_URL); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pe_ready(pg)
     base={"version":2,"width":9,"pieces":[{"len":300}],"objects":[{"type":"start","id":1,"s":10,"u":0}]}
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(300)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); frames(pg)
     J=lambda: json.loads(pg.evaluate("document.getElementById('json').value"))['objects']
     bx=pg.locator('#cv').bounding_box(); cx=bx['x']+bx['width']/2; cy=bx['y']+bx['height']/2
     def world(sx,sy):
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     def stroke(pts):
         pg.mouse.move(*pts[0]); pg.mouse.down()
         for q in pts[1:]: pg.mouse.move(*q)
-        pg.mouse.up(); pg.wait_for_timeout(200)
+        pg.mouse.up(); frames(pg)
     S=[(cx-250+i*5, cy+120*math.sin(i/14)) for i in range(101)]   # an S-curve across the map
     n0=len(J()); vc=pg.evaluate("document.getElementById('coord').textContent")
     stroke(S); chk('Draw off: a drag pans, no stamps (%d)'%len(J()), len(J())==n0)
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     chk('the chain follows the stroke (worst miss %.2f units, %.1f px; lengths %s)'%(dev,dev/kx,[x['length'] for x in new]), dev/kx<8)
     chk('it starts and ends where the stroke does (%.1f, %.1f)'%(math.hypot(st[0]-W[0][0],st[1]-W[0][1]),math.hypot(en[0]-W[-1][0],en[1]-W[-1][1])), math.hypot(st[0]-W[0][0],st[1]-W[0][1])/kx<2 and math.hypot(en[0]-W[-1][0],en[1]-W[-1][1])/kx<8)
     chk('kept the next-stamp width and height (%s, %s)'%(new[0].get('thickness'),new[0].get('height')), all(x.get('thickness')==new[0].get('thickness') for x in new))
-    pg.keyboard.press('Control+z'); pg.wait_for_timeout(200)
+    pg.keyboard.press('Control+z'); frames(pg)
     chk('one undo takes the whole chain back', len([x for x in J() if x['type']=='ledge'])==0)
     n0=len(J()); stroke([(cx,cy),(cx+3,cy+3),(cx+6,cy+3)])
     chk('a tiny stroke makes at most one piece', len(J())-n0<=1)

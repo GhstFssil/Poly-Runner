@@ -8,13 +8,15 @@ from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
 X=0
 J={'width':20,'terrain':'level2','pieces':[{'t':'straight','len':1200}],'objects':[]}
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2500)
-pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
+pg.evaluate("j=>__sbStart(j)",J); until(pg, "()=>__dbg().playing", 15000); frames(pg)
 res=[]
 for x,z in [(1672,-1000),(1700,-900),(1620,-1150),(1672,-1300),(1550,-800),(0,-300)]:
-    pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(800)
+    pg.evaluate("j=>__sbStart(j)",J); until(pg, "()=>__dbg().playing", 15000); frames(pg)
     yy=pg.evaluate("([x,z])=>__gH(x,z)",[X+x,z]); hp0=pg.evaluate("__dbg().hp")
-    for k in range(16): pg.evaluate("([x,y,z])=>__put(x,y,z)",[X+x,yy,z]); pg.wait_for_timeout(250)
+    for k in range(16):   # up to 4 s (wall clock, like the toxic hurt), kept on the spot
+        pg.evaluate("([x,y,z])=>__put(x,y,z)",[X+x,yy,z])
+        if until(pg, "()=>__bub()>0", 250): break
     res.append((x,z,round(yy,1),pg.evaluate("__bub()"),hp0-pg.evaluate("__dbg().hp")))
 cells=pg.evaluate("(function(){var m=__dbg().SB.toxCells,a=[];if(m)m.forEach(function(v){if(v)a.push(v[1])});a.sort(function(p,q){return p-q});return [m?m.size:0,a.length,a[0],a[a.length-1]]})()")
 print('poisoned cells cached (looked at, poisoned, lowest y, highest y):',cells)

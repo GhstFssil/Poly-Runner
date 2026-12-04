@@ -33,19 +33,19 @@ chk('past the shore: the sea floor, far below the water', all(h<-100 for h in se
 sl=[c2(0,c2(0,0)[2]+d)[0] for d in (1,20,50)]
 chk('the shore slopes down into the water', sl[0]>sl[1]>sl[2] and sl[2]<30, sl)
 # in the game
-pg.evaluate("__setChar('molly')"); pg.wait_for_timeout(800)
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2500)
+pg.evaluate("__setChar('molly')"); until(pg, "()=>__comet().char==='molly'", 10000); frames(pg)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 J={'width':12,'terrain':'crags2','pieces':[{'t':'straight','len':600,'ov':1}],'objects':[]}
-pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(2500)
+pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 2.5)
 d=pg.evaluate("(function(d){return [d.level, d.SB.terrain, d.SB.waterY, d.y]})(__dbg())")
 chk('a crags2 layout loads, sea at Crags 1 water height', d[0]==3 and d[1]=='crags2' and d[2]==30, d)
 chk('the path is a deck at Crags 1 height (40)', abs(pg.evaluate("__gH(0,-200)")-40)<0.6, pg.evaluate("__gH(0,-200)"))
 chk('off the path: the rock', abs(pg.evaluate("__gH(300,-300)")-c2(300,-300)[0])<0.6, (pg.evaluate("__gH(300,-300)"), c2(300,-300)))
 hp0=pg.evaluate("__dbg().hp")
 for i in range(12):
-    pg.evaluate("()=>{var x=500,z=-500;__put(x,__gH(x,z),z);__spd(0)}"); pg.wait_for_timeout(250)
+    pg.evaluate("()=>{var x=500,z=-500;__put(x,__gH(x,z),z);__spd(0)}"); ticks(pg, 0.25)
 chk('nothing poisoned: standing on the rock costs nothing', pg.evaluate("__dbg().hp")==hp0, (hp0, pg.evaluate("__dbg().hp")))
-pg.evaluate("()=>{__put(8000,__gH(8000,-400),-400);__spd(0)}"); pg.wait_for_timeout(1200)
+pg.evaluate("()=>{__put(8000,__gH(8000,-400),-400);__spd(0)}"); ticks(pg, 1.2)
 sx=pg.evaluate("(function(d){return d.SB.sea4?d.SB.sea4.position.x:null})(__dbg())")
 chk('the sea follows her east', sx is not None and abs(sx-8000)<=500, sx)
 chk('far east the rock is still there', pg.evaluate("__gH(8000,-400)")>=34.9, pg.evaluate("__gH(8000,-400)"))

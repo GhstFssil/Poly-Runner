@@ -12,7 +12,7 @@ def lay(*objs, terrain='crags'):
     o=[{'type':'start','id':1,'s':10,'u':0}]+[dict(x,id=i+10) for i,x in enumerate(objs)]
     return {'version':2,'width':9,'terrain':terrain,'pieces':[{'len':600}],'objects':o}
 g=Rig(w=640,h=400,draw=False); pg=g.pg
-def start(j): pg.evaluate("j=>__sbStart(j)", j); pg.wait_for_timeout(900); return pg.evaluate("__L3X()")
+def start(j): pg.evaluate("j=>__sbStart(j)", j); ticks(pg, 0.9); return pg.evaluate("__L3X()")
 PTS=[(80,-150),(60,-130),(100,-170),(95,-140),(65,-165)]
 def hs(X): return [pg.evaluate("a=>__gH(a[0],a[1])",[X+x,z]) for x,z in PTS]
 X=start(lay()); base=hs(X); y0=pg.evaluate("__dbg().SB.y0")
@@ -24,10 +24,7 @@ X=start(lay(P(heightMode='additive'))); add=hs(X)
 chk('Additive toxic keeps the crags\' shape exactly', max(abs(a-b) for a,b in zip(add,base))<1e-6, [round(a-b,3) for a,b in zip(add,base)])
 def hurts(x,z):
     pg.evaluate("a=>{__tp(a[0],a[1]);__st({speed:0,heading:0,yaw:0,vy:0});}",[X+x,z]); h0=pg.evaluate("__dbg().hp")
-    for _ in range(25):
-        pg.wait_for_timeout(100)
-        if pg.evaluate("__dbg().hp")<h0: return True
-    return False
+    return until(pg, "h=>__dbg().hp<h", 2500, h0)   # toxic ground costs a heart a second (wall clock)
 chk('and it hurts to stand on', hurts(80,-150))
 X=start(lay(P(heightMode='additive'), {'type':'hill','x':80,'z':-150,'r':40,'h':15}, terrain=''))
 chk('it stays toxic on a hill placed over it', hurts(80,-150))
@@ -52,15 +49,15 @@ open('/tmp/polyrun-work/pe_p1.html','w').write(s)
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.route('**/fonts.*/**', lambda r: r.abort())
-    pg.goto('file:///tmp/polyrun-work/pe_p1.html'); pg.wait_for_timeout(1200)
+    pg.goto('file:///tmp/polyrun-work/pe_p1.html'); pe_ready(pg)
     pats=lambda: [x for x in json.loads(pg.evaluate("document.getElementById('json').value"))['objects'] if x['type']=='patch']
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(P(), P(x=-80, heightMode='additive')))); pg.wait_for_timeout(300)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(P(), P(x=-80, heightMode='additive')))); frames(pg)
     o=pats(); chk('Path Editor keeps Additive, and leaves Supersede unsaved', 'heightMode' not in o[0] and o[1].get('heightMode')=='additive', o)
-    pg.evaluate("__sel(1)"); pg.wait_for_timeout(300)
+    pg.evaluate("__sel(1)"); frames(pg)
     v=pg.evaluate("document.querySelector('#insp select[data-ok=\"hm\"]').value"); chk('the inspector shows Supersede by default', v=='sup', v)
-    pg.select_option('#insp select[data-ok="hm"]','add'); pg.wait_for_timeout(300)
+    pg.select_option('#insp select[data-ok="hm"]','add'); frames(pg)
     chk('choosing Additive stays chosen and saves', pg.evaluate("document.querySelector('#insp select[data-ok=\"hm\"]').value")=='add' and pats()[0].get('heightMode')=='additive', pats()[0])
-    pg.select_option('#insp select[data-ok="hm"]','sup'); pg.wait_for_timeout(300)
+    pg.select_option('#insp select[data-ok="hm"]','sup'); frames(pg)
     chk('choosing Supersede again takes it off', 'heightMode' not in pats()[0], pats()[0])
     chk('no editor errors', not errs, errs[:2])
     b.close()

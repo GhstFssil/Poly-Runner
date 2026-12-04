@@ -8,9 +8,9 @@ import sys
 from rig import *
 html = sys.argv[1] if len(sys.argv) > 1 else HTML
 g = Rig(w=480, h=320, draw=False, html=html); pg = g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 J = {'width': 9, 'terrain': 'sunset', 'pieces': [{'t': 'straight', 'len': 6000}], 'objects': []}
-pg.evaluate("j=>__sbStart(j)", J); pg.wait_for_timeout(1500)
+pg.evaluate("j=>__sbStart(j)", J); ticks(pg, 1.5)
 r = pg.evaluate("""()=>{var A=[],rv=0,n=0,e=5,tops=[];
   for(var a=0;a<12;a++)tops.push(__shDbg(30*Math.cos(a/2),-9000+30*Math.sin(a/2))[0]);
   for(var x=-8000;x<=8000;x+=131)for(var z=-17000;z<=1000;z+=131){if(Math.hypot(x,z+9000)>8800)continue;n++;

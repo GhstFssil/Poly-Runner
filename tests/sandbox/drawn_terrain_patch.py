@@ -13,7 +13,7 @@ def lay(*objs, terrain='crags'):
     o=[{'type':'start','id':1,'s':10,'u':0}]+[dict(x,id=i+10) for i,x in enumerate(objs)]
     return {'version':2,'width':9,'terrain':terrain,'pieces':[{'len':600}],'objects':o}
 g=Rig(w=640,h=400,draw=False); pg=g.pg
-def start(j): pg.evaluate("j=>__sbStart(j)", j); pg.wait_for_timeout(900); return pg.evaluate("__L3X()")
+def start(j): pg.evaluate("j=>__sbStart(j)", j); ticks(pg, 0.9); return pg.evaluate("__L3X()")
 def hs(X,pts): return [pg.evaluate("a=>__gH(a[0],a[1])",[X+80+x,-150+z]) for x,z in pts]
 IN=[(-25,-25),(25,-25),(-25,25)]; NOTCH=[(25,25),(40,35)]
 X=start(lay()); bi=hs(X,IN); bn=hs(X,NOTCH)
@@ -32,32 +32,32 @@ g.close() if hasattr(g,'close') else None
 # ---- Path Editor
 with sync_playwright() as p:
     b=p.chromium.launch(); e=b.new_page(viewport={'width':1400,'height':900}); e.route('**/fonts.*/**', lambda r: r.abort()); errs=[]; e.on('pageerror', lambda x: errs.append(str(x)[:200]))
-    e.goto(PE_URL); e.wait_for_timeout(1500)
-    e.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps({"version":2,"width":9,"pieces":[{"len":400}],"objects":[]})); e.wait_for_timeout(200)
+    e.goto(PE_URL); pe_ready(e)
+    e.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps({"version":2,"width":9,"pieces":[{"len":400}],"objects":[]})); frames(e)
     e.evaluate("document.querySelector('#tools [data-tool=\"patch\"]').click()"); e.evaluate("(()=>{var c=document.getElementById('drawOn');if(!c.checked)c.click()})()")
     cv=e.locator('#cv').bounding_box(); cx,cy=cv['x']+cv['width']*0.5, cv['y']+cv['height']*0.5
     path=[(0,0),(120,0),(120,60),(60,60),(60,120),(0,120),(0,2)]
     e.mouse.move(cx,cy); e.mouse.down()
     for (a,bb),(c,d) in zip(path,path[1:]):
         for t in range(1,13): e.mouse.move(cx+a+(c-a)*t/12, cy+bb+(d-bb)*t/12)
-    e.mouse.up(); e.wait_for_timeout(200)
+    e.mouse.up(); frames(e)
     objs=json.loads(e.evaluate("document.getElementById('json').value"))['objects']; pa=[o for o in objs if o['type']=='patch']
     print('drawn', pa[:1])
     chk('Draw made one drawn patch', len(pa)==1 and pa[0]['shape']=='drawn' and 5<=len(pa[0].get('points',[]))<=8, len(pa[0].get('points',[])) if pa else None)
     if pa:
         w0=pa[0]['width']; xs0=sorted(q[0] for q in pa[0]['points'])
-        e.evaluate("document.querySelector('#tools [data-tool=\"select\"]').click()"); e.wait_for_timeout(100)
-        if e.evaluate("!document.querySelector('#insp [data-ok=\"shape\"]')"): e.mouse.click(cx+20, cy+20); e.wait_for_timeout(150)
+        e.evaluate("document.querySelector('#tools [data-tool=\"select\"]').click()"); frames(e)
+        if e.evaluate("!document.querySelector('#insp [data-ok=\"shape\"]')"): e.mouse.click(cx+20, cy+20); frames(e)
         e.locator('#insp').screenshot(path='/tmp/t/patchinsp.png'); e.locator('#cv').screenshot(path='/tmp/t/patchcv.png')
         chk('the inspector offers Drawn and shows it', e.evaluate("document.querySelector('#insp [data-ok=\"shape\"]').value")=='drawn')
-        f=e.locator('#insp [data-ok="w"]'); f.fill(str(w0*2)); f.press('Tab'); e.wait_for_timeout(150)
+        f=e.locator('#insp [data-ok="w"]'); f.fill(str(w0*2)); f.press('Tab'); frames(e)
         p2=[o for o in json.loads(e.evaluate("document.getElementById('json').value"))['objects'] if o['type']=='patch'][0]
         chk('Width stretches the outline', p2['width']==w0*2 and abs(max(q[0] for q in p2['points'])-min(q[0] for q in p2['points'])-w0*2)<1, (p2['width'],))
-        j=e.evaluate("document.getElementById('json').value"); e.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",j); e.wait_for_timeout(200)
+        j=e.evaluate("document.getElementById('json').value"); e.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",j); frames(e)
         p3=[o for o in json.loads(e.evaluate("document.getElementById('json').value"))['objects'] if o['type']=='patch'][0]
         chk('saves and loads', p3['points']==p2['points'] and p3['shape']=='drawn')
         e.evaluate("document.querySelector('#tools [data-tool=\"patch\"]').click()"); e.evaluate("(()=>{var c=document.getElementById('drawOn');if(c.checked)c.click()})()")
-        e.mouse.click(cv['x']+cv['width']*0.9, cv['y']+cv['height']*0.15); e.wait_for_timeout(150)
+        e.mouse.click(cv['x']+cv['width']*0.9, cv['y']+cv['height']*0.15); frames(e)
         p4=[o for o in json.loads(e.evaluate("document.getElementById('json').value"))['objects'] if o['type']=='patch']
         chk('a click still stamps a plain patch', len(p4)==2 and p4[1]['shape']!='drawn', [q['shape'] for q in p4])
     chk('no page errors', not errs, errs[:2])

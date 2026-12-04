@@ -2,8 +2,13 @@
 import json,sys,re,time
 from playwright.sync_api import sync_playwright
 from build import HTML
+from check import until, ready, frames
 OUT='/tmp/polyrun-work/'
 R="document.getElementById('rigHost').shadowRoot"
+# the Rig Editor is open and its model built (no rebuild pending)
+BUILT="()=>{var h=document.getElementById('rigHost');if(!h||h.hidden||!h.__rigdbg)return false;var d=h.__rigdbg();return !!d.sk&&!d.isDirty()}"
+# nothing left to rebuild (true when the editor is closed)
+SETTLED="()=>{var h=document.getElementById('rigHost');if(!h||h.hidden||!h.__rigdbg)return true;return !h.__rigdbg().isDirty()}"
 class Rig:
     def __init__(self, w=1280, h=900, html=None, dark=False, draw=True, storage=None):
         self.pw=sync_playwright().start()
@@ -18,21 +23,36 @@ class Rig:
         pg.route('**/fonts.*/**', lambda r: r.abort())
         self.errs=[]; pg.on('pageerror', lambda e: self.errs.append(str(e)[:300])); pg.on('console', lambda m: self.errs.append('C:'+m.text[:200]) if m.type in('error','warning') else None)
         self.html=html=html or HTML
-        pg.goto('file://'+OUT+'t/'+html); pg.wait_for_timeout(6000)
+        pg.goto('file://'+OUT+'t/'+html); ready(pg)
     def open(self):
-        self.pg.click('#bDevT'); self.pg.click('#dtRig'); self.pg.wait_for_timeout(2500)
+        self.pg.click('#bDevT'); self.pg.click('#dtRig')
+        until(self.pg, BUILT, 30000); frames(self.pg)
     def ev(self, js, arg=None):
         return self.pg.evaluate(js, arg) if arg is not None else self.pg.evaluate(js)
     def q(self, sel): return R+".querySelector(%s)"%json.dumps(sel)
-    def click(self, sel, wait=150):
-        self.ev(self.q(sel)+".click()"); self.pg.wait_for_timeout(wait)
-    def typed(self, key, v, wait=0):
+    def settle(self):
+        """Wait until the editor has nothing left to rebuild, and the preview has drawn."""
+        until(self.pg, SETTLED, 30000); frames(self.pg)
+    def click(self, sel, settle=True):
+        self.ev(self.q(sel)+".click()")
+        if settle: self.settle()
+    def save(self, ms=30000):
+        """Save to Game; returns the status once it says Saved or could not."""
+        self.ev(self.q('#status')+".textContent=''"); self.ev(self.q('#exportGlb')+".click()")
+        until(self.pg, "()=>/Saved\\.|could not/.test(%s.textContent)"%self.q('#status'), ms); return self.status()
+    def close_editor(self):
+        """Back to Dev Mode: the editor hides and the game takes its stats."""
+        self.ev(self.q('#rigClose')+".click()"); until(self.pg, "()=>document.getElementById('rigHost').hidden", 10000); frames(self.pg)
+    def reopen(self):
+        """Dev Mode's Rig Editor button again (after close_editor)."""
+        self.ev("document.getElementById('dtRig').click()"); until(self.pg, BUILT, 30000); frames(self.pg)
+    def typed(self, key, v, settle=True):
         r=self.ev("([k,v])=>{var R=document.getElementById('rigHost').shadowRoot;var e=R.querySelector('#s_'+k.replace(/\\./g,'_'));if(!e)return 'norow';var n=e.closest('.row').querySelector('input.num');n.value=v;n.dispatchEvent(new Event('change',{bubbles:true}));return n.value+'|'+e.value}",[key,str(v)])
-        if wait: self.pg.wait_for_timeout(wait)
+        if settle: self.settle()
         return r
-    def slide(self, key, v, wait=0):
+    def slide(self, key, v, settle=True):
         r=self.ev("([k,v])=>{var R=document.getElementById('rigHost').shadowRoot;var e=R.querySelector('#s_'+k.replace(/\\./g,'_'));if(!e)return 'norow';e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));return e.value+'|'+e.closest('.row').querySelector('input.num').value}",[key,str(v)])
-        if wait: self.pg.wait_for_timeout(wait)
+        if settle: self.settle()
         return r
     def P(self, key): return self.ev("k=>document.getElementById('rigHost').__rigdbg().P[k]", key)
     def mesh(self):
@@ -41,7 +61,7 @@ class Rig:
     def shot(self, name, sel=None):
         p='/tmp/polyrun-work/shots/%s.png'%name
         if sel:
-            self.ev("s=>document.getElementById('rigHost').shadowRoot.querySelector(s).scrollIntoView({block:'start'})", sel); self.pg.wait_for_timeout(300)
+            self.ev("s=>document.getElementById('rigHost').shadowRoot.querySelector(s).scrollIntoView({block:'start'})", sel); frames(self.pg)
         self.pg.screenshot(path=p); return p
     def close(self):
         self.b.close(); self.pw.stop()

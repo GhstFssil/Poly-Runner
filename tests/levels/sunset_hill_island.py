@@ -5,7 +5,7 @@ import sys,math
 
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.wait_for_timeout(500)
+pg.click('#bDevT'); frames(pg)
 r=pg.evaluate("""()=>{var C=[-4700,-4700],ws=[],floors=[],out=[],inner=[];
  for(var a=0;a<72;a++){var th=a*Math.PI/36,dx=Math.cos(th),dz=Math.sin(th),r0=-1,r1=-1,fd=-1,dm=0;
   for(var r=50;r<760;r+=1){var x=C[0]+dx*r,z=C[1]+dz*r,d=__shDbg(x,z);if(d[1]>0){if(r0<0)r0=r;r1=r;if(d[1]>dm){dm=d[1];fd=r;}}else if(r0>=0)break;}

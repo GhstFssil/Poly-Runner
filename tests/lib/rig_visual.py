@@ -20,15 +20,15 @@ HTML=os.environ.get('RIGHTML',HTML)
 class V(Rig):
     def __init__(self, w=1040, h=800, **k):
         Rig.__init__(self, w=w, h=h, html=HTML, **k); self.ev('window.__noRender=true'); self.open(); self.ev(PREP); self.green=True; self.fix()
-    def fix(self): self.pg.wait_for_timeout(250); self.ev(FIX, self.green)
+    def fix(self): until(self.pg, BUILT, 30000); self.ev(FIX, self.green)
     def mode(self, m, phase=None):
-        self.click('#modes [data-m="%s"], #modes2 [data-m="%s"]'%(m,m), 150)
+        self.click('#modes [data-m="%s"], #modes2 [data-m="%s"]'%(m,m))
         if phase is not None:
             self.ev("(p)=>{var d=document.getElementById('rigHost').__rigdbg();d.ui.playing=false;d.ui.phase=p;}", phase)
-        self.pg.wait_for_timeout(200)
+        until(self.pg, BUILT, 30000); frames(self.pg)
     def bone(self, n): return self.ev(BONE, n)
     def cam(self, t, view, dist):
-        v=VIEWS[view] if isinstance(view,str) else view; L=math.sqrt(sum(x*x for x in v)); self.ev(CAM,[t,[x/L for x in v],dist]); self.pg.wait_for_timeout(120)
+        v=VIEWS[view] if isinstance(view,str) else view; L=math.sqrt(sum(x*x for x in v)); self.ev(CAM,[t,[x/L for x in v],dist]); frames(self.pg)
     def grab(self, size=None):
         box=self.ev("(function(){var r="+self.q('#stage canvas')+".getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
         png=self.pg.screenshot(clip={'x':box[0],'y':box[1],'width':box[2],'height':box[3]})

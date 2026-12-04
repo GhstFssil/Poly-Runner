@@ -11,15 +11,15 @@ lay=None
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1300,'height':850}); pg.route('**/fonts.*/**', lambda r: r.abort())
     errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
-    pg.goto(PE_URL); pg.wait_for_timeout(1200)
+    pg.goto(PE_URL); pe_ready(pg)
     base={"version":2,"width":9,"pieces":[{"len":300}],"objects":[{"type":"start","id":1,"s":10,"u":0}]}
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); pg.wait_for_timeout(300)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(base)); frames(pg)
     J=lambda: json.loads(pg.evaluate("document.getElementById('json').value"))['objects']
     bx=pg.locator('#cv').bounding_box(); cx=bx['x']+bx['width']/2; cy=bx['y']+bx['height']/2
     def stroke(pts):
         pg.mouse.move(*pts[0]); pg.mouse.down()
         for q in pts[1:]: pg.mouse.move(*q)
-        pg.mouse.up(); pg.wait_for_timeout(200)
+        pg.mouse.up(); frames(pg)
     pg.check('#drawOn')
     for kind,dy in (('wind',-150),('platform',150)):
         pg.evaluate("k=>document.querySelector('#tools [data-tool=\"'+k+'\"]').click()",kind)
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     lay=json.loads(pg.evaluate("document.getElementById('json').value")); b.close()
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtPath'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtPath'); until(pg, "()=>{var h=document.getElementById('peHost');return !!(h&&h.__pe&&h.shadowRoot&&h.shadowRoot.getElementById('pePlay'))}", 15000)
 r=pg.evaluate("j=>document.getElementById('peHost').__yInfo(j)",lay)
 chk('the game builds the drawn layout (err %s, %d stamps measured)'%(r.get('err'),len(r['ys'])), not r.get('err') and len(r['ys'])>=len(lay['objects'])-1)
 done(g)

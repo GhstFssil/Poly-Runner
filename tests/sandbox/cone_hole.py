@@ -7,16 +7,16 @@ import sys,math
 from rig import *
 html=sys.argv[1] if len(sys.argv)>1 else HTML
 g=Rig(w=480,h=320,draw=False,html=html); pg=g.pg
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 for r,h,mode in [(10,-20,'drop'),(6,-15,'drop'),(4,-10,'drop'),(6,-15,'run')]:
   J={'width':9,'pieces':[{'t':'straight','len':300}],'objects':[{'type':'hill','id':1,'x':0,'z':-150,'radius':r,'height':h,'surface':'grass'}]}
-  pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1200)
+  pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 1.2)
   if mode=='drop': pg.evaluate("()=>{__pos(1.5,__gh(1.5,-150)+6,-150);__st({vy:0,speed:0})}")
   else:
     pg.evaluate("r=>{__pos(0,__gh(0,-147+r),-147+r);__st({vy:0,speed:30,heading:0,yaw:0});__keys({KeyW:true,w:true,ArrowUp:true})}",r)
-    pg.wait_for_timeout(600); pg.evaluate("__keys({KeyW:false,w:false,ArrowUp:false})")
-  pg.wait_for_timeout(4000)
-  pg.evaluate("()=>{window.__tr=[];(function f(){var d=__dbg();__tr.push([__hd()[5]?1:0,d.y]);if(__tr.length<60)requestAnimationFrame(f)})()}"); pg.wait_for_timeout(2500)
+    ticks(pg, 0.6); pg.evaluate("__keys({KeyW:false,w:false,ArrowUp:false})")
+  ticks(pg, 4)
+  pg.evaluate("()=>{window.__tr=[];(function f(){var d=__dbg();__tr.push([__hd()[5]?1:0,d.y]);if(__tr.length<60)requestAnimationFrame(f)})()}"); ticks(pg, 2.5)
   tr=pg.evaluate("__tr"); gr=sum(t[0] for t in tr); bot=pg.evaluate("__gh(0,-150)"); y=tr[-1][1]
   chk('hill r%d h%d %s: lands at the bottom'%(r,h,mode), gr==len(tr) and y-bot<1.0, 'grounded %d/%d, %.2f above the bottom'%(gr,len(tr),y-bot))
 done(g)

@@ -14,14 +14,14 @@ STAT="""()=>{var m=document.getElementById('rigHost').__rigdbg().sk,geo=m.geomet
     if(o===undefined){if(limb)limbOff++;continue}ok++;if(!o[col(t)]){shade++;if(limb)limbShade++;}}
   return {tris:tri,mirrored:ok,shadeDiffers:shade,limbOff:limbOff,limbShade:limbShade}}"""
 for page in ['molly','comet']:
-    if page=='comet': g.click('#pages button[data-pg="comet"]',2500); g.ev("()=>document.getElementById('rigHost').__rigdbg().lockMirror(true)")   # her shipped hair is parted off-centre on purpose: her right's locks made mirror copies of her left's
+    if page=='comet': g.click('#pages button[data-pg="comet"]'); g.ev("()=>document.getElementById('rigHost').__rigdbg().lockMirror(true)")   # her shipped hair is parted off-centre on purpose: her right's locks made mirror copies of her left's
     for jit in [0.2,0.5]:
-        g.ev("j=>document.getElementById('rigHost').__rigdbg().setP('jit',j)",jit); g.pg.wait_for_timeout(800)
+        g.ev("j=>document.getElementById('rigHost').__rigdbg().setP('jit',j)",jit); g.settle()
         r=g.ev(STAT)
         chk('%s jit %.1f: limbs mirrored, same shades'%(page,jit), r['limbOff']==0 and r['limbShade']==0, r)
         chk('%s jit %.1f: at least 86%% of facets mirrored, shades all but a few'%(page,jit), r["mirrored"]>=0.86*r["tris"] and r['shadeDiffers']<=0.03*r['tris'], r)
-g.click('#pages button[data-pg="molly"]',2500)
-g.ev("()=>{var d=document.getElementById('rigHost').__rigdbg();d.setP('LowerTorso.umir',1);d.setP('UpperTorso.umir',1);d.setP('jit',0.2);}"); g.pg.wait_for_timeout(1500)
+g.click('#pages button[data-pg="molly"]')
+g.ev("()=>{var d=document.getElementById('rigHost').__rigdbg();d.setP('LowerTorso.umir',1);d.setP('UpperTorso.umir',1);d.setP('jit',0.2);}"); g.settle()
 r=g.ev(STAT); chk('Mirror Bulge 1 on both torso parts: the welds are mirrored too, at least 98% of facets', r["mirrored"]>=0.98*r["tris"] and r['shadeDiffers']==0, r)
 done()
 g.close()

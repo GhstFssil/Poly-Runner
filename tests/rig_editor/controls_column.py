@@ -10,7 +10,7 @@ for want in ('Undo','Redo','Right side mirrors the left','Left side mirrors the 
     chk('lists: '+want, want in t)
 r=g.ev("()=>{var k=%s.querySelector('#keys').getBoundingClientRect(),s=%s.querySelector('#stage').getBoundingClientRect();return [k.left,k.right,s.left,s.width]}"%(R,R))
 chk('left of the preview, which keeps its room', r[1]<=r[2]+1 and r[3]>600, r)
-g.click('#pages button[data-pg="mobs"]',1500)
+g.click('#pages button[data-pg="mobs"]')
 chk('Mobs page: only the view controls', g.ev("()=>getComputedStyle(%s.querySelector('#keys .kRig')).display"%R)=='none')
 g.close()
 g=Rig(w=420,h=800,draw=False); g.open()

@@ -11,7 +11,7 @@ def lay(*objs):
     o=[{'type':'start','id':1,'s':10,'u':0}]+[dict(x,id=i+10) for i,x in enumerate(objs)]
     return {'version':2,'width':9,'pieces':[{'len':600}],'objects':o}
 g=Rig(w=640,h=400,draw=False); pg=g.pg
-pg.evaluate("j=>__sbStart(j)", lay(W(), W(x=-80, yAbs=30), {'type':'hill','x':-80,'z':-100,'r':60,'h':20})); pg.wait_for_timeout(900)
+pg.evaluate("j=>__sbStart(j)", lay(W(), W(x=-80, yAbs=30), {'type':'hill','x':-80,'z':-100,'r':60,'h':20})); ticks(pg, 0.9)
 X=pg.evaluate("__L3X()"); y0=pg.evaluate("__dbg().SB.y0")
 gy=lambda x,z: pg.evaluate("a=>__gH(a[0],a[1])",[X+x,z])
 wd=lambda x,y,z: pg.evaluate("a=>__wind(a[0],a[1],a[2])",[X+x,y,z])
@@ -32,15 +32,15 @@ open('/tmp/polyrun-work/pe_w3.html','w').write(s)
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900}); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.route('**/fonts.*/**', lambda r: r.abort())
-    pg.goto('file:///tmp/polyrun-work/pe_w3.html'); pg.wait_for_timeout(1200)
-    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(W()))); pg.wait_for_timeout(300)
-    pg.evaluate("__sel(1)"); pg.wait_for_timeout(300)
-    pg.select_option('#insp select[data-ok="wtg"]','ground'); pg.wait_for_timeout(300)
+    pg.goto('file:///tmp/polyrun-work/pe_w3.html'); pe_ready(pg)
+    pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(W()))); frames(pg)
+    pg.evaluate("__sel(1)"); frames(pg)
+    pg.select_option('#insp select[data-ok="wtg"]','ground'); frames(pg)
     v=pg.evaluate("document.querySelector('#insp select[data-ok=\"wtg\"]').value")
     chk('choosing Tilt With the Ground stays chosen', v=='ground', v)
     o=[x for x in json.loads(pg.evaluate("document.getElementById('json').value"))['objects'] if x['type']=='wind']
     chk('and is saved', o and o[0].get('tiltWithGround') is True, o)
-    pg.select_option('#insp select[data-ok="wtg"]','flat'); pg.wait_for_timeout(300)
+    pg.select_option('#insp select[data-ok="wtg"]','flat'); frames(pg)
     o=[x for x in json.loads(pg.evaluate("document.getElementById('json').value"))['objects'] if x['type']=='wind']
     chk('choosing Flat again takes it off', o and 'tiltWithGround' not in o[0], o)
     chk('no editor errors', not errs, errs[:2])

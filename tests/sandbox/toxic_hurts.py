@@ -10,12 +10,12 @@ J={'width':9,'pieces':[{'t':'straight','len':400}],'objects':[
  {'type':'ledge','id':3,'x':-60,'z':-50,'heading':0,'bend':0,'length':30,'thickness':10,'height':5,'toxic':True},
  {'type':'toxic','id':7,'x':-200,'z':-60,'width':20,'length':20},
 ]}
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2500)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 def hurt(x,z,secs):
-    pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1500)
+    pg.evaluate("j=>__sbStart(j)",J); until(pg, "()=>__dbg().playing", 15000); frames(pg)
     hp=[]; yy=pg.evaluate("([x,z])=>__gH(x,z)",[X+x,z]); t0=pg.evaluate("performance.now()")
     while pg.evaluate("performance.now()")-t0<secs*1000:
-        pg.evaluate("([x,y,z])=>__put(x,y,z)",[X+x,yy,z]); pg.wait_for_timeout(200); hp.append(pg.evaluate("__dbg().hp"))
+        pg.evaluate("([x,y,z])=>__put(x,y,z)",[X+x,yy,z]); until(pg, "h=>__dbg().hp!==h", 200, pg.evaluate("__dbg().hp")); hp.append(pg.evaluate("__dbg().hp"))
     return hp[::3]
 a=hurt(-200,-60,4); chk('a Toxic Patch hurts her', min(a)<3, a)
 b=hurt(-60,-65,4); chk('a toxic ledge hurts her', min(b)<3, b)

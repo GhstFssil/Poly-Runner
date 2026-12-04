@@ -11,17 +11,17 @@ random.seed(7)
 objs=[{'type':'toxic','id':100+i,'x':random.uniform(-600,600),'z':random.uniform(-200,1400),'width':random.uniform(4,30),'length':random.uniform(4,30),'rot':random.uniform(0,360)} for i in range(400)]
 objs.append({'type':'toxic','id':7,'x':-900,'z':300,'width':10,'length':40,'rot':45})   # a lone rotated patch, away from the rest
 J={'width':9,'pieces':[{'t':'straight','len':1600}],'objects':objs}
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2500)
-pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
+pg.evaluate("j=>__sbStart(j)",J); until(pg, "()=>__dbg().playing", 15000); frames(pg)
 ms=pg.evaluate("""()=>{var t0=performance.now(),s=0;for(var i=0;i<40000;i++)s+=__gH(0+((i*37)%1200)-600,((i*53)%1600)-200);return performance.now()-t0;}""")
 chk('40000 ground lookups in under a second', ms<1000, round(ms,1))
 fr=pg.evaluate("""()=>new Promise(r=>{var n=0,t0=performance.now();function f(){if(++n<120)requestAnimationFrame(f);else r((performance.now()-t0)/120);}requestAnimationFrame(f);})""")
 print('avg frame ms near patches', round(fr,2))
 def hurt(x,z,secs=3):   # (hp before, lowest hp seen): toxic ground costs a heart a second, so she can lose all three and respawn full; the lowest count catches that
-    pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1500)
+    pg.evaluate("j=>__sbStart(j)",J); until(pg, "()=>__dbg().playing", 15000); frames(pg)
     yy=pg.evaluate("([x,z])=>__gH(x,z)",[X+x,z]); hp0=pg.evaluate("__dbg().hp"); lo=hp0; t0=pg.evaluate("performance.now()")
     while pg.evaluate("performance.now()")-t0<secs*1000:
-        pg.evaluate("([x,y,z])=>__put(x,y,z)",[X+x,yy,z]); pg.wait_for_timeout(200)
+        pg.evaluate("([x,y,z])=>__put(x,y,z)",[X+x,yy,z]); until(pg, "h=>__dbg().hp!==h", 200, lo)
         lo=min(lo,pg.evaluate("__dbg().hp"))
     return hp0,lo
 # 15 units out from the middle along each diagonal: one runs along the turned patch's long axis (inside, half-length 20), the other across it (outside, half-width 5)

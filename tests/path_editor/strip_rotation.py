@@ -20,9 +20,9 @@ J=lay(heading=90)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg=b.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
-    pg.route('**/fonts.*/**',lambda r:r.abort()); pg.goto(PE_URL); pg.wait_for_timeout(1200)
+    pg.route('**/fonts.*/**',lambda r:r.abort()); pg.goto(PE_URL); pe_ready(pg)
     def rt(j):
-        pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(j)); pg.wait_for_timeout(300)
+        pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(j)); frames(pg)
         return json.loads(pg.evaluate("document.getElementById('json').value"))['objects'][0]
     a=rt(J); c=rt(lay(rot=90))
     chk('saved from an old heading file: rot 90, no heading', a.get('rot')==90 and 'heading' not in a, a)

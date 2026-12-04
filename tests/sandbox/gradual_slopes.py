@@ -14,16 +14,16 @@ def lay(sm):
     if sm: P[1]['sm']=1; P[1]['smL']=40
     return {"version":2,"width":9,"pieces":P,"objects":[]}
 with sync_playwright() as p:
-    b=p.chromium.launch(); pg=b.new_page(); pg.route('**/fonts.*/**',lambda r:r.abort()); pg.goto('file:///tmp/polyrun-work/pe_vc.html'); pg.wait_for_timeout(1000)
+    b=p.chromium.launch(); pg=b.new_page(); pg.route('**/fonts.*/**',lambda r:r.abort()); pg.goto('file:///tmp/polyrun-work/pe_vc.html'); pe_ready(pg)
     E={}
     for sm in (0,1):
-        pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(sm))); pg.wait_for_timeout(200)
+        pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}",json.dumps(lay(sm))); frames(pg)
         E[sm]=pg.evaluate("window.__pe.samples().map(q=>[+q.s.toFixed(3),+q.y.toFixed(4)])")
     b.close()
-g=Rig(w=480,h=320,draw=False); pg=g.pg; pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
+g=Rig(w=480,h=320,draw=False); pg=g.pg; pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 G={}
 for sm in (0,1):
-    pg.evaluate("j=>__sbStart(j)",lay(sm)); pg.wait_for_timeout(1200)
+    pg.evaluate("j=>__sbStart(j)",lay(sm)); ticks(pg, 1.2)
     G[sm]=pg.evaluate("__dbg().SB.samples.map(q=>[+q.s.toFixed(3),+q.y.toFixed(4)])")
 g.close()
 for sm in (0,1):

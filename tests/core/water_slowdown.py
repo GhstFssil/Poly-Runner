@@ -7,7 +7,7 @@ from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg; ok=True
 S=lambda: pg.evaluate("__state()")
 LAKE={'version':2,'width':9,'terrain':'grass','pieces':[{'len':800}],'objects':[{'type':'start','id':1,'s':10,'u':0},{'type':'lake','id':2,'x':150,'z':-400,'radius':3000,'depth':40}]}
-pg.evaluate("j=>__sbStart(j)", LAKE); pg.wait_for_timeout(1200); X=pg.evaluate("__L3X()")
+pg.evaluate("j=>__sbStart(j)", LAKE); ticks(pg, 1.2); X=pg.evaluate("__L3X()")
 pg.evaluate("document.getElementById('dvinvBtn').click()")   # Invulnerable: she does not run out of breath down there
 pg.evaluate("__cfgSet('stat.top',40)"); pg.evaluate("__cfgSet('stat.accelT',1)")   # a quick climb to her top speed
 def top_at(y_off, pct, t=1300):   # her steady speed (Zips) running W at a depth: place her y_off above the lake bed each step
@@ -18,8 +18,10 @@ def top_at(y_off, pct, t=1300):   # her steady speed (Zips) running W at a depth
 def steady(pin=None):   # hold W till her speed settles (sim time depends on the frame rate here, so wait on the speed, not the clock)
     last=-1
     for i in range(80):
-        pg.wait_for_timeout(250); v=S()['speed']/2
-        if pin: pg.evaluate("a=>__pos(a[0],__gH(a[0],a[1]),a[1])",pin)   # back to the same spot each look, so the depth holds
+        for k in range(5):   # a look every 0.25 s of game time; with a pin, back to the same spot every 0.05 s so the depth holds
+            ticks(pg, 0.05)
+            if pin: pg.evaluate("a=>__pos(a[0],__gH(a[0],a[1]),a[1])",pin)
+        v=S()['speed']/2
         if i>3 and abs(v-last)<0.05: break
         last=v
     pg.keyboard.up('KeyW'); return round(v,1), 0
@@ -48,9 +50,9 @@ def rate(pct, v0, drive):
     pg.evaluate("v=>__cfgSet('stat.water',v)", pct); gb=pg.evaluate("a=>__gH(a[0],a[1])",[X+150,-400])
     pg.evaluate("a=>{__pos(a[0],a[1],a[2]);__st({speed:a[3],vy:0,heading:Math.PI/2,yaw:Math.PI/2})}",[X+150,gb,-400,v0*2])
     if drive: pg.keyboard.down('KeyW')
-    pg.wait_for_timeout(60); a=pg.evaluate("[window.__simT,__state().speed]")
+    frames(pg, 1); a=pg.evaluate("[window.__simT,__state().speed]")   # from just after she is placed: the rate depends on her speed
     while True:
-        pg.wait_for_timeout(30); b=pg.evaluate("[window.__simT,__state().speed]")
+        ticks(pg, 0.03); b=pg.evaluate("[window.__simT,__state().speed]")
         if b[0]-a[0] >= 0.15: break
     pg.keyboard.up('KeyW'); return (b[1]-a[1])/(b[0]-a[0])/2
 pg.evaluate("__cfgSet('stat.fric',40)")
@@ -61,20 +63,20 @@ chk('50% fully under: friction x 1.5 (40 -> 60 Zips/s2; the slope'"'"'s pull, ha
 def fall(pct):   # her downward acceleration in mid-water, fully under (Zips/s2)
     pg.evaluate("v=>__cfgSet('stat.water',v)", pct); gb=pg.evaluate("a=>__gH(a[0],a[1])",[X+150,-400])
     pg.evaluate("a=>{__pos(a[0],a[1],a[2]);__st({speed:0,vy:0})}",[X+150,gb+12,-400])
-    pg.wait_for_timeout(60); a=pg.evaluate("[window.__simT,__state().vy]")
+    ticks(pg, 0.06); a=pg.evaluate("[window.__simT,__state().vy]")
     while True:
-        pg.wait_for_timeout(30); b=pg.evaluate("[window.__simT,__state().vy]")
+        ticks(pg, 0.03); b=pg.evaluate("[window.__simT,__state().vy]")
         if b[0]-a[0] >= 0.15: break
     return -(b[1]-a[1])/(b[0]-a[0])/2
 g0,g5=fall(0),fall(50); print('fully under, falling: 0%%=%.1f 50%%=%.1f Zips/s2'%(g0,g5))
 chk('50% fully under: half the gravity', g0>5 and abs(g5/g0-0.5)<0.05, round(g5/g0,3))
 pg.evaluate("__cfgSet('stat.water',50)")
-pg.evaluate("j=>__sbStart(j)", {'version':2,'width':9,'pieces':[{'len':800}],'objects':[{'type':'start','id':1,'s':10,'u':0}]}); pg.wait_for_timeout(1200)
+pg.evaluate("j=>__sbStart(j)", {'version':2,'width':9,'pieces':[{'len':800}],'objects':[{'type':'start','id':1,'s':10,'u':0}]}); ticks(pg, 1.2)
 pg.keyboard.down('KeyW'); dry=steady()[0]
 chk('dry ground: no slowdown', abs(dry-40)<1.5, dry)
 SEA={'version':2,'width':9,'terrain':'ocean','pieces':[{'len':800}],'objects':[{'type':'start','id':1,'s':10,'u':0}]}
-pg.evaluate("j=>__sbStart(j)", SEA); pg.wait_for_timeout(1200); pg.evaluate("__setChar('comet')"); pg.wait_for_timeout(1500); X=pg.evaluate("__L3X()")
-pg.evaluate("__cfgSet('stat.water',100)"); pg.evaluate("__setPower(200)"); pg.keyboard.press('Digit2'); pg.wait_for_timeout(200)
-pg.evaluate("a=>{__pos(a[0],a[1],a[2]);__st({speed:60,vy:0,heading:0,yaw:0})}",[X+80,-10,-200]); pg.keyboard.down('KeyW'); pg.wait_for_timeout(1500); s=S(); pg.keyboard.up('KeyW')
+pg.evaluate("j=>__sbStart(j)", SEA); ticks(pg, 1.2); pg.evaluate("__setChar('comet')"); ticks(pg, 1.5); X=pg.evaluate("__L3X()")
+pg.evaluate("__cfgSet('stat.water',100)"); pg.evaluate("__setPower(200)"); pg.keyboard.press('Digit2'); ticks(pg, 0.2)
+pg.evaluate("a=>{__pos(a[0],a[1],a[2]);__st({speed:60,vy:0,heading:0,yaw:0})}",[X+80,-10,-200]); pg.keyboard.down('KeyW'); ticks(pg, 1.5); s=S(); pg.keyboard.up('KeyW')
 chk('Comet skimming (100% slowdown): on the surface is not in the water', s['speed']/2>25 and abs(s['y']+10)<0.6, (round(s['speed']/2,1), round(s['y'],2)))
 done(g)
