@@ -23,7 +23,7 @@ This file is the whole job for the unattended run. Read it as cloned from `main`
 Next slice: 7
 
 ## Tests added by nights
-- (area): tests/name.py, what it checks (nightly/<name>)
+- (area): tests/<area>/name.py, what it checks (nightly/<name>)
 ```
 
 Read it from the base branch. If the base has none (the first night, or every branch of this sweep is merged and none has reached `main` yet), start at Next slice 7 with an empty test list.
@@ -46,21 +46,18 @@ This sweep watches the game run rather than reading for bugs (the bugs sweep doe
 - Extremes in play: top speed, steep and near-vertical slopes, walls, caves, landing from great heights, strafing into things, inputs pressed together or very fast, a dropped frame (a long time step).
 - The editor: undo and redo at both ends, copy and paste of nothing or of everything, presets and layers at their limits, a layout the game must still load.
 
-**Look for, on screen** (render from several close-up angles; screenshot helpers: `tests/rv*.py`, `tests/shot.py`, `tests/fu/modes.py`): cracks or gaps between meshes, holes, z-fighting or flicker, stretched or flipped faces, T-junctions, lighting seams, wrong normals, pop-in, objects floating or sunk, colour breaks at joins, jagged silhouettes where it should be smooth.
+**Look for, on screen** (render from several close-up angles; screenshot helpers in `tests/tools/`: `screenshots.py`, `seam_overview.py`, `seam_sheet.py`, `rig_views_sheet.py`, `rig_before_after.py`): cracks or gaps between meshes, holes, z-fighting or flicker, stretched or flipped faces, T-junctions, lighting seams, wrong normals, pop-in, objects floating or sunk, colour breaks at joins, jagged silhouettes where it should be smooth.
 
 **Look for, in behaviour**: Molly falling through or sticking in things, getting stuck in a state (still "held", still hurt, still paused), values running away or turning NaN, the editor and the game disagreeing about the same layout, anything that differs after a save and reload, errors in the console.
 
 Fix only a clear fault with one obvious cause, locally, with a test that shows it (for something visual, before and after screenshots in `sweep-reports/<name>/`, plus a test where one can be written). If the fix would change how something is designed or how it plays (a shape, a colour, a size, a speed, a rule), do not change it: it goes to "For Ricky" with the screenshot's path or the exact steps. If a slice has nothing to see, check behaviour only.
 
 ## Testing rules
-- After every edit: if you touched `path-editor.html`, run `python3 tools/mk_pe_embed.py` first. Then `python3 tests/chk.py && python3 tests/mk_test.py` (this rebuilds the test copy; without it the tests run on the old game). Then, from inside `tests/`, the tests for the area and `python3 reg2.py`.
+- After every edit: if you touched `path-editor.html`, run `python3 tools/mk_pe_embed.py` first. Then `python3 tests/chk.py && python3 tests/mk_test.py` (this rebuilds the test copy; without it the tests run on the old game). Then `python3 tests/run_area.py <area>` for the area, and `python3 tests/run_area.py levels --only every_way_in`.
 - Commit only when all of those pass. If a fix makes anything worse, undo it. After two failed attempts at the same fix, undo it and write it up in the report.
 
-## Tests by area (run from inside `tests/`)
-- Path Editor (`path-editor.html`): `peobj.py`, `pesave.py`, `pecycle.py`, `pegho.py`, the 3D View `fu/v3view1.py`, `fu/v3pick1.py`, `fu/v3carry1.py`, `fu/v3mobs1.py`, `pefuzz.py` (several minutes: run it last).
-- Sandbox and levels (`sbBuild`, footprints, caves, walls): `fu/ends1.py` plus a test of your own for what you touched.
-- Stats and movement details: `fu/fu1.py`, `fu/fu1b.py`.
-- Rig Editor stats, loading and settings: `rx8.py`; model build, welds and weights: `rw4.py`, `rm1.py`, `fu/fu3.py`; saved model storage: `fu/fu6.py`.
+## Tests by area
+- `python3 tests/run_area.py <area>` runs that area's folder, `tests/<area>/`, one test at a time and re-runs failures. Which folders to run for what you touched: core and characters (Molly, Comet, Brass, stats) -> `core`, `characters`; level1, level2, sandbox -> `sandbox`, `levels`; the Path Editor (`path-editor.html`) -> `path_editor` (`fuzz.py` runs last: several minutes); the Rig Editor -> `rig_editor`; mobs -> `mobs`; ui and `desktop/` -> `ui`.
 - Plus every test in the state file's "Tests added by nights" for the area.
 
 ## For Ricky
