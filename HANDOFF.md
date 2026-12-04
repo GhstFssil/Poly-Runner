@@ -1,9 +1,9 @@
 # Handoff
 
 ## Goal
-Next: the Physics Engine (BACKLOG Movement; PHYSICS.md has the decisions, phases and inventory). Earlier on `next`: Path Editor tools, Rig Editor Leg Twist, Comet's Water Skim, Water Slowdown and the Relative Slope Check done on `next`, not published (CHANGELOG entry under v213).
+Next: the Physics Engine (BACKLOG Movement; PHYSICS.md has the decisions, phases and inventory). v213 published 2026-12-03 (Path Editor tools, Leg Twist, Water Skim, Water Slowdown, Relative Slope Check). Test-suite audit done before the engine: report in the Project doc `claude/test-audit-2026-12-03.md`.
 
-## Done (on `next`, unpublished)
+## Done (published in v213)
 - Type sections: several stamps selected -> one inspector per kind (`renderGroup` -> `groupSection` / `groupChange`), every box a single stamp has (Ricky: no nudges or special cases); (mixed) where they differ (`MIXED` in dropdowns); buttons stay out. `renderInsp`'s body is `inspHTML(o, ghost)`; one field on one stamp is `applyOk`. Test `fu/pegrp1.py`.
 - Drawn terrain patches: Draw + Terrain Patch -> `drawPatch`; `shape: 'drawn'`, `points` centred in the patch's frame. Game: `patchRec` gives every patch `pd` (signed distance); `level3H` and props.js's toxic-tree check use it. Test `fu/patch2.py`.
 - Leg Twist: `tL` / `tR` in `KD` and `CQ_KEYS` (Jump, Slide, Faceplant, Runner's Pose, Drift adds, Comet's and Brass's poses), `__cometQ` / `toPose` / `poseDrift` turn the hip by qy after its swing (L +, R -: + toes out); mirrors swap them. Loops (`idle.`, `step.`, `runS/M/F.`) via `legTw`. Test `fu/legtw1.py` (measures the turn round the thigh's axis: exactly the stat).
@@ -21,11 +21,12 @@ Next: the Physics Engine (BACKLOG Movement; PHYSICS.md has the decisions, phases
 - (Claude, unreviewed) A drawn patch is picked by its bounding box on the map. Leg Twist range -90..90 on the sliders, held to -180..180 when typed.
 
 ## Next steps
+- Ricky to decide on the test audit: regroup/rename tests, the proposed Testing rules, and the `fu/comet3.py` regression.
 - Physics Engine phase 2: propose a short plan to Ricky (module layout, the velocity parts, how loop.js calls it), then move today's rules in with no change in feel; the current movement tests are the check. Then phases 3-5 (dials, new behaviour off by default, test track).
 - Then the faceplant, then paths to 360° (stage a plan first).
 
 ## Gotchas
 - Molly's clips are baked into her saved model by the Rig Editor (`clipFrom`); pose changes reach the game only when she is saved. Comet's and Brass's overlays use `__cometQ` live.
-- `fu/steep2.py` crashes the browser (Target crashed), before these changes too.
-- `tests/peinsp.py` fails on some seeds before these changes too (`pathdraw` first: timeout; `follow` slot differs).
-- Flaky: `fu/deckstamp.py`, `fu/climb1.py`, `fu/comet3.py`, `fu/comet1.py` (Fly line), `fu/cam1.py`, `fu/v3pick1.py`. Don't run two browser tests at once.
+- Test audit (v213, serial): `fu/comet3.py` charging-on-45° fails 3/3 on v213, passed on v212 (1 run): likely a Water Slowdown / Relative Slope Check regression. Broken on v212 too: `fu/climb1.py`, `penext.py`, `rv5.py`. Flaky: `fu/cam1.py`, `fu/wind1.py`, `fu/wind2.py`, `fu/deckstamp.py`, `fu/gazerlos.py`, `fu/flyapex1.py`, `fu/hovtier1.py`. Missing input files: `fu/ends3`, `ends4`, `fu1c`, `steep2`, `steep5`, `lay1`.
+- One browser test at a time: each peaks at about 2.3 GB, and two get OOM-killed ("Target crashed"). Tests print FAIL but exit 0.
+- `fu/rebake.py` rewrites the tracked `fu/new_glb.b64` and `fu/new_settings.json`: `git checkout` them afterwards.
