@@ -21,12 +21,12 @@ Next: the Physics Engine (BACKLOG Movement; PHYSICS.md has the decisions, phases
 - (Claude, unreviewed) A drawn patch is picked by its bounding box on the map. Leg Twist range -90..90 on the sliders, held to -180..180 when typed.
 
 ## Next steps
-- Ricky to decide on the test audit: regroup/rename tests, the proposed Testing rules, and the `fu/comet3.py` regression.
+- Ricky to approve the test reorganisation plan and Testing rules (Project doc `claude/test-reorg-plan.md`).
 - Physics Engine phase 2: propose a short plan to Ricky (module layout, the velocity parts, how loop.js calls it), then move today's rules in with no change in feel; the current movement tests are the check. Then phases 3-5 (dials, new behaviour off by default, test track).
 - Then the faceplant, then paths to 360° (stage a plan first).
 
 ## Gotchas
 - Molly's clips are baked into her saved model by the Rig Editor (`clipFrom`); pose changes reach the game only when she is saved. Comet's and Brass's overlays use `__cometQ` live.
-- Test audit (v213): `fu/comet3.py` charging-on-45° fails 3/3 on v213, passed on v212: likely a Water Slowdown / Relative Slope Check regression. The 16 flaky, broken and stale tests were deleted (Ricky, 2026-12-03); their features have no tests now (BACKLOG).
+- Test audit (v213): no regression after all (`fu/comet3.py` raced the 100 ms before the charge; v212 behaves the same). It and 16 other flaky, broken or stale tests were deleted (Ricky, 2026-12-03); their features have no tests now (BACKLOG).
 - One browser test at a time: each peaks at about 2.3 GB, and two get OOM-killed ("Target crashed"). Tests print FAIL but exit 0.
 - `fu/rebake.py` rewrites the tracked `fu/new_glb.b64` and `fu/new_settings.json`: `git checkout` them afterwards.

@@ -205,3 +205,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-03 17:25 | v213 | Publish: next merged into main as v213 (label bump, changelog date)
 - 2026-12-03 20:05 | main | Docs: HANDOFF after test-suite audit (v213)
 - 2026-12-03 22:55 | next | Tests: deleted 16 flaky, broken or stale tests (Ricky); doc references removed, BACKLOG lists the uncovered features
+- 2026-12-03 23:30 | next | Tests: deleted fu/comet3.py (Ricky; its failure was the test racing the charge, not a regression)
