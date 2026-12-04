@@ -1,6 +1,6 @@
 # Backlog
 Open work only, in focused groups. Ricky decides priority and version numbers (see CLAUDE.md). Either of us adds items. Delete an item when it's done (HISTORY.md records the change; add a CHANGELOG entry too if players see it). Items marked **Decision** need Ricky's answer first.
-Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to reproduce`. The sweeps tag theirs `(nightly/<name>)`. Older entries below have no who or date.
+Format for new entries: `- [ ] (who, YYYY-MM-DD) short description; where/how to reproduce`. The sweeps tag theirs with the night, `(YYYY-MM-DD-<tag>)` (older ones `(nightly/<name>)`). Older entries below have no who or date.
 
 ## Unsorted
 New items go here until they are sorted into a group below.
@@ -25,7 +25,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (Ricky, 2026-11-30) Test suite clean-up: run every test, find the flaky and stale ones, and fix or remove each.
 
 ## Nightly sweep suggestions
-Questions and suggestions the sweep may not act on (possible bugs that might be intended, features, physics, tuning, looks, design) are appended below by the sweep itself, one line each, tagged with the night's branch; details are in that night's report in `sweep-reports/`. Ricky promotes or deletes them.
+Questions and suggestions the sweep may not act on (possible bugs that might be intended, features, physics, tuning, looks, design) are appended below by the sweeps themselves, one line each, tagged with the night (`YYYY-MM-DD-<tag>`); details are in that night's report in `sweep-reports/`. Ricky promotes or deletes them.
 - [ ] (Claude, 2026-12-04) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)
 - [ ] (Claude, 2026-12-04) No test: Plates and targets in the game (pressing, targets solid and breaking to the Barrier at speed, linked doors). The old test failed on v213 too: she never got past the first door to the target; deleted after one fix attempt.
 - [ ] (Claude, 2026-12-04) Path Editor: the Shape box (`follow`) sits in a different grid slot in the next-stamp panel than in a placed stamp's inspector (ledge, wind, Seg Chain, ...), on v213 too.

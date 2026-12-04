@@ -1,78 +1,85 @@
 #!/usr/bin/env python3
-"""Cut the code into 20 slices of about 5% each and write the table into SWEEP.md (between the SLICES markers).
-Counted: every line of path-editor.html and of poly-runner.html, except the generated Path Editor embed (between PE-BEGIN and PE-END, which is path-editor.html again) Molly's saved settings and model (the molly-settings and molly-glb data blocks) and the text of the change log.
-Cuts are made at section comments, <script>/<template>/<style> tags and top-level statements (a line indented exactly two spaces inside the page's main script), never inside a function, and the sizes are balanced as it goes.
-Usage: python3 tools/reslice.py            (rewrites the table, prints a summary)
-       python3 tools/reslice.py --check    (prints the summary only)"""
-import re, sys, os
-ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-N_SLICES=20
-FILES=['path-editor.html','poly-runner.html']
-def load():
-    units=[]   # (file, lineno, weight, is_boundary, section_name)
-    for f in FILES:
-        L=open(os.path.join(ROOT,f),encoding='utf-8').read().split('\n')
-        skip=False; data=False
-        for i,l in enumerate(L,1):
-            if f=='poly-runner.html':
-                if '<!--PE-BEGIN-->' in l: skip=True; continue
-                if '<!--PE-END-->' in l: skip=False; continue
-                if skip: continue
-                if re.match(r'^<script id="molly-(settings|glb)"',l): data=True      # Molly\'s saved settings and model: data, not code
-                if re.match(r'^var CHANGELOG = \[',l): data=True                        # the change log's text entries: words, not code
-                if data and re.match(r'^\];',l): data=False; continue
-                if data:
-                    if '</script>' in l: data=False
-                    continue
-            w=1
-            sec=None
-            m=re.match(r'^\s{0,2}(?://|/\*)\s*-{3,}\s*(.*)$',l)
-            if m: sec=m.group(1).strip()[:70]
-            bnd = bool(sec) or bool(re.match(r'^\s*<(script|template|style)\b|^\s*</(script|template|style)>',l)) or bool(re.match(r'^  function \w+\(',l)) or bool(re.match(r'^function \w+\(',l)) or bool(re.match(r'^(var|const|let) [A-Z_]+ =',l)) or bool(re.match(r'^  [A-Za-z_$]',l))
-            units.append((f,i,w,bnd,sec))
+"""Cut the source into slices for the nightly sweeps (SWEEPS.md) and print the table. Writes nothing.
+Counted: the source parts in src/manifest.json (data files and the generated Path Editor embed left out) and path-editor.html,
+in area order (core, level1, level2, sandbox, characters, mobs, ui; the Rig Editor's files after them,
+the Path Editor last), weighed in bytes, so a slice is about the same amount of code whatever the line lengths.
+Each slice is whole files where it can be: a cut falls at a file's start when that keeps the slice near its share; a big file is cut
+inside, at section comments (`// ---- name`), <script>/<template>/<style> tags, top-level functions or top-level statements,
+never inside a function.
+Sets (which code a sweep covers):
+  all          everything (bugs, perf)                                        20 slices
+  gameplay     everything but the Path Editor and its host (gameplay edges)  15 slices
+  path_editor  path-editor.html and src/ui/path-editor-host.js (PE edges)     5 slices
+Usage: python3 tools/reslice.py [--set all|gameplay|path_editor]     (default all; --check is accepted and changes nothing)"""
+import re, sys, os, json
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PE_FILES = ['path-editor.html', 'src/ui/path-editor-host.js']
+SKIP = {'src/ui/path-editor-embed.html'}             # generated from path-editor.html
+AREAS = ['core', 'level1', 'level2', 'sandbox', 'characters', 'mobs', 'ui']   # slice order: by area, then the Rig Editor, then the Path Editor
+SETS = {'all': 20, 'gameplay': 15, 'path_editor': 5}
+
+def files(which):
+    m = json.load(open(os.path.join(ROOT, 'src/manifest.json'), encoding='utf-8'))
+    src = ['src/' + p for p in m['parts'] if isinstance(p, str)]          # dict parts are data files the build wraps
+    src = [f for f in src if f not in SKIP and not f.startswith('src/data/')]
+    order = {f: i for i, f in enumerate(src)}
+    def key(f):
+        if f in PE_FILES: g = len(AREAS) + 1
+        elif f.startswith('src/characters/rig-editor'): g = len(AREAS)
+        else: g = AREAS.index(f.split('/')[1]) if f.split('/')[1] in AREAS else len(AREAS)
+        return (g, order[f])
+    src = sorted(src, key=key)
+    if which == 'path_editor': return PE_FILES
+    if which == 'gameplay': return [f for f in src if f not in PE_FILES]
+    return src[:-1] + ['path-editor.html', src[-1]] if src[-1] in PE_FILES else src + ['path-editor.html']
+
+SEC = re.compile(r'^\s{0,4}(?://|/\*)\s*-{3,}\s*(.*?)\s*(?:-{3,}\s*(?:\*/)?)?$')
+FN = re.compile(r'^\s{0,2}function ([\w$]+)\s*\(')
+BND = re.compile(r'^\s*</?(script|template|style)\b|^\s{0,2}function [\w$]+\s*\(|^(var|const|let) [A-Z_]+ =|^  [A-Za-z_$]')
+
+def load(which):
+    units = []   # (file, lineno, bytes, boundary, file_start, section_or_function)
+    for f in files(which):
+        L = open(os.path.join(ROOT, f), encoding='utf-8').read().split('\n')
+        for i, l in enumerate(L, 1):
+            sec = None
+            m = SEC.match(l)
+            if m: sec = m.group(1).strip()[:60]
+            fn = FN.match(l)
+            units.append((f, i, len(l.encode('utf-8')) + 1, i == 1 or bool(sec) or bool(BND.match(l)), i == 1, sec or (fn and fn.group(1) + '()')))
     return units
-def slices(units):
-    # a skipped embed marker is a forced cut
-    total=sum(u[2] for u in units); out=[]; cur=[]; w=0; remaining=total
-    for k,u in enumerate(units):
-        slices_left=N_SLICES-len(out)
-        target=remaining/max(1,slices_left)
-        forced=False
-        if cur and len(out)<N_SLICES-1 and (forced or (w>=target*0.85 and u[3]) or w>=target*1.6 and u[3]):
-            out.append(cur); remaining-=w; cur=[]; w=0
-        if forced: continue
-        cur.append(u); w+=u[2]
+
+def cut(units, n):
+    total = sum(u[2] for u in units); out = []; cur = []; w = 0; remaining = total
+    nxt_file = {}; rest = [0] * len(units)             # size of the file starting at each unit; what is left of a unit's file from it on
+    for k in range(len(units) - 1, -1, -1):
+        rest[k] = units[k][2] + (rest[k + 1] if k + 1 < len(units) and not units[k + 1][4] else 0)
+        if units[k][4]: nxt_file[k] = rest[k]
+    for k, u in enumerate(units):
+        target = remaining / max(1, n - len(out))
+        if cur and len(out) < n - 1 and u[3]:
+            whole = u[4] and w >= 0.6 * target and w + nxt_file[k] > 1.4 * target   # the next file won't fit: cut at its start
+            if whole or (w >= target and (u[4] or rest[k] > 0.1 * target)):   # no cut that leaves a scrap of a file
+                out.append(cur); remaining -= w; cur = []; w = 0
+        cur.append(u); w += u[2]
     if cur: out.append(cur)
-    return out,total
-def describe(s):
-    f=s[0][0]; a=s[0][1]; b=s[-1][1]
-    secs=[u[4] for u in s if u[4]]
-    names='; '.join(secs[:4])+(' …' if len(secs)>4 else '') if secs else '(code inside one section)'
-    return f,a,b,len(s),names
+    return out, total
+
+def row(i, s, total):
+    byf = {}
+    for u in s: byf.setdefault(u[0], [u[1], u[1]])[1] = u[1]
+    where = '; '.join('%s %d-%d' % (f, a, b) for f, (a, b) in byf.items())
+    names = [u[5] for u in s if u[5] and u[5].endswith('()') is False] or [u[5] for u in s if u[5]]
+    names = '; '.join(names[:4]) + (' …' if len(names) > 4 else '') if names else '(inside one section)'
+    kb = sum(u[2] for u in s)
+    return '| %d | %s | %.0f KB (%.1f%%) | %s |' % (i, where, kb / 1024.0, 100.0 * kb / total, names)
+
 def main():
-    units=load(); sl,total=slices(units)
-    rows=[]
-    for i,s in enumerate(sl,1):
-        # a slice may span the end of path-editor.html into poly-runner.html: show each part
-        parts=[]; cur=None
-        for u in s:
-            if cur and cur[0]==u[0] and u[1]==cur[2]+1: cur[2]=u[1]
-            elif cur and cur[0]==u[0] and u[1]-cur[2]<=1: cur[2]=u[1]
-            else:
-                if cur: parts.append(cur)
-                cur=[u[0],u[1],u[1]]
-        parts.append(cur)
-        byf={}
-        for p_ in parts: byf.setdefault(p_[0],[]).append('%d-%d'%(p_[1],p_[2]))
-        rng='; '.join('%s %s'%(f_,', '.join(r_)) for f_,r_ in byf.items())
-        f,a,b,n,names=describe(s)
-        rows.append('| %d | %s | %d lines (%.1f%%) | %s |'%(i,rng,n,100.0*n/total,names))
-    table='| # | Where | Size | Sections inside |\n|---|-------|------|-----------------|\n'+'\n'.join(rows)
-    print('counted lines:',total,'slices:',len(sl))
-    if '--check' in sys.argv: print(table); return
-    p=os.path.join(ROOT,'SWEEP.md'); s=open(p,encoding='utf-8').read()
-    a='<!--SLICES-BEGIN-->'; b='<!--SLICES-END-->'
-    i=s.index(a)+len(a); j=s.index(b)
-    s=s[:i]+'\n'+table+'\n'+s[j:]
-    open(p,'w',encoding='utf-8').write(s); print('table written to SWEEP.md')
+    which = 'all'
+    if '--set' in sys.argv: which = sys.argv[sys.argv.index('--set') + 1]
+    if which not in SETS: sys.exit('unknown set %r: use one of %s' % (which, ', '.join(SETS)))
+    sl, total = cut(load(which), SETS[which])
+    print('set %s: %d KB counted, %d slices' % (which, total // 1024, len(sl)))
+    print('| # | Where | Size | Sections inside |\n|---|-------|------|-----------------|')
+    for i, s in enumerate(sl, 1): print(row(i, s, total))
 main()

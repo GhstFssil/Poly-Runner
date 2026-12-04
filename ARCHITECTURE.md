@@ -13,11 +13,11 @@
 - `tools/`:
   - `mk_pe_embed.py`, `bake_models.py`;
   - `build_release.py` (the offline game zip and desktop zip);
-  - `reslice.py` (the sweep's 20 slices).
+  - `reslice.py` (the nightly sweeps' slices: `--set all|gameplay|path_editor`, prints the table).
 - `tests/`: the Playwright + swiftshader harness: one folder per area (`tests/<area>/`), shared code in `tests/lib/` (`rig.py` has the `Rig` class, `check.py` the PASS/FAIL contract), scripts that take arguments or only report in `tests/tools/`, committed inputs in `tests/fixtures/`.
 - `.github/workflows/release.yml`: publishes under the `<div class="ver">` label when a push to `main` touches the game, `desktop/` or the release tooling.
 - `site/` and `.github/workflows/pages.yml`: the Downloads page on GitHub Pages (poly-runner.theunassumingtavern.dev, Settings > Pages > Source: GitHub Actions). The workflow runs after each `Build downloads` run, on `site/` changes on `main`, or by hand; it puts the newest release's zips in `files/` and writes `latest.json` (`version`, `app`, `date`, `game` / `desktop`: `{name, size}`).
-- `SWEEP-BUGS.md`, `SWEEP-EDGES.md`, `SWEEP-PERF.md`: the three nightly sweeps; their state files and reports go in `sweep-reports/`.
+- `SWEEPS.md` (shared rules) and `SWEEP-BUGS.md`, `SWEEP-PERF.md`, `SWEEP-GAMEPLAY-EDGES.md`, `SWEEP-PATH-EDITOR-EDGES.md`, `SWEEP-TESTS.md`: the five nightly sweeps; their state files and reports go in `sweep-reports/`.
 - `GLOSSARY.md`: the one list of terms (what each means, which spelling to use, which names are frozen because they hold saved data). Use it in text, comments and docs; add a term when you introduce one.
 - `audit-notes.md`: the long log, frozen on 2026-11-20 (last entry v184); `HISTORY.md` continues it. The `var CHANGELOG` in the game is the player-facing log.
 
@@ -44,12 +44,11 @@
 - Interactables: pressure plates (`B.plates`) and targets (`B.targets`), registered in `B.trig` by id; a door switches to its After mode once every linked minion is beaten, plate pressed and target broken (`sbDoorLinked`).
 
 ## Branches and versions
-- `next`: interactive work (push freely). `main`: releases; a push publishes when it touches the game, `desktop/` or the release tooling, under the `<div class="ver">` label. `nightly/YYYY-MM-DD-<bugs|edges|perf>`: the three nightly sweeps (staggered times), never `main` except appending to `.md` docs (see SWEEP-*.md).
-- A nightly branch is based on the newest unmerged branch of its own sweep (so nights stack as a chain), otherwise on `main`.
+- `next`: interactive work (push freely). `main`: releases; a push publishes when it touches the game, `desktop/` or the release tooling, under the `<div class="ver">` label. `Nightly-<tag>` (`Nightly-bugs`, `Nightly-perf`, `Nightly-gameplay-edges`, `Nightly-path-editor-edges`, `Nightly-tests`): one long-lived branch per nightly sweep (staggered times), created from `main` on its first night; every night adds to it and first merges `main` in. They never touch `main` except appending to `.md` docs (SWEEPS.md). The old `nightly/YYYY-MM-DD...` branches (2026-11-15 to 17) are from the first sweeps and stay as they are.
 - By default, every push to `main` that isn't docs-only bumps the label in that same push to the next whole number (v184 -> v185), with its CHANGELOG entry, unless Ricky says otherwise. The workflow replaces the files of a release with the same label, so a push without a bump overwrites the current release. Always ask before merging `next` into `main`.
 - Docs-only pushes (only `.md` files and `.gitattributes`) never change the version unless Ricky explicitly says so.
-- Nightly sweeps get one decimal per night (the date in the branch name, `nightly/YYYY-MM-DD-...`): when the first fix branch of a night is merged to `main` (not docs-only), add a decimal if the label has none (v184 -> v184.1), otherwise raise it (v184.1 -> v184.2), with one CHANGELOG entry for that label. Other branches of the same night merged afterwards leave the number alone and add their fixes to that entry. The sweeps never edit the label themselves. If `main`'s label moved on since a branch was cut, apply the decimal to `main`'s current label. Then merge `main` into `next`.
-- Find nightly branches with `git ls-remote origin 'refs/heads/nightly/*'` (`git fetch` leaves no remote-tracking refs). GitHub refuses branch deletion, so merged nightly branches stay.
+- Nightly sweeps get one decimal per merge: when Ricky merges one or more `Nightly-*` branches to `main` (not docs-only), add a decimal to `main`'s current label if it has none (v184 -> v184.1), otherwise raise it (v184.1 -> v184.2), with one CHANGELOG entry for that label covering every branch merged in that sitting. Merge each with `git merge --no-ff` on the command line (HISTORY.md's union driver). The sweeps never edit the label themselves. Then merge `main` into `next`; the branches carry on and take `main` in on their next night.
+- Find nightly branches with `git ls-remote origin 'refs/heads/Nightly-*'` (`git fetch` leaves no remote-tracking refs). What one holds that `main` doesn't, and its unmerged reports: SWEEPS.md, Merging.
 - Publish (only when Ricky says): bump the label on `next` (rule above), merge `--no-ff` into `main`, push, `gh run list -b main -L 1`, fast-forward `next`.
 - `HISTORY.md` is append-only and merges with git's union driver (`.gitattributes`), so branches that both appended keep every line. Merge on the command line as above (GitHub's web merge button ignores `.gitattributes`).
 
@@ -70,5 +69,5 @@
 - `BACKLOG.md`: open bugs and ideas (the nightly sweeps append their suggestions here).
 - `HISTORY.md`: append-only record of every change since 2026-11-20; not read unless Ricky asks. The nightly sweeps add their own line each night.
 - `PATHFINDER-PLAN.md`: the plan for the Pathfinder (Dev Mode auto-play at a level's fastest); on the backburner.
-- `SWEEP-BUGS.md`, `SWEEP-EDGES.md`, `SWEEP-PERF.md`, `sweep-reports/`: the nightly sweeps (see Files).
+- `SWEEPS.md`, `SWEEP-*.md`, `sweep-reports/`: the nightly sweeps (see Files).
 - `audit-notes.md`: frozen long log (see Files). `desktop/README.md`: the desktop app.

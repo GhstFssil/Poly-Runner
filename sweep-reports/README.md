@@ -1,1 +1,1 @@
-Nightly reports, one file per sweep per night (YYYY-MM-DD-<bugs|edges|perf>.md; older ones are YYYY-MM-DD.md). Each sweep keeps its place in STATE-<sweep>.md on its own nightly branches.
+Nightly reports, one file per sweep per night: `YYYY-MM-DD-<tag>.md` (older ones: `YYYY-MM-DD-<bugs|edges|perf>.md` and `YYYY-MM-DD.md`). Each sweep keeps its place in `STATE-<tag>.md` on its own `Nightly-<tag>` branch. See SWEEPS.md.

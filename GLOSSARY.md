@@ -209,7 +209,8 @@ The rows for src, part, build and the game file describe the source split, which
 | publish | merge `next` into `main` as the next version; the release workflow does the rest | CLAUDE.md |
 | Downloads page | the Pages site at poly-runner.theunassumingtavern.dev (the Tavern's Poly Runner door): the newest release's game and desktop zips and `latest.json` describing them, rebuilt after each release | `site/index.html`, `.github/workflows/pages.yml` |
 | Update button | the main menu button just above Changes (`#bUpd`): in the desktop app (1.3+) it reads the Downloads page's `latest.json`, offers a newer version, and on a second click the app (`desktop/update.js`) downloads its game zip, merges its `game/` folder into `~/.config/PolyRunner/game` and reloads; in a browser it opens the Downloads page |
-| nightly sweep | the three overnight reviews (bugs, edges, perf), on `nightly/*` branches; they report, they don't change design | `SWEEP-*.md` |
+| nightly sweep | the five overnight reviews (bugs, perf, gameplay edges, Path Editor edges, tests), each on its own `Nightly-<tag>` branch; they report, they don't change design | `SWEEPS.md`, `SWEEP-*.md` |
+| slice, slice set | the share of the code a nightly sweep takes in one night; a slice set is the code one sweep cycles through (`all`, `gameplay`, `path_editor`) | `tools/reslice.py` |
 | CHANGELOG | the player-facing log, `var CHANGELOG` in the game | |
 | HISTORY, HANDOFF, BACKLOG | the change record (append-only), the state of the work, the list of bugs and ideas | |
 | audit-notes | the old log, frozen at v184 | |
