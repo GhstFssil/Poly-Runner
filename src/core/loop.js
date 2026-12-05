@@ -252,8 +252,8 @@
       }
     }
     var drowned = breathTick(dt, sub && !invulnMode);         // Dev Mode's Invulnerable: she never runs out of breath
-    if (drowned) { outOfHearts('Out of breath.'); }
-    else if (hp <= 0 || pp.y < bottomY) outOfHearts();
+    if (drowned) { outOfHearts('Out of breath.'); segX0 = pp.x; segZ0 = pp.z; }
+    else if (hp <= 0 || pp.y < bottomY) { outOfHearts(); segX0 = pp.x; segZ0 = pp.z; }   // a respawn is not a run: no Seg pickup along the line back to the spawn
 
     // Her body faces the way she is moving, so it turns exactly as fast as her direction changes.
     // Standing still, she turns to face the camera instead.
