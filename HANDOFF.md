@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-04 (docs consistency pass). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-04 (v214.1: first sweep merge). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Test reorganisation (plan was a claude.ai project doc): done and released in v214 (test-only). Next: the Physics Engine (PHYSICS.md).
@@ -13,6 +13,8 @@ Test reorganisation (plan was a claude.ai project doc): done and released in v21
 - Nightly sweeps redesigned (on `main`, no bump, Ricky): SWEEPS.md + five SWEEP-*.md, `Nightly-<tag>` branches, `reslice.py` sets, CLAUDE.md bullets. Ricky sets up the five Code scheduled tasks (prompt template in SWEEPS.md).
 - Docs consistency pass across the four repos (Ricky approved): CLAUDE.md Shipping wording (release-only bumps, docs-only list, no tags, end-of-session docs push, cloud-session branches), Claude's 2026-12-04 BACKLOG items moved to Unsorted.
 
+- v214.1: Ricky merged all five Nightly-* pilot nights to `main` (one decimal); `main` merged into `next`. Core tests 17/17; two Path Editor 3D View tests flaky on v214 too (BACKLOG).
+
 ## In progress
 - Nothing.
 
@@ -25,7 +27,7 @@ Test reorganisation (plan was a claude.ai project doc): done and released in v21
 
 ## Next steps
 1. Ricky: the BACKLOG entries from today (Save to Game from Barrier mode; `stomp_and_damage_tiers` still sleeps; its "no stomp" check needs a sharper rule).
-2. After the first night of each sweep: check its branch, report and the `main` append went as planned.
+2. After the next scheduled night of each sweep: check it merged `main` in cleanly and its report and `main` append went as planned.
 3. The Physics Engine phase 2 plan for Ricky.
 
 ## Gotchas
