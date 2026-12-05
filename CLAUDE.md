@@ -39,7 +39,7 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - Publish means merging `next` into `main` as the next version (rules below); the release workflow does the rest; never push tags yourself. Never send a zip or publish an artifact unless asked.
 - Interactive work goes on `next` (in a cloud session, the assigned branch, merged into `next`). Always ask before merging `next` into `main`. Only docs-only pushes and the sweeps' appends (SWEEPS.md) reach `main` without asking.
 - By default, every push to `main` that makes a release (release.yml's paths: the game, `desktop/`, the release tooling) bumps the `<div class="ver">` label to the next whole number (v184 -> v185) in that same push, with its CHANGELOG entry, unless Ricky says otherwise. The release workflow publishes under the label, so an unchanged label overwrites that release.
-- Nightly sweeps: one decimal bump per merge of `Nightly-*` branches to `main` (v184 -> v184.1, then v184.1 -> v184.2); branches merged in one sitting share it (details: ARCHITECTURE.md).
+- Nightly sweeps: one decimal bump per merge of `Nightly-*` branches to `main` that makes a release (v184 -> v184.1, then v184.1 -> v184.2); a merge of only tests, sweep reports or docs bumps nothing; branches merged in one sitting share it (details: ARCHITECTURE.md).
 - Docs-only pushes (only `.md` files, `.gitignore`, `.gitattributes`) never change the version unless Ricky explicitly says so. They go straight to `main` by default, then merge `main` into `next`. A session that ends with unpublished work on `next` also pushes its HANDOFF.md and BACKLOG.md changes to `main` this way.
 - Commit messages end with the attribution lines the session was given.
 

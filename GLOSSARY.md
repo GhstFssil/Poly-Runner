@@ -5,7 +5,7 @@ One source of truth for the game's words. Use these terms, spelled this way, in 
 - **proposed** marks a term Ricky has not confirmed yet. Claude proposes where the repo disagrees with itself; the mark goes when Ricky confirms. Every term here is confirmed today.
 - Labels: every label in the UI is in Title Case: buttons, tabs, panels, menu items, stat names, field names and option names (Big Minion, Pressure Plate, Seg Chain, Left Arm Raise). Small words stay lowercase (a, an, the, and, but, or, for, at, by, in, of, on, to, per) unless first; the word after a colon is capitalized; each part of a hyphenated word is (Side-to-Side). Not changed: anything in parentheses, units, tooltips (`title=`), placeholders, messages, hints and sentences. A label built from pieces goes through `tcLabel` (in the Rig Editor code). Stat keys (`Foot.len`) and file keys (`'Poly Runner rig settings'`) are not labels.
 - Add a term here in the same change that introduces it. Numbers (speeds, costs, cooldowns, sizes) live in the game and the Rig Editor, never here, so they can't go stale.
-- Checked against the game at v184 (2026-11-21). "Code" cells name the identifiers to search for.
+- "Code" cells name the identifiers to search for.
 
 ## Say this, not that
 | Say | Not | Why |
@@ -204,7 +204,7 @@ The rows for src, part, build and the game file describe the source split, which
 | area | a group of source files by function (core, level1, level2, sandbox, characters, mobs, ui; level1 and level2 now hold only the old levels' terrain). One task works in one area. The tests are grouped by area too, in their own folders: `tests/<area>/` (core, sandbox, characters, mobs, ui, levels, path_editor, rig_editor) | |
 | play world | where she runs: the loaded layout, at the origin | `worldH0`, `ledgeH` |
 | old levels | the original hand-made Grass Canyon and Oceana Crags; only their terrain is left, sampled by a layout's `level1` and `level2` grounds in the old levels' own coordinates | `oldWorldH`, `oldLedgeH` |
-| version label | the `v184` in `<div class="ver">`; a push to `main` bumps it | |
+| version label | the `v184` in `<div class="ver">`; a push to `main` that makes a release bumps it | |
 | next, main | `next` is where work happens; `main` is what ships | |
 | publish | merge `next` into `main` as the next version; the release workflow does the rest | CLAUDE.md |
 | Downloads page | the Pages site at poly-runner.theunassumingtavern.dev (the Tavern's Poly Runner door): the newest release's game and desktop zips and `latest.json` describing them, rebuilt after each release | `site/index.html`, `.github/workflows/pages.yml` |
