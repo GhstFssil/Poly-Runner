@@ -27,7 +27,6 @@ Test reorganisation (plan was a claude.ai project doc): done and released in v21
 1. Ricky: the BACKLOG entries from today (Save to Game from Barrier mode; `stomp_and_damage_tiers` still sleeps; its "no stomp" check needs a sharper rule).
 2. After the first night of each sweep: check its branch, report and the `main` append went as planned.
 3. The Physics Engine phase 2 plan for Ricky.
-4. Ricky: delete the old `nightly/2026-11-15/16/17` branches; check the tests sweep's scheduled task (`Nightly-tests` doesn't exist yet).
 
 ## Gotchas
 - One browser test at a time (about 2.3 GB each). `run_area.py all` takes about 80 min.
