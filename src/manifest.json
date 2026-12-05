@@ -49,6 +49,7 @@
     "physics/dials.js",
     "physics/physics.js",
     "physics/surface.js",
+    "physics/ground.js",
     "core/scene.js",
     "core/pointer-lock.js",
     "core/state.js",
