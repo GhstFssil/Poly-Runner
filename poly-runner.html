@@ -890,7 +890,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function lyrRank(o) { var l = lyrOf(o); return S.layers.indexOf(l); }   // the layer list runs front to back: the top row is drawn on top
   function drawOrder(list) { return list.map(function (o, i) { return [o, i]; }).sort(function (a, b) { return (lyrRank(b[0]) - lyrRank(a[0])) || (a[1] - b[1]); }).map(function (q) { return q[0]; }); }   // back layers first, the front layer last; within a layer, in the order they were made
   function ghostObj(o) { return !MAPMODE && lyrOf(o).vis === false; }   // a hidden layer's stamps: drawn as faint shadows, never picked
-  function pathLayerOf(k) { return lyrById(k ? S.more[k - 1].layer : S.pathLayer) || S.layers[0]; }
+  function pathLayerOf(k) { k = Math.max(0, Math.min((S.more || []).length, k)); return lyrById(k ? S.more[k - 1].layer : S.pathLayer) || S.layers[0]; }   // k from a distance: clamped as at() does, so a path over 100000 long (or a file's negative lengths) is still path k
   function pathVis(k) { return MAPMODE || pathLayerOf(k).vis !== false; }
   function ensureLayers() {
     if (!S.layers || !S.layers.length) S.layers = [{ id: 1, name: 'Layer 1', vis: true, lock: false }];
