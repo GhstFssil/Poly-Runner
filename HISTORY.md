@@ -226,3 +226,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-04 17:43 | Nightly-gameplay-edges | gameplay-edges: slice 1; nothing found (2 questions for Ricky); report sweep-reports/2026-12-04-gameplay-edges.md
 - 2026-12-04 17:43 | main | gameplay-edges: notes for Ricky from 2026-12-04-gameplay-edges (2 BACKLOG items)
 - 2026-12-04 19:19 | Nightly-path-editor-edges | path-editor-edges: slice 1; fixed the map crashing (and Load From Box failing) on a path over 100000 units or negative segment lengths, test path_long.py; report sweep-reports/2026-12-04-path-editor-edges.md
+- 2026-12-04 17:35 | Nightly-perf | perf: slice 1; reused two per-frame allocations in the main loop (side tilt samples, camera focus); report sweep-reports/2026-12-04-perf.md

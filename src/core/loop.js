@@ -25,6 +25,7 @@
 
   // ---- Loop ----
   var last = performance.now();
+  var SIDE_OFF = [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]], camFocus = new THREE.Vector3();   // made once, not every frame: the side tilt's sample offsets and the camera's focus point
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = Math.min((now - last) / 1000, 0.05);
@@ -322,7 +323,7 @@
     if (wallOn) sideTarget = Math.max(-1.45, Math.min(1.45, -wallR));
     else if (grounded) {                                              // (the Barrier leans too, below) the ground's cross-slope averaged over a small patch round her feet, so the facets of bumpy ground do not each flick her
       var gsx = 0, gsz = 0, ppx = player.position.x, ppz = player.position.z;
-      [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].forEach(function (o) { groundGrad(ppx + o[0], ppz + o[1]); gsx += ggx; gsz += ggz; });
+      for (var soi = 0; soi < SIDE_OFF.length; soi++) { groundGrad(ppx + SIDE_OFF[soi][0], ppz + SIDE_OFF[soi][1]); gsx += ggx; gsz += ggz; }
       sideTarget = Math.max(-0.9, Math.min(0.9, tiltSoft(Math.atan((gsx * Math.cos(player.rotation.y) - gsz * Math.sin(player.rotation.y)) / 5)) * RIGCFG['slope.side']));
     }
     sideLean += (sideTarget - sideLean) * Math.min(1, dt * (wallOn ? 8 : 5));
@@ -404,7 +405,7 @@
     camPull += (1 + CAM_PULL * Math.min(1.5, Math.abs(speed) / RUN_SPEED) - camPull) * Math.min(1, dt * 2);
     var cp = Math.cos(pitch), sp = Math.sin(pitch);
     var csz = Math.max(1, mollyScale);                             // a runner bigger than Molly (Brass, at twice her size) gets a camera that much higher and farther back, so she fills the same share of the screen
-    var focus = new THREE.Vector3(player.position.x, player.position.y + (2.3 - 1.3 * slideBlend - 0.8 * rpBlend) * csz, player.position.z);
+    var focus = camFocus.set(player.position.x, player.position.y + (2.3 - 1.3 * slideBlend - 0.8 * rpBlend) * csz, player.position.z);
     var bx = Math.sin(yaw) * cp, bz = Math.cos(yaw) * cp, boom = camZoom * camPull * csz;
     var camX = focus.x + bx * boom, camZ = focus.z + bz * boom;
     if (wallOn) { camX += wallNx * 3; camZ += wallNz * 3; }          // on a wall the camera stands a little out from its face
