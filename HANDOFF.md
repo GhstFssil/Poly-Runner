@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-04 (v214.1: first sweep merge). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-04 (shared-branch rule). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Test reorganisation (plan was a claude.ai project doc): done and released in v214 (test-only). Next: the Physics Engine (PHYSICS.md).
@@ -12,7 +12,6 @@ Test reorganisation (plan was a claude.ai project doc): done and released in v21
 - v214: label and CHANGELOG entry (Under the hood), merged to `main`.
 - Nightly sweeps redesigned (on `main`, no bump, Ricky): SWEEPS.md + five SWEEP-*.md, `Nightly-<tag>` branches, `reslice.py` sets, CLAUDE.md bullets. Ricky sets up the five Code scheduled tasks (prompt template in SWEEPS.md).
 - Docs consistency pass across the four repos (Ricky approved): CLAUDE.md Shipping wording (release-only bumps, docs-only list, no tags, end-of-session docs push, cloud-session branches), Claude's 2026-12-04 BACKLOG items moved to Unsorted.
-
 - v214.1: Ricky merged all five Nightly-* pilot nights to `main` (one decimal); `main` merged into `next`. Core tests 17/17; two Path Editor 3D View tests flaky on v214 too (BACKLOG).
 
 ## In progress
@@ -20,6 +19,7 @@ Test reorganisation (plan was a claude.ai project doc): done and released in v21
 
 ## Decisions
 - (Ricky) Publish when the test work is done (this session).
+- (Ricky) Every session first merges the shared branches (CLAUDE.md, Shipping): interactive takes `main`, `next` and all `Nightly-*`; sweeps take `main` and each other, never `next`. Replaces sweeps merging only `main`.
 - (Ricky) Sweeps: one long-lived branch each; one decimal per merge; Rig Editor in gameplay edges; the tests sweep suggests missing tests, never changes the game.
 - (Claude, unreviewed) Things the game times on the wall clock are waited on as states with a wall-clock limit: toxic hurt (1 s cooldown), gazer shots, Lock Heading cooldown, tip linger, Undo's 0.6 s join, the Path Editor's 0.6 s edit delay to the 3D View, desktop backup timer, the level map.
 - (Claude, unreviewed) Checks tuned to wall-clock sleeps (game time ran slower) now wait for the state they check: first hit, take-off, wind-up, contact; `water_skim` keeps her at the asked speed; `brass_page` ledge 200 high; `joined_tunnels` stops past the second joint.
@@ -27,7 +27,7 @@ Test reorganisation (plan was a claude.ai project doc): done and released in v21
 
 ## Next steps
 1. Ricky: the BACKLOG entries from today (Save to Game from Barrier mode; `stomp_and_damage_tiers` still sleeps; its "no stomp" check needs a sharper rule).
-2. After the next scheduled night of each sweep: check it merged `main` in cleanly and its report and `main` append went as planned.
+2. After the next scheduled night of each sweep: check it took in `main` and the other sweeps cleanly and its report and `main` append went as planned.
 3. The Physics Engine phase 2 plan for Ricky.
 
 ## Gotchas

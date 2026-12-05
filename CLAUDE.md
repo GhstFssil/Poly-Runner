@@ -36,6 +36,7 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - The nightly sweeps work only on their own `Nightly-<tag>` branches, never `main`, except appending to `.md` docs there (not sweep reports), then merging `main` into `next`. They never change features, physics, tuning, looks or design: those suggestions go in the report and BACKLOG.md.
 
 ## Shipping
+- Before starting work, fetch and merge every shared branch into your working branch: `main` and `next`, plus every `Nightly-*` branch. Nightly sweeps take `main` and the other `Nightly-*` branches, never `next` (SWEEPS.md). A docs-only push to `main` starts from `main` alone. On a conflict, stop: interactive, tell Ricky; unattended, write it in the report and leave that merge undone.
 - Publish means merging `next` into `main` as the next version (rules below); the release workflow does the rest; never push tags yourself. Never send a zip or publish an artifact unless asked.
 - Interactive work goes on `next` (in a cloud session, the assigned branch, merged into `next`). Always ask before merging `next` into `main`. Only docs-only pushes and the sweeps' appends (SWEEPS.md) reach `main` without asking.
 - By default, every push to `main` that makes a release (release.yml's paths: the game, `desktop/`, the release tooling) bumps the `<div class="ver">` label to the next whole number (v184 -> v185) in that same push, with its CHANGELOG entry, unless Ricky says otherwise. The release workflow publishes under the label, so an unchanged label overwrites that release.
