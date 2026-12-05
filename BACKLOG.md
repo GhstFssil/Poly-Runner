@@ -49,3 +49,4 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (2026-12-04-tests) Missing test: Pitch, her frame tilts nose up rising and nose down falling; src/core/loop.js "Pitch".
 - [ ] (2026-12-04-tests) Missing test: Drift crouch shows while drifting; src/core/loop.js "Drift".
 - [ ] (2026-12-04-tests) Missing test: spawn effect, about a second, red glow for Molly and blue for Comet; src/core/spawn.js.
+- [ ] (2026-12-05-bugs) Two comments disagree with the numbers under them: mounds say "each 300-unit cell" but MOUND_CELL is 240; the ramp says it holds 45 degrees for 350 and eases out over 150, but RMP_L2 is 575 and RMP_L3 50. Which is meant? src/level1/level1.js, MOUND_CELL and RMP_L1.
