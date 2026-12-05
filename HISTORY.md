@@ -241,3 +241,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 03:43 | Nightly-gameplay-edges | gameplay-edges: slice 2; fixed a respawn picking up the Segs on the line back to the spawn (on Nightly-gameplay-edges); nothing for Ricky; report sweep-reports/2026-12-05-gameplay-edges.md
 - 2026-12-05 04:24 | main | path-editor-edges: notes for Ricky from 2026-12-05-path-editor-edges (4 suggestions, 1 No test entry in BACKLOG.md)
 - 2026-12-05 05:10 | main | tests sweep 2026-12-05-tests: notes for Ricky (4 missing sandbox tests, a glossary question) appended to BACKLOG.md
+- 2026-12-05 07:51 | main | HANDOFF.md: Physics Engine phase 3 done on next (v216 unpublished)
