@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-05 (Physics Engine phase 7 done, on `next` for v216, unpublished). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-05 (Physics Engine phase 7 done, published as v216). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 The Physics Engine (PHYSICS.md): every movement formula in `src/physics/`, character stats as its inputs, dials to play with. With phase 7 this is done.
@@ -15,9 +15,7 @@ The Physics Engine (PHYSICS.md): every movement formula in `src/physics/`, chara
   - Dial counts now: 28 built-in, 39 stat dials (dial_table, physics_readout updated). CHANGELOG v216: an "Under the hood" group. BACKLOG: Physics Engine entry closed, so the Faceplant item is no longer paused.
 
 ## In progress
-- v216 waits on Ricky's go-ahead to publish.
-- Tests run after phase 7 (Ricky: smoke per step, new and short at the end), ALL PASS: core/physics_engine, physics_same, patches_as_forces (new), dial_table, velocity_parts, velocity_parts_wind, platform_momentum, terminal_velocity, stats_in_zips, reset_stats, relative_slope_check, lock_heading; ui/physics_readout; characters/water_skim, shipped_defaults; rig_editor/stat_limits.
-- Not run since phases 5-7: the rest of `core`, `ui`, `sandbox`, `characters`, `mobs`, `path_editor`, `levels`. Run them before publishing (about 80 min for all).
+- Nothing. v216 published 2026-12-05 after a full run of every untested area (core, ui, sandbox, characters, mobs, levels, path_editor): 114 pass, 0 flaky, 0 failing. The phase 7 smoke set (incl. rig_editor/stat_limits) passed earlier.
 
 ## Decisions
 - (Ricky) A character's move number is a stat; a stamp or sandbox trait is a built-in dial. Defaults stay as they are; no default changes planned in phase 7.
@@ -27,9 +25,8 @@ The Physics Engine (PHYSICS.md): every movement formula in `src/physics/`, chara
 - (Claude) Left as code: the jump's shape (short hop 0.35, Barrier 0.7071), the 40-unit cap on a lip launch, `brass.*` / `comet.*` move settings (already per character). `BOUNCE_MIN` (start.html) was never used.
 
 ## Next steps
-1. Ricky: run or play the untested areas, then publish v216 when happy.
-2. Ricky: try the new Stats-tab numbers and the three force switches; say which built-in dials should become saved settings.
-3. BACKLOG: half-buried walls can catch her and eat her speed; mobs, hearts, checkpoints and wind not on 3D segments yet; Faceplant on lower-body hits (now unblocked).
+1. Ricky: try the new Stats-tab numbers and the three force switches; say which built-in dials should become saved settings.
+2. BACKLOG: half-buried walls can catch her and eat her speed; mobs, hearts, checkpoints and wind not on 3D segments yet; Faceplant on lower-body hits (now unblocked).
 
 ## Gotchas
 - One browser test at a time (about 2.3 GB each). `run_area.py all` takes about 80 min.

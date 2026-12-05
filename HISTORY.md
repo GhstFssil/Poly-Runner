@@ -280,3 +280,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 17:10 | next (v216) | Physics Engine phase 7e: Patches as Forces, all off: Faceplant Skid as a Force and Star Charge as a Force (stats), Mud as a Force (built-in dial); the Faceplant skid and mud turn moved from loop.js into physics.js (physFaceplant, physMudTurn); test core/patches_as_forces.py
 - 2026-12-05 17:40 | next (v216) | Physics Engine phase 7f: close-out. PHYSICS.md Phase 7 section, ARCHITECTURE, BACKLOG (Physics Engine entry closed), CHANGELOG v216 Under the hood, dial counts in dial_table/physics_readout (28 built-in, 39 stat), HANDOFF; short tests all pass
 - 2026-12-05 17:45 | main (docs) | HANDOFF and BACKLOG from next: Physics Engine phase 7 done on next (v216 unpublished)
+- 2026-12-05 16:18 | v216 | Published next to main as v216 (Physics Engine phases 2-7) after untested areas ran: 114 pass, 0 flaky, 0 failing
