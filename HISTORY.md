@@ -245,3 +245,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 12:46 | main (docs) | HANDOFF: phases 4a-4b on next (v216 unpublished)
 - 2026-12-05 12:51 | main (docs) | HANDOFF: phase 4c (Gravity Ramp) on next
 - 2026-12-05 13:04 | main (docs) | PHYSICS-PHASE6-PLAN.md: plan for Physics Engine phase 6 (3D path surfaces, loops, Stick rule, Path Editor Loop/Corkscrew presets and Stay-On readout); ARCHITECTURE.md points to it
+- 2026-12-05 13:20 | main (docs) | PHYSICS-PHASE7-PLAN.md: draft plan for Physics Engine phase 7 (the rest onto the engine), for Ricky to confirm once phases 4-6 are done
