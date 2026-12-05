@@ -46,6 +46,7 @@
       "after": "</script>\n"
     },
     "core/start.html",
+    "physics/dials.js",
     "physics/physics.js",
     "core/scene.js",
     "core/pointer-lock.js",

@@ -62,7 +62,7 @@
     return true;
   }
 
-  var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0 };   // physSlope's results for this step
+  var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '' };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)
     var pull = 0, sliding = false, perpD = 0, sl = 0;
     if (playing && grounded && !wallOn) {
@@ -84,12 +84,13 @@
   function physSpeed(pull, sl, acc, wTop, wSlow, mudStall, chg, sdt) {   // returns her friction this step (fricN)
     var fricN = FRIC * (ballOn ? 0.5 : 1);                   // half in the Barrier, like its acceleration
     fricN *= 1 + wSlow;                                      // Water Slowdown: friction x (1 + share)
+    PHYS.fricN = fricN; PHYS.lim = '';
     if (keys.w && !mudStall && !chg) {
       var s0 = speed;
       speed += pull * sdt;                                   // gravity along the surface, up or down
-      if (speed < wTop) speed = Math.min(wTop, speed + acc * (1 - wSlow) * sdt);   // her drive, up to her top speed (both less in water)
-      else speed = Math.max(wTop, speed - fricN * sdt);  // past it she is not driving: friction acts, but cannot take her below what she can hold
-      if (pull < 0) speed = s0 >= MIN_UP ? Math.max(speed, MIN_UP) : Math.max(speed, s0);   // the 30-Zip uphill floor (below it she never loses ground while running)
+      if (speed < wTop) { speed = Math.min(wTop, speed + acc * (1 - wSlow) * sdt); if (speed >= wTop) PHYS.lim = 'Top Speed'; }   // her drive, up to her top speed (both less in water)
+      else { speed = Math.max(wTop, speed - fricN * sdt); PHYS.lim = speed > wTop ? 'Past Top Speed' : 'Top Speed'; }  // past it she is not driving: friction acts, but cannot take her below what she can hold
+      if (pull < 0) { var s1 = speed; speed = s0 >= MIN_UP ? Math.max(speed, MIN_UP) : Math.max(speed, s0); if (speed > s1) PHYS.lim = 'Uphill Floor'; }   // the 30-Zip uphill floor (below it she never loses ground while running)
     } else {
       var fric = keys.s ? fricN * BRAKE_MULT : fricN;
       if (ballOn && playing && !grounded && keys.s) fric = 0;   // S in the air drives the Barrier down, it does not brake it
@@ -126,4 +127,5 @@
   }
   function physAir(hdt, wSlow) {                              // in the air: gravity (less Fly's lift and water), clamped to Max Fall Speed; the Barrier's slam instead while S is held
     var nvy = (ballOn && playing && keys.s) ? Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt) : Math.max(-FALL_MAX, Math.min(FALL_MAX, vy - GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * hdt)); player.position.y += (vy + nvy) * 0.5 * hdt; vy = nvy;
+    if (Math.abs(nvy) >= FALL_MAX && !(ballOn && playing && keys.s)) PHYS.lim = 'Max Fall Speed';
   }

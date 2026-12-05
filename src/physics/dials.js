@@ -1,0 +1,58 @@
+  // ---- Physics Engine, the dial table (PHYSICS.md, phase 3): every number the movement rules read, in one list. ----
+  // Stat dials: the character stats (Rig Editor Stats tab, RIGCFG); their keys are frozen saved data. The Stats tab, RIGCFG's defaults and the stat cards all read this list.
+  // Built-in dials: constants in physics.js, changed only from Dev Mode's Physics panel, for this session (not saved, not per character).
+  // A row: k key, l label, u unit, lo/hi/st slider range and step, d default, ch which characters use it (and what swaps it), v the live value now (display units), set (built-in dials only).
+  var DIALS = [
+    { k: 'stat.top', l: 'Top Speed', u: 'Zips', lo: 20, hi: 160, st: 1, d: 80, ch: "all (Comet's Hover: comet.hov.top; Brass's Pyrarmor: brass.pyr.top)", v: function () { return RUN_SPEED / TILE; } },
+    { k: 'stat.accelT', l: 'Time From 0 to Top Speed', u: 's', lo: 1, hi: 20, st: 0.1, d: 7, ch: "all (Comet's Hover: comet.hov.accelT)", v: function () { return ACCEL_TIME; } },
+    { k: 'stat.brake', l: 'Braking Strength (x coasting)', u: 'x', lo: 1, hi: 8, st: 0.1, d: 3, ch: "all (Comet's Hover: comet.hov.brake)", v: function () { return BRAKE_MULT; } },
+    { k: 'stat.jumpH', l: 'Jump Height', u: 'units', lo: 2, hi: 20, st: 0.1, d: 7.2, ch: "all (Comet's Hover: comet.hov.jumpH)", v: function () { return JUMP_H; } },
+    { k: 'stat.grav', l: 'Gravity', u: 'Zips/s²', lo: 5, hi: 60, st: 0.5, d: 20, ch: 'all', v: function () { return GRAV / TILE; } },
+    { k: 'stat.gripZ', l: 'Sideways Grip (turning)', u: 'Zips/s²', lo: 5, hi: 60, st: 0.5, d: 20, ch: "all (Comet's Hover: comet.hov.gripZ)", v: function () { return GRIP / TILE; } },
+    { k: 'stat.fadeSlope', l: 'Grip Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return SLOPE_FADE; } },
+    { k: 'stat.driftGrip', l: 'Grip While Drifting (x her grip)', u: 'x', lo: 0, hi: 3, st: 0.05, d: 1, ch: 'all', v: function () { return DRIFT_GRIP; } },
+    { k: 'stat.fall', l: 'Max Fall Speed', u: 'Zips', lo: 20, hi: 120, st: 1, d: 50, ch: 'all', v: function () { return FALL_MAX / TILE; } },
+    { k: 'stat.hearts', l: 'Hearts', u: 'n', lo: 1, hi: 8, st: 1, d: 3, ch: 'all', v: function () { return MAXHP; } },
+    { k: 'stat.colH', l: 'Collision Box Height (standing; × her Overall scale)', u: 'units', lo: 1.5, hi: 8, st: 0.1, d: 3.6, ch: 'all', v: function () { return PLAYER_H / mollyScale; } },
+    { k: 'stat.colW', l: 'Collision Box Width (× her Overall scale)', u: 'units', lo: 0.4, hi: 4, st: 0.05, d: 1, ch: 'all', v: function () { return PLAYER_RADIUS * 2 / mollyScale; } },
+    { k: 'stat.wallGrip', l: 'Wall Grip (x her grip)', u: 'x', lo: 0, hi: 2, st: 0.05, d: 1, ch: 'all', v: function () { return WALL_GRIP; } },
+    { k: 'stat.fadeWall', l: 'Wall grip fades with the bank (× its cosine: none on a vertical wall)', u: 'tog', d: 1, ch: 'all', v: function () { return WALL_FADE; } },
+    { k: 'stat.fric', l: 'Friction (slowdown when not driving)', u: 'Zips/s²', lo: 0, hi: 40, st: 0.1, d: 11.4, ch: "all (Comet's Hover: comet.hov.fric)", v: function () { return FRIC / TILE; } },
+    { k: 'stat.slamAcc', l: 'Barrier slam: how hard S in the air drives it down', u: 'Zips/s²', lo: 5, hi: 200, st: 1, d: 40, ch: 'Molly (the Barrier)', v: function () { return SLAM_ACC / TILE; } },
+    { k: 'stat.slamMax', l: 'Barrier Slam: Top Speed', u: 'Zips', lo: 10, hi: 200, st: 1, d: 60, ch: 'Molly (the Barrier)', v: function () { return SLAM_MAX / TILE; } },
+    { k: 'stat.strafe', l: 'Strafe Distance (Q/E hop; 2 = one tile)', u: 'units', lo: 0.5, hi: 12, st: 0.1, d: 2, ch: 'Molly', v: function () { return STRAFE_DIST; } },
+    { k: 'stat.sidestep', l: 'Sidestep Speed (mouse buttons held)', u: 'Zips', lo: 1, hi: 40, st: 0.5, d: 6, ch: 'all', v: function () { return SIDESTEP_SPEED / TILE; } },
+    { k: 'stat.water', l: 'Water Slowdown (% off her top speed, acceleration and gravity, and onto her friction, fully under; in proportion to depth)', u: '%', lo: 0, hi: 100, st: 1, d: 0, ch: 'all', v: function () { return WATER_SLOW * 100; } },
+    // built-in dials (Dev Mode only)
+    { k: 'phys.minUp', l: 'Uphill Floor (running uphill never drops her below this)', u: 'Zips', lo: 0, hi: 80, st: 1, d: 30, ch: 'all', v: function () { return MIN_UP / TILE; }, set: function (x) { MIN_UP = x * TILE; } },
+    { k: 'phys.climbSlope', l: 'Too Steep (rise per unit run; 1.05 is about 46°)', u: 'rise/run', lo: 0.2, hi: 4, st: 0.05, d: 1.05, ch: 'all', v: function () { return CLIMB_SLOPE; }, set: function (x) { CLIMB_SLOPE = x; } },
+    { k: 'phys.steepRelMin', l: 'Relative Slope Check from this speed', u: 'Zips', lo: 0, hi: 80, st: 1, d: 10, ch: 'all', v: function () { return STEEP_REL_MIN / TILE; }, set: function (x) { STEEP_REL_MIN = x * TILE; } },
+    { k: 'phys.launchAngle', l: 'Launch Angle (slope steepening this sharply throws her up; 0.4 is about 23°)', u: 'rad', lo: 0.05, hi: 1.5, st: 0.01, d: 0.4, ch: 'all', v: function () { return LAUNCH_ANGLE; }, set: function (x) { LAUNCH_ANGLE = x; } },
+    { k: 'phys.dropSlope', l: 'Drop Slope (ground falling away faster leaves her in the air)', u: 'rise/run', lo: 0.05, hi: 2, st: 0.01, d: 0.35, ch: 'all', v: function () { return DROP_SLOPE; }, set: function (x) { DROP_SLOPE = x; } },
+    { k: 'phys.stepUp', l: 'Step Up (a ledge she steps up with no speed loss)', u: 'units', lo: 0, hi: 4, st: 0.1, d: 1, ch: 'all', v: function () { return STEP_UP; }, set: function (x) { STEP_UP = x; } },
+    { k: 'phys.maxTurn', l: 'Fastest Heading Swing', u: 'rad/s', lo: 1, hi: 20, st: 0.5, d: 7, ch: 'all', v: function () { return MAX_TURN; }, set: function (x) { MAX_TURN = x; } },
+    { k: 'phys.scrub', l: 'Turn Scrub (share of speed lost per radian turned)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.1, ch: 'all', v: function () { return SCRUB; }, set: function (x) { SCRUB = x; } },
+    { k: 'phys.airGrip', l: 'Air Grip (share of steering left in the air)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.35, ch: 'all', v: function () { return AIR_GRIP; }, set: function (x) { AIR_GRIP = x; } }
+  ];
+  function dialRow(k) { for (var i = 0; i < DIALS.length; i++) if (DIALS[i].k === k) return DIALS[i]; return null; }
+  function dialDef(k) { var r = dialRow(k); return r ? r.d : undefined; }
+  function statDialDefs() { var o = {}; DIALS.forEach(function (r) { if (!r.set) o[r.k] = r.d; }); return o; }   // the stat dials' defaults, for RIGCFG
+  function dialSet(k, x) { var r = dialRow(k); if (!r || !r.set || !isFinite(x)) return false; r.set(Math.max(r.lo, Math.min(r.hi, +x))); return true; }   // a built-in dial, held to its range
+  function dialsReset() { DIALS.forEach(function (r) { if (r.set) r.set(r.d); }); }
+  // The rules, written out for the Physics panel, each with its value right now (display units). PHYS (physics.js) holds this step's results.
+  var PHYS_RULES = [
+    { l: 'Acceleration', f: 'ACCEL = top speed / time to top speed', u: 'Zips/s²', v: function () { return ACCEL / TILE; } },
+    { l: 'Jump Speed', f: 'JUMP_V = √(2 × GRAV × JUMP_H)', u: 'Zips', v: function () { return JUMP_V / TILE; } },
+    { l: 'Slope Pull', f: 'slA = GRAV × sin(slope), split along her heading (pull) and across it (fall line)', u: 'Zips/s²', v: function () { return PHYS.pull / TILE; } },
+    { l: 'Friction Now', f: 'FRIC (× ½ in the Barrier) × (1 + Water Slowdown); × Braking Strength holding S', u: 'Zips/s²', v: function () { return PHYS.fricN / TILE; } },
+    { l: 'Braking', f: 'FRIC × BRAKE_MULT', u: 'Zips/s²', v: function () { return FRIC * BRAKE_MULT / TILE; } },
+    { l: 'Turn Radius', f: 'speed² / GRIP (× Grip While Drifting, Air Grip, wall and slope fades)', u: 'units', v: function () { return speed * speed / GRIP; } },
+    { l: 'Fastest Turn', f: 'min(MAX_TURN, GRIP / speed)', u: 'rad/s', v: function () { return Math.min(MAX_TURN, GRIP / Math.max(speed, 1)); } },
+    { l: 'Fall', f: 'vy −= GRAV × dt, held to ± Max Fall Speed', u: 'Zips', v: function () { return vy / TILE; } },
+    { l: 'Uphill Floor', f: 'running uphill: speed ≥ MIN_UP (if she was at or above it)', u: 'Zips', v: function () { return MIN_UP / TILE; } }
+  ];
+  function physLive() {                                         // the Physics Readout's numbers (display units)
+    return { speed: speed / TILE, slope: grounded ? slDeg : 0, pull: PHYS.pull / TILE, drive: keys.w ? ACCEL / TILE : 0, fric: PHYS.fricN / TILE,
+      radius: speed * speed / GRIP, vy: vy / TILE, lim: PHYS.lim || '', grounded: !!grounded };
+  }
+  window.__physDials = { rows: DIALS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode
