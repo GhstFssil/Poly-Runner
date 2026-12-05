@@ -425,7 +425,7 @@
       }
     }
     if (camUw !== uwOn) { uwOn = camUw; uwEl.classList.toggle('on', uwOn); }
-    var skyC = SB && SB.terrain === 'sunset' ? SUNSET_HZ : SKY; skyDome.visible = skyC !== SKY && !uwOn; if (skyDome.visible) skyDome.position.copy(camera.position);   // Sunset Hill's sky
+    var skyC = SB && SB.terrain === 'sunset' ? SUNSET_HZ : SKY; skyDome.visible = skyC !== SKY && !uwOn; if (skyDome.visible) { skyDome.position.copy(camera.position); skyDome.scale.setScalar(GFX.fog); }   // Sunset Hill's sky, sized to the Fog Distance so it stays inside the camera's far limit
     scene.fog.color.setHex(uwOn ? 0x2f6fb5 : skyC); scene.background.setHex(uwOn ? 0x2f6fb5 : skyC); scene.fog.near = (uwOn ? 10 : 160) * GFX.fog; scene.fog.far = (uwOn ? 260 : 640) * GFX.fog;
     renderer.render(scene, camera);
     SEE.on.value = 0;
