@@ -19,7 +19,7 @@
       pp.x += rx * st; pp.z += rz * st;
       var g = groundH(pp.x, pp.z);
       if (collide() || g > pp.y + CLIMB_SLOPE * st + 0.03) { pp.x = ox; pp.z = oz; break; }
-      if (pp.y - g > DROP_SLOPE * st + 0.05) { grounded = false; vy = 0; break; }
+      if (pp.y - g > DROP_SLOPE * st + 0.05) { grounded = false; physVyTo(0); break; }
       pp.y = g;
     }
     return Math.sqrt((pp.x - sx) * (pp.x - sx) + (pp.z - sz) * (pp.z - sz));

@@ -196,7 +196,7 @@
   }
   function bounceOffBig(e, rs) {                          // thrown back along the ground, not up
     if (invulnMode) return;
-    pushOutOf(e.x, e.z, rs + 2); speed *= 0.35; shake(0.5);
+    pushOutOf(e.x, e.z, rs + 2); physSpeedTo(speed * (0.35)); shake(0.5);
   }
   function mobWind(e, dt) {                                    // Wind pushes every mob, idle ones too: a push velocity of its own (pwx, pwz; a Gazer's also up and down), on top of how it moves, never past the wind's top speed. Out of the wind it dies away
     if (level !== 3) return;
@@ -278,12 +278,12 @@
       if (ballOn && ((hd < rs && vOver && hits > 0) || onHead)) {
         if (now > e.invUntil) {
           var dealt = onHead ? 1 : hits; e.invUntil = now + 700; if (e.big) e.restUntil = now + BIG_REST; e.hearts -= dealt; e.pulse = now;
-          if (onHead) { vy = Math.max(vy, e.c.stomp * TILE); grounded = false; }   // a stomp: a bounce off its head, even when that kills it
+          if (onHead) { physVyTo(Math.max(vy, e.c.stomp * TILE)); grounded = false; }   // a stomp: a bounce off its head, even when that kills it
           if (e.hearts <= 0) { killMob(e, now); continue; }
           e.flashUntil = now + 1000;
           if (!onHead) bounceOffBig(e, rs);                  // hit from the side and still standing: it throws her back like any solid thing
         }
-      } else if (!ballOn && onHeadZone && now > e.invUntil) { e.invUntil = now + 400; vy = Math.max(vy, e.c.stomp * TILE); grounded = false; }   // landing on its head without the Barrier: the same bounce, no damage
+      } else if (!ballOn && onHeadZone && now > e.invUntil) { e.invUntil = now + 400; physVyTo(Math.max(vy, e.c.stomp * TILE)); grounded = false; }   // landing on its head without the Barrier: the same bounce, no damage
 
       else if (e.big && ballOn && !invulnMode && ((hd < rs && vOver) || onHeadZone) && now > (e.zapUntil || 0)) {   // the Barrier touches a Big Minion (side or head) without damaging it: the Barrier loses 20 segs and she is thrown back
         e.zapUntil = now + 1000; setPower(segCount - 20); bounceOffBig(e, rs);

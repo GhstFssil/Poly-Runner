@@ -27,6 +27,6 @@
       fpOn = true; fpSpeed = Math.abs(speed); fpHead = heading; shake(0.5);
       return;
     }
-    heading = h;
+    physHeadingTo(h);
   }
   window.__lh = function () { return [lockHeadingPath(), heading, lhNext - performance.now(), fpOn, freeLook]; };   // (tests: path heading under her, her heading, cooldown left in ms, tripped?, Free Look on?)

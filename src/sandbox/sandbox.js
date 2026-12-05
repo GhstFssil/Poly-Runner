@@ -1444,8 +1444,8 @@
       else if (!cv && B.carry) {
         if (!grounded) {
           var cvx = -Math.sin(heading) * speed + B.carry[0], cvz = -Math.cos(heading) * speed + B.carry[2], csp = Math.hypot(cvx, cvz);
-          if (csp > 1e-4) { var cnh = Math.atan2(-cvx, -cvz); if (fpOn) fpHead = cnh; heading = cnh; } speed = csp; if (fpOn) fpSpeed = Math.max(fpSpeed, csp);
-          vy += B.carry[1];
+          if (csp > 1e-4) { var cnh = Math.atan2(-cvx, -cvz); if (fpOn) fpHead = cnh; physHeadingTo(cnh); } physSpeedTo(csp); if (fpOn) fpSpeed = Math.max(fpSpeed, csp);
+          physVyTo(vy + (B.carry[1]));
         }
         B.carry = null;
       }
@@ -1462,7 +1462,7 @@
         if (!hit) return;
         var top = m.door ? hit.hi : m.base + m.hgt + m.dy, bot = m.door ? hit.lo : top - m.thick;
         if (pp.y + PLAYER_H > bot && pp.y < top - 1.2) {
-          if (B.prevOK && B.py + PLAYER_H <= bot + 0.1) { pp.y = bot - PLAYER_H; if (vy > 0) vy = 0; }
+          if (B.prevOK && B.py + PLAYER_H <= bot + 0.1) { pp.y = bot - PLAYER_H; if (vy > 0) physVyTo(0); }
           else if (m.door) { var dside = m.side || (hit.al >= 0 ? 1 : -1), dpush = dside * (m.depth / 2 + 0.6) - hit.al; pp.x += Math.sin(hit.th) * dpush; pp.z -= Math.cos(hit.th) * dpush; ex = pp.x - L3_X; ez = pp.z; }     // shut on her: out the way she came
           else { var push = (hit.la >= 0 ? 1 : -1) * (m.half + 0.5) - hit.la; pp.x += Math.cos(hit.th) * push; pp.z += Math.sin(hit.th) * push; ex = pp.x - L3_X; ez = pp.z; }
         }
@@ -1520,14 +1520,14 @@
       for (lt = -ce.hw; lt <= ce.hw; lt += 0.5) { r0q = polyRange(ce.pts, lt); if (r0q) hOpen = Math.max(hOpen, (r0q[1] - r0q[0]) / ce.cp); }   // the tallest the opening gets across its width
       var lowT = hOpen < PLAYER_H + 0.1, gHs = ballOn ? 2 * BALL_R : SLIDE_H + (PLAYER_H - SLIDE_H) * (1 - slideBlend), need = lowT ? Math.max(0.4, hOpen * 0.85) : PLAYER_H - 0.4;   // 3.6 tall standing, 1 tall sliding: a low tunnel can only be slid into
       if (!B.inCave && gHs > hOpen - 0.05) {                       // at the mouth: she does not fit, so she stops at the face
-        pp.x = L3_X + B.px; pp.z = B.pz; speed = 0; inC = false; cqq = null;
+        pp.x = L3_X + B.px; pp.z = B.pz; physSpeedTo(0); inC = false; cqq = null;
       } else {
         for (lt = 0; lt >= -ce.hw; lt -= st) { var r1 = polyRange(ce.pts, lt); if (!r1 || (r1[1] - r1[0]) / ce.cp < need) break; aL = lt; }
         for (lt = 0; lt <= ce.hw; lt += st) { var r2 = polyRange(ce.pts, lt); if (!r2 || (r2[1] - r2[0]) / ce.cp < need) break; aR = lt; }
         var want = Math.max(aL + 0.4, Math.min(aR - 0.4, lo)); if (aR - aL < 0.9) want = (aL + aR) / 2;
         if (Math.abs(want - lo) > 0.001) { pp.x += (want - lo) * ce.Lx; pp.z += (want - lo) * ce.Lz; }
-        if (lowT) { B.caveLow = true; if (pp.y + gHs > cqq.rf) { pp.y = Math.max(cqq.fl, cqq.rf - gHs); if (vy > 0) vy = 0; } }   // too low to stand: she is made to slide, and the roof stops her head
-        else if (cqq.rf - cqq.fl >= PLAYER_H + 0.2 && pp.y + PLAYER_H > cqq.rf) { pp.y = cqq.rf - PLAYER_H; if (vy > 0) vy = 0; }
+        if (lowT) { B.caveLow = true; if (pp.y + gHs > cqq.rf) { pp.y = Math.max(cqq.fl, cqq.rf - gHs); if (vy > 0) physVyTo(0); } }   // too low to stand: she is made to slide, and the roof stops her head
+        else if (cqq.rf - cqq.fl >= PLAYER_H + 0.2 && pp.y + PLAYER_H > cqq.rf) { pp.y = cqq.rf - PLAYER_H; if (vy > 0) physVyTo(0); }
       }
     }
     B.inCave = inC;

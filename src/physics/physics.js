@@ -91,6 +91,11 @@
     vpTo(speed); if (t <= 0) { vpTo(0); return; }
     VP.push += t - (VP.drive + VP.grav + VP.push);
   }
+  // Engine calls (phase 7a): the one way anything outside src/physics/ changes her speed, vy or heading (tests/core/physics_engine.py checks it).
+  // The parts still settle at the engine's next step (vpTo / vpY), exactly as before, so these change nothing in how she moves.
+  function physSpeedTo(t) { speed = t; }
+  function physVyTo(v) { vy = v; }
+  function physHeadingTo(h) { heading = h; }
   function fricCos() { return FRIC_FADE && playing && grounded ? (wallOn ? Math.max(0, srStick) : Math.cos(Math.min(slDeg, 89) * Math.PI / 180)) : 1; }   // Friction Fades on Slopes; on Surface Run x Stick (the surface's push on her as a share of gravity: its general form)
   var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '', stick: 1 };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)

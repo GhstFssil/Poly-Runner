@@ -61,7 +61,7 @@
     dashNow = playing && ballOn && grounded && speed < 0.5 && keys.s && !keys.w;
     if (dashNow) dashHold += sdt;
     else {
-      if (dashHold >= 0.25 && playing && ballOn && grounded && !keys.w && !keys.s) speed = Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE;
+      if (dashHold >= 0.25 && playing && ballOn && grounded && !keys.w && !keys.s) physSpeedTo(Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE);
       dashHold = 0;
     }
     cometInput(sdt); brassInput(sdt);
@@ -75,7 +75,7 @@
     var rpOn = playing && grounded && !ballOn && isMolly() && speed < 0.5 && keys.s && !keys.w;   // Molly only
     if (rpOn) { rpHold += sdt; if (rpHold >= RP_TIME) { if (!rpReady) { rpReady = true; rpFlash = 0; } rpFlash += sdt; } }
     else {
-      if (rpReady && playing && grounded && !ballOn && !keys.w && !keys.s) speed = RP_SPEED;
+      if (rpReady && playing && grounded && !ballOn && !keys.w && !keys.s) physSpeedTo(RP_SPEED);
       rpHold = 0; rpReady = false; rpFlash = 0;
     }
     var glow = rpReady && rpFlash < RP_FLASH_T ? 0.55 * Math.max(0, Math.sin(rpFlash / RP_FLASH_T * Math.PI * 4)) : 0;   // two soft pulses
@@ -94,30 +94,30 @@
         var wvx = -Math.sin(heading) * speed, wvz = -Math.cos(heading) * speed, wdv = sbWindDv(wnd, wvx, grounded ? 0 : vy, wvz, sdt);
         if (wdv > 0) {
           wvx += wnd.dx * wdv; wvz += wnd.dz * wdv; var wsp = Math.hypot(wvx, wvz);
-          if (wsp > 1e-4) { var wnh = Math.atan2(-wvx, -wvz); if (fpOn) fpHead = wnh; heading = wnh; } vpPush(wsp); speed = wsp; if (fpOn) fpSpeed = Math.max(fpSpeed, wsp);
-          if (!grounded) vy += wnd.dy * wdv;
-          else if (wnd.dy * wnd.acc > GRAV) { grounded = false; vy = wnd.dy * wdv; player.position.y += 0.02; cfac = 1; }
+          if (wsp > 1e-4) { var wnh = Math.atan2(-wvx, -wvz); if (fpOn) fpHead = wnh; physHeadingTo(wnh); } vpPush(wsp); physSpeedTo(wsp); if (fpOn) fpSpeed = Math.max(fpSpeed, wsp);
+          if (!grounded) physVyTo(vy + (wnd.dy * wdv));
+          else if (wnd.dy * wnd.acc > GRAV) { grounded = false; physVyTo(wnd.dy * wdv); player.position.y += 0.02; cfac = 1; }
         }
       }
     }
     if (fpOn) {                                              // sliding along on her face: slowed at 25 Zips a second, no steering, until she stops
-      fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); speed = Math.min(speed, fpSpeed); heading = fpHead;
-      if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; speed = 0; }
+      fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); physSpeedTo(Math.min(speed, fpSpeed)); physHeadingTo(fpHead);
+      if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; physSpeedTo(0); }
     }
     // Steering. Her direction of travel is her own; the camera only says where she wants to go. While she runs or brakes
     // her feet can swing that direction toward the camera at GRIP / speed rad/s, so the faster she goes the wider the arc.
     // With no key down she coasts in a straight line. Turning bleeds a little speed.
     var turnStep = 0, driftNow = 0;
-    if (fpOn) heading = fpHead;
+    if (fpOn) physHeadingTo(fpHead);
     if (mudStall) {                                          // spun round to face downhill
       var tg = Math.atan2(-slDx, -slDz), dg = Math.atan2(Math.sin(tg - heading), Math.cos(tg - heading));
-      heading += Math.max(-6 * sdt, Math.min(6 * sdt, dg));
+      physHeadingTo(heading + (Math.max(-6 * sdt, Math.min(6 * sdt, dg))));
     }
     {                                                        // Drift: A or D at 30 Zips or more swings her momentum (and the camera with it) 15 degrees that way, quickly. It lasts while the key is held, and after it is let go it cannot start again for 1 second
       var dSide = keys.a && !keys.d ? 1 : keys.d && !keys.a ? -1 : 0, dOk = playing && grounded && !ballOn && !sliding && !fpOn && !mudStall && speed >= RIGCFG['m.drift.minZips'] * 2;
       if (driftHeld && (!dOk || dSide !== driftSide)) { driftHeld = false; driftKick = 0; driftCool = RIGCFG['m.drift.cool']; }
       else if (!driftHeld) { driftCool = Math.max(0, driftCool - sdt); if (dSide && dOk && driftCool <= 0) { driftHeld = true; driftSide = dSide; driftKick = RIGCFG['m.drift.angle'] * Math.PI / 180; } }
-      if (driftHeld && driftKick > 0) { var kst = Math.min(driftKick, RIGCFG['m.drift.angle'] * Math.PI / 180 / Math.max(0.02, RIGCFG['m.drift.time']) * sdt); heading += driftSide * kst; yaw += driftSide * kst; driftKick -= kst; }
+      if (driftHeld && driftKick > 0) { var kst = Math.min(driftKick, RIGCFG['m.drift.angle'] * Math.PI / 180 / Math.max(0.02, RIGCFG['m.drift.time']) * sdt); physHeadingTo(heading + (driftSide * kst)); yaw += driftSide * kst; driftKick -= kst; }
       if (driftHeld) driftNow = driftSide;
     }
     if (lookBack) {                                          // Free Look just ended: the camera swings back behind her before she steers by it again
@@ -135,10 +135,10 @@
     // Jump: leave the ground at the speed that carries her exactly JUMP_H up. A press just before landing is remembered.
     jumpBuf = Math.max(0, jumpBuf - sdt);
     if (jumpBuf > 0 && grounded && playing && !wallOn) {
-      vy = (spaceDown ? JUMP_V : JUMP_V * 0.35) * (ballOn ? 0.7071 : 1); grounded = false; jumpBuf = 0; player.position.y += 0.02; speed *= cfac; cfac = 1;
+      physVyTo((spaceDown ? JUMP_V : JUMP_V * 0.35) * (ballOn ? 0.7071 : 1)); grounded = false; jumpBuf = 0; player.position.y += 0.02; physSpeedTo(speed * (cfac)); cfac = 1;
       if (level === 3 && sbRampEnd(player.position.x, player.position.z)) {   // a jump from the last 5 units of the ramp: a Style Boost
-        vy = Math.max(vy, 44);                                                       // she leaves at least as hard as the ramp itself would throw her, so the boost never costs her the gap
-        speed += 20 * TILE; styleStacks += 1; styleUntil = now + 3000;                // +20 Zips; Segs count one more times as much for the next 3 s (each new boost restarts the clock)
+        physVyTo(Math.max(vy, 44));                                                       // she leaves at least as hard as the ramp itself would throw her, so the boost never costs her the gap
+        physSpeedTo(speed + (20 * TILE)); styleStacks += 1; styleUntil = now + 3000;                // +20 Zips; Segs count one more times as much for the next 3 s (each new boost restarts the clock)
         burstConfetti(player.position.x, player.position.y, player.position.z, -Math.sin(heading) * speed, -Math.cos(heading) * speed);
       }
     }   // already let go: just a hop
@@ -146,7 +146,7 @@
     // Move in small steps so she can't skip past a trunk at top speed. Hitting a trunk, a wall or a ledge face too steep
     // to walk up stops her dead. Each step also runs gravity and checks the ground (the same triangles the mesh draws):
     // she follows it on foot, goes airborne when it falls away, and lands when she meets it.
-    if (fpOn) heading = fpHead;
+    if (fpOn) physHeadingTo(fpHead);
     var fx = -Math.sin(heading), fz = -Math.cos(heading);
     var moveDist = speed * cfac * sdt;
     var steps = wallOn || clmOn ? 0 : Math.max(1, Math.ceil(moveDist / 0.4), Math.ceil(sdt / 0.017));
@@ -193,20 +193,20 @@
             if (!headOn) {
               fx = btx; fz = btz;
               var newH = Math.atan2(-fx, -fz), dH = Math.atan2(Math.sin(newH - heading), Math.cos(newH - heading));
-              heading = newH;
+              physHeadingTo(newH);
               yaw += Math.max(-0.8, Math.min(0.8, dH));
               bumpTurned = true;
             }       // the camera swings round with her (by up to about 45 degrees), so she does not just steer back into it
             bumpUntil = now + 1000;                          // a full second before another collision can cost her anything. In between she is only pushed clear, never turned, so she cannot circle a trunk
             var wasFast = speed * -bdn >= 50 * TILE;           // a heart goes only if the part of her speed driving straight into the surface is 50 Zips or more, so a glancing blow is safe
-            speed = headOn ? 0 : Math.max(0, speed - 30 * TILE);
+            physSpeedTo(headOn ? 0 : Math.max(0, speed - 30 * TILE));
             if (wasFast && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28);
             stepLen = speed * cfac * hdt;
             if (speed <= 0.01) blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
-            fx = btx / btl; fz = btz / btl; heading = Math.atan2(-fx, -fz); stepLen = speed * cfac * hdt;
+            fx = btx / btl; fz = btz / btl; physHeadingTo(Math.atan2(-fx, -fz)); stepLen = speed * cfac * hdt;
           } else if (ledgeHit) {                              // a ledge face that stopped the step but is not being run into (along it, or its sampled face points away): she cannot move, so her speed goes too, instead of staying on while she stands pinned
-            speed = 0; stepLen = 0; blocked = true;
+            physSpeedTo(0); stepLen = 0; blocked = true;
           }
         }
       }
@@ -218,9 +218,9 @@
         if (bumpTurned || bumpedStep) { bumpTurned = false; sgx = ggx; sgz = ggz; if (pp.y - g < 3) pp.y = Math.min(pp.y, g + 0.05); }   // she has just hit something and been pushed clear: the ground under her is not a lip, so it never throws her into the air
         var dNow = -(ggx * fx + ggz * fz), runDrop = -(sgx * fx + sgz * fz);
         if (pp.y - g > 0.05 && (Math.atan(dNow) - Math.atan(runDrop) > LAUNCH_ANGLE || pp.y - g > 0.35 + Math.max(0, dNow, runDrop) * Math.max(stepLen, 0.4))) {
-          grounded = false; speed *= 1 / Math.sqrt(1 + runDrop * runDrop); cfac = 1; vy = Math.max(-TERM_V, Math.min(40, -speed * runDrop));
+          grounded = false; physSpeedTo(speed * (1 / Math.sqrt(1 + runDrop * runDrop))); cfac = 1; physVyTo(Math.max(-TERM_V, Math.min(40, -speed * runDrop)));
         } else if (!ballOn && (Math.abs(speed) >= STEEP_REL_MIN ? tooSteep(pp.x, pp.z, sgx, sgz) : tooSteep(pp.x, pp.z)) && !lowPoint(pp.x, pp.z)) {   // Relative Slope Check: running, judged against the slope she is on (sgx, sgz); slow, against level ground
-          pp.y = g; grounded = false; vy = Math.min(vy, 0); cfac = 1;   // ground this steep is not somewhere to stand: she loses her footing and slides down it
+          pp.y = g; grounded = false; physVyTo(Math.min(vy, 0)); cfac = 1;   // ground this steep is not somewhere to stand: she loses her footing and slides down it
         } else {
           pp.y = g;
           var kq = Math.min(1, Math.max(stepLen, 0.4) / 6);
@@ -237,8 +237,8 @@
       }
       if (!grounded && pp.y <= g && !slidSteep) {
         pp.y = g;
-        if (vy <= 0 && ballOn && playing && Math.floor(-vy * BOUNCE_KEEP / TILE) >= 1) { vy = Math.floor(-vy * BOUNCE_KEEP / TILE) * TILE; shake(Math.min(0.3, vy * 0.004)); }   // the Barrier does not land: it bounces back up at half the speed it came down at, keeping its run along the ground
-        else if (vy <= 0) { grounded = true; vy = 0; gradAt(pp.x, pp.z); sgx = ggx; sgz = ggz; landFall(fallTop - pp.y); }
+        if (vy <= 0 && ballOn && playing && Math.floor(-vy * BOUNCE_KEEP / TILE) >= 1) { physVyTo(Math.floor(-vy * BOUNCE_KEEP / TILE) * TILE); shake(Math.min(0.3, vy * 0.004)); }   // the Barrier does not land: it bounces back up at half the speed it came down at, keeping its run along the ground
+        else if (vy <= 0) { grounded = true; physVyTo(0); gradAt(pp.x, pp.z); sgx = ggx; sgz = ggz; landFall(fallTop - pp.y); }
       }
     }
     var sub = false, bottomY = PLANE_Y - 150;
@@ -264,7 +264,7 @@
     } else {
       var diff = Math.atan2(Math.sin(yaw - prevRot), Math.cos(yaw - prevRot));
       player.rotation.y += diff * Math.min(1, dt * 10);
-      heading = player.rotation.y;
+      physHeadingTo(player.rotation.y);
     }
     var step = Math.atan2(Math.sin(player.rotation.y - prevRot), Math.cos(player.rotation.y - prevRot));
     var rate = dt > 0 ? step / dt : 0;

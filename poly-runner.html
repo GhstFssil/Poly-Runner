@@ -9669,6 +9669,11 @@ requestAnimationFrame(tick);
     vpTo(speed); if (t <= 0) { vpTo(0); return; }
     VP.push += t - (VP.drive + VP.grav + VP.push);
   }
+  // Engine calls (phase 7a): the one way anything outside src/physics/ changes her speed, vy or heading (tests/core/physics_engine.py checks it).
+  // The parts still settle at the engine's next step (vpTo / vpY), exactly as before, so these change nothing in how she moves.
+  function physSpeedTo(t) { speed = t; }
+  function physVyTo(v) { vy = v; }
+  function physHeadingTo(h) { heading = h; }
   function fricCos() { return FRIC_FADE && playing && grounded ? (wallOn ? Math.max(0, srStick) : Math.cos(Math.min(slDeg, 89) * Math.PI / 180)) : 1; }   // Friction Fades on Slopes; on Surface Run x Stick (the surface's push on her as a share of gravity: its general form)
   var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '', stick: 1 };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)
@@ -12081,8 +12086,8 @@ requestAnimationFrame(tick);
       else if (!cv && B.carry) {
         if (!grounded) {
           var cvx = -Math.sin(heading) * speed + B.carry[0], cvz = -Math.cos(heading) * speed + B.carry[2], csp = Math.hypot(cvx, cvz);
-          if (csp > 1e-4) { var cnh = Math.atan2(-cvx, -cvz); if (fpOn) fpHead = cnh; heading = cnh; } speed = csp; if (fpOn) fpSpeed = Math.max(fpSpeed, csp);
-          vy += B.carry[1];
+          if (csp > 1e-4) { var cnh = Math.atan2(-cvx, -cvz); if (fpOn) fpHead = cnh; physHeadingTo(cnh); } physSpeedTo(csp); if (fpOn) fpSpeed = Math.max(fpSpeed, csp);
+          physVyTo(vy + (B.carry[1]));
         }
         B.carry = null;
       }
@@ -12099,7 +12104,7 @@ requestAnimationFrame(tick);
         if (!hit) return;
         var top = m.door ? hit.hi : m.base + m.hgt + m.dy, bot = m.door ? hit.lo : top - m.thick;
         if (pp.y + PLAYER_H > bot && pp.y < top - 1.2) {
-          if (B.prevOK && B.py + PLAYER_H <= bot + 0.1) { pp.y = bot - PLAYER_H; if (vy > 0) vy = 0; }
+          if (B.prevOK && B.py + PLAYER_H <= bot + 0.1) { pp.y = bot - PLAYER_H; if (vy > 0) physVyTo(0); }
           else if (m.door) { var dside = m.side || (hit.al >= 0 ? 1 : -1), dpush = dside * (m.depth / 2 + 0.6) - hit.al; pp.x += Math.sin(hit.th) * dpush; pp.z -= Math.cos(hit.th) * dpush; ex = pp.x - L3_X; ez = pp.z; }     // shut on her: out the way she came
           else { var push = (hit.la >= 0 ? 1 : -1) * (m.half + 0.5) - hit.la; pp.x += Math.cos(hit.th) * push; pp.z += Math.sin(hit.th) * push; ex = pp.x - L3_X; ez = pp.z; }
         }
@@ -12157,14 +12162,14 @@ requestAnimationFrame(tick);
       for (lt = -ce.hw; lt <= ce.hw; lt += 0.5) { r0q = polyRange(ce.pts, lt); if (r0q) hOpen = Math.max(hOpen, (r0q[1] - r0q[0]) / ce.cp); }   // the tallest the opening gets across its width
       var lowT = hOpen < PLAYER_H + 0.1, gHs = ballOn ? 2 * BALL_R : SLIDE_H + (PLAYER_H - SLIDE_H) * (1 - slideBlend), need = lowT ? Math.max(0.4, hOpen * 0.85) : PLAYER_H - 0.4;   // 3.6 tall standing, 1 tall sliding: a low tunnel can only be slid into
       if (!B.inCave && gHs > hOpen - 0.05) {                       // at the mouth: she does not fit, so she stops at the face
-        pp.x = L3_X + B.px; pp.z = B.pz; speed = 0; inC = false; cqq = null;
+        pp.x = L3_X + B.px; pp.z = B.pz; physSpeedTo(0); inC = false; cqq = null;
       } else {
         for (lt = 0; lt >= -ce.hw; lt -= st) { var r1 = polyRange(ce.pts, lt); if (!r1 || (r1[1] - r1[0]) / ce.cp < need) break; aL = lt; }
         for (lt = 0; lt <= ce.hw; lt += st) { var r2 = polyRange(ce.pts, lt); if (!r2 || (r2[1] - r2[0]) / ce.cp < need) break; aR = lt; }
         var want = Math.max(aL + 0.4, Math.min(aR - 0.4, lo)); if (aR - aL < 0.9) want = (aL + aR) / 2;
         if (Math.abs(want - lo) > 0.001) { pp.x += (want - lo) * ce.Lx; pp.z += (want - lo) * ce.Lz; }
-        if (lowT) { B.caveLow = true; if (pp.y + gHs > cqq.rf) { pp.y = Math.max(cqq.fl, cqq.rf - gHs); if (vy > 0) vy = 0; } }   // too low to stand: she is made to slide, and the roof stops her head
-        else if (cqq.rf - cqq.fl >= PLAYER_H + 0.2 && pp.y + PLAYER_H > cqq.rf) { pp.y = cqq.rf - PLAYER_H; if (vy > 0) vy = 0; }
+        if (lowT) { B.caveLow = true; if (pp.y + gHs > cqq.rf) { pp.y = Math.max(cqq.fl, cqq.rf - gHs); if (vy > 0) physVyTo(0); } }   // too low to stand: she is made to slide, and the roof stops her head
+        else if (cqq.rf - cqq.fl >= PLAYER_H + 0.2 && pp.y + PLAYER_H > cqq.rf) { pp.y = cqq.rf - PLAYER_H; if (vy > 0) physVyTo(0); }
       }
     }
     B.inCave = inC;
@@ -13393,7 +13398,7 @@ requestAnimationFrame(tick);
       pp.x += rx * st; pp.z += rz * st;
       var g = groundH(pp.x, pp.z);
       if (collide() || g > pp.y + CLIMB_SLOPE * st + 0.03) { pp.x = ox; pp.z = oz; break; }
-      if (pp.y - g > DROP_SLOPE * st + 0.05) { grounded = false; vy = 0; break; }
+      if (pp.y - g > DROP_SLOPE * st + 0.05) { grounded = false; physVyTo(0); break; }
       pp.y = g;
     }
     return Math.sqrt((pp.x - sx) * (pp.x - sx) + (pp.z - sz) * (pp.z - sz));
@@ -13437,7 +13442,7 @@ requestAnimationFrame(tick);
       fpOn = true; fpSpeed = Math.abs(speed); fpHead = heading; shake(0.5);
       return;
     }
-    heading = h;
+    physHeadingTo(h);
   }
   window.__lh = function () { return [lockHeadingPath(), heading, lhNext - performance.now(), fpOn, freeLook]; };   // (tests: path heading under her, her heading, cooldown left in ms, tripped?, Free Look on?)
   // ---- Strafe streaks: thin light lines left in the air along the path of a sidestep, fading in a third of a second ----
@@ -13694,7 +13699,7 @@ requestAnimationFrame(tick);
     punPend = punchParams(punLvl); punPh = 2; punPT = 0; punW = 1;
     punCool = brassC('punch.cool');
     var mx = Math.max(1, Math.round(brassC('punch.cMax')));
-    if (punLvl > 0) { var lu = brassC('punch.lunge') * TILE * punLvl / mx; if (speed < lu) speed = lu; }   // a charged punch lunges her forward
+    if (punLvl > 0) { var lu = brassC('punch.lunge') * TILE * punLvl / mx; if (speed < lu) physSpeedTo(lu); }   // a charged punch lunges her forward
   }
   function punchLand(pr, now) {                                  // the strike: the nearest mob or Target straight ahead, within reach
     var rot = player.rotation.y, fx = -Math.sin(rot), fz = -Math.cos(rot), pp = player.position, reach = Math.max(0.1, brassC('punch.reach')) * Math.max(0.05, mollyScale);
@@ -13789,7 +13794,7 @@ requestAnimationFrame(tick);
     return l > 0.2 ? { x: gx / l, z: gz / l } : { x: -fx, z: -fz };
   }
   function clmSteep(F, nx, nz) { var d = 0.5; return (groundH(F.x - nx * d, F.z - nz * d) - groundH(F.x + nx * d, F.z + nz * d)) / (2 * d) > CLIMB_SLOPE; }
-  function clmFaceH(h) { heading = Math.atan2(clmNX, clmNZ); player.rotation.y = heading; if (h) yaw = heading; }
+  function clmFaceH(h) { physHeadingTo(Math.atan2(clmNX, clmNZ)); player.rotation.y = heading; if (h) yaw = heading; }
   function brassClimbTry() {                                     // Space with W held, in Pyrarmor, facing a face: grab it
     if (clmOn || !isBrass() || !pyrOn || !playing || !(jumpBuf > 0) || !keys.w || fpOn || wallOn) return false;
     var pp = player.position, fx = -Math.sin(heading), fz = -Math.cos(heading), y = pp.y + 0.6 * Math.max(0.5, mollyScale);
@@ -13797,13 +13802,13 @@ requestAnimationFrame(tick);
     var n = clmNorm(F, fx, fz); if (n.x * -fx + n.z * -fz < 0.5 || !clmSteep(F, n.x, n.z)) return false;   // she must be facing it, and it must be too steep to walk
     clmOn = true; clmNX = n.x; clmNZ = n.z; clmVU = 0; clmVS = 0; clmPull = null; jumpBuf = 0;
     pp.x = F.x + clmNX * PLAYER_RADIUS; pp.z = F.z + clmNZ * PLAYER_RADIUS; pp.y = Math.max(pp.y, groundH(pp.x, pp.z));
-    grounded = false; vy = 0; speed = 0; fallTop = pp.y; clmFaceH(false);
+    grounded = false; physVyTo(0); physSpeedTo(0); fallTop = pp.y; clmFaceH(false);
     return true;
   }
   function clmLetGo() { clmOn = false; clmPull = null; clmVU = clmVS = 0; }
   function brassClimb(dt) {                                      // one step on the face (the loop skips her usual movement while she climbs)
     var pp = player.position, R = PLAYER_RADIUS;
-    speed = 0; vy = 0; grounded = false; fallTop = pp.y;
+    physSpeedTo(0); physVyTo(0); grounded = false; fallTop = pp.y;
     if (clmPull) {                                               // pulling up: up to the lip first, then over it
       var P = clmPull; P.t += dt; var u = Math.min(1, P.t / Math.max(0.05, brassC('climb.pull'))), uy = Math.min(1, u / 0.6), ux = Math.max(0, (u - 0.6) / 0.4);
       pp.y = P.y0 + (P.y1 - P.y0) * smooth01(uy); pp.x = P.x0 + (P.x1 - P.x0) * smooth01(ux); pp.z = P.z0 + (P.z1 - P.z0) * smooth01(ux);
@@ -13813,8 +13818,8 @@ requestAnimationFrame(tick);
     }
     if (!pyrOn || !isBrass() || !playing || fpOn || wallOn) { clmLetGo(); return; }
     if (jumpBuf > 0) {                                           // Space: jump off, away from the face
-      jumpBuf = 0; clmLetGo(); heading = Math.atan2(-clmNX, -clmNZ); yaw = heading; player.rotation.y = heading;
-      speed = Math.max(0, brassC('climb.jump')) * TILE; vy = JUMP_V; pp.x += clmNX * 0.1; pp.z += clmNZ * 0.1; pp.y += 0.02; return;
+      jumpBuf = 0; clmLetGo(); physHeadingTo(Math.atan2(-clmNX, -clmNZ)); yaw = heading; player.rotation.y = heading;
+      physSpeedTo(Math.max(0, brassC('climb.jump')) * TILE); physVyTo(JUMP_V); pp.x += clmNX * 0.1; pp.z += clmNZ * 0.1; pp.y += 0.02; return;
     }
     var top = Math.max(0, brassC('climb.top')) * TILE, ac = top / Math.max(0.01, brassC('climb.accelT')) * dt;
     var wu = (keys.w ? 1 : 0) - (keys.s ? 1 : 0), ws = (keys.d ? 1 : 0) - (keys.a ? 1 : 0), wl = Math.hypot(wu, ws) || 1;
@@ -14635,7 +14640,7 @@ var CHANGELOG = [
     spawn.x = sx; spawn.z = sz; spawn.cp = cpNo; spawn.yaw = face;
     timeLeft = (cpNo > 0 && cpTime[cpNo] !== undefined) ? cpTime[cpNo] : TIME_LIMIT; shownSec = -1; showTime();   // from a checkpoint the clock goes back to what it read when she reached it
     setBall(false, true); setPyr(false, true); clmLetGo(); fpOn = false; freeLook = false; lookBack = false;   // every spawn and reset ends Free Look: the camera starts behind her
-    wallOn = false; srW = null; speed = 0; heading = face; yaw = face; pitch = 0.35; vy = 0; sgx = 0; sgz = 0; grounded = true; turnRate = 0; leanZ = 0; jumpBuf = 0;
+    wallOn = false; srW = null; physSpeedTo(0); physHeadingTo(face); yaw = face; pitch = 0.35; physVyTo(0); sgx = 0; sgz = 0; grounded = true; turnRate = 0; leanZ = 0; jumpBuf = 0;
     player.position.set(sx, sbFoot(sx, sz), sz);                 // the ground there whatever her old height (her feet would hide a deck above them)
     player.rotation.y = face;
     updateChunks(sx, sz, 99);
@@ -14911,7 +14916,7 @@ var CHANGELOG = [
   }
   function bounceOffBig(e, rs) {                          // thrown back along the ground, not up
     if (invulnMode) return;
-    pushOutOf(e.x, e.z, rs + 2); speed *= 0.35; shake(0.5);
+    pushOutOf(e.x, e.z, rs + 2); physSpeedTo(speed * (0.35)); shake(0.5);
   }
   function mobWind(e, dt) {                                    // Wind pushes every mob, idle ones too: a push velocity of its own (pwx, pwz; a Gazer's also up and down), on top of how it moves, never past the wind's top speed. Out of the wind it dies away
     if (level !== 3) return;
@@ -14993,12 +14998,12 @@ var CHANGELOG = [
       if (ballOn && ((hd < rs && vOver && hits > 0) || onHead)) {
         if (now > e.invUntil) {
           var dealt = onHead ? 1 : hits; e.invUntil = now + 700; if (e.big) e.restUntil = now + BIG_REST; e.hearts -= dealt; e.pulse = now;
-          if (onHead) { vy = Math.max(vy, e.c.stomp * TILE); grounded = false; }   // a stomp: a bounce off its head, even when that kills it
+          if (onHead) { physVyTo(Math.max(vy, e.c.stomp * TILE)); grounded = false; }   // a stomp: a bounce off its head, even when that kills it
           if (e.hearts <= 0) { killMob(e, now); continue; }
           e.flashUntil = now + 1000;
           if (!onHead) bounceOffBig(e, rs);                  // hit from the side and still standing: it throws her back like any solid thing
         }
-      } else if (!ballOn && onHeadZone && now > e.invUntil) { e.invUntil = now + 400; vy = Math.max(vy, e.c.stomp * TILE); grounded = false; }   // landing on its head without the Barrier: the same bounce, no damage
+      } else if (!ballOn && onHeadZone && now > e.invUntil) { e.invUntil = now + 400; physVyTo(Math.max(vy, e.c.stomp * TILE)); grounded = false; }   // landing on its head without the Barrier: the same bounce, no damage
 
       else if (e.big && ballOn && !invulnMode && ((hd < rs && vOver) || onHeadZone) && now > (e.zapUntil || 0)) {   // the Barrier touches a Big Minion (side or head) without damaging it: the Barrier loses 20 segs and she is thrown back
         e.zapUntil = now + 1000; setPower(segCount - 20); bounceOffBig(e, rs);
@@ -15830,7 +15835,7 @@ function showScreen(name) {                                // the menu shows one
     if (e.code === 'KeyD') keys.d = false;
     if (e.code === 'Space') {
       spaceDown = false;
-      if (!grounded && vy > 0) vy = 0;       // let go early and she stops rising and starts to fall at once
+      if (!grounded && vy > 0) physVyTo(0);       // let go early and she stops rising and starts to fall at once
     }
   });
   window.addEventListener('blur', function () { keys.w = false; keys.s = false; keys.a = false; keys.d = false; spaceDown = false; sideKeys.l = sideKeys.r = false; });
@@ -15948,7 +15953,7 @@ function showScreen(name) {                                // the menu shows one
     dashNow = playing && ballOn && grounded && speed < 0.5 && keys.s && !keys.w;
     if (dashNow) dashHold += sdt;
     else {
-      if (dashHold >= 0.25 && playing && ballOn && grounded && !keys.w && !keys.s) speed = Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE;
+      if (dashHold >= 0.25 && playing && ballOn && grounded && !keys.w && !keys.s) physSpeedTo(Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE);
       dashHold = 0;
     }
     cometInput(sdt); brassInput(sdt);
@@ -15962,7 +15967,7 @@ function showScreen(name) {                                // the menu shows one
     var rpOn = playing && grounded && !ballOn && isMolly() && speed < 0.5 && keys.s && !keys.w;   // Molly only
     if (rpOn) { rpHold += sdt; if (rpHold >= RP_TIME) { if (!rpReady) { rpReady = true; rpFlash = 0; } rpFlash += sdt; } }
     else {
-      if (rpReady && playing && grounded && !ballOn && !keys.w && !keys.s) speed = RP_SPEED;
+      if (rpReady && playing && grounded && !ballOn && !keys.w && !keys.s) physSpeedTo(RP_SPEED);
       rpHold = 0; rpReady = false; rpFlash = 0;
     }
     var glow = rpReady && rpFlash < RP_FLASH_T ? 0.55 * Math.max(0, Math.sin(rpFlash / RP_FLASH_T * Math.PI * 4)) : 0;   // two soft pulses
@@ -15981,30 +15986,30 @@ function showScreen(name) {                                // the menu shows one
         var wvx = -Math.sin(heading) * speed, wvz = -Math.cos(heading) * speed, wdv = sbWindDv(wnd, wvx, grounded ? 0 : vy, wvz, sdt);
         if (wdv > 0) {
           wvx += wnd.dx * wdv; wvz += wnd.dz * wdv; var wsp = Math.hypot(wvx, wvz);
-          if (wsp > 1e-4) { var wnh = Math.atan2(-wvx, -wvz); if (fpOn) fpHead = wnh; heading = wnh; } vpPush(wsp); speed = wsp; if (fpOn) fpSpeed = Math.max(fpSpeed, wsp);
-          if (!grounded) vy += wnd.dy * wdv;
-          else if (wnd.dy * wnd.acc > GRAV) { grounded = false; vy = wnd.dy * wdv; player.position.y += 0.02; cfac = 1; }
+          if (wsp > 1e-4) { var wnh = Math.atan2(-wvx, -wvz); if (fpOn) fpHead = wnh; physHeadingTo(wnh); } vpPush(wsp); physSpeedTo(wsp); if (fpOn) fpSpeed = Math.max(fpSpeed, wsp);
+          if (!grounded) physVyTo(vy + (wnd.dy * wdv));
+          else if (wnd.dy * wnd.acc > GRAV) { grounded = false; physVyTo(wnd.dy * wdv); player.position.y += 0.02; cfac = 1; }
         }
       }
     }
     if (fpOn) {                                              // sliding along on her face: slowed at 25 Zips a second, no steering, until she stops
-      fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); speed = Math.min(speed, fpSpeed); heading = fpHead;
-      if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; speed = 0; }
+      fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); physSpeedTo(Math.min(speed, fpSpeed)); physHeadingTo(fpHead);
+      if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; physSpeedTo(0); }
     }
     // Steering. Her direction of travel is her own; the camera only says where she wants to go. While she runs or brakes
     // her feet can swing that direction toward the camera at GRIP / speed rad/s, so the faster she goes the wider the arc.
     // With no key down she coasts in a straight line. Turning bleeds a little speed.
     var turnStep = 0, driftNow = 0;
-    if (fpOn) heading = fpHead;
+    if (fpOn) physHeadingTo(fpHead);
     if (mudStall) {                                          // spun round to face downhill
       var tg = Math.atan2(-slDx, -slDz), dg = Math.atan2(Math.sin(tg - heading), Math.cos(tg - heading));
-      heading += Math.max(-6 * sdt, Math.min(6 * sdt, dg));
+      physHeadingTo(heading + (Math.max(-6 * sdt, Math.min(6 * sdt, dg))));
     }
     {                                                        // Drift: A or D at 30 Zips or more swings her momentum (and the camera with it) 15 degrees that way, quickly. It lasts while the key is held, and after it is let go it cannot start again for 1 second
       var dSide = keys.a && !keys.d ? 1 : keys.d && !keys.a ? -1 : 0, dOk = playing && grounded && !ballOn && !sliding && !fpOn && !mudStall && speed >= RIGCFG['m.drift.minZips'] * 2;
       if (driftHeld && (!dOk || dSide !== driftSide)) { driftHeld = false; driftKick = 0; driftCool = RIGCFG['m.drift.cool']; }
       else if (!driftHeld) { driftCool = Math.max(0, driftCool - sdt); if (dSide && dOk && driftCool <= 0) { driftHeld = true; driftSide = dSide; driftKick = RIGCFG['m.drift.angle'] * Math.PI / 180; } }
-      if (driftHeld && driftKick > 0) { var kst = Math.min(driftKick, RIGCFG['m.drift.angle'] * Math.PI / 180 / Math.max(0.02, RIGCFG['m.drift.time']) * sdt); heading += driftSide * kst; yaw += driftSide * kst; driftKick -= kst; }
+      if (driftHeld && driftKick > 0) { var kst = Math.min(driftKick, RIGCFG['m.drift.angle'] * Math.PI / 180 / Math.max(0.02, RIGCFG['m.drift.time']) * sdt); physHeadingTo(heading + (driftSide * kst)); yaw += driftSide * kst; driftKick -= kst; }
       if (driftHeld) driftNow = driftSide;
     }
     if (lookBack) {                                          // Free Look just ended: the camera swings back behind her before she steers by it again
@@ -16022,10 +16027,10 @@ function showScreen(name) {                                // the menu shows one
     // Jump: leave the ground at the speed that carries her exactly JUMP_H up. A press just before landing is remembered.
     jumpBuf = Math.max(0, jumpBuf - sdt);
     if (jumpBuf > 0 && grounded && playing && !wallOn) {
-      vy = (spaceDown ? JUMP_V : JUMP_V * 0.35) * (ballOn ? 0.7071 : 1); grounded = false; jumpBuf = 0; player.position.y += 0.02; speed *= cfac; cfac = 1;
+      physVyTo((spaceDown ? JUMP_V : JUMP_V * 0.35) * (ballOn ? 0.7071 : 1)); grounded = false; jumpBuf = 0; player.position.y += 0.02; physSpeedTo(speed * (cfac)); cfac = 1;
       if (level === 3 && sbRampEnd(player.position.x, player.position.z)) {   // a jump from the last 5 units of the ramp: a Style Boost
-        vy = Math.max(vy, 44);                                                       // she leaves at least as hard as the ramp itself would throw her, so the boost never costs her the gap
-        speed += 20 * TILE; styleStacks += 1; styleUntil = now + 3000;                // +20 Zips; Segs count one more times as much for the next 3 s (each new boost restarts the clock)
+        physVyTo(Math.max(vy, 44));                                                       // she leaves at least as hard as the ramp itself would throw her, so the boost never costs her the gap
+        physSpeedTo(speed + (20 * TILE)); styleStacks += 1; styleUntil = now + 3000;                // +20 Zips; Segs count one more times as much for the next 3 s (each new boost restarts the clock)
         burstConfetti(player.position.x, player.position.y, player.position.z, -Math.sin(heading) * speed, -Math.cos(heading) * speed);
       }
     }   // already let go: just a hop
@@ -16033,7 +16038,7 @@ function showScreen(name) {                                // the menu shows one
     // Move in small steps so she can't skip past a trunk at top speed. Hitting a trunk, a wall or a ledge face too steep
     // to walk up stops her dead. Each step also runs gravity and checks the ground (the same triangles the mesh draws):
     // she follows it on foot, goes airborne when it falls away, and lands when she meets it.
-    if (fpOn) heading = fpHead;
+    if (fpOn) physHeadingTo(fpHead);
     var fx = -Math.sin(heading), fz = -Math.cos(heading);
     var moveDist = speed * cfac * sdt;
     var steps = wallOn || clmOn ? 0 : Math.max(1, Math.ceil(moveDist / 0.4), Math.ceil(sdt / 0.017));
@@ -16080,20 +16085,20 @@ function showScreen(name) {                                // the menu shows one
             if (!headOn) {
               fx = btx; fz = btz;
               var newH = Math.atan2(-fx, -fz), dH = Math.atan2(Math.sin(newH - heading), Math.cos(newH - heading));
-              heading = newH;
+              physHeadingTo(newH);
               yaw += Math.max(-0.8, Math.min(0.8, dH));
               bumpTurned = true;
             }       // the camera swings round with her (by up to about 45 degrees), so she does not just steer back into it
             bumpUntil = now + 1000;                          // a full second before another collision can cost her anything. In between she is only pushed clear, never turned, so she cannot circle a trunk
             var wasFast = speed * -bdn >= 50 * TILE;           // a heart goes only if the part of her speed driving straight into the surface is 50 Zips or more, so a glancing blow is safe
-            speed = headOn ? 0 : Math.max(0, speed - 30 * TILE);
+            physSpeedTo(headOn ? 0 : Math.max(0, speed - 30 * TILE));
             if (wasFast && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28);
             stepLen = speed * cfac * hdt;
             if (speed <= 0.01) blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
-            fx = btx / btl; fz = btz / btl; heading = Math.atan2(-fx, -fz); stepLen = speed * cfac * hdt;
+            fx = btx / btl; fz = btz / btl; physHeadingTo(Math.atan2(-fx, -fz)); stepLen = speed * cfac * hdt;
           } else if (ledgeHit) {                              // a ledge face that stopped the step but is not being run into (along it, or its sampled face points away): she cannot move, so her speed goes too, instead of staying on while she stands pinned
-            speed = 0; stepLen = 0; blocked = true;
+            physSpeedTo(0); stepLen = 0; blocked = true;
           }
         }
       }
@@ -16105,9 +16110,9 @@ function showScreen(name) {                                // the menu shows one
         if (bumpTurned || bumpedStep) { bumpTurned = false; sgx = ggx; sgz = ggz; if (pp.y - g < 3) pp.y = Math.min(pp.y, g + 0.05); }   // she has just hit something and been pushed clear: the ground under her is not a lip, so it never throws her into the air
         var dNow = -(ggx * fx + ggz * fz), runDrop = -(sgx * fx + sgz * fz);
         if (pp.y - g > 0.05 && (Math.atan(dNow) - Math.atan(runDrop) > LAUNCH_ANGLE || pp.y - g > 0.35 + Math.max(0, dNow, runDrop) * Math.max(stepLen, 0.4))) {
-          grounded = false; speed *= 1 / Math.sqrt(1 + runDrop * runDrop); cfac = 1; vy = Math.max(-TERM_V, Math.min(40, -speed * runDrop));
+          grounded = false; physSpeedTo(speed * (1 / Math.sqrt(1 + runDrop * runDrop))); cfac = 1; physVyTo(Math.max(-TERM_V, Math.min(40, -speed * runDrop)));
         } else if (!ballOn && (Math.abs(speed) >= STEEP_REL_MIN ? tooSteep(pp.x, pp.z, sgx, sgz) : tooSteep(pp.x, pp.z)) && !lowPoint(pp.x, pp.z)) {   // Relative Slope Check: running, judged against the slope she is on (sgx, sgz); slow, against level ground
-          pp.y = g; grounded = false; vy = Math.min(vy, 0); cfac = 1;   // ground this steep is not somewhere to stand: she loses her footing and slides down it
+          pp.y = g; grounded = false; physVyTo(Math.min(vy, 0)); cfac = 1;   // ground this steep is not somewhere to stand: she loses her footing and slides down it
         } else {
           pp.y = g;
           var kq = Math.min(1, Math.max(stepLen, 0.4) / 6);
@@ -16124,8 +16129,8 @@ function showScreen(name) {                                // the menu shows one
       }
       if (!grounded && pp.y <= g && !slidSteep) {
         pp.y = g;
-        if (vy <= 0 && ballOn && playing && Math.floor(-vy * BOUNCE_KEEP / TILE) >= 1) { vy = Math.floor(-vy * BOUNCE_KEEP / TILE) * TILE; shake(Math.min(0.3, vy * 0.004)); }   // the Barrier does not land: it bounces back up at half the speed it came down at, keeping its run along the ground
-        else if (vy <= 0) { grounded = true; vy = 0; gradAt(pp.x, pp.z); sgx = ggx; sgz = ggz; landFall(fallTop - pp.y); }
+        if (vy <= 0 && ballOn && playing && Math.floor(-vy * BOUNCE_KEEP / TILE) >= 1) { physVyTo(Math.floor(-vy * BOUNCE_KEEP / TILE) * TILE); shake(Math.min(0.3, vy * 0.004)); }   // the Barrier does not land: it bounces back up at half the speed it came down at, keeping its run along the ground
+        else if (vy <= 0) { grounded = true; physVyTo(0); gradAt(pp.x, pp.z); sgx = ggx; sgz = ggz; landFall(fallTop - pp.y); }
       }
     }
     var sub = false, bottomY = PLANE_Y - 150;
@@ -16151,7 +16156,7 @@ function showScreen(name) {                                // the menu shows one
     } else {
       var diff = Math.atan2(Math.sin(yaw - prevRot), Math.cos(yaw - prevRot));
       player.rotation.y += diff * Math.min(1, dt * 10);
-      heading = player.rotation.y;
+      physHeadingTo(player.rotation.y);
     }
     var step = Math.atan2(Math.sin(player.rotation.y - prevRot), Math.cos(player.rotation.y - prevRot));
     var rate = dt > 0 ? step / dt : 0;
