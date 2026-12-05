@@ -1,7 +1,8 @@
 # Handoff
+Last updated 2026-12-04 (docs consistency pass). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
-Test reorganisation (Project doc `claude/test-reorg-plan.md`): done and released in v214 (test-only). Next: the Physics Engine (PHYSICS.md).
+Test reorganisation (plan was a claude.ai project doc): done and released in v214 (test-only). Next: the Physics Engine (PHYSICS.md).
 
 ## Done (2026-12-04)
 - Steps 2-8 of the plan. 125 tests in `tests/<area>/`, all on `lib/check.py`; reports in `tests/tools/`.
@@ -10,6 +11,10 @@ Test reorganisation (Project doc `claude/test-reorg-plan.md`): done and released
 - Full `run_area.py all`: 121 pass, 4 flaky; each flaky one got its fix (wait for take-off, one frame, the door's start, the 3D View's "Rebuilt") and passed twice after.
 - v214: label and CHANGELOG entry (Under the hood), merged to `main`.
 - Nightly sweeps redesigned (on `main`, no bump, Ricky): SWEEPS.md + five SWEEP-*.md, `Nightly-<tag>` branches, `reslice.py` sets, CLAUDE.md bullets. Ricky sets up the five Code scheduled tasks (prompt template in SWEEPS.md).
+- Docs consistency pass across the four repos (Ricky approved): CLAUDE.md Shipping wording (release-only bumps, docs-only list, no tags, end-of-session docs push, cloud-session branches), Claude's 2026-12-04 BACKLOG items moved to Unsorted.
+
+## In progress
+- Nothing.
 
 ## Decisions
 - (Ricky) Publish when the test work is done (this session).
@@ -22,6 +27,7 @@ Test reorganisation (Project doc `claude/test-reorg-plan.md`): done and released
 1. Ricky: the BACKLOG entries from today (Save to Game from Barrier mode; `stomp_and_damage_tiers` still sleeps; its "no stomp" check needs a sharper rule).
 2. After the first night of each sweep: check its branch, report and the `main` append went as planned.
 3. The Physics Engine phase 2 plan for Ricky.
+4. Ricky: delete the old `nightly/2026-11-15/16/17` branches; check the tests sweep's scheduled task (`Nightly-tests` doesn't exist yet).
 
 ## Gotchas
 - One browser test at a time (about 2.3 GB each). `run_area.py all` takes about 80 min.

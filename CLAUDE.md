@@ -12,11 +12,11 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - When a task is done, say so and suggest continuing here or starting fresh.
 
 ## Docs
-- Stable facts (files, characters, world, branches, versions, test commands) live in ARCHITECTURE.md, not in conversation. Read only the section you need.
+- Read HANDOFF.md first for the current state. Stable facts (files, characters, world, branches, versions, test commands) live in ARCHITECTURE.md, not in conversation. Read only the section you need.
 - GLOSSARY.md is the one list of terms: use its terms and spellings in text, comments, docs and names, and add a term in the same change that introduces it. Names it lists as frozen hold saved data: never rename them without a migration.
 - HANDOFF.md (repo root; overwrite each time; Goal, Done, In progress, Decisions, Next steps, Gotchas; under 40 lines): update after each completed step or major decision. If the session gets long, off-topic or cluttered, say so in one line, update HANDOFF.md first, then recommend a fresh session.
-- BACKLOG.md: either of us logs bugs and ideas as `- [ ] (who, YYYY-MM-DD) text`. Don't act on entries unasked. Delete an entry when it's done.
-- HISTORY.md: append-only record of every change since 2026-11-20. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks. The nightly sweeps add their own line every night.
+- BACKLOG.md: either of us logs bugs and ideas as `- [ ] (who, YYYY-MM-DD) text` (the sweeps tag theirs `(YYYY-MM-DD-<tag>)`). Don't act on entries unasked. Delete an entry when it's done.
+- HISTORY.md: append-only record of every change since 2026-11-20. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed (and why, briefly)' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks. The nightly sweeps add their own line every night.
 - `audit-notes.md` is frozen (log up to 2026-11-20, v184): no new entries; read only its last section if you need it. The player-facing log is `var CHANGELOG` in the game, edited in `src/data/changelog.json`.
 
 ## Testing
@@ -36,11 +36,11 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - The nightly sweeps work only on their own `Nightly-<tag>` branches, never `main`, except appending to `.md` docs there (not sweep reports), then merging `main` into `next`. They never change features, physics, tuning, looks or design: those suggestions go in the report and BACKLOG.md.
 
 ## Shipping
-- Publish means merging `next` into `main` as the next version (rules below); the release workflow does the rest. Never send a zip or publish an artifact unless asked.
-- Interactive work goes on `next`. Always ask before merging `next` into `main` or any other push to `main`.
-- By default, every push to `main` that isn't docs-only bumps the `<div class="ver">` label to the next whole number (v184 -> v185) in that same push, with its CHANGELOG entry, unless Ricky says otherwise. The release workflow publishes under the label, so an unchanged label overwrites that release.
+- Publish means merging `next` into `main` as the next version (rules below); the release workflow does the rest; never push tags yourself. Never send a zip or publish an artifact unless asked.
+- Interactive work goes on `next` (in a cloud session, the assigned branch, merged into `next`). Always ask before merging `next` into `main`. Only docs-only pushes and the sweeps' appends (SWEEPS.md) reach `main` without asking.
+- By default, every push to `main` that makes a release (release.yml's paths: the game, `desktop/`, the release tooling) bumps the `<div class="ver">` label to the next whole number (v184 -> v185) in that same push, with its CHANGELOG entry, unless Ricky says otherwise. The release workflow publishes under the label, so an unchanged label overwrites that release.
 - Nightly sweeps: one decimal bump per merge of `Nightly-*` branches to `main` (v184 -> v184.1, then v184.1 -> v184.2); branches merged in one sitting share it (details: ARCHITECTURE.md).
-- Docs-only pushes (only `.md` files and `.gitattributes`) never change the version unless Ricky explicitly says so. They go straight to `main` by default, then merge `main` into `next`.
+- Docs-only pushes (only `.md` files, `.gitignore`, `.gitattributes`) never change the version unless Ricky explicitly says so. They go straight to `main` by default, then merge `main` into `next`. A session that ends with unpublished work on `next` also pushes its HANDOFF.md and BACKLOG.md changes to `main` this way.
 - Commit messages end with the attribution lines the session was given.
 
 ## Rules maintenance
