@@ -1,5 +1,5 @@
 # Physics Engine phase 7: the rest onto the engine (plan)
-Written 2026-12-05 from `next` (phase 4c, v216 unpublished) while phases 4-6 are in progress. Draft for Ricky. Nothing here starts until 4-6 are done and he says go. PHYSICS.md lists phases 1-6 only, so this scope is Claude's proposal (see Questions).
+Written 2026-12-05 from `next` (phase 4c, v216 unpublished) while phases 4-6 are in progress. Phase 7 was not defined before this plan (PHYSICS.md lists 1-6); Ricky accepted this scope on 2026-12-05 and scheduled the work for 19:00 that night, to start only once phase 6 is done.
 
 ## Goal
 When phase 7 is done, every movement formula is in `src/physics/`, as the project set out (Ricky, 2026-12-03). No other file sets `speed`, `heading` or `vy` directly. Every movement number is a dial. The Faceplant item in BACKLOG ("paused until this lands") can then start.
@@ -18,6 +18,11 @@ When phase 7 is done, every movement formula is in `src/physics/`, as the projec
 - Phase 5's test track and measured curves are the yardstick. Every 7 step must leave them, and `tests/core/physics_same.py`, unchanged unless the step is meant to change feel.
 - Merge `main`, `next` and every `Nightly-*` branch first (CLAUDE.md, Shipping).
 
+## Dials or stats (Ricky, 2026-12-05)
+- A number tied to one character's move is a **stat** (`stat.*`, Rig Editor Stats tab, per character), default = today's value: Dodecadash (`DASH_RATE`, `DASH_MAX`), Runner's Pose (`RP_TIME`, `RP_SPEED`), Faceplant (`FP_MIN`, `FP_DECEL`), Barrier bounce (`BOUNCE_KEEP`, `BOUNCE_MIN`), Water Skim (`HOV_SKIM`), Star Throw charge, Brass's lunge and climb jump (already `brassC`).
+- A number tied to a stamp or sandbox trait is a **built-in dial** (`phys.*`, Dev Mode, session only): bump rules, the Style Boost ramp, the mud ramp, wind, Wall paths, platform carry.
+- Defaults stay as today; no plans to change them in this phase.
+
 ## Steps (one commit each, on `next`; exact moves first, behaviour changes off by default)
 - **7a. One way in.** The engine gets a few calls that every outside change goes through, each crediting the right part:
   - a push along her heading or in vy (dash, launch, lunge, wind);
@@ -35,25 +40,25 @@ When phase 7 is done, every movement formula is in `src/physics/`, as the projec
   - landing (`landFall`, cfac);
   - the Barrier bounce.
 
-  The bump rules become built-in dials.
+  The bump rules become built-in dials; the Barrier bounce becomes stats.
 - **7c. Wind, Wall paths, platforms.** Move `sbWindAt` / `sbWindDv`, wall-path enter, run and leave, and platform carry from `sandbox.js` into the engine. Their geometry lookups stay in sandbox, and the engine only reads them. Wind credits a push both ways if 4h hasn't done this. Platform carry becomes the surface's own velocity (phase 6's surfaces).
 - **7d. The per-character moves:**
   - Molly: Dodecadash, Runner's Pose, Faceplant, the jump, the Style Boost ramp.
   - Brass: punch lunge, Wall Climb and its jump.
   - Comet: Hover, Fly, Water Skim.
 
-  Each one calls the engine (7a) instead of setting speed. The constants listed above become dials, so the "Not yet dials" list in PHYSICS.md is empty.
-- **7e. Patches to forces (feel changes, each behind a built-in dial, off):** the mud ramp, Star Throw charge and Faceplant's slowdown, which now each patch `speed`, become forces on the parts. With a dial off she moves exactly as before. Ricky tries each one before its default changes.
+  Each one calls the engine (7a) instead of setting speed. Their constants become stats or dials as above, so the "Not yet dials" list in PHYSICS.md is empty.
+- **7e. Patches to forces (feel changes, each behind a built-in dial, off):** the mud ramp, Star Throw charge and Faceplant's slowdown, which now each patch `speed`, become forces on the parts, each behind its own switch (a stat for Star Throw and Faceplant, a built-in dial for the mud ramp), off. Off, she moves exactly as before.
 - **7f. Close-out:**
-  - Ricky picks which built-in dials become stats. These are new `stat.*` keys with defaults equal to today's values, so no save migration is needed and frozen keys stay untouched.
+  - New `stat.*` keys default to today's values, so no save migration is needed and frozen keys stay untouched.
   - Remove books-only code that no rule needs once the rules read the parts.
   - Rewrite PHYSICS.md's inventory to the final state.
   - Update GLOSSARY (Physics Engine entry, new dials), ARCHITECTURE (what moved out of loop.js and sandbox.js), BACKLOG (close the Physics Engine entry; Faceplant unpaused) and the CHANGELOG under the next version.
 
-## Tests
-- Every step: build, `chk.py`, `mk_test.py`, `physics_same.py`, phase 5's curves, and `tests/core/physics_engine.py` (count going down; it passes after 7d).
+## Tests (Ricky, 2026-12-05)
+- Every step: build, `chk.py`, `mk_test.py`, then a few quick smoke tests only: `physics_same.py`, `tests/core/physics_engine.py` (count going down; it passes after 7d), and one short test for what the step touched.
+- At the end: only the new tests and short ones (phase 5's curves, `dial_table.py`, `physics_readout.py`); full area runs wait for publishing.
 - New tests, one per feature, named by GLOSSARY term, for any dial added in 7b-7e (for example `core/bump.py`, `characters/dodecadash.py` if not already covered).
-- Area runs (`core`, `characters`, `sandbox`, `mobs`) follow Ricky's rule at the time. As of 2026-12-05, that means none until publishing.
 
 ## Risks
 - `loop.js` order matters: sub-steps, the wall check, then landing. Moves keep the call order, and `physics_same` checks it.
@@ -61,7 +66,5 @@ When phase 7 is done, every movement formula is in `src/physics/`, as the projec
 - The Rig Editor reads dials through `window.__physDials`, so new stat dials need its `STAT_ROWS`. Dial counts in `dial_table.py` / `physics_readout.py` change with each new dial.
 - Faceplant writes `fpSpeed` alongside `speed` in wind and platform carry. Untangle this in 7d, not before.
 
-## Questions for Ricky
-1. Is this what you meant by phase 7? PHYSICS.md stops at 6. If phase 7 is something else (for example more new behaviour, or loops in more places), say what, and this plan gets rewritten.
-2. Per-character constants (Dodecadash, Runner's Pose, Water Skim): built-in dials (Dev Mode, session only) or per-character stats from the start?
-3. 7e: should the force versions become the default once you like them, or stay dials?
+## Questions
+None open (answered 2026-12-05).
