@@ -103,6 +103,7 @@ function showScreen(name) {                                // the menu shows one
   on('dtPath', openPE);
   on('dtSandbox', function () { pickThen(function () { var j = null; try { j = JSON.parse(localStorage.getItem('polyrunner-last-export')); } catch (e) {} startSandbox(j); }, 'devt'); });   // sandboxes ask who runs them, like the levels (screens.js)
   on('dtBlank', function () { pickThen(function () { startSandbox(null); }, 'devt'); });
+  on('dtTrack', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(TEST_TRACK))); document.getElementById('bPE').hidden = true; }, 'devt'); });   // the Test Track: the Physics Engine's measuring course (Physics Recorder in Dev Mode)
   function readSaves() { try { return JSON.parse(localStorage.getItem('polyrunner-sandboxes') || '{}') || {}; } catch (e) { return {}; } }
   function fillSaves() {
     var box = document.getElementById('saveList'), all = readSaves(), names = Object.keys(all).sort(function (a, b) { return all[b].saved - all[a].saved; });

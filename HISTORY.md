@@ -264,3 +264,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 13:20 | main (docs) | PHYSICS-PHASE7-PLAN.md: draft plan for Physics Engine phase 7 (the rest onto the engine), for Ricky to confirm once phases 4-6 are done
 - 2026-12-05 13:18 | main (docs) | PHYSICS-PHASE6-PLAN.md: Ricky's phase 6 decisions (Camera Follow dials per axis, jump off the surface's up, Stick alone, wall paths to Surface Run, bank limit lifted everywhere)
 - 2026-12-05 13:26 | main (docs) | HANDOFF: Physics Engine phase 4 complete on next (v216 unpublished)
+- 2026-12-05 13:33 | next (v216) | Physics Engine phase 5a-5b: the Test Track (Dev Mode, src/data/test-track.json: straight, 10-45° ramps, mud, wind, Circle Pad, lake, Drop Tower) and the Physics Recorder (per-frame log, live graph, Export Recording), to measure the engine's curves

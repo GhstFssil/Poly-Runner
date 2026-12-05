@@ -23,6 +23,7 @@
           <button class="go2" id="dtRig" type="button">Rig Editor</button>
           <button class="go2" id="dtSandbox" type="button">Sandbox: Play My Last Layout</button>
           <button class="go2" id="dtBlank" type="button">Sandbox: Blank Ground</button>
+          <button class="go2" id="dtTrack" type="button">Test Track</button>
           <button class="go2" id="dtSaves" type="button">Saved Sandboxes</button>
           <button class="go2" id="dtPhys" type="button">Physics Panel</button>
         </div>
@@ -130,6 +131,8 @@
           <button class="go2" id="dvinvBtn" type="button">Invulnerable: Off</button>
           <button class="go2" id="dvphysBtn" type="button">Physics Readout: Off</button>
           <button class="go2" id="dvphysPanel" type="button">Physics Panel</button>
+          <button class="go2" id="dvrecBtn" type="button">Physics Recorder: Off</button>
+          <button class="go2" id="dvrecExp" type="button">Export Recording (0 frames)</button>
           <p id="dvcoords" hidden></p>
         </div>
         <button class="go2 back" id="bDevBack" type="button">Back</button>
@@ -182,7 +185,7 @@
   <div id="segline" hidden aria-hidden="true"></div>
   <div id="segs" hidden role="status" aria-label="Segs collected"><span class="slabel"><span class="gem"></span>SEGS</span><span class="sval" id="segval">0</span></div>
   <div id="speedo" hidden role="img" aria-label="Speedometer in Zips, tile lengths per second, with the time left">
-    <div id="devhud"><div id="physRead" hidden></div><div id="coords" hidden></div></div>
+    <div id="devhud"><canvas id="physGraph" width="300" height="110" hidden></canvas><div id="physRead" hidden></div><div id="coords" hidden></div></div>
     <div class="timer" id="timer"><span class="tlabel">TIME LEFT</span><span class="tval" id="timeval">5:00</span></div>
     <svg viewBox="0 0 200 124" id="stat">
       <path class="track" id="track"></path>

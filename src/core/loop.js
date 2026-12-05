@@ -312,7 +312,7 @@
     updateTrees(player.position.x, player.position.z);
     updateSegs(player.position.x, player.position.z);
     tickSegs(now, segX0, segZ0, player.position.x, player.position.z, player.position.y);
-    setZips(speed / TILE); updateCoords();
+    setZips(speed / TILE); updateCoords(sdt);   // sdt: the Physics Recorder logs frames of play only
 
     // Run bob and lean (the model's clips pose the limbs).
     var k = Math.min(1, speed / STRIDE_REF);

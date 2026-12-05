@@ -86,6 +86,11 @@
       "before": "  var OFFICIAL_L3 = ",
       "after": ";   // Sunset Hill, Act 1: the official layout built in the Path Editor\n"
     },
+    {
+      "file": "data/test-track.json",
+      "before": "  var TEST_TRACK = ",
+      "after": ";   // the Test Track (Dev Mode): the Physics Engine's measuring course, built in the Path Editor format; track: where each section starts (path distance)\n"
+    },
     "core/spawn.js",
     "level1/goal.js",
     "mobs/mobs.js",
