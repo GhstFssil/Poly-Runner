@@ -269,7 +269,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v214</div>
+    <div class="ver">v214.1</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -890,7 +890,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function lyrRank(o) { var l = lyrOf(o); return S.layers.indexOf(l); }   // the layer list runs front to back: the top row is drawn on top
   function drawOrder(list) { return list.map(function (o, i) { return [o, i]; }).sort(function (a, b) { return (lyrRank(b[0]) - lyrRank(a[0])) || (a[1] - b[1]); }).map(function (q) { return q[0]; }); }   // back layers first, the front layer last; within a layer, in the order they were made
   function ghostObj(o) { return !MAPMODE && lyrOf(o).vis === false; }   // a hidden layer's stamps: drawn as faint shadows, never picked
-  function pathLayerOf(k) { return lyrById(k ? S.more[k - 1].layer : S.pathLayer) || S.layers[0]; }
+  function pathLayerOf(k) { k = Math.max(0, Math.min((S.more || []).length, k)); return lyrById(k ? S.more[k - 1].layer : S.pathLayer) || S.layers[0]; }   // k from a distance: clamped as at() does, so a path over 100000 long (or a file's negative lengths) is still path k
   function pathVis(k) { return MAPMODE || pathLayerOf(k).vis !== false; }
   function ensureLayers() {
     if (!S.layers || !S.layers.length) S.layers = [{ id: 1, name: 'Layer 1', vis: true, lock: false }];
@@ -9490,7 +9490,7 @@ requestAnimationFrame(tick);
   var camera = new THREE.PerspectiveCamera(65, 1, 0.1, 700 * GFX.fog);
   // The sunset sky (Sunset Hill): a dome kept round the camera, pale blue overhead fading through peach to deep orange at the horizon. The fog takes the horizon's colour, so far ground fades into it
   var SUNSET_TOP = 0xa9cde8, SUNSET_MID = 0xf4b26a, SUNSET_HZ = 0xe0601e;
-  var skyDome = new THREE.Mesh(new THREE.SphereGeometry(600 * GFX.fog, 32, 16), new THREE.ShaderMaterial({
+  var skyDome = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
     uniforms: { cT: { value: new THREE.Color(SUNSET_TOP) }, cM: { value: new THREE.Color(SUNSET_MID) }, cH: { value: new THREE.Color(SUNSET_HZ) } },
     vertexShader: 'varying vec3 vD;\nvoid main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 cT; uniform vec3 cM; uniform vec3 cH; varying vec3 vD;\nvoid main() { float h = normalize(vD).y; vec3 c = mix(cH, cM, smoothstep(-0.03, 0.08, h)); c = mix(c, cT, smoothstep(0.05, 0.3, h)); gl_FragColor = vec4(c, 1.0); }',
@@ -13480,6 +13480,16 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v214.1', d: 'Dec 4, 2026', t: 'Fixes: Sunset Hill sky, long paths in the Path Editor map; a little less work each frame', g: [
+    ['Fixed', [
+      'Sunset Hill: lowering Fog Distance no longer cuts off the sky.',
+      'Path Editor: the map no longer crashes on a very long path.'
+    ]],
+    ['Under the hood', [
+      'The game does a little less work every frame.',
+      'One unreliable automatic test removed.'
+    ]]
+  ] },
   { v: 'v214', d: 'Dec 4, 2026', t: 'Under the hood: steadier tests', g: [
     ['Under the hood', [
       'Nothing changes in play. The game\'s automatic tests are now sorted by area and named for what they check, and they wait for the game to be ready instead of waiting a fixed time, so they run faster and fail less often by chance.'
@@ -15390,6 +15400,7 @@ function showScreen(name) {                                // the menu shows one
 
   // ---- Loop ----
   var last = performance.now();
+  var SIDE_OFF = [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]], camFocus = new THREE.Vector3();   // made once, not every frame: the side tilt's sample offsets and the camera's focus point
   function frame(now) {
     requestAnimationFrame(frame);
     var dt = Math.min((now - last) / 1000, 0.05);
@@ -15687,7 +15698,7 @@ function showScreen(name) {                                // the menu shows one
     if (wallOn) sideTarget = Math.max(-1.45, Math.min(1.45, -wallR));
     else if (grounded) {                                              // (the Barrier leans too, below) the ground's cross-slope averaged over a small patch round her feet, so the facets of bumpy ground do not each flick her
       var gsx = 0, gsz = 0, ppx = player.position.x, ppz = player.position.z;
-      [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].forEach(function (o) { groundGrad(ppx + o[0], ppz + o[1]); gsx += ggx; gsz += ggz; });
+      for (var soi = 0; soi < SIDE_OFF.length; soi++) { groundGrad(ppx + SIDE_OFF[soi][0], ppz + SIDE_OFF[soi][1]); gsx += ggx; gsz += ggz; }
       sideTarget = Math.max(-0.9, Math.min(0.9, tiltSoft(Math.atan((gsx * Math.cos(player.rotation.y) - gsz * Math.sin(player.rotation.y)) / 5)) * RIGCFG['slope.side']));
     }
     sideLean += (sideTarget - sideLean) * Math.min(1, dt * (wallOn ? 8 : 5));
@@ -15769,7 +15780,7 @@ function showScreen(name) {                                // the menu shows one
     camPull += (1 + CAM_PULL * Math.min(1.5, Math.abs(speed) / RUN_SPEED) - camPull) * Math.min(1, dt * 2);
     var cp = Math.cos(pitch), sp = Math.sin(pitch);
     var csz = Math.max(1, mollyScale);                             // a runner bigger than Molly (Brass, at twice her size) gets a camera that much higher and farther back, so she fills the same share of the screen
-    var focus = new THREE.Vector3(player.position.x, player.position.y + (2.3 - 1.3 * slideBlend - 0.8 * rpBlend) * csz, player.position.z);
+    var focus = camFocus.set(player.position.x, player.position.y + (2.3 - 1.3 * slideBlend - 0.8 * rpBlend) * csz, player.position.z);
     var bx = Math.sin(yaw) * cp, bz = Math.cos(yaw) * cp, boom = camZoom * camPull * csz;
     var camX = focus.x + bx * boom, camZ = focus.z + bz * boom;
     if (wallOn) { camX += wallNx * 3; camZ += wallNz * 3; }          // on a wall the camera stands a little out from its face
@@ -15790,7 +15801,7 @@ function showScreen(name) {                                // the menu shows one
       }
     }
     if (camUw !== uwOn) { uwOn = camUw; uwEl.classList.toggle('on', uwOn); }
-    var skyC = SB && SB.terrain === 'sunset' ? SUNSET_HZ : SKY; skyDome.visible = skyC !== SKY && !uwOn; if (skyDome.visible) skyDome.position.copy(camera.position);   // Sunset Hill's sky
+    var skyC = SB && SB.terrain === 'sunset' ? SUNSET_HZ : SKY; skyDome.visible = skyC !== SKY && !uwOn; if (skyDome.visible) { skyDome.position.copy(camera.position); skyDome.scale.setScalar(GFX.fog); }   // Sunset Hill's sky, sized to the Fog Distance so it stays inside the camera's far limit
     scene.fog.color.setHex(uwOn ? 0x2f6fb5 : skyC); scene.background.setHex(uwOn ? 0x2f6fb5 : skyC); scene.fog.near = (uwOn ? 10 : 160) * GFX.fog; scene.fog.far = (uwOn ? 260 : 640) * GFX.fog;
     renderer.render(scene, camera);
     SEE.on.value = 0;
