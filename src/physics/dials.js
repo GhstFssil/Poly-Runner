@@ -12,6 +12,7 @@
     { k: 'stat.fadeSlope', l: 'Grip Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return SLOPE_FADE; } },
     { k: 'stat.driftGrip', l: 'Grip While Drifting (x her grip)', u: 'x', lo: 0, hi: 3, st: 0.05, d: 1, ch: 'all', v: function () { return DRIFT_GRIP; } },
     { k: 'stat.fall', l: 'Terminal Velocity (the most gravity\'s own part of her speed can reach; her pushes add on top)', u: 'Zips', lo: 20, hi: 120, st: 1, d: 50, ch: 'all', v: function () { return TERM_V / TILE; } },
+    { k: 'stat.gramp', l: 'Gravity Ramp (% more pull for every second gravity has pulled, no limit; starts over when gravity\'s part of her speed is back to 0)', u: '%/s', lo: 0, hi: 200, st: 1, d: 0, ch: 'all', v: function () { return GRAMP * 100; } },
     { k: 'stat.hearts', l: 'Hearts', u: 'n', lo: 1, hi: 8, st: 1, d: 3, ch: 'all', v: function () { return MAXHP; } },
     { k: 'stat.colH', l: 'Collision Box Height (standing; × her Overall scale)', u: 'units', lo: 1.5, hi: 8, st: 0.1, d: 3.6, ch: 'all', v: function () { return PLAYER_H / mollyScale; } },
     { k: 'stat.colW', l: 'Collision Box Width (× her Overall scale)', u: 'units', lo: 0.4, hi: 4, st: 0.05, d: 1, ch: 'all', v: function () { return PLAYER_RADIUS * 2 / mollyScale; } },
@@ -56,6 +57,6 @@
     vpTo(speed); vpY(vy);                                       // settle the Velocity Parts first (books only: movement never reads them)
     return { speed: speed / TILE, slope: grounded ? slDeg : 0, pull: PHYS.pull / TILE, drive: keys.w ? ACCEL / TILE : 0, fric: PHYS.fricN / TILE,
       radius: speed * speed / GRIP, vy: vy / TILE, lim: PHYS.lim || '', grounded: !!grounded,
-      vDrive: VP.drive / TILE, vGrav: VP.grav / TILE, vPush: VP.push / TILE, vyGrav: VP.gy / TILE, vyPush: VP.py / TILE };   // Velocity Parts (Zips)
+      vDrive: VP.drive / TILE, vGrav: VP.grav / TILE, vPush: VP.push / TILE, vyGrav: VP.gy / TILE, vyPush: VP.py / TILE, rampG: 1 + GRAMP * VP.tg, rampA: 1 + GRAMP * VP.ta };   // Velocity Parts (Zips)
   }
   window.__physDials = { rows: DIALS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode

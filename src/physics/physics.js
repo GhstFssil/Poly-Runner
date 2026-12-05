@@ -19,6 +19,7 @@
   var CLIMB_SLOPE = 1.05;   // ground steeper than this (rise per unit run, a little over 45 degrees) stops her like a wall
   var DROP_SLOPE = 0.35;   // ground that falls away faster than this leaves her in the air
   var TERM_V = 100;        // Terminal Velocity: the most gravity's own part of her velocity can reach, 50 Zips (units/s); her pushes add on top. Set by the stat (saved as stat.fall)
+  var GRAMP = 0;           // Gravity Ramp (share per second): gravity's pull grows by this much for every second it has pulled, without limit, until gravity's part of her velocity is back to 0. Set by the stat (0: off)
   var TERM_SLOPE = 0;      // Terminal Velocity on Slopes (built-in dial, off): when 1, gravity's part along the ground is held to TERM_V too
   var MIN_UP = 60;         // running uphill, the slope bleeds her speed down to 30 Zips and no further
   var FRIC = 160 / 7;       // friction (units/s^2): her slowdown whenever she is not driving herself (coasting, braking, or past her own top speed). Set by the Friction stat
@@ -66,26 +67,29 @@
   // Velocity Parts (phase 4a): her velocity split by what made it. Along her heading the parts drive, grav and push add up to speed; up and down, gy and py add up to vy.
   // Phase 4a only keeps these books: movement still reads speed and vy alone, so nothing moves differently (physics_same.py). The rules below credit their own
   // changes; any change made elsewhere (a dash, a boost, wind, a bump, turn scrub, landing) is settled by vpTo / vpY the next time the engine looks.
-  var VP = { drive: 0, grav: 0, push: 0, gy: 0, py: 0 };
+  var VP = { drive: 0, grav: 0, push: 0, gy: 0, py: 0, tg: 0, ta: 0 };   // tg, ta: seconds gravity has pulled on the ground and in the air (Gravity Ramp)
   function vpTo(t) {                                           // her speed is now t: a loss comes off every part in proportion, a gain is a push, a stop clears them all
     var s = VP.drive + VP.grav + VP.push, d = t - s;
-    if (t === 0) { VP.drive = VP.grav = VP.push = 0; return; }
+    if (t === 0) { VP.drive = VP.grav = VP.push = VP.tg = 0; return; }
     if (Math.abs(d) < 1e-6) return;
     if (d < 0 && s > 0 && t > 0) { var k = t / s; VP.drive *= k; VP.grav *= k; VP.push *= k; } else VP.push += d;
   }
-  function vpY(v) { if (v === 0) { VP.gy = VP.py = 0; return; } var d = v - VP.gy - VP.py; if (Math.abs(d) >= 1e-6) VP.py += d; }   // her vy is now v: a jump, a launch or wind is a push; landing clears both
+  function vpY(v) { if (v === 0) { VP.gy = VP.py = VP.ta = 0; return; } var d = v - VP.gy - VP.py; if (Math.abs(d) >= 1e-6) VP.py += d; }   // her vy is now v: a jump, a launch or wind is a push; landing clears both
   function vpTermGround() {                                    // Terminal Velocity on Slopes: gravity's part along the ground held to TERM_V, either way (off by default)
     if (!TERM_SLOPE) return;
     var x = VP.grav > TERM_V ? VP.grav - TERM_V : VP.grav < -TERM_V ? VP.grav + TERM_V : 0;
     if (!x) return;
     VP.grav -= x; speed = Math.max(0, speed - x); if (speed === 0) vpTo(0); PHYS.lim = 'Terminal Velocity';
   }
+  function vpRampGround(g0, pull, sdt) {                      // Gravity Ramp on the ground: the clock runs while the slope pulls; it starts over when gravity's part reaches 0 or changes sign
+    if (g0 * VP.grav < 0 || Math.abs(VP.grav) < 1e-3) VP.tg = 0; else if (pull) VP.tg += sdt;
+  }
   var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '' };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)
     var pull = 0, sliding = false, perpD = 0, sl = 0;
     if (playing && grounded && !wallOn) {
       slopeAt(player.position.x, player.position.z);
-      slA *= 1 - wSlow;                                      // gravity's pull along the slope, less in water
+      slA *= (1 - wSlow) * (1 + GRAMP * VP.tg);              // gravity's pull along the slope, less in water, more with Gravity Ramp
       if (slA > 0 && lowPoint(player.position.x, player.position.z)) slA = 0;   // the very bottom of a cone or bowl counts as flat: nowhere within 1.2 is lower, so no pull
       if (slA > 0) {
         sl = slDx * -Math.sin(heading) + slDz * -Math.cos(heading);
@@ -104,6 +108,7 @@
     fricN *= 1 + wSlow;                                      // Water Slowdown: friction x (1 + share)
     PHYS.fricN = fricN; PHYS.lim = '';
     vpTo(speed); vpY(vy);                                    // Velocity Parts: settle what changed her speed and vy since the last step
+    var g0 = VP.grav;
     if (keys.w && !mudStall && !chg) {
       var s0 = speed;
       speed += pull * sdt; VP.grav += pull * sdt;            // gravity along the surface, up or down
@@ -118,7 +123,7 @@
       speed = Math.max(0, speed + (pull - fric) * sdt);
       VP.grav += pull * sdt; vpTo(speed);                    // gravity's part takes the pull; friction comes off every part in proportion
     }
-    vpTermGround();
+    vpTermGround(); vpRampGround(g0, pull, sdt);
     return fricN;
   }
   function physFallLine(perpD, fricN, chg, mudStall, sdt) {
@@ -148,8 +153,8 @@
   }
   function physAir(hdt, wSlow) {                              // in the air: gravity (less Fly's lift and water) builds gravity's part of vy up to Terminal Velocity, pushes on top; the Barrier's slam instead while S is held
     vpY(vy);
-    var slam = ballOn && playing && keys.s, dG = -GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * hdt, nvy;
+    var slam = ballOn && playing && keys.s, dG = -GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * (1 + GRAMP * VP.ta) * hdt, nvy;   // Gravity Ramp: x (1 + ramp x seconds gravity has pulled)
     if (slam) { nvy = Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt); VP.py += nvy - vy; }   // the slam is a push
-    else { var g0 = VP.gy + dG, g1 = Math.max(-TERM_V, g0); if (g0 <= -TERM_V) PHYS.lim = 'Terminal Velocity'; nvy = vy + (g1 - VP.gy); VP.gy = g1; }
+    else { var g0 = VP.gy + dG, g1 = Math.max(-TERM_V, g0); if (g0 <= -TERM_V) PHYS.lim = 'Terminal Velocity'; nvy = vy + (g1 - VP.gy); VP.gy = g1; if (dG) VP.ta += hdt; }
     player.position.y += (vy + nvy) * 0.5 * hdt; vy = nvy;
   }

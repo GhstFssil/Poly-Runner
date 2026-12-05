@@ -7,7 +7,7 @@ LEVEL = {'version': 2, 'width': 9, 'terrain': 'grass', 'pieces': [{'len': 800}],
 pg.evaluate("j=>__sbStart(j)", LEVEL); ticks(pg, 1.2)
 pg.wait_for_function("()=>window.__physDials&&window.__physDials.rows.length>0")
 OLD = {'stat.top': 80, 'stat.accelT': 7, 'stat.brake': 3, 'stat.jumpH': 7.2, 'stat.grav': 20, 'stat.gripZ': 20, 'stat.fadeSlope': 0, 'stat.driftGrip': 1, 'stat.fall': 50, 'stat.hearts': 3,
-       'stat.colH': 3.6, 'stat.colW': 1, 'stat.wallGrip': 1, 'stat.fadeWall': 1, 'stat.fric': 11.4, 'stat.slamAcc': 40, 'stat.slamMax': 60, 'stat.strafe': 2, 'stat.sidestep': 6, 'stat.water': 0}   # RIGCFG's defaults before phase 3
+       'stat.colH': 3.6, 'stat.colW': 1, 'stat.wallGrip': 1, 'stat.fadeWall': 1, 'stat.fric': 11.4, 'stat.slamAcc': 40, 'stat.slamMax': 60, 'stat.strafe': 2, 'stat.sidestep': 6, 'stat.water': 0, 'stat.gramp': 0}   # RIGCFG's defaults before phase 3
 rows = pg.evaluate("()=>__physDials.rows.map(r=>({k:r.k,d:r.d,lo:r.lo,hi:r.hi,u:r.u,built:!!r.set,v:r.v()}))")
 stat = {r['k']: r for r in rows if not r['built']}; built = [r for r in rows if r['built']]
 chk('stat dials: one row per stat, same keys', sorted(stat) == sorted(OLD), sorted(set(stat) ^ set(OLD)))

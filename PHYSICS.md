@@ -19,7 +19,8 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - Credited by the rules: drive's gain up to top speed; the slope pull and the fall line's vector sum to gravity; the Uphill Floor holds back gravity's part; in the air gravity to gy (held to Terminal Velocity), the Barrier slam to py.
 - Everything else is settled at the next step (`vpTo`, `vpY`): a loss (friction, Overspeed past top, turn scrub, bumps, landing's cfac) comes off every part in proportion; a gain (Dodecadash, Runner's Pose, Style Boost, wind, a set speed) is a push; a stop clears them. Jumps and launches are pushes in vy; landing clears vy's parts.
 - Terminal Velocity (4b, v216) is the first rule that reads them: it caps `VP.gy` (and `VP.grav` with `phys.termSlope`). Test: `tests/core/terminal_velocity.py`.
-- Not yet: the other parts-driven rules (Gravity Ramp, fading drive and Overspeed Drag need them to), wind credited as a push both ways (a headwind now comes off in proportion), the surface taking away what pushes into it as 3D vectors.
+- Gravity Ramp (4c, v216): `stat.gramp` (%/s, 0 = off) multiplies gravity by 1 + ramp x seconds pulled: in the air (`VP.ta`, reset on landing) and the slope's pull (`VP.tg`, runs only while pull != 0, reset when `VP.grav` reaches 0 or changes sign). Test: `tests/core/gravity_ramp.py` (written, not yet run).
+- Not yet: the other parts-driven rules (fading drive and Overspeed Drag need them to), wind credited as a push both ways (a headwind now comes off in proportion), the surface taking away what pushes into it as 3D vectors.
 
 ## Character stats (inputs) -> variables
 Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet's Hover swaps in `comet.hov.*` for top, accelT, brake, gripZ, jumpH, fric; Brass's Pyrarmor swaps `brass.pyr.top`.
