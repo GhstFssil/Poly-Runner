@@ -46,7 +46,7 @@
   // Dev Mode: the Physics Recorder: while on, every frame of play is logged (time, speed, vy, the Velocity Parts, slope, pull, friction, the limit holding her, keys, position),
   // the last 10 seconds drawn as a live graph above the Physics Readout; Export Recording saves the log as JSON. Turning it on starts a fresh log.
   var physRec = { on: false, graph: false, t: 0, rows: [], MAX: 36000 }, recCv = document.getElementById('physGraph'), recCx = recCv ? recCv.getContext('2d') : null;
-  var REC_LINES = [['speed', '#3b2a1e', 2], ['vDrive', '#2f7d4f', 1], ['vGrav', '#b5462f', 1], ['vPush', '#2f62b5', 1], ['vy', '#8a5fb0', 1]];
+  var REC_LINES = [['speed', '#3b2a1e', 2.5, 'Speed'], ['vDrive', '#257de0', 1.5, 'Drive'], ['vGrav', '#f47230', 1.5, 'Gravity'], ['vPush', '#00b894', 1.5, 'Pushes'], ['vy', '#6a4ce2', 1.5, 'vy']];   // speed in the card's ink, the parts and vy in a colour-blind-safe order
   function physRecTick(sdt) {
     if (!physRec.on || !(sdt > 0)) return;
     var L = window.__physDials.live(), p = player.position; physRec.t += sdt;
@@ -70,7 +70,7 @@
       recCx.stroke();
     });
     recCx.fillStyle = '#3b2a1e'; recCx.font = '10px monospace'; recCx.fillText(hi + ' Zips', 3, 10); recCx.fillText(lo + '', 3, H - 2);
-    recCx.fillText('Speed  Drive  Gravity  Pushes  vy', 60, H - 2);
+    var lx = 44; REC_LINES.forEach(function (ln) { recCx.fillStyle = ln[1]; recCx.fillRect(lx, H - 8, 8, 4); recCx.fillStyle = '#3b2a1e'; recCx.fillText(ln[3], lx + 10, H - 2); lx += 16 + recCx.measureText(ln[3]).width; });   // the legend: a swatch and a name for each line
   }
   function setPhysRec(on) {
     physRec.on = physRec.graph = on; if (on) { physRec.rows = []; physRec.t = 0; }

@@ -7,6 +7,8 @@
       [
         "New in Dev Mode",
         [
+          "Test Track (Dev Mode title screen): a course for measuring how she moves: a 4,000-unit straight, 10°, 20°, 30° and 45° ramps up and down, mud, a tailwind, a flat Circle Pad for turns, a shallow lake, and a Drop Tower with a wind lift. Signs along the way say what each part is for.",
+          "Physics Recorder: logs every frame of play (speed, fall speed, the parts of her speed, slope, friction, the limit holding her) with a live graph of the last 10 seconds above the Physics Readout. Export Recording saves it as a file.",
           "Physics Readout: her speed, the slope under her, its pull, her drive and friction, turn radius and fall speed, live under the speedometer, with the limit holding her (Top Speed, Uphill Floor, Max Fall Speed).",
           "Physics Panel: every movement rule written out with its value right now, every stat with its live value, and dials for the built-in numbers (Too Steep, Launch Angle, Turn Scrub, Air Grip and more) to play with for the session.",
           "The Physics Readout also splits her speed into its parts: how much is her own running, how much gravity gave or took, and how much came from pushes (boosts, dashes, wind, jumps)."

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Poly Runner: measured curves</title>
+<!-- The report template for tests/tools/physics_curves.py: the tool puts its results where the DATA marker is (and an earlier run where OLD is) -->
+<style>
+  body { margin: 0; background: #f9f9f9; color: #191919; font: 14px/1.45 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 28px 0 8px; } .sub { color: #666; margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+  .card { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); position: relative; }
+  .card h3 { font-size: 14px; margin: 0 0 2px; } .card p { margin: 0 0 6px; color: #666; font-size: 12px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; } .ax { fill: #666; font-size: 10px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 12px; color: #666; font-size: 12px; } .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .tip { position: absolute; pointer-events: none; background: #191919; color: #efefef; font-size: 11px; padding: 5px 7px; border-radius: 6px; white-space: pre; display: none; z-index: 2; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 12px; overflow: hidden; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 5px 8px; text-align: right; border-bottom: 1px solid #e7e7e7; } th:first-child, td:first-child { text-align: left; } th { color: #666; font-weight: 600; }
+  .off { color: #b3261e; font-weight: 600; } .ok { color: #191919; } .scroll { overflow-x: auto; }
+</style></head><body><main>
+<h1>Measured curves: the Test Track</h1><p class="sub" id="sub"></p>
+<div class="legend" id="legend"></div>
+<div class="grid" id="charts"></div>
+<h2>Expected (from her stats) against measured</h2><p class="sub">Times in seconds, speeds in Zips, distances in units. Red: more than 2% (or 2 frames) off what her stats say.</p>
+<div class="scroll"><table id="tExp"></table></div>
+<h2>Ramps (holding W unless coasting)</h2><div class="scroll"><table id="tRamp"></table></div>
+<h2>Turn radius on the Circle Pad (W and A held)</h2><div class="scroll"><table id="tTurn"></table></div>
+<h2>Mud, wind and water</h2><div class="scroll"><table id="tMisc"></table></div>
+</main>
+<script>
+var D = /*DATA*/null, OLD = /*OLD*/null;
+var COL = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac'], NAMES = { molly: 'Molly', comet: 'Comet', comet_hover: 'Comet (Hover)', brass: 'Brass', brass_pyr: 'Brass (Pyrarmor)' };
+var cfgs = Object.keys(D.configs), colOf = {}; ['molly', 'comet', 'comet_hover', 'brass', 'brass_pyr'].forEach(function (c, i) { colOf[c] = COL[i]; });   // colour follows the character, never the order shown
+function f(v, d) { return v === null || v === undefined ? '—' : (+v).toFixed(d === undefined ? 2 : d); }
+document.getElementById('sub').textContent = 'Made ' + D.made + (D.version ? ' · ' + D.version : '') + ' · dials: ' + (Object.keys(D.dials).length ? JSON.stringify(D.dials) : 'defaults') + (OLD ? ' · dashed: the run of ' + OLD.made + ' (dials ' + JSON.stringify(OLD.dials) + ')' : '');
+document.getElementById('legend').innerHTML = cfgs.map(function (c) { return '<span><i style="background:' + colOf[c] + '"></i>' + NAMES[c] + (D.configs[c].modeOn ? '' : ' (mode did not switch on)') + '</span>'; }).join('') + (OLD ? '<span><i style="background:repeating-linear-gradient(90deg,#666 0 4px,transparent 4px 7px)"></i>earlier run</span>' : '');
+var CHARTS = [['accel', 'Speeding up (W from standing)', 'speed, Zips'], ['coast', 'Coasting from top speed', 'speed, Zips'], ['brake', 'Braking from top speed (S)', 'speed, Zips'],
+  ['fall', 'Falling from 1,000 units', 'vy, Zips'], ['fallRamp', 'Falling, Gravity Ramp 50 %/s', 'vy, Zips'], ['ramp30Up', '30° ramp, climbing from standing', 'speed, Zips'],
+  ['ramp30Down', '30° ramp, down from standing (W)', 'speed, Zips'], ['ramp45Up', '45° ramp, climbing from standing', 'speed, Zips'], ['water', 'Across the lake (W)', 'speed, Zips']];
+CHARTS.forEach(function (ch) {
+  var key = ch[0], ser = [];
+  cfgs.forEach(function (c) { var p = D.configs[c].curves[key]; if (p && p.length) ser.push({ c: c, p: p, dash: false }); var o = OLD && OLD.configs[c] && OLD.configs[c].curves[key]; if (o && o.length) ser.push({ c: c, p: o, dash: true }); });
+  if (!ser.length) return;
+  var W = 340, H = 190, ml = 34, mr = 8, mt = 8, mb = 22, x1 = 0, y0 = 0, y1 = 0;
+  ser.forEach(function (s) { s.p.forEach(function (q) { x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); });
+  function nice(v) { var m = Math.pow(10, Math.floor(Math.log10(Math.max(Math.abs(v), 1e-6)))); return Math.ceil(Math.abs(v) / m) * m * Math.sign(v); }
+  y1 = y1 > 0 ? nice(y1) : 0; y0 = y0 < 0 ? nice(y0) : 0; x1 = nice(x1) || 1;
+  function X(v) { return ml + v / x1 * (W - ml - mr); } function Y(v) { return mt + (y1 - v) / ((y1 - y0) || 1) * (H - mt - mb); }
+  var g = '', i;
+  for (i = 0; i <= 4; i++) { var yv = y0 + (y1 - y0) * i / 4, xv = x1 * i / 4; g += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + Y(yv) + '" y2="' + Y(yv) + '" stroke="#e7e7e7"/><text class="ax" x="' + (ml - 4) + '" y="' + (Y(yv) + 3) + '" text-anchor="end">' + +yv.toFixed(1) + '</text><text class="ax" x="' + X(xv) + '" y="' + (H - 6) + '" text-anchor="middle">' + +xv.toFixed(1) + 's</text>'; }
+  ser.forEach(function (s) { g += '<path fill="none" stroke="' + colOf[s.c] + '" stroke-width="2" stroke-linejoin="round"' + (s.dash ? ' stroke-dasharray="5 3" opacity=".7"' : '') + ' d="' + s.p.map(function (q, j) { return (j ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1); }).join('') + '"/>'; });
+  g += '<line class="cross" y1="' + mt + '" y2="' + (H - mb) + '" stroke="#666" stroke-width="1" visibility="hidden"/><rect x="' + ml + '" y="' + mt + '" width="' + (W - ml - mr) + '" height="' + (H - mt - mb) + '" fill="transparent"/>';
+  var card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = '<h3>' + ch[1] + '</h3><p>' + ch[2] + ' against seconds</p><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + ch[1] + '">' + g + '</svg><div class="tip"></div>';
+  document.getElementById('charts').appendChild(card);
+  var svg = card.querySelector('svg'), cross = svg.querySelector('.cross'), tip = card.querySelector('.tip');
+  svg.addEventListener('mousemove', function (e) {   // crosshair and tooltip: each line's value at the time under the pointer
+    var r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * W, t = (sx - ml) / (W - ml - mr) * x1; if (t < 0 || t > x1) { cross.setAttribute('visibility', 'hidden'); tip.style.display = 'none'; return; }
+    cross.setAttribute('x1', sx); cross.setAttribute('x2', sx); cross.setAttribute('visibility', 'visible');
+    tip.textContent = t.toFixed(2) + ' s\n' + ser.map(function (s) { var best = null; s.p.forEach(function (q) { if (!best || Math.abs(q[0] - t) < Math.abs(best[0] - t)) best = q; }); return NAMES[s.c] + (s.dash ? ' (earlier)' : '') + ': ' + (Math.abs(best[0] - t) < 0.3 ? best[1].toFixed(2) : '—'); }).join('\n');
+    tip.style.display = 'block'; tip.style.left = Math.min(e.clientX - card.getBoundingClientRect().left + 12, card.clientWidth - tip.offsetWidth - 4) + 'px'; tip.style.top = (e.clientY - card.getBoundingClientRect().top + 12) + 'px';
+  });
+  svg.addEventListener('mouseleave', function () { cross.setAttribute('visibility', 'hidden'); tip.style.display = 'none'; });
+});
+function off(m, e, frames) { if (m === null || e === null || m === undefined) return true; var d = Math.abs(m - e); return d > Math.max(Math.abs(e) * 0.02, (frames || 0) / 60); }
+var ROWS = [['0 to top speed (s)', 'tTop', 'tTop', 2], ['distance to top (units)', 'dTop', 'dTop'], ['coasting to a stop (s)', 'tCoast', 'tCoast', 2], ['coasting distance', 'dCoast', 'dCoast'],
+  ['braking to a stop (s)', 'tBrake', 'tBrake', 2], ['braking distance', 'dBrake', 'dBrake'], ['jump height (units)', 'jumpH', 'jumpH'], ['time in the air (s)', 'airtime', 'airtime', 2],
+  ['Terminal Velocity (Zips)', 'fallTerm', 'termV'], ['time to Terminal Velocity (s)', 'fallTTerm', 'tTerm', 2], ['with Gravity Ramp 50 %/s (s)', 'fallRampTTerm', null]];
+var h = '<tr><th>Measurement</th>' + cfgs.map(function (c) { return '<th colspan="2">' + NAMES[c] + '</th>'; }).join('') + '</tr><tr><th></th>' + cfgs.map(function () { return '<th>expected</th><th>measured</th>'; }).join('') + '</tr>';
+ROWS.forEach(function (r) { h += '<tr><td>' + r[0] + '</td>' + cfgs.map(function (c) { var E = D.configs[c].expected, M = D.configs[c].measured, e = r[2] ? E[r[2]] : null, m = M[r[1]];
+  var bad = r[2] && !(r[1] === 'tTop' && E.driveFade > 0) && off(m, e, r[3]); return '<td>' + f(e) + '</td><td class="' + (bad ? 'off' : 'ok') + '">' + f(m) + '</td>'; }).join('') + '</tr>'; });
+document.getElementById('tExp').innerHTML = h;
+h = '<tr><th>Ramp</th><th>Run</th>' + cfgs.map(function (c) { return '<th>' + NAMES[c] + '</th>'; }).join('') + '</tr>';
+[10, 20, 30, 45].forEach(function (a) {
+  [['up from top speed: slowest / at the top', function (o) { return f(o.upFromTop.min) + ' / ' + f(o.upFromTop.atTop) + (o.upFromTop.lims.length ? ' [' + o.upFromTop.lims.join(', ') + ']' : ''); }],
+   ['up from standing: at the top, time', function (o) { return o.upFromRest.made ? f(o.upFromRest.atTop) + ', ' + f(o.upFromRest.t, 1) + ' s' : 'did not make it (' + f(o.upFromRest.atTop) + ')'; }],
+   ['down from standing, W: bottom / fastest', function (o) { return f(o.downDriving.atBottom) + ' / ' + f(o.downDriving.max) + (o.downDriving.lims.length ? ' [' + o.downDriving.lims.join(', ') + ']' : ''); }],
+   ['down from standing, coasting: bottom', function (o) { return f(o.downCoasting.atBottom); }]].forEach(function (row, i) {
+    h += '<tr><td>' + (i ? '' : a + '°') + '</td><td>' + row[0] + '</td>' + cfgs.map(function (c) { var R = D.configs[c].measured.ramps; return '<td>' + (R ? row[1](R[a]) : '—') + '</td>'; }).join('') + '</tr>'; });
+});
+document.getElementById('tRamp').innerHTML = h;
+h = '<tr><th>Character</th><th>speed (Zips)</th><th>expected radius (units)</th><th>measured radius</th><th>turn rate (rad/s)</th></tr>';
+cfgs.forEach(function (c) { D.configs[c].measured.turn.forEach(function (t, i) { h += '<tr><td>' + (i ? '' : NAMES[c]) + '</td><td>' + f(t.v, 1) + '</td><td>' + f(t.expected, 1) + '</td><td class="' + (off(t.radius, t.expected) ? 'off' : 'ok') + '">' + f(t.radius, 1) + '</td><td>' + f(t.rate, 3) + '</td></tr>'; }); });
+document.getElementById('tTurn').innerHTML = h;
+h = '<tr><th>Run</th>' + cfgs.map(function (c) { return '<th>' + NAMES[c] + '</th>'; }).join('') + '</tr>';
+[['top speed (Zips)', function (E) { return f(E.top); }], ['mud: slowest / leaving it', function (E, M) { return M.mud ? f(M.mud.min) + ' / ' + f(M.mud.exit) : '—'; }],
+ ['tailwind, W from top: fastest (pushes)', function (E, M) { return M.wind ? f(M.wind.max) + ' (' + f(M.wind.maxPush) + ')' : '—'; }],
+ ['tailwind, coasting in at 20: fastest / leaving', function (E, M) { return M.windCoast ? f(M.windCoast.max) + ' / ' + f(M.windCoast.exit) : '—'; }],
+ ['lake 3 deep, W from standing: fastest', function (E, M) { return M.water ? f(M.water.max) : '—'; }]].forEach(function (row) {
+  h += '<tr><td>' + row[0] + '</td>' + cfgs.map(function (c) { return '<td>' + row[1](D.configs[c].expected, D.configs[c].measured) + '</td>'; }).join('') + '</tr>'; });
+document.getElementById('tMisc').innerHTML = h;
+</script></body></html>
