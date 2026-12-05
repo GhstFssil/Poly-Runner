@@ -22,7 +22,6 @@ Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets 
 
 - [ ] (Claude, 2026-12-05) Surface Run: a wall whose low edge is under the ground (a bank past 80° on a path at ground level) can catch her again from the ground at its foot and take nearly all her speed (seen with an 85° wall at ground level; raised walls are fine).
 - [ ] (Claude, 2026-12-05) Surface Run: mobs are not on 3D segments (they treat a wall's face as a wall); hearts, checkpoints and wind on 3D segments are not placed along the surface yet (Segs are).
-- [ ] (Ricky, 2026-12-03) Physics Engine: every movement formula in one area (`src/physics/`), character stats as its inputs; velocity as parts that add up (drive, gravity, pushes); Gravity Ramp (uncapped growth, resets when gravity's velocity is 0), Terminal Velocity (replaces Max Fall Speed), fading drive, Overspeed Drag, uphill floor as a stat, friction falling off with the slope. Phases and the inventory in PHYSICS.md (phase 1 done). Faceplant item above is paused until this lands.
 
 ### 2. Game flow
 - [ ] Level start animations: When a level begins, the camera starts low, facing the character, and sweeps around to its normal spot. As the camera sweeps, a "3", "2", "1", "Go!" splashes in the center of the screen. Two animations in the rig editor to start. One is like a boxer jumping back and forth, and the other is runner's pose; for the runner's pose one, the character starts running at 50 zips on "Go!". **Q:** which plays: per character, per level, or the player's pick?
