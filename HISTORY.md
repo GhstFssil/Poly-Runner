@@ -248,3 +248,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 13:20 | main (docs) | PHYSICS-PHASE7-PLAN.md: draft plan for Physics Engine phase 7 (the rest onto the engine), for Ricky to confirm once phases 4-6 are done
 - 2026-12-05 13:18 | main (docs) | PHYSICS-PHASE6-PLAN.md: Ricky's phase 6 decisions (Camera Follow dials per axis, jump off the surface's up, Stick alone, wall paths to Surface Run, bank limit lifted everywhere)
 - 2026-12-05 13:26 | main (docs) | HANDOFF: Physics Engine phase 4 complete on next (v216 unpublished)
+- 2026-12-05 13:45 | main (docs) | PHYSICS-PHASE7-PLAN.md: Ricky answers (character numbers become stats, stamp and sandbox numbers built-in dials; defaults unchanged; smoke tests per step); scheduled for 19:00
