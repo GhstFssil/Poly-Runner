@@ -228,3 +228,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-04 19:59 | main | tests sweep 2026-12-04: notes for Ricky in BACKLOG (No test: Sidestep, 8 missing core tests)
 - 2026-12-04 20:03 | main (docs) | HANDOFF: dropped the step about old nightly/ branches and the tests sweep (Ricky: branches deleted, Nightly-tests ran its first night)
 - 2026-12-04 17:10 | Nightly-bugs | bugs: slice 1; fixed Sunset Hill sky clipped away after lowering Fog Distance; report sweep-reports/2026-12-04-bugs.md
+- 2026-12-04 17:35 | Nightly-perf | perf: slice 1; reused two per-frame allocations in the main loop (side tilt samples, camera focus); report sweep-reports/2026-12-04-perf.md
