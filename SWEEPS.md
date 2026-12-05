@@ -33,9 +33,10 @@ If the branch has none yet, start at 1 (the tests sweep: `core`) with an empty l
 
 ## What a night does
 1. **Get the branch.** `git ls-remote origin refs/heads/Nightly-<tag>`.
-   - It exists: `git fetch --depth=200 origin Nightly-<tag>:refs/remotes/origin/Nightly-<tag> main:refs/remotes/origin/main`, then `git switch -c Nightly-<tag> origin/Nightly-<tag>`. If `git merge-base --is-ancestor origin/main HEAD` fails, merge `main` in: `git merge --no-ff -m "Merge main into Nightly-<tag>" origin/main` (message ends with the attribution lines). If git says the histories are unrelated or finds no merge base, fetch both again with `--depth=1000` and retry once. If the merge conflicts, `git merge --abort`, carry on without it, and say so at the top of the report and the message. Never resolve a conflict.
-   - It doesn't exist (the first night): `git switch -c Nightly-<tag> origin/main` (fetch `main` first as above).
-   Then the git identity (above) and `sh tests/setup.sh`.
+   - It exists: `git fetch --depth=200 origin 'refs/heads/Nightly-*:refs/remotes/origin/Nightly-*' main:refs/remotes/origin/main`, then `git switch -c Nightly-<tag> origin/Nightly-<tag>`.
+   - It doesn't exist (the first night): fetch as above, then `git switch -c Nightly-<tag> origin/main`.
+   - Set the git identity (above), then take in the shared branches (CLAUDE.md, Shipping): `origin/main`, then every other `origin/Nightly-*`, never `next`. For each one, if `git merge-base --is-ancestor <it> HEAD` fails, `git merge --no-ff -m "Merge <it> into Nightly-<tag>" <it>` (message ends with the attribution lines). If git says the histories are unrelated or finds no merge base, fetch both again with `--depth=1000` and retry once. If a merge conflicts, `git merge --abort`, carry on without that one, and say so at the top of the report and the message. Never resolve a conflict.
+   Then `sh tests/setup.sh`.
 2. **Take tonight's share.** Read the state file. Code sweeps: `python3 tools/reslice.py --set <set>` (it prints the table and writes nothing) and take the row numbered "Next slice". If a row in the next three nights (after the last comes 1) is over 1.4 times the set's average share, mention it in the message. The tests sweep takes "Next area".
 3. **Read it.** Read all of the slice's code. A slice is a starting point, not a fence: if it leans on code elsewhere (a helper, a shared value), read that too.
 4. **Do the work** in the sweep's own file, with the testing rules below.
@@ -72,8 +73,8 @@ If nothing needs appending, skip the BACKLOG part but still push the HISTORY lin
 - The message: your final message, and the same text through SendUserMessage if this session has it. Plain language for Ricky, no code or jargon, about 15 lines at most: which sweep, the date and branch, tonight's share (and what part of the game it covers), what you found, what you fixed (one line each), what you left for him and why (and that it is in BACKLOG), anything you could not finish, and any oversized share coming in the next three nights. If you found nothing, say so plainly.
 
 ## Merging (Ricky, or a session he asks)
-- A branch collects nights until Ricky merges it; the sweep carries on on the same branch afterwards (it merges `main` in at the start of each night).
-- What a branch holds that `main` doesn't: `git log --oneline origin/main..origin/Nightly-<tag>`; its unmerged reports: `git diff --name-only --diff-filter=A origin/main...origin/Nightly-<tag> -- sweep-reports/`.
+- A branch collects nights. Interactive sessions merge every `Nightly-*` branch into their working branch at the start (and so into `next`, shipping with the next whole version); Ricky may also merge them straight to `main` (one decimal). The sweep carries on on the same branch, taking in `main` and the other `Nightly-*` branches at the start of each night.
+- What a branch holds that `next` doesn't (new since the last interactive session): `git log --oneline origin/next..origin/Nightly-<tag>`; its unmerged reports: `git diff --name-only --diff-filter=A origin/next...origin/Nightly-<tag> -- sweep-reports/`.
 - The version: one decimal per merge to `main` (ARCHITECTURE.md, Branches and versions).
 
 ## Known leftovers (not bugs to chase)

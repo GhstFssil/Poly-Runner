@@ -7,7 +7,7 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - **Gravity Ramp**: gravity's acceleration grows the longer it pulls, with no cap on the growth. It resets when gravity's own velocity drops to 0.
 - **Terminal Velocity**: one stat, the most gravity's own velocity can reach, everywhere (falling, slopes, later loops). Her other parts add on top. It replaces Max Fall Speed (see Overlaps).
 - Also planned: drive that fades near top speed (no hard cap), **Overspeed Drag** (its own stat), the uphill floor as a stat, friction falling off with the slope (normal force).
-- Phases: 1 inventory (this file); 2 move today's rules into the engine with no change in feel (tests unchanged); 3 dial table + Dev Mode readouts; 4 new behaviour, each off by default; 5 test track and measured curves; 6 3D path surfaces and loops on the same engine.
+- Phases: 1 inventory (this file); 2 move today's rules into the engine with no change in feel (done, v215); 3 dial table + Dev Mode readouts; 4 velocity as parts (drive, gravity, pushes) on the surface, then new behaviour, each off by default; 5 test track and measured curves; 6 3D path surfaces and loops on the same engine.
 
 ## Character stats (inputs) -> variables
 Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet's Hover swaps in `comet.hov.*` for top, accelT, brake, gripZ, jumpH, fric; Brass's Pyrarmor swaps `brass.pyr.top`.
@@ -52,7 +52,8 @@ Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet
 | `HOV_SKIM` (comet.js) | 25 Zips | Water Skim |
 | bump rules (loop.js) | -30 Zips; a heart at 50 Zips into it | hitting a solid or ledge face, once a second |
 
-## Where the rules are (`src/core/loop.js` unless noted)
+## Where the rules are (`src/physics/physics.js` since phase 2, v215, unless noted)
+Phase 2 moved the constants, stat variables and slope helpers out of `start.html`, and the slope, speed, fall line, steering and air rules out of `loop.js`, unchanged: `physSlope` (Slope pull), `physSpeed` (Speed), `physFallLine` (the across part of the slope pull), `physSteer` (Steering), `physAir` (Air). `loop.js` calls them in the old order. `tests/core/physics_same.py` checks 16 cases frame by frame against a recorded run; later phases keep it passing while new behaviour is off. Still in `loop.js` and other files: sub-steps, ground, wall check, launches, landing, wind, wall paths, the per-character moves.
 - **Slope pull**: `slopeAt` (start.html) gives `slA` = GRAV x sin(angle) and the fall line; split into `pull` (along her heading, added to speed) and `perpD` x slA (across: turns her heading, a vector sum at 8+ u/s). Zeroed at a `lowPoint`, off on wall paths.
 - **Speed** (one number, plus `heading`): holding W: speed += pull; drive adds ACCEL up to top, a hard cap; past top, FRIC pulls her back to top; uphill floor MIN_UP. Not holding W: speed += pull - friction (x BRAKE_MULT with S). Mud ramp and Star Throw charge are special cases.
 - **Sliding**: only where slA beats FRIC with neither W nor S held.
@@ -68,5 +69,5 @@ Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet
 - **Friction does two jobs**: coasting, and dragging her back to top speed. Downhill gains are eaten unless FRIC is tiny, which makes flat coasting icy.
 - **Friction ignores the slope**; grip fades with it (if `stat.fadeSlope`).
 - **Max Fall Speed vs Terminal Velocity**: FALL_MAX clamps her whole vertical speed in the air, up and down, whatever caused it (wind, launches), and never applies on slopes. Terminal Velocity caps only gravity's part, everywhere. Slated to be scrapped once Terminal Velocity exists (migrate `stat.fall`).
-- **No 3D velocity on the ground**: speed + heading, height pinned to the ground; gravity added to vy while grounded would be discarded. The engine's velocity parts need the surface handling in phase 2.
+- **No 3D velocity on the ground**: speed + heading, height pinned to the ground; gravity added to vy while grounded would be discarded. The engine's velocity parts (drive, gravity, pushes) and that surface handling are phase 4 (Ricky, 2026-12-05), so phase 2 could be an exact move.
 - **Speeds settle on per-step rules**, not forces, so special cases (mud, Star Throw charge, faceplant) each patch the speed directly.
