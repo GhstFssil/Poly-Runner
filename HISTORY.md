@@ -250,3 +250,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 13:26 | main (docs) | HANDOFF: Physics Engine phase 4 complete on next (v216 unpublished)
 - 2026-12-05 13:45 | main (docs) | PHYSICS-PHASE7-PLAN.md: Ricky answers (character numbers become stats, stamp and sandbox numbers built-in dials; defaults unchanged; smoke tests per step); scheduled for 19:00
 - 2026-12-05 13:59 | main (docs) | HANDOFF: Physics Engine phase 5 complete on next (v216 unpublished); BACKLOG: two Physics Curves findings
+- 2026-12-05 14:41 | main (docs) | HANDOFF and BACKLOG: Physics Engine phase 6 done on next (v216 unpublished)
