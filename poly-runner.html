@@ -12223,7 +12223,7 @@ requestAnimationFrame(tick);
     meshes.forEach(function (m) { m.castShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); });
     treeSets.push(meshes);
   }
-  var treeX = [], treeZ = [], treeR = [], treeTop = [];   // trunk colliders for the rows currently built, and the height of each tree's crown (the collider stops there)
+  var treeX = [], treeZ = [], treeR = [], treeTop = [], treeBot = [];   // trunk colliders for the rows currently built, and the height of each tree's crown and of its trunk's foot (the collider stops there)
   var builtAtZ = 1e9, builtAtX = 1e9;
   var tm4 = new THREE.Matrix4(), tq = new THREE.Quaternion(), tpv = new THREE.Vector3(), tsv = new THREE.Vector3();
   var tUp = new THREE.Vector3(0, 1, 0);
@@ -12260,7 +12260,7 @@ requestAnimationFrame(tick);
     if (Math.abs(pz - builtAtZ) < 60 && Math.abs(px - builtAtX) < 60) return;
     builtAtZ = pz; builtAtX = px;
     {                                                         // exactly the trees the layout stamped
-      var cn = [0, 0, 0, 0]; treeX.length = 0; treeZ.length = 0; treeR.length = 0; treeTop.length = 0;
+      var cn = [0, 0, 0, 0]; treeX.length = 0; treeZ.length = 0; treeR.length = 0; treeTop.length = 0; treeBot.length = 0;
       if (SB && stSB !== SB) { stSB = SB; stInfo = []; }
       if (SB) SB.trees.forEach(function (t, ti) {
         var wx = L3_X + t[0], wz = t[1];
@@ -12278,7 +12278,7 @@ requestAnimationFrame(tick);
         var slot = cn[sh]++;
         tpv.set(wx, gy, wz); tsv.set(sc * tkx, sc * tky, sc * tkx); tm4.compose(tpv, tq, tsv); treeSets[sh][0].setMatrixAt(slot, tm4);
         tpv.set(wx, gy + 7.5 * sc * (tky - cky), wz); tsv.set(sc * ckx, sc * cky, sc * ckx); tm4.compose(tpv, tq, tsv); for (var lm = 1; lm < 4; lm++) treeSets[sh][lm].setMatrixAt(slot, tm4);
-        treeX.push(wx); treeZ.push(wz); treeR.push(0.8 * sc * tkx); treeTop.push(gy + sc * (7.5 * tky + 14.9 * cky));
+        treeX.push(wx); treeZ.push(wz); treeR.push(0.8 * sc * tkx); treeTop.push(gy + sc * (7.5 * tky + 14.9 * cky)); treeBot.push(gy - 1.5 * sc * tky);
       });
       if (SB && SB.terrain === 'sunset') shTrees(px, pz, cn);      // Sunset Hill grows its own trees as well
       for (var cb = 0; cb < treeSets.length; cb++) treeSets[cb].forEach(function (m) { m.count = cn[cb]; m.instanceMatrix.needsUpdate = true; });
@@ -12309,14 +12309,14 @@ requestAnimationFrame(tick);
       var wx = L3_X + t[0], sc = t[4], slot = cn[t[3]]++, set = treeSets[t[3]];
       tq.setFromAxisAngle(tUp, t[5]);
       tpv.set(wx, t[2], t[1]); tsv.set(sc, sc, sc); tm4.compose(tpv, tq, tsv); for (var lm = 0; lm < 4; lm++) set[lm].setMatrixAt(slot, tm4);
-      treeX.push(wx); treeZ.push(t[1]); treeR.push(0.8 * sc); treeTop.push(t[2] + sc * 22.4);
+      treeX.push(wx); treeZ.push(t[1]); treeR.push(0.8 * sc); treeTop.push(t[2] + sc * 22.4); treeBot.push(t[2] - 1.5 * sc);
     }
   }
   // Push her out of any trunk she is touching. Returns true if she hit one. (Walls and ledges are terrain: see the ground check in the loop.)
   function collide() {
     var hit = false, pp = player.position;
     for (var i = 0; i < treeX.length; i++) {
-      if (pp.y >= treeTop[i]) continue;                       // above the tree's crown she is clear of it
+      if (pp.y >= treeTop[i] || pp.y + PLAYER_H <= treeBot[i]) continue;   // above the tree's crown, or wholly below its trunk's foot, she is clear of it
       var dx = pp.x - treeX[i], dz = pp.z - treeZ[i];
       var r = PLAYER_RADIUS + treeR[i];
       var d2 = dx * dx + dz * dz;
