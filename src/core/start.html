@@ -14,69 +14,8 @@
 
   var SKY = 0x9fc7e8;
   var TILE = 2;            // one tile, in world units. 1 Zip = one tile per second.
-  var RUN_SPEED = 160;     // top speed in world units per second (80 Zips)
-  var ACCEL_TIME = 7;      // seconds to go from 0 to top speed, and back to 0
-  var ACCEL = RUN_SPEED / ACCEL_TIME;
   var RP_TIME = 3, RP_SPEED = 50 * TILE;   // Runner's Pose: hold S standing still for 3 s, then launch at 50 Zips
-  var BRAKE_MULT = 3;      // holding S slides her to a stop 3 times faster than coasting: top speed to standing in about 2.3 seconds
-  var GRIP = 40;           // most sideways acceleration her feet can give (units/s^2): turn radius = speed^2 / GRIP. Set by the Sideways grip stat (kept in Zips/s^2: 20)
-  var MAX_TURN = 7;        // fastest she can swing her direction (rad/s), which is what limits turns at low speed
-  var SCRUB = 0.1;         // fraction of her speed lost per radian she turns
-  var JUMP_H = 7.2;        // jump apex above her feet: twice her 3.6-unit height
-  var GRAV = 40;           // downward acceleration (units/s^2), so the jump takes about 1.2 s. Set by the Gravity stat (kept in Zips/s^2: 20)
-  var JUMP_V = Math.sqrt(2 * GRAV * JUMP_H);
-  var WALL_GRIP = 1;       // how much of her grip survives on a wall: her grip times this times the cosine of the wall's angle, so a vertical wall gives none at all
-  var WALL_FADE = 1;       // that cosine can be switched off (the 'Wall Grip Fades With the Bank' stat): then a wall of any angle leaves her grip x Wall grip
-  var SLOPE_FADE = 0;      // the same fade on ordinary ground (the 'Grip Fades on Slopes' stat): off, her grip is the same on any slope; on, it is her grip x the cosine of the slope under her
-  var DRIFT_GRIP = 1;      // her grip while a Drift is held, as a multiple of her grip (the 'Grip While Drifting' stat): 1 = the same as always
-  var AIR_GRIP = 0.35;     // how much of her steering is left once her feet are off the ground
-  var STEP_UP = 1;          // a ledge this small or smaller she just steps up, with no loss of speed
-  var CLIMB_SLOPE = 1.05;   // ground steeper than this (rise per unit run, a little over 45 degrees) stops her like a wall
-  var DROP_SLOPE = 0.35;   // ground that falls away faster than this leaves her in the air
   var BOUNCE_KEEP = 0.5, BOUNCE_MIN = 8, SLAM_ACC = 40 * TILE, SLAM_MAX = 60 * TILE, STRAFE_DIST = TILE, SIDESTEP_SPEED = 6 * TILE;   // the Barrier: it bounces back up at half the speed it landed at, and S in the air drives it straight down (40 Zips/s^2, 60 Zips at most)
-  var FALL_MAX = 100;      // free-fall speed limit: 50 Zips (units/s)
-  var MIN_UP = 60;         // running uphill, the slope bleeds her speed down to 30 Zips and no further
-  var FRIC = 160 / 7;       // friction (units/s^2): her slowdown whenever she is not driving herself (coasting, braking, or past her own top speed). Set by the Friction stat
-  // Surface-plane movement: on a slope she moves, turns and takes the slope's pull as if the surface were a flat plane. plOn/plHu/plTh describe that plane (downhill heading, tilt)
-  var plOn = false, plHu = 0, plTh = 0;
-  var wallOn = false, wallCool = 0, wallR = 0, wallNx = 0, wallNz = 0;                   // on a true wall (a path banked past 80 degrees): her bank angle, and a short pause before she can catch a wall again after leaving one
-  function wrapA(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
-  function toPl(a) { return Math.atan2(Math.sin(a) * Math.cos(plTh), Math.cos(a)); }      // a horizontal bearing (from downhill) -> the angle it makes along the surface
-  function fromPl(p) { return Math.atan2(Math.sin(p), Math.cos(p) * Math.cos(plTh)); }    // and back
-  var slA = 0, slDx = 0, slDz = 0, slDeg = 0;        // set by slopeAt: gravity's pull along the surface (units/s^2), the downhill direction, the angle
-  function slopeAt(x, z) {
-    groundGrad(x, z); var gx = ggx, gz = ggz, m = Math.sqrt(gx * gx + gz * gz);
-    if (m < 1e-4) { slA = 0; slDeg = 0; return; }
-    slDx = -gx / m; slDz = -gz / m; slDeg = Math.atan(m) * 57.29578;
-    slA = GRAV * m / Math.sqrt(1 + m * m);                       // gravity (straight down) projected on the surface: GRAV x sin(angle) along the fall line
-  }
-  var LAUNCH_ANGLE = 0.4;  // how sharply the slope under her must steepen (radians, about 23 degrees) to throw her into the air
-  var sgx = 0, sgz = 0;    // the ground's gradient as she has been running over it (smoothed over a few units), so turning does not look like a change in slope
-  function gradAt(x, z) { groundGrad(x, z); }
-  var STEEP_REL_MIN = 10 * TILE;   // Relative Slope Check: at this speed (10 Zips) or more, "too steep" is judged against the slope she is running on; slower, or landing, against level ground
-  function tooSteep(x, z, rx, rz) {                             // open ground too steep to stand on: more than CLIMB_SLOPE's angle steeper than the slope (gradient rx, rz) she is on, level ground if none is given. Paths keep their banks and slopes, as do decks, platforms and lanes; she can always stand on those
-    gradAt(x, z); if (ggx * ggx + ggz * ggz <= CLIMB_SLOPE * CLIMB_SLOPE || ggPath) return false;
-    if (level === 3 && SB) { worldH0(x, z); if (wL2 === 1) return false; }
-    if ((rx || rz) && slopeWide(x, z, ggx, ggz)) {                // the angle between the two surfaces (their normals), not the ground's own steepness; a steep blip under a unit wide does not count
-      var cs = (1 + ggx * rx + ggz * rz) / Math.sqrt((1 + ggx * ggx + ggz * ggz) * (1 + rx * rx + rz * rz));
-      if (cs >= 1 / Math.sqrt(1 + CLIMB_SLOPE * CLIMB_SLOPE)) return false;
-    }
-    return true;
-  }
-  function slopeWide(x, z, dx, dz) {                            // Relative Slope Check: is there a steep surface (steeper than CLIMB_SLOPE) at least a unit wide, measured along it, within 0.45 of (x, z) on the line (dx, dz) through it? A micro-slope (a lip, a step) is not
-    var dl = Math.sqrt(dx * dx + dz * dz); if (dl < 1e-9) return false; dx /= dl; dz /= dl;
-    var k, t, h, hp = groundH(x - dx, z - dz), L = 0, near = false;
-    for (k = 1; k <= 40; k++) { t = -1 + k * 0.05; h = groundH(x + dx * t, z + dz * t);
-      if (Math.abs(h - hp) > CLIMB_SLOPE * 0.05) { L += Math.sqrt(0.0025 + (h - hp) * (h - hp)); if (Math.abs(t - 0.025) <= 0.475) near = true; if (near && L >= 1) return true; }
-      else { L = 0; near = false; }
-      hp = h; }
-    return false;
-  }
-  function lowPoint(x, z) {                                     // the bottom of a cone or V too narrow for the ground grid to have a flat spot: steep wherever she stands, but nothing within 1.2 is lower, so there is nowhere to slide to and she can stand
-    var g0 = groundH(x, z), r, a;
-    for (r = 0.6; r < 1.3; r += 0.6) for (a = 0; a < 8; a++) if (groundH(x + Math.cos(a * Math.PI / 4) * r, z + Math.sin(a * Math.PI / 4) * r) < g0 - 0.05) return false;
-    return true;
-  }
   var slideBlend = 0;      // 0 standing/running pose, 1 full baseball slide
   var STRIDE_REF = 9;      // speed at which the run animation reaches full amplitude
   var CAM_DIST = 8.5;
