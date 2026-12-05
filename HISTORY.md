@@ -243,3 +243,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 01:25 | Nightly-bugs | bugs: slice 2; fixed tree trunks blocking her from far below a high tree (collider had no foot); report sweep-reports/2026-12-05-bugs.md
 - 2026-12-05 01:25 | Nightly-bugs | bugs: slice 2; fixed tree trunks blocking her from far below a high tree (collider had no foot); report sweep-reports/2026-12-05-bugs.md
 - 2026-12-05 02:08 | Nightly-perf | perf: slice 2; nothing found worth changing (tree-rebuild spike left for Ricky); report sweep-reports/2026-12-05-perf.md
+- 2026-12-05 03:43 | Nightly-gameplay-edges | gameplay-edges: slice 2; fixed a respawn (out of hearts or breath) picking up every Seg on the line back to the spawn, test tests/core/seg_respawn.py; report sweep-reports/2026-12-05-gameplay-edges.md
