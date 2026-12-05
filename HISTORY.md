@@ -224,3 +224,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-04 17:36 | main | perf sweep 2026-12-04: two notes for Ricky in BACKLOG.md (test paths, flaky sidestep test); report on Nightly-perf
 - 2026-12-04 17:43 | main | gameplay-edges: notes for Ricky from 2026-12-04-gameplay-edges (2 BACKLOG items)
 - 2026-12-04 19:20 | main | path-editor-edges 2026-12-04: two notes for Ricky appended to BACKLOG.md (fix is on Nightly-path-editor-edges)
+- 2026-12-04 19:59 | main | tests sweep 2026-12-04: notes for Ricky in BACKLOG (No test: Sidestep, 8 missing core tests)

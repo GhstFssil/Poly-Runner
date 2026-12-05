@@ -39,3 +39,12 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (2026-12-04-gameplay-edges) Respawn messages never show: spawnAt is handed "Time's up. Back to checkpoint 2!" / "Out of breath. Back to the start!" but never uses it, and nothing shows the toast any more. Dropped on purpose (then the unused argument could go) or lost? src/core/spawn.js (spawnAt, outOfHearts), src/core/loop.js (resetLevel).
 - [ ] (2026-12-04-path-editor-edges) A path longer than 100000 units: with a second path, its tail shares distances with path 2, so a stamp snapped there lands on path 2, and the 'Path 1: length' line stops at 99996. Cap path length or widen the stride? path-editor.html STRIDE, sandbox.js pk * 100000
 - [ ] (2026-12-04-path-editor-edges) Negative segment lengths in a layout file are kept, so the path runs backwards (the inspector's minimum is 0.5). Clamp on load? path-editor.html upgSeg
+- [ ] (2026-12-04-tests) No test: Sidestep. core/sidestep.py was flaky on v214 and v213 (about 1 run in 3) and was deleted after one fix attempt. Cause: after the spawn her heading is still easing toward the camera yaw, so the start heading it measures against is stale; waiting for heading to match yaw before the first step should fix it. tests/core (deleted on Nightly-tests).
+- [ ] (2026-12-04-tests) Missing test: Dodecadash launch speed, 20 Zips per second held, 120 at most; src/core/loop.js "Dodecadash".
+- [ ] (2026-12-04-tests) Missing test: mud ramp, below 30 Zips she can't grip, turns round and slides back down; src/core/loop.js "The mud ramp".
+- [ ] (2026-12-04-tests) Missing test: Jump height (JUMP_H) and a press just before landing remembered; src/core/loop.js "Jump".
+- [ ] (2026-12-04-tests) Missing test: glance-off collisions, a wall hit slides her along it instead of stopping her; src/core/loop.js (~line 223).
+- [ ] (2026-12-04-tests) Missing test: slopes push her along the fall line; src/core/loop.js "Slopes".
+- [ ] (2026-12-04-tests) Missing test: Pitch, her frame tilts nose up rising and nose down falling; src/core/loop.js "Pitch".
+- [ ] (2026-12-04-tests) Missing test: Drift crouch shows while drifting; src/core/loop.js "Drift".
+- [ ] (2026-12-04-tests) Missing test: spawn effect, about a second, red glow for Molly and blue for Comet; src/core/spawn.js.
