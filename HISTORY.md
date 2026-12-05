@@ -234,3 +234,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-04 19:59 | Nightly-tests | tests: area core; deleted flaky core/sidestep.py after one fix attempt (cause found, in BACKLOG); report sweep-reports/2026-12-04-tests.md
 - 2026-12-04 20:37 | v214.1 | merged the five Nightly-* pilot nights (bugs, perf, path-editor-edges, gameplay-edges, tests) to main; label v214.1 and CHANGELOG entry; core 17/17, path_editor 29 pass + 2 flaky (flaky on v214 too, BACKLOG)
 - 2026-12-04 20:48 | main (docs) | Docs (Ricky): a nightly merge of only tests, reports or docs bumps nothing (CLAUDE.md, ARCHITECTURE); GLOSSARY drops the v184 checked stamp, version label row says release
+- 2026-12-04 21:09 | main (docs) | Shared-branch rule (Ricky): every session first merges main and next (Poly: and every Nightly-*) into its working branch; sweeps take main and each other, never next; docs-only pushes start from main
