@@ -239,3 +239,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 01:25 | main | bugs sweep 2026-12-05: notes for Ricky (one BACKLOG item); fix of tree trunk reach is on Nightly-bugs
 - 2026-12-05 02:09 | main | perf sweep 2026-12-05: slice 2 notes for Ricky in BACKLOG (tree rebuild spike, tree foot while skimming); report on Nightly-perf
 - 2026-12-05 03:43 | Nightly-gameplay-edges | gameplay-edges: slice 2; fixed a respawn picking up the Segs on the line back to the spawn (on Nightly-gameplay-edges); nothing for Ricky; report sweep-reports/2026-12-05-gameplay-edges.md
+- 2026-12-05 04:24 | main | path-editor-edges: notes for Ricky from 2026-12-05-path-editor-edges (4 suggestions, 1 No test entry in BACKLOG.md)
