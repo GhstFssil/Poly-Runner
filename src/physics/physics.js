@@ -39,6 +39,7 @@
     slDx = -gx / m; slDz = -gz / m; slDeg = Math.atan(m) * 57.29578;
     slA = GRAV * m / Math.sqrt(1 + m * m);                       // gravity (straight down) projected on the surface: GRAV x sin(angle) along the fall line
   }
+  var STYLE_BOOST = 20 * TILE, STYLE_LIFT = 44, MOB_BUMP = 0.35;   // built-in dials: a Style Boost jump adds STYLE_BOOST and leaves at STYLE_LIFT up or more; running into a mob keeps MOB_BUMP of her speed
   var LAUNCH_ANGLE = 0.4;  // how sharply the slope under her must steepen (radians, about 23 degrees) to throw her into the air
   var sgx = 0, sgz = 0;    // the ground's gradient as she has been running over it (smoothed over a few units), so turning does not look like a change in slope
   function gradAt(x, z) { groundGrad(x, z); }

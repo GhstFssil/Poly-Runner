@@ -168,8 +168,9 @@
     var bo = window.__makeBarrier(RIGCFG, ballGroup); ballRoll = bo.roll; ballMesh = bo.mesh; ballEdges = bo.edges; ballFast = bo.fast;
   }
   rigRead(); barrierBuild();
-  var fpOn = false, fpSpeed = 0, fpHead = 0, fpBlend = 0, FP_MIN = 60, FP_DECEL = 25;   // face-plant: leaving the Barrier at 60 Zips or more, she skids to a stop at 25 Zips a second, helpless until she does
-  var ballIsSphere = false, dashNow = false, dashHold = 0, DASH_RATE = 20, DASH_MAX = 120;
+  var fpOn = false, fpSpeed = 0, fpHead = 0, fpBlend = 0, FP_MIN, FP_DECEL;   // FP_MIN, FP_DECEL: Faceplant stats (applyStats, from the rigRead above)
+    // face-plant: leaving the Barrier at 60 Zips or more, she skids to a stop at 25 Zips a second, helpless until she does
+  var ballIsSphere = false, dashNow = false, dashHold = 0, DASH_RATE, DASH_MAX;   // Dodecadash stats (applyStats)
   ballGroup.add(new THREE.Mesh(new THREE.DodecahedronGeometry(BALL_R * 1.14, 0),
     new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide })));
   // ---- Molly's model: a low-poly rigged runner (a .glb embedded in the page) whose clips are driven by what she is doing. ----

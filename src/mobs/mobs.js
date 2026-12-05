@@ -196,7 +196,7 @@
   }
   function bounceOffBig(e, rs) {                          // thrown back along the ground, not up
     if (invulnMode) return;
-    pushOutOf(e.x, e.z, rs + 2); physSpeedTo(speed * (0.35)); shake(0.5);
+    pushOutOf(e.x, e.z, rs + 2); physSpeedTo(speed * MOB_BUMP); shake(0.5);
   }
   function mobWind(e, dt) {                                    // Wind pushes every mob, idle ones too: a push velocity of its own (pwx, pwz; a Gazer's also up and down), on top of how it moves, never past the wind's top speed. Out of the wind it dies away
     if (level !== 3) return;

@@ -1,7 +1,7 @@
   // ---- Lock Heading: the Caps Lock press that turns Free Look on also turns her (Molly or Comet), once, to face along the path she is standing on (whichever of its two ways is nearer
   // her own). It never steers her after that. It only works on her feet or in the Barrier or Hover on a path (not a wall path, not a circular deck, not in the air, not off a path),
   // and at most once a second. A turn of more than 30 degrees while she is faster than 20 Zips trips her instead: the Faceplant, and her heading stays as it was.
-  var LH_COOL = 1000, LH_TRIP_DEG = 30, LH_TRIP_ZIPS = 20, lhNext = 0;
+  var LH_COOL, LH_TRIP_DEG, LH_TRIP_ZIPS, lhNext = 0;   // Lock Heading stats (applyStats; LH_COOL in ms)
   function lockHeadingPath() {                                  // the heading of the stretch of path under her feet, or null
     if (level !== 3 || !SB) return null;
     var B = SB, sm = B.samples, ex = player.position.x - L3_X, z = player.position.z, py = player.position.y, best = null, bestDy = 3;   // the path line can sit a little under her feet (the ground eases over it), so this is loose: it only has to tell a path she is on from one passing over or under her

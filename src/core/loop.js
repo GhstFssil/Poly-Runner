@@ -126,8 +126,8 @@
     if (jumpBuf > 0 && grounded && playing && !wallOn) {
       physVyTo((spaceDown ? JUMP_V : JUMP_V * 0.35) * (ballOn ? 0.7071 : 1)); grounded = false; jumpBuf = 0; player.position.y += 0.02; physSpeedTo(speed * (cfac)); cfac = 1;
       if (level === 3 && sbRampEnd(player.position.x, player.position.z)) {   // a jump from the last 5 units of the ramp: a Style Boost
-        physVyTo(Math.max(vy, 44));                                                       // she leaves at least as hard as the ramp itself would throw her, so the boost never costs her the gap
-        physSpeedTo(speed + (20 * TILE)); styleStacks += 1; styleUntil = now + 3000;                // +20 Zips; Segs count one more times as much for the next 3 s (each new boost restarts the clock)
+        physVyTo(Math.max(vy, STYLE_LIFT));                                                       // she leaves at least as hard as the ramp itself would throw her, so the boost never costs her the gap
+        physSpeedTo(speed + STYLE_BOOST); styleStacks += 1; styleUntil = now + 3000;                // +20 Zips; Segs count one more times as much for the next 3 s (each new boost restarts the clock)
         burstConfetti(player.position.x, player.position.y, player.position.z, -Math.sin(heading) * speed, -Math.cos(heading) * speed);
       }
     }   // already let go: just a hop
