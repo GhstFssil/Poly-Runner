@@ -39,6 +39,8 @@
     slDx = -gx / m; slDz = -gz / m; slDeg = Math.atan(m) * 57.29578;
     slA = GRAV * m / Math.sqrt(1 + m * m);                       // gravity (straight down) projected on the surface: GRAV x sin(angle) along the fall line
   }
+  var MUD_FORCE = 0;       // Mud as a Force (built-in dial, off): on, the mud ramp no longer spins her round to face downhill; the fall line's pull turns her, as on any slope
+  var FP_FORCE = 0, STAR_FORCE = 0;   // stats, off: Faceplant Skid as a Force (her skid is a friction, so a slope can keep her sliding), Star Charge as a Force (charging a Star Throw brakes her; the slope still pulls)
   var STYLE_BOOST = 20 * TILE, STYLE_LIFT = 44, MOB_BUMP = 0.35;   // built-in dials: a Style Boost jump adds STYLE_BOOST and leaves at STYLE_LIFT up or more; running into a mob keeps MOB_BUMP of her speed
   var LAUNCH_ANGLE = 0.4;  // how sharply the slope under her must steepen (radians, about 23 degrees) to throw her into the air
   var sgx = 0, sgz = 0;    // the ground's gradient as she has been running over it (smoothed over a few units), so turning does not look like a change in slope
@@ -114,6 +116,17 @@
     return false;
   }
   function physCarry(c) { physAddVel(c[0], c[2], false); vy += c[1]; }   // Platform momentum: leaving a moving platform in the air, its velocity adds to hers
+  function physFaceplant(sdt) {                               // Faceplant: she skids at FP_DECEL until she stops, heading locked
+    if (FP_FORCE) { speed = Math.max(0, speed - FP_DECEL * TILE * sdt); fpSpeed = speed; }   // as a force: the skid is a friction on her speed, so the slope's pull still acts
+    else { fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); speed = Math.min(speed, fpSpeed); }   // a cap that falls at FP_DECEL
+    heading = fpHead;
+    if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; speed = 0; }
+  }
+  function physMudTurn(sdt) {                                 // the mud ramp: she is spun round to face downhill (6 rad/s), unless Mud as a Force is on
+    if (MUD_FORCE) return;
+    var tg = Math.atan2(-slDx, -slDz), dg = Math.atan2(Math.sin(tg - heading), Math.cos(tg - heading));
+    heading = heading + (Math.max(-6 * sdt, Math.min(6 * sdt, dg)));
+  }
   function fricCos() { return FRIC_FADE && playing && grounded ? (wallOn ? Math.max(0, srStick) : Math.cos(Math.min(slDeg, 89) * Math.PI / 180)) : 1; }   // Friction Fades on Slopes; on Surface Run x Stick (the surface's push on her as a share of gravity: its general form)
   var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '', stick: 1 };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)
@@ -156,7 +169,7 @@
       var fric = keys.s ? fricN * BRAKE_MULT : fricN;
       if (ballOn && playing && !grounded && keys.s) fric = 0;   // S in the air drives the Barrier down, it does not brake it
       if (mudStall) fric = sl < 0 ? fricN * BRAKE_MULT : 0;     // the mud grabs her going up; once she faces down it lets her slide
-      if (chg && grounded) fric = Math.max(fric, pull);
+      if (chg && grounded) fric = STAR_FORCE ? Math.max(fric, fricN * BRAKE_MULT) : Math.max(fric, pull);   // charging a Star Throw: friction holds her against the slope (or, as a force, she brakes)
       speed = Math.max(0, speed + (pull - fric) * sdt);
       VP.grav += pull * sdt; vpTo(speed);                    // gravity's part takes the pull; friction comes off every part in proportion
     }

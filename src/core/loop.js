@@ -89,19 +89,13 @@
     physFallLine(perpD, fricN, chg, mudStall, sdt);          // the Physics Engine: the fall line turns her heading
 
     if (level === 3 && playing && !wallOn && physWind(sdt)) cfac = 1;   // the Physics Engine: Wind (a push; an upward one lifts her off the ground)
-    if (fpOn) {                                              // sliding along on her face: slowed at 25 Zips a second, no steering, until she stops
-      fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); physSpeedTo(Math.min(speed, fpSpeed)); physHeadingTo(fpHead);
-      if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; physSpeedTo(0); }
-    }
+    if (fpOn) physFaceplant(sdt);                            // the Physics Engine: sliding along on her face, no steering, until she stops
     // Steering. Her direction of travel is her own; the camera only says where she wants to go. While she runs or brakes
     // her feet can swing that direction toward the camera at GRIP / speed rad/s, so the faster she goes the wider the arc.
     // With no key down she coasts in a straight line. Turning bleeds a little speed.
     var turnStep = 0, driftNow = 0;
     if (fpOn) physHeadingTo(fpHead);
-    if (mudStall) {                                          // spun round to face downhill
-      var tg = Math.atan2(-slDx, -slDz), dg = Math.atan2(Math.sin(tg - heading), Math.cos(tg - heading));
-      physHeadingTo(heading + (Math.max(-6 * sdt, Math.min(6 * sdt, dg))));
-    }
+    if (mudStall) physMudTurn(sdt);                          // the Physics Engine: the mud ramp turns her to face downhill
     {                                                        // Drift: A or D at 30 Zips or more swings her momentum (and the camera with it) 15 degrees that way, quickly. It lasts while the key is held, and after it is let go it cannot start again for 1 second
       var dSide = keys.a && !keys.d ? 1 : keys.d && !keys.a ? -1 : 0, dOk = playing && grounded && !ballOn && !sliding && !fpOn && !mudStall && speed >= RIGCFG['m.drift.minZips'] * 2;
       if (driftHeld && (!dOk || dSide !== driftSide)) { driftHeld = false; driftKick = 0; driftCool = RIGCFG['m.drift.cool']; }

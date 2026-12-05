@@ -147,6 +147,7 @@
     FP_MIN = Math.max(0, st('stat.fpMin')); FP_DECEL = Math.max(0.1, st('stat.fpDecel'));                   // Faceplant (Zips; Zips/s)
     HOV_SKIM = Math.max(0, st('stat.skim')); HOV_FP = Math.max(0, st('stat.hovFp'));                        // Comet: Water Skim, Hover Faceplant (Zips)
     LH_COOL = Math.max(0, st('stat.lhCool')) * 1000; LH_TRIP_DEG = Math.max(0, st('stat.lhTripDeg')); LH_TRIP_ZIPS = Math.max(0, st('stat.lhTripZips'));   // Lock Heading
+    FP_FORCE = C['stat.fpForce'] ? 1 : 0; STAR_FORCE = C['stat.starForce'] ? 1 : 0;   // Faceplant Skid and Star Charge as forces (off)
     FRIC_FADE = C['stat.fadeFric'] ? 1 : 0; MIN_UP = Math.max(0, typeof C['stat.minUp'] === 'number' ? C['stat.minUp'] : 30) * TILE;   // Friction Fades on Slopes; Uphill Floor
     MAXHP = Math.max(1, Math.min(12, Math.round(C['stat.hearts']))); WALL_GRIP = Math.max(0, C['stat.wallGrip']); FRIC = Math.max(0, C['stat.fric']) * TILE;
     PLAYER_H = Math.max(1.2, C['stat.colH']) * mollyScale; PLAYER_RADIUS = Math.max(0.1, C['stat.colW'] / 2) * mollyScale; SLIDE_H = mollyScale;   // her collision box: how tall standing (a slide squeezes it to 1) and how wide, all times the model's Overall scale
