@@ -59,4 +59,16 @@ s=s.replace(a4,a4+"window.__soups0=JSON.stringify(soups);window.__weldlog=[];")
 a5="        if(la.length!==1||lb.length!==1||la[0].open||lb[0].open||la[0].pts.length<3||lb[0].pts.length<3){ok=false;return;}"
 assert s.count(a5)==1
 s=s.replace(a5,"window.__weldlog.push([ch.key,la.map(function(l){return l.pts.length+(l.open?'o':'')}),lb.map(function(l){return l.pts.length+(l.open?'o':'')})]);"+a5)
+# Fixed-step play (core/physics_same.py): __fstep(n, ms, keys) holds the browser's own frames and runs n frames of exactly ms each,
+# on a clock of its own (starts at 1e6), so the same inputs give the same run on any build. __unhold() gives the frames back.
+a7="  function frame(now) {\n    requestAnimationFrame(frame);\n"
+assert s.count(a7)==1
+s=s.replace(a7,"""  window.__fstep = function (n, ms, k) { if (!window.__held) { window.__held = true; window.__fnow = 1e6; last = 1e6; }
+    if (k) for (var q in k) { if (q === 'jump') { if (k[q]) { jumpBuf = 0.15; spaceDown = true; } else spaceDown = false; } else keys[q] = k[q]; }
+    for (var i = 0; i < n; i++) { window.__fnow += ms; frame(window.__fnow, true); } };
+  window.__unhold = function () { window.__held = false; last = performance.now(); };
+  function frame(now, man) {
+    if (!man) requestAnimationFrame(frame);
+    if (window.__held && !man) return;
+""")
 import os; os.makedirs(os.path.dirname(dst),exist_ok=True); open(dst,'w').write(s); print('test copy ->',dst,len(s))

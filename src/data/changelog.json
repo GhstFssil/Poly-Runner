@@ -1,5 +1,40 @@
 [
   {
+    "v": "v215",
+    "d": "Dec 5, 2026",
+    "t": "Under the hood: the Physics Engine begins",
+    "g": [
+      [
+        "Under the hood",
+        [
+          "Molly's movement rules now live in one place, the start of the Physics Engine. She moves exactly as before.",
+          "A new automatic test checks her movement frame by frame against a recorded run."
+        ]
+      ]
+    ]
+  },
+  {
+    "v": "v214.1",
+    "d": "Dec 4, 2026",
+    "t": "Fixes: Sunset Hill sky, long paths in the Path Editor map; a little less work each frame",
+    "g": [
+      [
+        "Fixed",
+        [
+          "Sunset Hill: lowering Fog Distance no longer cuts off the sky.",
+          "Path Editor: the map no longer crashes on a very long path."
+        ]
+      ],
+      [
+        "Under the hood",
+        [
+          "The game does a little less work every frame.",
+          "One unreliable automatic test removed."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v214",
     "d": "Dec 4, 2026",
     "t": "Under the hood: steadier tests",
