@@ -281,3 +281,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 17:40 | next (v216) | Physics Engine phase 7f: close-out. PHYSICS.md Phase 7 section, ARCHITECTURE, BACKLOG (Physics Engine entry closed), CHANGELOG v216 Under the hood, dial counts in dial_table/physics_readout (28 built-in, 39 stat), HANDOFF; short tests all pass
 - 2026-12-05 17:45 | main (docs) | HANDOFF and BACKLOG from next: Physics Engine phase 7 done on next (v216 unpublished)
 - 2026-12-05 16:18 | v216 | Published next to main as v216 (Physics Engine phases 2-7) after untested areas ran: 114 pass, 0 flaky, 0 failing
+- 2026-12-05 16:45 | main | CLAUDE.md: dropped the one-browser-test rule (run_area.py already does it); publish rule now says Ricky's request to publish is the go-ahead (Ricky's request)
