@@ -48,6 +48,15 @@
         [
           "The stats and their defaults now come from one list, the Physics Engine's Dial Table. Nothing about how she moves has changed."
         ]
+      ],
+      [
+        "Under the hood",
+        [
+          "Every rule for how the runners move now lives in one place, the Physics Engine. They move exactly as before.",
+          "More numbers are now character stats in the Rig Editor's Stats tab: the Barrier's bounce, the Dodecadash, Runner's Pose, the Faceplant, Comet's Water Skim and Hover Faceplant, and Lock Heading. Their defaults are unchanged.",
+          "New Dev Mode dials: bumps (speed lost, the speed that costs a heart, the cooldown), the Style Boost's speed and lift, and how much speed a mob takes.",
+          "Three new switches, all off: the Faceplant skid and charging a Star Throw as forces (stats), and mud as a force (a Dev Mode dial)."
+        ]
       ]
     ]
   },

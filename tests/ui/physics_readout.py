@@ -18,7 +18,7 @@ pg.evaluate("()=>{document.getElementById('bDev').click();document.getElementByI
 until(pg, "()=>document.getElementById('scr-phys').classList.contains('on')", 3000)
 chk('panel from the pause menu keeps the pause look (not the splash checks)', pg.evaluate("()=>!document.getElementById('start').classList.contains('splash')"))
 n = pg.evaluate("()=>[document.querySelectorAll('#physBody input[type=number]').length,document.querySelectorAll('#physBody tr').length]")
-chk('panel: 21 built-in dials, plus the 12 rules and the 25 stat dials', n[0] == 21 and n[1] == 21 + 12 + 25, n)
+chk('panel: 28 built-in dials, plus the 12 rules and the 39 stat dials', n[0] == 28 and n[1] == 28 + 12 + 39, n)
 pg.fill('#physBody input[type=number][data-k="phys.steepRelMin"]', '40'); pg.dispatch_event('#physBody input[type=number][data-k="phys.steepRelMin"]', 'input')
 v = pg.evaluate("()=>[__physDials.rows.find(r=>r.k==='phys.steepRelMin').v(),document.querySelector('#physBody input[type=range][data-k=\"phys.steepRelMin\"]').value]")
 chk('panel: typing 40 sets the Relative Slope Check speed to 40 Zips and moves its slider', v[0] == 40 and float(v[1]) == 40, v)

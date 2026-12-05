@@ -7,12 +7,12 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - **Gravity Ramp**: gravity's acceleration grows the longer it pulls, with no cap on the growth. It resets when gravity's own velocity drops to 0.
 - **Terminal Velocity**: one stat, the most gravity's own velocity can reach, everywhere (falling, slopes, later loops). Her other parts add on top. It replaced Max Fall Speed (v216, saved as `stat.fall`); on slopes behind the built-in dial Terminal Velocity on Slopes (off).
 - Phase 4 added (v216, each off or unchanged by default): Fading Drive, **Overspeed Drag** (its own stat), the Uphill Floor as a stat, Friction Fades on Slopes (normal force), wind as a push.
-- Phases: 1 inventory (this file); 2 move today's rules into the engine with no change in feel (done, v215); 3 dial table + Dev Mode readouts (done, on `next` for v216); 4 velocity as parts (drive, gravity, pushes) on the surface, then new behaviour, each off by default; 5 test track and measured curves (done, on `next` for v216); 6 3D path surfaces and loops on the same engine.
+- Phases: 1 inventory (this file); 2 move today's rules into the engine with no change in feel (done, v215); 3 dial table + Dev Mode readouts (done, on `next` for v216); 4 velocity as parts (drive, gravity, pushes) on the surface, then new behaviour, each off by default; 5 test track and measured curves (done, on `next` for v216); 6 3D path surfaces and loops on the same engine (done, on `next` for v216); 7 the rest onto the engine (done, on `next` for v216; PHYSICS-PHASE7-PLAN.md).
 
 ## The Dial Table (phase 3, `src/physics/dials.js`)
 - `DIALS`: one row per number the rules read: key, label, unit, range, step, default, which characters use it, its live value. **Stat dials** are the character stats (25 in v216) (same frozen keys and defaults); RIGCFG's defaults, the Rig Editor's `DEF` and Stats tab (`STAT_ROWS`), the stat cards and Movement details read them. **Built-in dials** (`phys.*`: `CLIMB_SLOPE`, `STEEP_REL_MIN`, `LAUNCH_ANGLE`, `DROP_SLOPE`, `STEP_UP`, `MAX_TURN`, `SCRUB`, `AIR_GRIP`) change only from Dev Mode's Physics Panel, for the session; not saved, not per character (Ricky, 2026-12-05).
 - `PHYS_RULES`: the rules written out with their values now (the Physics Panel). `physLive()`: the Physics Readout. `PHYS.fricN` and `PHYS.lim` (the limit holding her) are written by `physSpeed` / `physAir` for these; movement is unchanged (`physics_same.py` passes).
-- `window.__physDials` exposes it to the Rig Editor's script and Dev Mode. Not yet dials: `BOUNCE_*`, `RP_*` (start.html), `FP_*`, `DASH_*` (molly.js), `HOV_SKIM` (comet.js).
+- `window.__physDials` exposes it to the Rig Editor's script and Dev Mode. Since phase 7 every movement number is a dial or a stat (see Phase 7).
 
 ## Velocity Parts (phase 4a, `src/physics/physics.js`)
 - `VP`: drive, grav, push along her heading (they add up to `speed`); gy, py up and down (they add up to `vy`). Books only so far: no rule reads them, so movement is exact (`physics_same.py`); the Physics Readout shows them. Test: `tests/core/velocity_parts.py`.
@@ -42,6 +42,14 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - **Path Editor**: 3D switch, Start Pitch, Pitch, Loop Radius, Side Shift, Corkscrew Radius; banks any angle; + Loop (radius 40, shift 12), + Corkscrew (240 long, one roll, radius 10); **Stay-On** (`stayOn`): coasting in, the least speed with Stick ≥ 0 all the way (a loop: √(5 GRAV R)), and red on the map where she falls at her top speed. Test: `tests/path_editor/loop_preset.py`.
 - Test Track: `loop_run`, `loop`, `cork_run`, `cork`, `ceiling_run`, `ceiling_up`, `ceiling`, `ceiling_down`, `loops_out` past the old end (`track` keys).
 
+## Phase 7: the rest onto the engine (v216)
+- **Engine Calls** (7a): `physSpeedTo`, `physVyTo`, `physHeadingTo` are the one way any file outside `src/physics/` changes her speed, vy or heading; `tests/core/physics_engine.py` fails on any direct write. The Velocity Parts still settle at the next step, so movement is exact.
+- **Ground** (7b): the sub-step move left `loop.js` for `src/physics/ground.js` (`physMove`): bumps, the wall check, following the ground, launches, losing her footing, landing, the Barrier bounce. Bump Dials `phys.bumpLoss` (30 Zips), `phys.bumpHurt` (50), `phys.bumpCool` (1 s); Barrier Bounce is `stat.bounceKeep` (50%).
+- **Pushes** (7c): Wind (`physWind`) and platform momentum (`physCarry`) are one vector-sum push, `physAddVel`; sandbox only says where and how hard. Wall paths were already Surface Run (phase 6).
+- **Move Stats** (7d; Ricky: a character's move is a stat, a stamp or sandbox trait a built-in dial): Dodecadash `stat.dashRate`, `stat.dashMax`; Runner's Pose `stat.rpTime`, `stat.rpSpeed`; Faceplant `stat.fpMin`, `stat.fpDecel`; Comet `stat.hovFp`, `stat.skim`; Lock Heading `stat.lhCool`, `stat.lhTripDeg`, `stat.lhTripZips`. Built-in dials: `phys.styleBoost` (20 Zips), `phys.styleLift` (22 Zips), `phys.mobBump` (0.35). Defaults unchanged.
+- **Patches as Forces** (7e, all off): `stat.fpForce` (the Faceplant skid is a friction on top of the ground's), `stat.starForce` (charging a Star Throw brakes her; the slope still pulls), `phys.mudForce` (the fall line turns her on mud, no spin). `physFaceplant`, `physMudTurn`. Test `tests/core/patches_as_forces.py`.
+- Left as they are: the jump's shape (short hop 0.35, Barrier 0.7071), launch caps (40 up off a lip), Brass's and Comet's own move settings (`brass.*`, `comet.*`, already per character).
+
 ## Character stats (inputs) -> variables
 Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet's Hover swaps in `comet.hov.*` for top, accelT, brake, gripZ, jumpH, fric; Brass's Pyrarmor swaps `brass.pyr.top`.
 
@@ -69,7 +77,7 @@ Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet
 | `comet.fly.lift` | (in loop.js) | Fly: share of gravity taken off |
 
 ## Built-in constants (not stats)
-`src/core/start.html` unless noted.
+`src/physics/` unless noted. Since phase 7 the last rows are stats or built-in dials (keys in Phase 7).
 
 | Name | Value | Meaning |
 |---|---|---|
@@ -81,12 +89,12 @@ Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet
 | `MAX_TURN` | 7 rad/s | fastest heading swing (limits slow turns) |
 | `SCRUB` | 0.1 | share of speed lost per radian turned |
 | `AIR_GRIP` | 0.35 | steering left in the air |
-| `BOUNCE_KEEP`, `BOUNCE_MIN` | 0.5, 8 | Barrier bounce |
+| `BOUNCE_KEEP` | 0.5 | Barrier Bounce (`stat.bounceKeep`; `BOUNCE_MIN` is unused) |
 | `RP_TIME`, `RP_SPEED` | 3 s, 50 Zips | Runner's Pose launch |
 | `FP_MIN`, `FP_DECEL` (molly.js) | 60, 25 Zips/s | Faceplant: leaving the Barrier this fast; its slowdown |
 | `DASH_RATE`, `DASH_MAX` (molly.js) | 20, 120 Zips | Dodecadash |
 | `HOV_SKIM` (comet.js) | 25 Zips | Water Skim |
-| bump rules (loop.js) | -30 Zips; a heart at 50 Zips into it | hitting a solid or ledge face, once a second |
+| `BUMP_LOSS`, `BUMP_HURT`, `BUMP_COOL` (ground.js) | 30 Zips, 50 Zips, 1 s | hitting a solid or ledge face (Bump Dials) |
 
 ## Where the rules are (`src/physics/physics.js` since phase 2, v215, unless noted)
 Phase 2 moved the constants, stat variables and slope helpers out of `start.html`, and the slope, speed, fall line, steering and air rules out of `loop.js`, unchanged: `physSlope` (Slope pull), `physSpeed` (Speed), `physFallLine` (the across part of the slope pull), `physSteer` (Steering), `physAir` (Air). `loop.js` calls them in the old order. `tests/core/physics_same.py` checks 16 cases frame by frame against a recorded run; later phases keep it passing while new behaviour is off. Still in `loop.js` and other files: sub-steps, ground, wall check, launches, landing, wind, wall paths, the per-character moves.
@@ -94,7 +102,7 @@ Phase 2 moved the constants, stat variables and slope helpers out of `start.html
 - **Speed** (one number, plus `heading`): holding W: speed += pull; drive adds ACCEL up to top, a hard cap (eased in with Fading Drive); past top, Overspeed Drag (FRIC unless set) pulls her back to top; uphill floor MIN_UP. Not holding W: speed += pull - friction (x BRAKE_MULT with S). Mud ramp and Star Throw charge are special cases.
 - **Sliding**: only where slA beats FRIC with neither W nor S held.
 - **Steering**: `maxStep` = GRIP / speed (x drift, air, wall and slope fades), capped by MAX_TURN.
-- **Wind**: `sbWindAt` / `sbWindDv` (sandbox.js): a vector sum on speed and heading; lifts her when its up push beats GRAV.
+- **Wind**: `physWind` (physics.js) reads `sbWindAt` / `sbWindDv` (sandbox.js): a vector sum on speed and heading (`physAddVel`); lifts her when its up push beats GRAV.
 - **Air**: gravity's part of vy -= GRAV (less Fly lift, water) each sub-step, held to -TERM_V; pushes on top, unclamped; Barrier slam instead with S.
 - **Ground**: a height map (`groundH`, `groundGrad`); grounded she is pinned to it. Paths, decks, platforms, lanes are always standable (`ggPath`); open ground uses `tooSteep` (Relative Slope Check, `slopeWide`). Wall check per sub-step (`climbRise`). Launch off lips by `LAUNCH_ANGLE`. Landing via `landFall`.
 - **Wall paths and 3D segments**: Surface Run (physics/surface.js, `wallOn`, WALL_STEEP 60°), since phase 6.
