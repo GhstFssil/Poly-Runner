@@ -256,3 +256,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 07:51 | main | HANDOFF.md: Physics Engine phase 3 done on next (v216 unpublished)
 - 2026-12-05 09:44 | next (v216) | Physics Engine phase 4a: Velocity Parts (drive, gravity, pushes; vy as gravity and pushes) kept as books in physics.js, shown in the Physics Readout; movement unchanged (physics_same passes); test core/velocity_parts.py
 - 2026-12-05 12:46 | next (v216) | Physics Engine phase 4b: Terminal Velocity replaces Max Fall Speed (Ricky): caps gravity's part of vy, pushes add on top; saved key stays stat.fall; built-in dial Terminal Velocity on Slopes (off); test core/terminal_velocity.py
+- 2026-12-05 12:46 | main (docs) | HANDOFF: phases 4a-4b on next (v216 unpublished)
