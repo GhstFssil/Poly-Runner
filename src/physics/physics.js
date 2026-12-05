@@ -96,6 +96,23 @@
   function physSpeedTo(t) { speed = t; }
   function physVyTo(v) { vy = v; }
   function physHeadingTo(h) { heading = h; }
+  // Pushes across the ground (phase 7c): wind and a moving platform's velocity add to hers as a true vector sum, so her speed and heading both change
+  function physAddVel(dx, dz, asPush) {
+    var vx = -Math.sin(heading) * speed + dx, vz = -Math.cos(heading) * speed + dz, sp = Math.hypot(vx, vz);
+    if (sp > 1e-4) { var nh = Math.atan2(-vx, -vz); if (fpOn) fpHead = nh; heading = nh; }
+    if (asPush) vpPush(sp); speed = sp; if (fpOn) fpSpeed = Math.max(fpSpeed, sp);
+  }
+  function physWind(sdt) {                                    // Wind (sandbox's sbWindAt / sbWindDv say where and how hard): returns true when it lifts her off the ground
+    var wnd = sbWindAt(player.position.x, player.position.y + 1, player.position.z);
+    if (!wnd) return false;
+    var wdv = sbWindDv(wnd, -Math.sin(heading) * speed, grounded ? 0 : vy, -Math.cos(heading) * speed, sdt);
+    if (wdv <= 0) return false;
+    physAddVel(wnd.dx * wdv, wnd.dz * wdv, true);
+    if (!grounded) vy += wnd.dy * wdv;
+    else if (wnd.dy * wnd.acc > GRAV) { grounded = false; vy = wnd.dy * wdv; player.position.y += 0.02; return true; }   // an upward push that beats gravity lifts her
+    return false;
+  }
+  function physCarry(c) { physAddVel(c[0], c[2], false); vy += c[1]; }   // Platform momentum: leaving a moving platform in the air, its velocity adds to hers
   function fricCos() { return FRIC_FADE && playing && grounded ? (wallOn ? Math.max(0, srStick) : Math.cos(Math.min(slDeg, 89) * Math.PI / 180)) : 1; }   // Friction Fades on Slopes; on Surface Run x Stick (the surface's push on her as a share of gravity: its general form)
   var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '', stick: 1 };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)

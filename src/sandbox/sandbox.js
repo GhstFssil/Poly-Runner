@@ -1442,11 +1442,7 @@
       // across the ground as a true vector sum (like Wind), so her speed and heading change, and up or down into vy
       if (cv && (grounded || B.carry)) B.carry = cv;
       else if (!cv && B.carry) {
-        if (!grounded) {
-          var cvx = -Math.sin(heading) * speed + B.carry[0], cvz = -Math.cos(heading) * speed + B.carry[2], csp = Math.hypot(cvx, cvz);
-          if (csp > 1e-4) { var cnh = Math.atan2(-cvx, -cvz); if (fpOn) fpHead = cnh; physHeadingTo(cnh); } physSpeedTo(csp); if (fpOn) fpSpeed = Math.max(fpSpeed, csp);
-          physVyTo(vy + (B.carry[1]));
-        }
+        if (!grounded) physCarry(B.carry);                     // the Physics Engine adds its velocity to hers
         B.carry = null;
       }
       B.movers.forEach(function (m) {                            // the slab is solid: she can go under it if she fits, can't go up through it, and is pushed out if she meets its side

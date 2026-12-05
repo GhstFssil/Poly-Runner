@@ -9678,6 +9678,23 @@ requestAnimationFrame(tick);
   function physSpeedTo(t) { speed = t; }
   function physVyTo(v) { vy = v; }
   function physHeadingTo(h) { heading = h; }
+  // Pushes across the ground (phase 7c): wind and a moving platform's velocity add to hers as a true vector sum, so her speed and heading both change
+  function physAddVel(dx, dz, asPush) {
+    var vx = -Math.sin(heading) * speed + dx, vz = -Math.cos(heading) * speed + dz, sp = Math.hypot(vx, vz);
+    if (sp > 1e-4) { var nh = Math.atan2(-vx, -vz); if (fpOn) fpHead = nh; heading = nh; }
+    if (asPush) vpPush(sp); speed = sp; if (fpOn) fpSpeed = Math.max(fpSpeed, sp);
+  }
+  function physWind(sdt) {                                    // Wind (sandbox's sbWindAt / sbWindDv say where and how hard): returns true when it lifts her off the ground
+    var wnd = sbWindAt(player.position.x, player.position.y + 1, player.position.z);
+    if (!wnd) return false;
+    var wdv = sbWindDv(wnd, -Math.sin(heading) * speed, grounded ? 0 : vy, -Math.cos(heading) * speed, sdt);
+    if (wdv <= 0) return false;
+    physAddVel(wnd.dx * wdv, wnd.dz * wdv, true);
+    if (!grounded) vy += wnd.dy * wdv;
+    else if (wnd.dy * wnd.acc > GRAV) { grounded = false; vy = wnd.dy * wdv; player.position.y += 0.02; return true; }   // an upward push that beats gravity lifts her
+    return false;
+  }
+  function physCarry(c) { physAddVel(c[0], c[2], false); vy += c[1]; }   // Platform momentum: leaving a moving platform in the air, its velocity adds to hers
   function fricCos() { return FRIC_FADE && playing && grounded ? (wallOn ? Math.max(0, srStick) : Math.cos(Math.min(slDeg, 89) * Math.PI / 180)) : 1; }   // Friction Fades on Slopes; on Surface Run x Stick (the surface's push on her as a share of gravity: its general form)
   var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '', stick: 1 };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)
@@ -12187,11 +12204,7 @@ requestAnimationFrame(tick);
       // across the ground as a true vector sum (like Wind), so her speed and heading change, and up or down into vy
       if (cv && (grounded || B.carry)) B.carry = cv;
       else if (!cv && B.carry) {
-        if (!grounded) {
-          var cvx = -Math.sin(heading) * speed + B.carry[0], cvz = -Math.cos(heading) * speed + B.carry[2], csp = Math.hypot(cvx, cvz);
-          if (csp > 1e-4) { var cnh = Math.atan2(-cvx, -cvz); if (fpOn) fpHead = cnh; physHeadingTo(cnh); } physSpeedTo(csp); if (fpOn) fpSpeed = Math.max(fpSpeed, csp);
-          physVyTo(vy + (B.carry[1]));
-        }
+        if (!grounded) physCarry(B.carry);                     // the Physics Engine adds its velocity to hers
         B.carry = null;
       }
       B.movers.forEach(function (m) {                            // the slab is solid: she can go under it if she fits, can't go up through it, and is pushed out if she meets its side
@@ -16084,18 +16097,7 @@ function showScreen(name) {                                // the menu shows one
     var fricN = physSpeed(pull, sl, acc, wTop, wSlow, mudStall, chg, sdt);   // the Physics Engine: her speed along her heading
     physFallLine(perpD, fricN, chg, mudStall, sdt);          // the Physics Engine: the fall line turns her heading
 
-    if (level === 3 && playing && !wallOn) {                 // Wind: a true vector sum, like the slope's pull above. Her velocity plus the wind's push (up to its top speed along it) gives her new speed and direction. An upward push lifts her off the ground once it beats gravity
-      var wnd = sbWindAt(player.position.x, player.position.y + 1, player.position.z);
-      if (wnd) {
-        var wvx = -Math.sin(heading) * speed, wvz = -Math.cos(heading) * speed, wdv = sbWindDv(wnd, wvx, grounded ? 0 : vy, wvz, sdt);
-        if (wdv > 0) {
-          wvx += wnd.dx * wdv; wvz += wnd.dz * wdv; var wsp = Math.hypot(wvx, wvz);
-          if (wsp > 1e-4) { var wnh = Math.atan2(-wvx, -wvz); if (fpOn) fpHead = wnh; physHeadingTo(wnh); } vpPush(wsp); physSpeedTo(wsp); if (fpOn) fpSpeed = Math.max(fpSpeed, wsp);
-          if (!grounded) physVyTo(vy + (wnd.dy * wdv));
-          else if (wnd.dy * wnd.acc > GRAV) { grounded = false; physVyTo(wnd.dy * wdv); player.position.y += 0.02; cfac = 1; }
-        }
-      }
-    }
+    if (level === 3 && playing && !wallOn && physWind(sdt)) cfac = 1;   // the Physics Engine: Wind (a push; an upward one lifts her off the ground)
     if (fpOn) {                                              // sliding along on her face: slowed at 25 Zips a second, no steering, until she stops
       fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); physSpeedTo(Math.min(speed, fpSpeed)); physHeadingTo(fpHead);
       if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; physSpeedTo(0); }
