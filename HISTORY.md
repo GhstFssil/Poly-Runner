@@ -242,3 +242,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 04:24 | main | path-editor-edges: notes for Ricky from 2026-12-05-path-editor-edges (4 suggestions, 1 No test entry in BACKLOG.md)
 - 2026-12-05 05:10 | main | tests sweep 2026-12-05-tests: notes for Ricky (4 missing sandbox tests, a glossary question) appended to BACKLOG.md
 - 2026-12-05 07:51 | main | HANDOFF.md: Physics Engine phase 3 done on next (v216 unpublished)
+- 2026-12-05 12:46 | main (docs) | HANDOFF: phases 4a-4b on next (v216 unpublished)
