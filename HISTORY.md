@@ -220,12 +220,21 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-04 16:14 | next | Nightly sweeps redesigned (draft, sweeps still off): SWEEPS.md shared rules; five sweeps (bugs, perf, gameplay edges, Path Editor edges, tests) on long-lived Nightly-<tag> branches; SWEEP-EDGES.md split into gameplay and Path Editor; new SWEEP-TESTS.md; reslice.py slices the src/ files by area (sets all, gameplay, path_editor); one decimal per merge
 - 2026-12-04 16:43 | main | CLAUDE.md (Ricky approved): nightly sweep bullets for the Nightly-<tag> branches and one decimal per merge; sweeps redesign pushed to main without a version bump (Ricky)
 - 2026-12-04 16:43 | main | HANDOFF: nightly sweeps redesign done
-- 2026-12-04 17:10 | Nightly-bugs | bugs: slice 1; fixed Sunset Hill sky clipped away after lowering Fog Distance; report sweep-reports/2026-12-04-bugs.md
 - 2026-12-04 17:10 | main | bugs sweep 2026-12-04: one question added to BACKLOG.md (collision cooldown comments); fix for Sunset Hill sky waits on Nightly-bugs
 - 2026-12-04 17:36 | main | perf sweep 2026-12-04: two notes for Ricky in BACKLOG.md (test paths, flaky sidestep test); report on Nightly-perf
-- 2026-12-04 17:43 | Nightly-gameplay-edges | gameplay-edges: slice 1; nothing found (2 questions for Ricky); report sweep-reports/2026-12-04-gameplay-edges.md
 - 2026-12-04 17:43 | main | gameplay-edges: notes for Ricky from 2026-12-04-gameplay-edges (2 BACKLOG items)
 - 2026-12-04 19:19 | Nightly-path-editor-edges | path-editor-edges: slice 1; fixed the map crashing (and Load From Box failing) on a path over 100000 units or negative segment lengths, test path_long.py; report sweep-reports/2026-12-04-path-editor-edges.md
 - 2026-12-04 17:35 | Nightly-perf | perf: slice 1; reused two per-frame allocations in the main loop (side tilt samples, camera focus); report sweep-reports/2026-12-04-perf.md
 - 2026-12-04 19:20 | main | path-editor-edges 2026-12-04: two notes for Ricky appended to BACKLOG.md (fix is on Nightly-path-editor-edges)
+- 2026-12-04 19:56 | main (docs) | Docs consistency pass (Ricky approved): CLAUDE.md Shipping aligned across repos (release-only bumps, one docs-only list, no tags, end-of-session docs push, cloud-session branches, HISTORY format, read HANDOFF first); stale/Netlify wording fixed in README/ARCHITECTURE/HANDOFF
+- 2026-12-04 19:59 | main | tests sweep 2026-12-04: notes for Ricky in BACKLOG (No test: Sidestep, 8 missing core tests)
+- 2026-12-04 20:03 | main (docs) | HANDOFF: dropped the step about old nightly/ branches and the tests sweep (Ricky: branches deleted, Nightly-tests ran its first night)
+- 2026-12-04 17:10 | Nightly-bugs | bugs: slice 1; fixed Sunset Hill sky clipped away after lowering Fog Distance; report sweep-reports/2026-12-04-bugs.md
+- 2026-12-04 17:35 | Nightly-perf | perf: slice 1; reused two per-frame allocations in the main loop (side tilt samples, camera focus); report sweep-reports/2026-12-04-perf.md
+- 2026-12-04 19:19 | Nightly-path-editor-edges | path-editor-edges: slice 1; fixed the map crashing (and Load From Box failing) on a path over 100000 units or negative segment lengths, test path_long.py; report sweep-reports/2026-12-04-path-editor-edges.md
+- 2026-12-04 17:43 | Nightly-gameplay-edges | gameplay-edges: slice 1; nothing found (2 questions for Ricky); report sweep-reports/2026-12-04-gameplay-edges.md
 - 2026-12-04 19:59 | Nightly-tests | tests: area core; deleted flaky core/sidestep.py after one fix attempt (cause found, in BACKLOG); report sweep-reports/2026-12-04-tests.md
+- 2026-12-04 20:37 | v214.1 | merged the five Nightly-* pilot nights (bugs, perf, path-editor-edges, gameplay-edges, tests) to main; label v214.1 and CHANGELOG entry; core 17/17, path_editor 29 pass + 2 flaky (flaky on v214 too, BACKLOG)
+- 2026-12-04 20:48 | main (docs) | Docs (Ricky): a nightly merge of only tests, reports or docs bumps nothing (CLAUDE.md, ARCHITECTURE); GLOSSARY drops the v184 checked stamp, version label row says release
+- 2026-12-04 21:09 | main (docs) | Shared-branch rule (Ricky): every session first merges main and next (Poly: and every Nightly-*) into its working branch; sweeps take main and each other, never next; docs-only pushes start from main
+- 2026-12-05 00:38 | v215 | Physics Engine phase 2: movement constants, stat variables, slope helpers and the slope/speed/fall line/steering/air rules moved unchanged into src/physics/physics.js (Ricky asked); exact-run test core/physics_same.py + fixture, __fstep/__unhold test hooks; GLOSSARY, ARCHITECTURE, PHYSICS.md, HANDOFF; CHANGELOG and label v215
