@@ -7,6 +7,7 @@
   // too steep to walk up stops the slide short, and a drop at the far end leaves her in the air.
   function strafe(dir) {
     if (!playing || !grounded || ballOn) return;                 // no sidestep inside the Barrier
+    if (wallOn && srW) { srSet(srW, Math.max(-srW.hw, Math.min(srW.hw, srA + dir * STRAFE_DIST))); return; }   // on Surface Run: across the surface
     var rx = Math.cos(heading) * dir, rz = -Math.sin(heading) * dir, pp = player.position, sx = pp.x, sy = pp.y, sz = pp.z;
     var moved = sideMove(rx, rz, STRAFE_DIST);
     if (moved > 0.05) flashStreaks(sx, sy, sz, rx, rz, moved);
@@ -29,6 +30,7 @@
   function sidestepTick(sdt) {
     var dir = (sideKeys.r ? 1 : 0) - (sideKeys.l ? 1 : 0); sideNow = 0;
     if (!dir || !playing || !grounded || ballOn || fpOn || sdt <= 0) return;
+    if (wallOn && srW) { var a0 = srA; srSet(srW, Math.max(-srW.hw, Math.min(srW.hw, srA + dir * SIDESTEP_SPEED * sdt))); if (Math.abs(srA - a0) > 1e-3) sideNow = dir; return; }   // on Surface Run: across the surface
     if (sideMove(Math.cos(heading) * dir, -Math.sin(heading) * dir, SIDESTEP_SPEED * sdt) > 1e-3) sideNow = dir;
   }
 

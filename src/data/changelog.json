@@ -5,13 +5,23 @@
     "t": "Dev Mode: the Physics Readout and the Physics Panel",
     "g": [
       [
+        "New",
+        [
+          "Loops and 3D path segments: a path segment can now pitch past vertical and bank to any angle, for loops, corkscrews and ceiling runs. She runs on them at any angle: gravity along the surface speeds her up or slows her down, and she stays on while her speed round the curve beats gravity (Stick). Too slow at the top of a loop and she falls off.",
+          "Walls run on the same rules (Surface Run): a wall is just a very steep bank. Jumping on any of them pushes her straight out from the surface.",
+          "Path Editor: a 3D switch on every segment (Start Pitch, Pitch, Loop Radius, Side Shift, Corkscrew Radius), banks to any angle, + Loop and + Corkscrew buttons, and a Stay-On readout: the least speed coming in that keeps her on, with the stretch she would fall from at her top speed shown red on the map.",
+          "Test Track: a loop, a corkscrew and a ceiling run at the far end."
+        ]
+      ],
+      [
         "New in Dev Mode",
         [
           "Test Track (Dev Mode title screen): a course for measuring how she moves: a 4,000-unit straight, 10°, 20°, 30° and 45° ramps up and down, mud, a tailwind, a flat Circle Pad for turns, a shallow lake, and a Drop Tower with a wind lift. Signs along the way say what each part is for.",
           "Physics Recorder: logs every frame of play (speed, fall speed, the parts of her speed, slope, friction, the limit holding her) with a live graph of the last 10 seconds above the Physics Readout. Export Recording saves it as a file.",
           "Physics Readout: her speed, the slope under her, its pull, her drive and friction, turn radius and fall speed, live under the speedometer, with the limit holding her (Top Speed, Uphill Floor, Max Fall Speed).",
           "Physics Panel: every movement rule written out with its value right now, every stat with its live value, and dials for the built-in numbers (Too Steep, Launch Angle, Turn Scrub, Air Grip and more) to play with for the session.",
-          "The Physics Readout also splits her speed into its parts: how much is her own running, how much gravity gave or took, and how much came from pushes (boosts, dashes, wind, jumps)."
+          "The Physics Readout also splits her speed into its parts: how much is her own running, how much gravity gave or took, and how much came from pushes (boosts, dashes, wind, jumps).",
+          "Camera Follow dials (Dev Mode, Physics Panel): for yaw, pitch and roll, how closely the camera turns with the surface she runs on, how fast it catches up, and the speed and surface angle at which it starts."
         ]
       ],
       [

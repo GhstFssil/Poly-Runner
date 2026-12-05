@@ -33,6 +33,15 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - **Physics Curves**: `tests/lib/curves.py` runs each measurement at 1/60 s on the Test Track; `tests/tools/physics_curves.py` (`--dial key=value`, `--only`, `--quick`, `--compare old.json`) writes `curves.json` and `report.html` (charts, expected against measured) to /tmp/polyrun-work/physics-curves/; `tests/core/physics_curves.py` checks Molly and Comet (Hover) against their stats and the stored run (`tests/fixtures/physics_curves.json`, `--record` only when a movement change is meant).
 - Expected from the stats: 0 to top = top / ACCEL (Fading Drive off); coasting = top / FRIC; braking = top / (FRIC x BRAKE_MULT); jump apex JUMP_H, air time 2 JUMP_V / GRAV; fall tops out at TERM_V after TERM_V / GRAV; turn radius speed² / GRIP (speed / MAX_TURN where GRIP / speed passes MAX_TURN); up a ramp from top speed, never below the Uphill Floor.
 
+## Surface Run and 3D segments (phase 6, `src/physics/surface.js`)
+- **Path Frames** (`sbFrames`, sandbox.js): every path sample has along (`tX..`), up (`uX..`, the surface's normal) and across (`aX..`), from its yaw, pitch (its rise, or a 3D segment's Pitch) and bank; `kap` its curve, `pch` its pitch (unwrapped on 3D segments). Test: `tests/core/path_frames.py`.
+- **3D segments** (`p3`; `sb3dSeg`, the Path Editor's `seg3d`, kept alike): yaw by Curve Angle, pitch Start Pitch to Pitch, bank Start Bank to End Bank, all even; Side Shift `sw`, corkscrew Radius `hx`. Two 3D segments in a row carry the yaw on as it is; a normal segment after one faces the way it ends up (turned round if upside down). Out of the height map, like any bank past 80° (`wl`); drawn from the frames (`sbWallMeshes`).
+- **Surface Run** (replaces wall-running): she moves by (srI, srT) along and srA across the surface; the engine's speed rules run as on the ground (drive, friction, Overspeed Drag, Terminal Velocity on Slopes, Gravity Ramp), then gravity along the surface (`-g tY`) and across it (`g aY`). Onto it from the ground or landing: the part of her velocity into it is taken away (4h's 3D half). Off its side or end: an ordinary flight, or the ground where she meets it. Sidestep and Strafe move her across it.
+- **Stick** = kap × (speed along the path)² / GRAV + uY (a share of gravity); under -0.02 she leaves (`PHYS.lim` 'Stick'). With Friction Fades on Slopes, friction × Stick; with the wall grip fade, grip × Stick (a vertical wall: none). A jump goes out along the surface's up (JUMP_V, x 0.7071 in the Barrier). Tests: `tests/core/stick.py`, `tests/sandbox/wall_path_surface_run.py`.
+- **Camera Follow** (12 built-in dials `cam.{yaw,pitch,roll}{Follow,Ease,Speed,Angle}`): yaw takes that share of the surface's own turns; pitch and roll turn the camera (and its up) about her by that share of the path's pitch and bank, eased, once her speed and that angle pass their starts; off the surface they ease back. Defaults: yaw 100%; pitch 100% from 60°; roll 100% from 100° (walls up to 90° keep the camera level, as before). Her body takes the surface's frame (`srPose`). Test: `tests/ui/camera_follow.py`.
+- **Path Editor**: 3D switch, Start Pitch, Pitch, Loop Radius, Side Shift, Corkscrew Radius; banks any angle; + Loop (radius 40, shift 12), + Corkscrew (240 long, one roll, radius 10); **Stay-On** (`stayOn`): coasting in, the least speed with Stick ≥ 0 all the way (a loop: √(5 GRAV R)), and red on the map where she falls at her top speed. Test: `tests/path_editor/loop_preset.py`.
+- Test Track: `loop_run`, `loop`, `cork_run`, `cork`, `ceiling_run`, `ceiling_up`, `ceiling`, `ceiling_down`, `loops_out` past the old end (`track` keys).
+
 ## Character stats (inputs) -> variables
 Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet's Hover swaps in `comet.hov.*` for top, accelT, brake, gripZ, jumpH, fric; Brass's Pyrarmor swaps `brass.pyr.top`.
 
@@ -88,7 +97,7 @@ Phase 2 moved the constants, stat variables and slope helpers out of `start.html
 - **Wind**: `sbWindAt` / `sbWindDv` (sandbox.js): a vector sum on speed and heading; lifts her when its up push beats GRAV.
 - **Air**: gravity's part of vy -= GRAV (less Fly lift, water) each sub-step, held to -TERM_V; pushes on top, unclamped; Barrier slam instead with S.
 - **Ground**: a height map (`groundH`, `groundGrad`); grounded she is pinned to it. Paths, decks, platforms, lanes are always standable (`ggPath`); open ground uses `tooSteep` (Relative Slope Check, `slopeWide`). Wall check per sub-step (`climbRise`). Launch off lips by `LAUNCH_ANGLE`. Landing via `landFall`.
-- **Wall paths**: `sbWallEnter` / wall-running (sandbox.js, `wallOn`, WALL_STEEP 60°).
+- **Wall paths and 3D segments**: Surface Run (physics/surface.js, `wallOn`, WALL_STEEP 60°), since phase 6.
 - **Per character**: Comet Hover and Fly (comet.js), Brass Wall Climb and Punch (brass.js), Molly's moves (molly.js, molly-moves.js).
 
 ## Overlaps and problems found

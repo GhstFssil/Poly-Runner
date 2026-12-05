@@ -10,7 +10,7 @@ hooks=r"""
   window.__sbStart = function (j) { startSandbox(j); };
   window.__phys2 = function () { var o = {}, f = { GRAV: function () { return GRAV; }, GRIP: function () { return GRIP; }, WALL_GRIP: function () { return WALL_GRIP; }, JUMP_V: function () { return JUMP_V; }, JUMP_H: function () { return JUMP_H; }, TURN_R: function () { return TURN_R; }, ARC_CX: function () { return ARC_CX; }, PLAYER_H: function () { return PLAYER_H; }, PLAYER_RADIUS: function () { return PLAYER_RADIUS; }, MAX_TURN: function () { return MAX_TURN; }, SLAM_ACC: function () { return SLAM_ACC; }, SLAM_MAX: function () { return SLAM_MAX; }, AIR_GRIP: function () { return AIR_GRIP; } }; Object.keys(f).forEach(function (k) { try { o[k] = f[k](); } catch (e) { o[k] = 'n/a'; } }); return o; };
   window.__mudAt = function (x, z) { return sbMudAt(x, z); };
-  window.__put = function (x, y, z) { player.position.set(x, y, z); fallTop = y; vy = 0; grounded = true; speed = 0; };
+  window.__put = function (x, y, z) { player.position.set(x, y, z); fallTop = y; vy = 0; grounded = true; speed = 0; wallOn = false; srW = null; };
   window.__gH = function (x, z) { return groundH(x, z); };
   window.__ens = function () { return MOBS.map(function (e, i) { return { i: i, x: e.x, z: e.z, fy: e.fy, H: e.H, R: e.R, sc: e.sc, dead: e.dead, act: e.act, hearts: e.hearts, big: e.big, sbp: !!e.sbp, top: e.c.top, stomp: e.c.stomp, vis: e.g.visible, gz: !!e.gz, ay: e.ay, gm: e.gm, vx: e.vx, vz: e.vz }; }); };
   window.__vy = function (v) { if (v !== undefined) { vy = v; grounded = false; } return vy; };

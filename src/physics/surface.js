@@ -133,3 +133,4 @@
     srM.makeBasis(srV1.set(rX, rY, rZ), srV2.set(w.uX, w.uY, w.uZ), srV3.set(-fX, -fY, -fZ)); player.quaternion.setFromRotationMatrix(srM);
   }
   window.__sr = function () { return { i: srI, t: srT, a: srA, stick: srStick, on: wallOn, hw: srW ? srW.hw : null, pch: srW ? srW.pch : null, rl: srW ? srW.rl : null, cool: wallCool, lim: PHYS.lim }; };   // (tests: where she is on Surface Run)
+  window.__camUp = function () { return [camera.up.x, camera.up.y, camera.up.z, camFP, camFR]; };   // (tests: Camera Follow)

@@ -128,7 +128,7 @@
       sm.push({ x: x, z: z, th: th, s: s, y: y, roll: rl, w: wd, p3: 1, pa: pa, tx: p.tx });
     }
     var ce = Math.cos(pa * Math.PI / 180);
-    done({ x: sm[sm.length - 1].x, y: sm[sm.length - 1].y, z: sm[sm.length - 1].z, th: ce < 0 ? th + Math.PI : th, s: s });   // the next segment carries on the way it ends up facing (upside down: the other way)
+    done({ x: sm[sm.length - 1].x, y: sm[sm.length - 1].y, z: sm[sm.length - 1].z, th: ce < 0 ? th + Math.PI : th, th3: th, s: s });   // the next segment carries on the way it ends up facing (upside down: the other way); another 3D segment carries on its yaw as it is (th3)
   }
   function sbBuild(j) {
     j = j || {};
@@ -140,7 +140,7 @@
       x = pth.x; z = pth.z; th = pth.th; s = pk * 100000; y = y0b + pth.y; var rl = 0, wd = B.width, sg0 = pth.pieces.length ? sbSeg(pth.pieces[0]) : null;
       if (sg0) { if (sg0.sx !== undefined) x = sg0.sx; if (sg0.sz !== undefined) z = sg0.sz; if (sg0.sy !== undefined) y = y0b + sg0.sy; if (sg0.sh !== undefined) th = sg0.sh * Math.PI / 180; if (sg0.b0 !== undefined) rl = sg0.b0; if (sg0.w0 > 0) wd = sg0.w0; }
       sm.push({ x: x, z: z, th: th, s: s, y: y, roll: rl, w: wd, brk: pk > 0 }); B.pathStart.push(s);
-      var VJ = [];                                                 // the joints between this path's segments, for gradual slope changes (vcurves)
+      var VJ = [], th3c;                                                   // the joints between this path's segments, for gradual slope changes (vcurves)
       pth.pieces.forEach(function (p0, pi) {
       var px0 = x, pz0 = z, py0 = y;
       var p = sbSeg(p0), i, n, rl0, rl1 = p.roll, w0, w1, wstep = p.wm === 'step', pov = p.ov, gf = p.gf, d, y0, tb, pfl, L2 = 0;   // fl: a slab this thick, floating where its underside is clear of the ground and merged with the ground where it is not. Width: each segment may end at its own width, tapering along it or stepping at its start
@@ -152,7 +152,8 @@
       rl0 = rl; w0 = wd; w1 = p.w > 0 ? p.w : wd; y0 = y;
       var vj = { i0: sm.length - 1, len: p.len, g: p.len > 0 ? p.dy / p.len : 0, sm: !!p.sm, smL: p.smL, gf: !!gf, cont: pi > 0 && Math.hypot(x - px0, z - pz0) < 0.5 && Math.abs(y - py0) < 0.01 };
       function put(i2, n2, yy) { var tb2 = 0, dkG = deckGround(j.terrain); if (p.fl && !dkG) tb2 = sbTerrBase(j.terrain, x, z); if (gf) yy = sbTerrBase(j.terrain, x, z, true) + p.dy; y = yy; sm.push({ fr: p.fl && !dkG ? p.fl : 0, tb: tb2, x: x, z: z, th: th, s: s, y: y, roll: rl0 + (rl1 - rl0) * smooth01(i2 / n2), w: wstep ? w1 : w0 + (w1 - w0) * smooth01(i2 / n2), fl: p.fl && !dkG && y - p.fl > tb2 ? p.fl : 0, dk: dkG && p.fl > 0 ? p.fl : 0, pv: pov, tx: p.tx }); }   // (on Oceana the path is a deck of its own everywhere, and a slab thickness is simply how deep that deck is: dk)
-      if (p.p3) { sb3dSeg(p, sm, j, { x: x, y: y, z: z, th: th, s: s, rl0: rl0, w0: w0, w1: w1, wstep: wstep }, function (e) { x = e.x; y = e.y; z = e.z; th = e.th; s = e.s; }); vj.gf = true; }   // a 3D segment: its samples come from its pitch, bend and bank (sb3dSeg)
+      var th3n;
+      if (p.p3) { sb3dSeg(p, sm, j, { x: x, y: y, z: z, th: th3c !== undefined ? th3c : th, s: s, rl0: rl0, w0: w0, w1: w1, wstep: wstep }, function (e) { x = e.x; y = e.y; z = e.z; th = e.th; s = e.s; th3n = e.th3; }); vj.gf = true; }   // a 3D segment: its samples come from its pitch, bend and bank (sb3dSeg)
       else if (p.disc) {                                               // a circular deck: she comes in at its rim; its centre is its radius straight ahead; the next segment leaves from the rim where the deck's heading points (the same heading as the way in: straight across)
         var Rd = p.R, hh = p.hd !== undefined && p.hd !== null ? p.hd * Math.PI / 180 : th, dcx = x + Math.sin(th) * Rd, dcz = z - Math.cos(th) * Rd;
         var D = { cx: dcx, cz: dcz, R: Rd, hh: hh, tanC: Math.tan(Math.max(-89, Math.min(89, p.cs)) * Math.PI / 180), tanB: Math.tan(Math.max(-89, Math.min(89, p.bk)) * Math.PI / 180), base: 0, ov: pov, tx: p.tx || 0, dk: p.fl || 0, idx: B.discs.length };
@@ -170,7 +171,7 @@
         n = Math.max(1, Math.round(L / STEP)); var s0 = s;
         for (i = 1; i <= n; i++) { var a = A * i / n, t2 = th0 + sg * a; x = cx - Math.cos(t2) * R * sg; z = cz - Math.sin(t2) * R * sg; th = t2; s = s0 + L * i / n; put(i, n, y0 + p.dy * i / n); }
       }
-      wd = w1; rl = rl1; vj.i1 = sm.length - 1; VJ.push(vj);
+      wd = w1; rl = rl1; vj.i1 = sm.length - 1; VJ.push(vj); th3c = th3n;
       });
       sbVcurves(sm, VJ, j.terrain);
       B.pathEnd.push(sm[sm.length - 1].s);
@@ -186,6 +187,14 @@
       var i = lo;
       var a = sm[i], b = sm[i + 1], t = b.s > a.s ? Math.max(0, Math.min(1, (sv - a.s) / (b.s - a.s))) : 0;
       return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, th: a.th + (b.th - a.th) * t, y: a.y + (b.y - a.y) * t };
+    }
+    function seg3(sv, u, e) {                                    // a Seg on a wall or 3D segment: it floats off the surface along the surface's up (inside a loop, toward its middle), not straight up off the ground
+      if (sv === undefined || sm.length < 2) return e;
+      var pk0 = Math.max(0, Math.min(B.pathEnd.length - 1, Math.floor((sv + 0.5) / 100000))), lo = 0, hi = sm.length - 2; sv = Math.max(B.pathStart[pk0], Math.min(B.pathEnd[pk0], sv));
+      while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (sm[mid].s <= sv) lo = mid; else hi = mid - 1; }
+      var a = sm[lo], b = sm[lo + 1]; if (!b || !a.wl || !b.wl || b.brk) return e;
+      var t = b.s > a.s ? Math.max(0, Math.min(1, (sv - a.s) / (b.s - a.s))) : 0, f = function (k) { return a[k] + (b[k] - a[k]) * t; }, lift = (e.big ? 2.5 : 1.7) + Math.max(-1, e.h || 0), uu = u || 0;
+      e.x = f('x') + f('aX') * uu + f('uX') * lift; e.z = f('z') + f('aZ') * uu + f('uZ') * lift; e.T = f('y') + f('aY') * uu + f('uY') * lift; return e;
     }
     var byId = {};
     function base(o, depth) {
@@ -263,8 +272,8 @@
       else if (o.t === 'gazer') B.gazers.push({ x: p.x, z: p.z, id: o.id, T: T, th: p.th || 0, gm: o.gm, hgt: o.hgt, move: o.move, dist: o.dist, period: o.period, phase: o.phase });
       else if (o.t === 'bigminion') { B.bigs.push({ x: p.x, z: p.z, id: o.id, idle: !!o.idle }); }   // (an old layout's "trapped" is ignored: pits are gone; an idle Big Minion in a shaft does that job)
       else if (o.t === 'toxic') B.toxic.push({ T: T, y: o.y, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hd: o.d / 2, rr: Math.hypot(o.w, o.d) / 2 });
-      else if (o.t === 'seg') B.segs.push({ x: p.x, z: p.z, big: o.big, h: o.h || 0, T: T });
-      else if (o.t === 'segchain') { n = Math.max(1, Math.floor(o.len / Math.max(1, o.gap)) + 1); for (k = o.after !== undefined ? 1 : 0; k < n; k++) { q = shapeAt(o, Math.min(o.len, k * o.gap)); var ct = n > 1 ? k / (n - 1) : 0; B.segs.push({ x: q.x, z: q.z, big: o.big, h: (o.h || 0) + (o.rise || 0) * ct + (o.arc || 0) * 4 * ct * (1 - ct), T: T === undefined ? undefined : T + (o.rise || 0) * ct + (o.arc || 0) * 4 * ct * (1 - ct) }); } }
+      else if (o.t === 'seg') B.segs.push(seg3(o.s, o.u, { x: p.x, z: p.z, big: o.big, h: o.h || 0, T: T }));
+      else if (o.t === 'segchain') { n = Math.max(1, Math.floor(o.len / Math.max(1, o.gap)) + 1); for (k = o.after !== undefined ? 1 : 0; k < n; k++) { q = shapeAt(o, Math.min(o.len, k * o.gap)); var ct = n > 1 ? k / (n - 1) : 0; B.segs.push(seg3(o.follow !== false && o.after === undefined && o.s !== undefined ? o.s + Math.min(o.len, k * o.gap) : undefined, o.u, { x: q.x, z: q.z, big: o.big, h: (o.h || 0) + (o.rise || 0) * ct + (o.arc || 0) * 4 * ct * (1 - ct), T: T === undefined ? undefined : T + (o.rise || 0) * ct + (o.arc || 0) * 4 * ct * (1 - ct) })); } }
       else if (o.t === 'platform') {
         var mp = [], mq; n = Math.ceil(o.len / 2);
         for (k = 0; k <= n; k++) { mq = shapeAt(o, Math.min(o.len, k * 2)); mp.push([mq.x, mq.z, mq.th]); }

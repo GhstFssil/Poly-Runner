@@ -272,7 +272,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       var inf = []; INFO.push(inf); pth.pieces.forEach(upg); var f0 = pth.pieces[0];
       x = pth.x; z = pth.z; th = pth.th; s = pk * STRIDE; y = pth.y; brk = pk > 0; rl = 0; wd = S.width; wc = wd;
       if (f0) { if (f0.sx !== undefined) x = f0.sx; if (f0.sz !== undefined) z = f0.sz; if (f0.sy !== undefined) y = f0.sy; if (f0.sh !== undefined) th = f0.sh * Math.PI / 180; if (f0.b0 !== undefined) rl = f0.b0; if (f0.w0 > 0) { wd = f0.w0; wc = wd; } }
-      push(); PSTART.push(s); var VJ = [];
+      push(); PSTART.push(s); var VJ = [], th3c;
       pth.pieces.forEach(function (p, pi) {
         var px0 = x, pz0 = z, py0 = y;
         if (pi > 0 && (p.sx !== undefined || p.sz !== undefined || p.sy !== undefined || p.sh !== undefined || p.b0 !== undefined || p.w0 > 0)) {   // a start typed in by hand: this segment no longer picks up where the last one ended
@@ -283,11 +283,11 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         }
         var rl0 = rl, rl1 = p.roll || 0, w0 = wd, w1 = p.w > 0 ? p.w : wd, wstep = p.wm === 'step', gf = p.gf ? 1 : 0, inf1 = { x0: x, z0: z, th0: th, y0: y, rl0: rl, w0: wd };
         var vj = { i0: samples.length - 1, len: p.len, g: p.len > 0 ? (p.dy || 0) / p.len : 0, sm: !!p.sm, smL: p.smL > 0 ? p.smL : 20, gf: !!gf, cont: pi > 0 && Math.hypot(x - px0, z - pz0) < 0.5 && Math.abs(y - py0) < 0.01 };
-        inf1.i0 = samples.length - 1;
+        inf1.i0 = samples.length - 1; var th3n;
         if (p.p3) {                                               // a 3D segment (phase 6): the same samples as the game's (sb3dSeg)
-          var g3 = seg3d(p, x, y, z, th, rl0, w0, w1, wstep), q3;
+          var g3 = seg3d(p, x, y, z, th3c !== undefined ? th3c : th, rl0, w0, w1, wstep), q3;
           for (q3 = 0; q3 < g3.pts.length; q3++) { var e3 = g3.pts[q3]; x = e3.x; y = e3.y; z = e3.z; th = e3.th; rl = e3.rl; wc = e3.w; s += g3.d; push(); var sq = samples[samples.length - 1]; sq.p3 = 1; sq.pa = e3.pa; }
-          th = g3.thEnd; vj.gf = true;
+          th = g3.thEnd; th3n = g3.th3; vj.gf = true;
         }
         else if (p.disc) {                                             // a circular deck: in at the rim, centre a radius straight ahead, out at the rim where its heading points (the same as the game's)
           var Rd = Math.max(2, p.rad > 0 ? p.rad : 40), hh = p.h !== undefined && p.h !== null ? p.h * Math.PI / 180 : th, dcx = x + Math.sin(th) * Rd, dcz = z - Math.cos(th) * Rd;
@@ -309,7 +309,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
             x = cx - Math.cos(t2) * R * sg; z = cz - Math.sin(t2) * R * sg; th = t2; s = samples[samples.length - 1].s + L / n2; y = gf ? terrRel(x, z) + (p.dy || 0) : y1 + (p.dy || 0) * k / n2; rl = rl0 + (rl1 - rl0) * smoothS(k / n2); wc = wstep ? w1 : w0 + (w1 - w0) * smoothS(k / n2); push();
           }
         }
-        inf1.i1 = samples.length - 1; wd = w1; inf1.x1 = x; inf1.z1 = z; inf1.th1 = th; inf1.y1 = y; inf1.rl1 = rl; inf1.w1 = w1; inf.push(inf1); vj.i1 = samples.length - 1; VJ.push(vj);
+        inf1.i1 = samples.length - 1; th3c = th3n; wd = w1; inf1.x1 = x; inf1.z1 = z; inf1.th1 = th; inf1.y1 = y; inf1.rl1 = rl; inf1.w1 = w1; inf.push(inf1); vj.i1 = samples.length - 1; VJ.push(vj);
       });
       vcurves(samples, VJ);
       PEND.push(samples[samples.length - 1].s);
@@ -328,7 +328,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (hx) { var U = eulerUp(th, pa * Math.PI / 180, rl), U0 = eulerUp(th, pa * Math.PI / 180, 0); x += hx * (U0[0] - U[0]); y += hx * (U0[1] - U[1]); z += hx * (U0[2] - U[2]); }
       pts.push({ x: x, y: y, z: z, th: th, pa: pa, rl: rl, w: wstep ? w1 : w0 + (w1 - w0) * smoothS(u) });
     }
-    return { pts: pts, d: d, thEnd: Math.cos(pa * Math.PI / 180) < 0 ? th + Math.PI : th };
+    return { pts: pts, d: d, thEnd: Math.cos(pa * Math.PI / 180) < 0 ? th + Math.PI : th, th3: th };   // another 3D segment carries on th3, its yaw as it is
   }
   function physNum(k, d) { try { var P = window.__physDials || (window.parent && window.parent.__physDials); var r = P && P.rows.find(function (q) { return q.k === k; }); return r ? r.v() : d; } catch (e) { return d; } }   // her stat now, in the game (2 units a Zip); a default standing alone
   function stayOn(pk, pi) {                                     // Stay-On readout: coming in coasting (no friction, no drive), the least speed that keeps Stick at 0 or more all the way; and where she falls at her top speed
