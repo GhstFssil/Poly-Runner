@@ -48,6 +48,7 @@
     "core/start.html",
     "physics/dials.js",
     "physics/physics.js",
+    "physics/surface.js",
     "core/scene.js",
     "core/pointer-lock.js",
     "core/state.js",

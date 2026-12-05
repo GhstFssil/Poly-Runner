@@ -9463,7 +9463,7 @@ requestAnimationFrame(tick);
     { k: 'stat.colH', l: 'Collision Box Height (standing; × her Overall scale)', u: 'units', lo: 1.5, hi: 8, st: 0.1, d: 3.6, ch: 'all', v: function () { return PLAYER_H / mollyScale; } },
     { k: 'stat.colW', l: 'Collision Box Width (× her Overall scale)', u: 'units', lo: 0.4, hi: 4, st: 0.05, d: 1, ch: 'all', v: function () { return PLAYER_RADIUS * 2 / mollyScale; } },
     { k: 'stat.wallGrip', l: 'Wall Grip (x her grip)', u: 'x', lo: 0, hi: 2, st: 0.05, d: 1, ch: 'all', v: function () { return WALL_GRIP; } },
-    { k: 'stat.fadeWall', l: 'Wall grip fades with the bank (× its cosine: none on a vertical wall)', u: 'tog', d: 1, ch: 'all', v: function () { return WALL_FADE; } },
+    { k: 'stat.fadeWall', l: 'Wall grip fades with Stick (× the surface\'s push as a share of gravity: none on a vertical wall)', u: 'tog', d: 1, ch: 'all', v: function () { return WALL_FADE; } },
     { k: 'stat.fric', l: 'Friction (slowdown when not driving)', u: 'Zips/s²', lo: 0, hi: 40, st: 0.1, d: 11.4, ch: "all (Comet's Hover: comet.hov.fric)", v: function () { return FRIC / TILE; } },
     { k: 'stat.overDrag', l: 'Overspeed Drag (how fast she bleeds back to top speed when past it while driving; -1 = her Friction)', u: 'Zips/s²', lo: -1, hi: 60, st: 0.1, d: -1, ch: 'all', v: function () { return OVER_DRAG < 0 ? -1 : OVER_DRAG / TILE; } },
     { k: 'stat.fadeFric', l: 'Friction Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return FRIC_FADE; } },
@@ -9484,6 +9484,13 @@ requestAnimationFrame(tick);
     { k: 'phys.termSlope', l: 'Terminal Velocity on Slopes (1 = on: gravity\'s part along the ground is held to Terminal Velocity too, both ways)', u: '(1 = on)', lo: 0, hi: 1, st: 1, d: 0, ch: 'all', v: function () { return TERM_SLOPE; }, set: function (x) { TERM_SLOPE = Math.round(x); } },
     { k: 'phys.airGrip', l: 'Air Grip (share of steering left in the air)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.35, ch: 'all', v: function () { return AIR_GRIP; }, set: function (x) { AIR_GRIP = x; } }
   ];
+  ['yaw', 'pitch', 'roll'].forEach(function (ax) {                // Camera Follow (Surface Run, phase 6): four built-in dials per axis
+    var N = ax.charAt(0).toUpperCase() + ax.slice(1), D = { yaw: [100, 4, 0, 0], pitch: [100, 3, 0, 60], roll: [100, 3, 0, 100] }[ax];
+    DIALS.push({ k: 'cam.' + ax + 'Follow', l: 'Camera Follow, ' + N + ': how closely the camera turns with the surface (0 = stays with the world, 100 = locked to her)', u: '%', lo: 0, hi: 100, st: 1, d: D[0], ch: 'all', v: function () { return CAM_F[ax].k * 100; }, set: function (x) { CAM_F[ax].k = x / 100; } });
+    DIALS.push({ k: 'cam.' + ax + 'Ease', l: 'Camera Follow, ' + N + ': how fast it catches up (per second)', u: '/s', lo: 0.2, hi: 30, st: 0.1, d: D[1], ch: 'all', v: function () { return CAM_F[ax].ease; }, set: function (x) { CAM_F[ax].ease = x; } });
+    DIALS.push({ k: 'cam.' + ax + 'Speed', l: 'Camera Follow, ' + N + ': starts following from this speed', u: 'Zips', lo: 0, hi: 160, st: 1, d: D[2], ch: 'all', v: function () { return CAM_F[ax].spd; }, set: function (x) { CAM_F[ax].spd = x; } });
+    DIALS.push({ k: 'cam.' + ax + 'Angle', l: 'Camera Follow, ' + N + ': starts following once the surface is this far ' + (ax === 'yaw' ? 'from level' : ax === 'pitch' ? 'pitched' : 'banked'), u: '°', lo: 0, hi: 180, st: 1, d: D[3], ch: 'all', v: function () { return CAM_F[ax].ang; }, set: function (x) { CAM_F[ax].ang = x; } });
+  });
   function dialRow(k) { for (var i = 0; i < DIALS.length; i++) if (DIALS[i].k === k) return DIALS[i]; return null; }
   function dialDef(k) { var r = dialRow(k); return r ? r.d : undefined; }
   function statDialDefs() { var o = {}; DIALS.forEach(function (r) { if (!r.set) o[r.k] = r.d; }); return o; }   // the stat dials' defaults, for RIGCFG
@@ -9501,13 +9508,14 @@ requestAnimationFrame(tick);
     { l: 'Fall', f: 'vy = pushes + gravity\'s part; gravity\'s part −= GRAV × dt, held to −Terminal Velocity', u: 'Zips', v: function () { return vy / TILE; } },
     { l: 'Uphill Floor', f: 'running uphill: speed ≥ MIN_UP (if she was at or above it)', u: 'Zips', v: function () { return MIN_UP / TILE; } },
     { l: 'Drive', f: 'ACCEL (× √(share left ÷ Fading Drive) over its last share of top speed), up to top speed', u: 'Zips/s²', v: function () { return ACCEL / TILE; } },
+    { l: 'Stick', f: 'on Surface Run: the surface\'s push = speed along the path² × its curve + gravity\'s part into it; under 0 she leaves it (shown as a share of gravity)', u: '× GRAV', v: function () { return wallOn ? PHYS.stick : 1; } },
     { l: 'Overspeed Drag', f: 'past top speed while driving: OVER_DRAG (FRIC if below 0) × ½ in the Barrier × (1 + Water Slowdown), down to top speed', u: 'Zips/s²', v: function () { return (OVER_DRAG < 0 ? FRIC : OVER_DRAG) / TILE; } }
   ];
   function physLive() {                                         // the Physics Readout's numbers (display units)
     vpTo(speed); vpY(vy);                                       // settle the Velocity Parts first (books only: movement never reads them)
     return { speed: speed / TILE, slope: grounded ? slDeg : 0, pull: PHYS.pull / TILE, drive: keys.w ? ACCEL / TILE : 0, fric: PHYS.fricN / TILE,
       radius: speed * speed / GRIP, vy: vy / TILE, lim: PHYS.lim || '', grounded: !!grounded,
-      vDrive: VP.drive / TILE, vGrav: VP.grav / TILE, vPush: VP.push / TILE, vyGrav: VP.gy / TILE, vyPush: VP.py / TILE, rampG: 1 + GRAMP * VP.tg, rampA: 1 + GRAMP * VP.ta };   // Velocity Parts (Zips)
+      vDrive: VP.drive / TILE, vGrav: VP.grav / TILE, vPush: VP.push / TILE, vyGrav: VP.gy / TILE, vyPush: VP.py / TILE, rampG: 1 + GRAMP * VP.tg, rampA: 1 + GRAMP * VP.ta, stick: wallOn ? PHYS.stick : null };   // Velocity Parts (Zips)
   }
   window.__physDials = { rows: DIALS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode
   // ---- Physics Engine (PHYSICS.md): how she moves. The constants and the variables the character stats set, the slope under her,
@@ -9603,8 +9611,8 @@ requestAnimationFrame(tick);
     vpTo(speed); if (t <= 0) { vpTo(0); return; }
     VP.push += t - (VP.drive + VP.grav + VP.push);
   }
-  function fricCos() { return FRIC_FADE && playing && grounded && !wallOn ? Math.cos(Math.min(slDeg, 89) * Math.PI / 180) : 1; }   // Friction Fades on Slopes
-  var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '' };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
+  function fricCos() { return FRIC_FADE && playing && grounded ? (wallOn ? Math.max(0, srStick) : Math.cos(Math.min(slDeg, 89) * Math.PI / 180)) : 1; }   // Friction Fades on Slopes; on Surface Run x Stick (the surface's push on her as a share of gravity: its general form)
+  var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '', stick: 1 };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)
     var pull = 0, sliding = false, perpD = 0, sl = 0;
     if (playing && grounded && !wallOn) {
@@ -9653,7 +9661,7 @@ requestAnimationFrame(tick);
     return fricN;
   }
   function physFallLine(perpD, fricN, chg, mudStall, sdt) {
-    if (grounded && slA > 0 && !keys.s && playing && !fpOn) {   // the fall line drags her heading round toward downhill, whether she runs or stands. Running across a slope (along a banked path, say) the pull is stronger still, so it takes real steering to hold a line and from about 55 degrees it cannot be held
+    if (grounded && !wallOn && slA > 0 && !keys.s && playing && !fpOn) {   // the fall line drags her heading round toward downhill, whether she runs or stands. Running across a slope (along a banked path, say) the pull is stronger still, so it takes real steering to hold a line and from about 55 degrees it cannot be held
       var aP = perpD * slA;   // the part of the slope's pull across her heading (units/s^2): a pure vector sum, no multipliers
       var dpsi;
       if (speed >= 8) { var vP = aP * sdt, sF = speed; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); VP.grav += speed - sF; vpTermGround(); }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
@@ -9664,7 +9672,7 @@ requestAnimationFrame(tick);
   }
   function physSteer(sdt) {                                   // returns how far her heading turned this step
     var turnStep;
-    var maxStep = Math.min(MAX_TURN, GRIP * (driftHeld ? DRIFT_GRIP : 1) / Math.max(speed, 1)) * sdt * (grounded ? 1 : AIR_GRIP) * (wallOn ? WALL_GRIP * (WALL_FADE ? Math.max(0, Math.cos(wallR)) : 1) : SLOPE_FADE && grounded ? Math.cos(Math.min(slDeg, 89) * Math.PI / 180) : 1);   // on a wall, and (if that stat is on) on a slope, her grip fades with the cosine of the angle
+    var maxStep = Math.min(MAX_TURN, GRIP * (driftHeld ? DRIFT_GRIP : 1) / Math.max(speed, 1)) * sdt * (grounded ? 1 : AIR_GRIP) * (wallOn ? WALL_GRIP * (WALL_FADE ? Math.max(0, Math.min(1, srStick)) : 1) : SLOPE_FADE && grounded ? Math.cos(Math.min(slDeg, 89) * Math.PI / 180) : 1);   // on a wall, and (if that stat is on) on a slope, her grip fades with the cosine of the angle
     if (plOn && grounded) {                                // on a slope the turn is made along the surface, exactly as it would be on flat ground
       var phA = toPl(wrapA(heading - plHu)), pyA = toPl(wrapA(yaw - plHu)), stP = Math.max(-maxStep, Math.min(maxStep, wrapA(pyA - phA)));
       var nhA = plHu + fromPl(phA + stP); turnStep = wrapA(nhA - heading); heading = nhA;
@@ -9684,6 +9692,141 @@ requestAnimationFrame(tick);
     else { var g0 = VP.gy + dG, g1 = Math.max(-TERM_V, g0); if (g0 <= -TERM_V) PHYS.lim = 'Terminal Velocity'; nvy = vy + (g1 - VP.gy); VP.gy = g1; if (dG) VP.ta += hdt; }
     player.position.y += (vy + nvy) * 0.5 * hdt; vy = nvy;
   }
+  // ---- Surface Run (Physics Engine phase 6, PHYSICS-PHASE6-PLAN.md): running on a path's own surface at any angle: walls (a bank past 80 degrees),
+  // 3D segments (loops, corkscrews, ceilings). She moves over the Path Frames (sbFrames: along, up, across at every sample) by where she is along the
+  // path (srI, srT) and across it (srA). The engine's rules are the same as on the ground; only "down the surface" changes: gravity's part along the
+  // surface speeds or slows her, its part into the surface goes to Stick. wallOn is true while she is on it (the name is older than loops).
+  // Stick: the surface's push on her = speed along the path squared x its curve (kap) + gravity's part into the surface. Under zero she leaves it.
+  var srI = 0, srT = 0, srA = 0, srStick = 1, srW = null;        // where she is on the surface, its push on her as a share of gravity (1 on level ground), the frame under her
+  var CAM_F = {                                                // Camera Follow (built-in dials, Dev Mode): how closely the camera turns with the surface she runs on, on each axis
+    yaw: { k: 1, ease: 4, spd: 0, ang: 0 },                    // k: share it follows (0 = stays with the world, 1 = locked to her); ease: how fast it gets there (per second);
+    pitch: { k: 1, ease: 3, spd: 0, ang: 60 },                 // spd: her speed (Zips) and ang: the surface's angle on that axis (degrees) at which it starts following; under either it eases back
+    roll: { k: 1, ease: 3, spd: 0, ang: 100 }
+  };
+  var camFP = 0, camFR = 0;                                    // the pitch and roll the camera is turned through now (radians)
+  function srFrame(i, t) {                                     // the surface between samples i and i + 1, a share t of the way along
+    var sm = SB.samples, a = sm[i], b = sm[i + 1] || a, u = 1 - t;
+    var dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+    var tX = a.tX * u + b.tX * t, tY = a.tY * u + b.tY * t, tZ = a.tZ * u + b.tZ * t, tl = Math.sqrt(tX * tX + tY * tY + tZ * tZ) || 1; tX /= tl; tY /= tl; tZ /= tl;
+    var uX = a.uX * u + b.uX * t, uY = a.uY * u + b.uY * t, uZ = a.uZ * u + b.uZ * t, d = uX * tX + uY * tY + uZ * tZ; uX -= d * tX; uY -= d * tY; uZ -= d * tZ;
+    var ul = Math.sqrt(uX * uX + uY * uY + uZ * uZ) || 1; uX /= ul; uY /= ul; uZ /= ul;
+    var aX = tY * uZ - tZ * uY, aY = tZ * uX - tX * uZ, aZ = tX * uY - tY * uX;
+    var th = a.th * u + b.th * t, fl = Math.hypot(tX, tZ), cl = Math.hypot(aX, aZ);
+    return { i: i, t: t, L: L, cx: a.x + dx * t, yc: a.y + dy * t, cz: a.z + dz * t, tX: tX, tY: tY, tZ: tZ, uX: uX, uY: uY, uZ: uZ, aX: aX, aY: aY, aZ: aZ,
+      th: th, pch: (a.pch || 0) * u + (b.pch || 0) * t, rl: (a.roll || 0) * u + (b.roll || 0) * t, kap: (a.kap || 0) * u + (b.kap || 0) * t,
+      hw: ((a.w || SB.width) * u + (b.w || SB.width) * t) / 2, r: Math.atan2(-aY, uY),
+      fx: fl > 1e-3 ? tX / fl : Math.sin(th), fz: fl > 1e-3 ? tZ / fl : -Math.cos(th), lx: cl > 1e-3 ? aX / cl : Math.cos(th), lz: cl > 1e-3 ? aZ / cl : Math.sin(th), cr: cl, sr: -aY };   // fx..sr: the older flat-plan view (bumps, mobs)
+  }
+  function srAt(w, a) { return [w.cx + w.aX * a, w.yc + w.aY * a, w.cz + w.aZ * a]; }   // a point a across the surface from its centre line
+  function srFind(ex, z, y) {                                   // the surface nearest (ex, y, z) (Sandbox x): with a (across) and d (out from the face)
+    var best = null, sm = SB.samples;
+    sbNear(SB.wallH, ex, z, SB.hwMax + 8, function (p0) {
+      var i = p0.i, pa = sm[i], pb = sm[i + 1]; if (!pb) return;
+      var vx = pb.x - pa.x, vy = pb.y - pa.y, vz = pb.z - pa.z, L2 = vx * vx + vy * vy + vz * vz; if (L2 < 1e-9) return;
+      var L = Math.sqrt(L2), t = ((ex - pa.x) * vx + (y - pa.y) * vy + (z - pa.z) * vz) / L2, tc = Math.max(0, Math.min(1, t)), over = Math.abs(t - tc) * L; if (over > 0.8) return;
+      var w = srFrame(i, tc), dx = ex - w.cx, dy = y - w.yc, dz = z - w.cz;
+      w.a = dx * w.aX + dy * w.aY + dz * w.aZ; w.d = dx * w.uX + dy * w.uY + dz * w.uZ;
+      w.sc = Math.abs(w.d) + over * 2 + Math.max(0, Math.abs(w.a) - w.hw) * 2;
+      if (!best || w.sc < best.sc) best = w;
+    });
+    return best;
+  }
+  function srAdvance(i, t, L, ds) {                             // move ds along the surface from (i, t) over joined surface samples: {i, t, L, end}
+    var sm = SB.samples, end = 0; t += ds / L;
+    function len(k) { var p = sm[k], q = sm[k + 1]; return Math.sqrt((q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y) + (q.z - p.z) * (q.z - p.z)) || 1e-6; }
+    while (t > 1) { var nx = sm[i + 2]; if (nx && sm[i + 1].wl && nx.wl && !nx.brk) { var L2 = len(i + 1); t = (t - 1) * L / L2; L = L2; i++; } else { t = 1; end = 1; break; } }
+    while (t < 0) { var pv = sm[i - 1]; if (pv && pv.wl && sm[i].wl && !sm[i].brk) { var L3 = len(i - 1); t = 1 + t * L / L3; L = L3; i--; } else { t = 0; end = -1; break; } }
+    return { i: i, t: t, L: L, end: end };
+  }
+  function srSet(w, a) {                                       // she is on surface w, a across it
+    srW = w; srI = w.i; srT = w.t; srA = a; wallR = w.r; wallNx = w.uX; wallNz = w.uZ;
+    var p = srAt(w, a); player.position.set(L3_X + p[0], p[1], p[2]);
+  }
+  function srPush(w, vf) { return (w.kap * vf * vf) / GRAV + w.uY; }   // Stick, as a share of gravity: the curve's push plus gravity's part into the surface
+  function srLeave(w, vf, vl, kn, now) {                       // off the surface: her velocity along it, across it and the kick out from it become an ordinary flight
+    var vx = vf * w.tX - vl * w.aX + kn * w.uX, vyy = vf * w.tY - vl * w.aY + kn * w.uY, vz = vf * w.tZ - vl * w.aZ + kn * w.uZ, hs = Math.hypot(vx, vz), h0 = heading;
+    if (hs > 0.5) heading = Math.atan2(-vx, -vz);
+    speed = hs; vy = vyy; grounded = false; wallOn = false; srW = null; wallCool = now + 250; yaw += wrapA(heading - h0); fallTop = player.position.y; vpTo(speed); vpY(vy);
+  }
+  var wallPY = 0, wallPN = 0, wallQX = 0, wallQY = 0, wallQZ = 0, WALL_STEEP = 60;   // WALL_STEEP: she cannot run into a surface this many degrees steeper than the one she is on (it stops her like a wall)
+  function srBump(w, qx, qz, qy, now) {                         // too steep to run into: put her back where she was, keep only what runs along the face, and treat the hit like any other collision
+    var pp = player.position, Hx = -Math.sin(heading), Hz = -Math.cos(heading), along = Hx * w.fx + Hz * w.fz, hn = Math.abs(Hx * w.lx + Hz * w.lz), h0 = heading, sg = along >= 0 ? 1 : -1;
+    pp.set(qx, qy, qz);
+    var endOn = Math.abs(along) > hn, into = speed * (endOn ? Math.abs(along) : hn);
+    if (endOn) speed = 0;                                         // running straight at the foot of the wall along the path: it stops her dead
+    else { heading = Math.atan2(-sg * w.fx, -sg * w.fz); speed *= Math.abs(along); yaw += Math.max(-0.8, Math.min(0.8, wrapA(heading - h0))); }   // coming at it from the side: she glances off along it
+    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + 1000; if (into >= 50 * TILE && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28); }
+  }
+  function srEnter(now) {                                       // onto a surface: from the ground beside it, or landing on it
+    var pp0 = player.position, qx = wallQX, qy = wallQY, qz = wallQZ; wallQX = pp0.x; wallQY = pp0.y; wallQZ = pp0.z;
+    var rise = (now > wallPN && now - wallPN < 200) ? (pp0.y - wallPY) / ((now - wallPN) / 1000) : 0; wallPY = pp0.y; wallPN = now;   // how fast she was rising or falling a moment ago
+    if (!SB || !SB.wallH || level !== 3 || wallOn || !playing || now < wallCool) return;
+    var pp = player.position, w = srFind(pp.x - L3_X, pp.z, pp.y); if (!w) return;
+    var tilt = Math.acos(Math.max(-1, Math.min(1, w.uY))) * 57.29578;
+    if (grounded && Math.abs(w.a) <= w.hw + 0.5 && tilt - slDeg > WALL_STEEP) {   // a much steeper face than the ground she is on: she hits it instead of running up it
+      var dQ = (qx - L3_X - w.cx) * w.uX + (qy - w.yc) * w.uY + (qz - w.cz) * w.uZ, vIn = -(Math.sin(heading) * w.uX + Math.cos(heading) * w.uZ) * speed;   // where she was a step ago, out from the face; how fast she runs into it
+      if ((Math.abs(w.d) < 1.5 && vIn < -0.5) || (dQ * w.d < 0 && Math.abs(w.a) <= w.hw)) { srBump(w, qx, qz, qy, now); return; }   // into it, or through it since the last step (running along beside it is not a hit)
+    }
+    if (Math.abs(w.a) > w.hw || w.d < (grounded && tilt < 45 ? -2 : -0.8) || w.d > (grounded ? 1.0 : 0.7)) return;   // running on, she steps up onto a gentle start (a loop's foot rises fast: she may be a little under it by the next step)
+    var Hx = -Math.sin(heading), Hz = -Math.cos(heading);
+    var vyE = grounded ? Math.max(-speed, Math.min(speed, rise)) : vy, hsE = grounded ? Math.sqrt(Math.max(0, speed * speed - vyE * vyE)) : speed;   // her real velocity: the run on the ground, and however fast she was climbing
+    var vx = Hx * hsE, vz = Hz * hsE;
+    if (vx * w.uX + vyE * w.uY + vz * w.uZ > 2) return;          // moving away from its face
+    var vf = vx * w.tX + vyE * w.tY + vz * w.tZ, vl = -(vx * w.aX + vyE * w.aY + vz * w.aZ);   // her velocity on the surface: the part into it is taken away (phase 6a: the surface removes what pushes into it)
+    if (srPush(w, vf) < -0.02) return;                            // Stick: it could not hold her (an overhang, or too slow under a curve)
+    var h0 = heading; speed = Math.hypot(vf, vl); heading = wrapA(Math.atan2(vl, vf) - w.th); yaw += wrapA(heading - h0);
+    wallOn = true; grounded = true; vy = 0; vpY(0); vpTo(speed); sgx = sgz = 0; srStick = srPush(w, vf);
+    srSet(w, Math.max(-w.hw, Math.min(w.hw, w.a)));
+  }
+  function srMove(sdt, now, wSlow) {                            // a step on the surface (loop.js, after steering and her speed)
+    var w = srW || srFrame(srI, srT);
+    var ps = wrapA(heading + w.th), vf = speed * Math.cos(ps), vl = speed * Math.sin(ps), s0 = speed, g0 = VP.grav;
+    var g = GRAV * (1 - (wSlow || 0)) * (1 + GRAMP * VP.tg), gT = -g * w.tY, gA = g * w.aY;   // gravity on the surface: along it (a climb costs speed, a descent adds it) and across it (toward the lower side); Gravity Ramp as on slopes
+    vf += gT * sdt; vl += gA * sdt; speed = Math.hypot(vf, vl);
+    VP.grav += speed - s0; vpTermGround(); vpRampGround(g0, Math.abs(gT) + Math.abs(gA) > 1e-3, sdt);   // gravity's part takes what it gave or took
+    if (speed > 0.5) heading += wrapA(Math.atan2(vl, vf) - ps); else { vf = speed * Math.cos(ps); vl = speed * Math.sin(ps); }
+    ps = wrapA(heading + w.th); vf = speed * Math.cos(ps); vl = speed * Math.sin(ps);
+    srStick = srPush(w, vf); PHYS.stick = srStick;
+    if (jumpBuf > 0) { jumpBuf = 0; var kn = (spaceDown ? JUMP_V : JUMP_V * 0.35) * (ballOn ? 0.7071 : 1); srLeave(w, vf, vl, kn, now); return; }   // a jump goes straight out from the surface
+    if (srStick < -0.02) { PHYS.lim = 'Stick'; srLeave(w, vf, vl, 0, now); return; }   // Stick: the surface no longer holds her
+    var mv = srAdvance(w.i, w.t, w.L, vf * sdt), a2 = srA - vl * sdt;
+    var wn = srFrame(mv.i, mv.t), dH = wrapA(w.th - wn.th);       // the surface bends: her heading turns with it, so her angle on it is kept; the camera takes the Camera Follow's share
+    heading += dH; if (camFollowOn('yaw', wn)) yaw += dH * CAM_F.yaw.k; else yaw += 0;
+    var side = Math.abs(a2) > wn.hw, ac = Math.max(-wn.hw, Math.min(wn.hw, a2));
+    srSet(wn, ac);
+    if (side || mv.end) {
+      var ps2 = wrapA(heading + wn.th), sp0 = speed, pp = player.position;
+      srLeave(wn, speed * Math.cos(ps2), speed * Math.sin(ps2), 0, now);
+      var gH = groundH(pp.x, pp.z);
+      if ((mv.end && !side && Math.abs(pp.y - gH) < 0.8) || (pp.y < gH + 0.3 && pp.y > gH - 6)) { grounded = true; vy = 0; vpY(0); if (mv.end && !side) speed = sp0; pp.y = gH; fallTop = gH; }   // the surface runs out onto the ground (she carries on along it), or she slid off its edge where it meets the ground
+    }
+  }
+  function camFollowOn(ax, w) {                                 // Camera Follow: is this axis following now (her speed and the surface's angle on that axis past their starts)?
+    var c = CAM_F[ax]; if (!wallOn || !w || c.k <= 0 || Math.abs(speed) / TILE < c.spd) return false;
+    var ang = ax === 'pitch' ? Math.abs(wrapA(w.pch * Math.PI / 180)) : ax === 'roll' ? Math.abs(wrapA(w.rl * Math.PI / 180)) : Math.acos(Math.max(-1, Math.min(1, w.uY)));
+    return ang * 57.29578 >= c.ang - 1e-6;
+  }
+  var camQ = new THREE.Quaternion(), camQ1 = new THREE.Quaternion(), camQ2 = new THREE.Quaternion(), camAx = new THREE.Vector3(), camUp0 = new THREE.Vector3(0, 1, 0);
+  function camFollowQ(dt) {                                     // the turn the camera takes about her this frame: the surface's pitch and bank, each eased toward its share (or back to none), about the path's own heading
+    var w = wallOn ? srW : null, tp = 0, tr = 0;
+    if (w && camFollowOn('pitch', w)) tp = CAM_F.pitch.k * w.pch * Math.PI / 180;
+    if (w && camFollowOn('roll', w)) tr = CAM_F.roll.k * w.rl * Math.PI / 180;
+    camFP += wrapA(tp - camFP) * Math.min(1, dt * CAM_F.pitch.ease); camFR += wrapA(tr - camFR) * Math.min(1, dt * CAM_F.roll.ease);
+    if (Math.abs(camFP) < 1e-4 && Math.abs(camFR) < 1e-4) { camQ.identity(); return null; }
+    var th = w ? w.th : (camQ.th || 0); camQ.th = th;
+    camQ1.setFromAxisAngle(camAx.set(0, 1, 0), -th);              // the path's heading (three.js turns the other way)
+    camQ.copy(camQ1).multiply(camQ2.setFromAxisAngle(camAx.set(1, 0, 0), camFP)).multiply(camQ2.setFromAxisAngle(camAx.set(0, 0, 1), -camFR)).multiply(camQ2.copy(camQ1).invert());
+    return camQ;
+  }
+  var srM = new THREE.Matrix4(), srV1 = new THREE.Vector3(), srV2 = new THREE.Vector3(), srV3 = new THREE.Vector3();
+  function srPose() {                                          // her body on the surface: its up is the surface's up, she faces the way she moves along it
+    var w = srW; if (!w) return;
+    var ps = wrapA(heading + w.th), c = Math.cos(ps), s = Math.sin(ps);
+    var fX = w.tX * c - w.aX * s, fY = w.tY * c - w.aY * s, fZ = w.tZ * c - w.aZ * s;
+    var rX = fY * w.uZ - fZ * w.uY, rY = fZ * w.uX - fX * w.uZ, rZ = fX * w.uY - fY * w.uX;
+    srM.makeBasis(srV1.set(rX, rY, rZ), srV2.set(w.uX, w.uY, w.uZ), srV3.set(-fX, -fY, -fZ)); player.quaternion.setFromRotationMatrix(srM);
+  }
+  window.__sr = function () { return { i: srI, t: srT, a: srA, stick: srStick, on: wallOn, hw: srW ? srW.hw : null, pch: srW ? srW.pch : null, rl: srW ? srW.rl : null, cool: wallCool, lim: PHYS.lim }; };   // (tests: where she is on Surface Run)
   // ---- Renderer / scene ----
   var GFX = { aa: true, soft: true, fog: 1 };                   // graphics settings, kept in the browser
   try { var gs = JSON.parse(localStorage.getItem('pr_gfx') || '{}'); if (gs.aa === false) GFX.aa = false; if (gs.soft === false) GFX.soft = false; if (gs.fog >= 0.3 && gs.fog <= 1) GFX.fog = gs.fog; } catch (e) {}
@@ -10467,6 +10610,7 @@ requestAnimationFrame(tick);
   }
   function sbSeg(p) {                                            // a path segment as the game builds it. Old files have straights and left/right arcs; the same thing is a segment with no curve angle, or with a negative one
     var o = { dy: p.dy || 0, roll: p.roll || 0, b0: p.b0, w: p.w > 0 ? p.w : 0, w0: p.w0 > 0 ? p.w0 : 0, wm: p.wm, ov: p.ov ? 1 : 0, gf: p.gf ? 1 : 0, tx: p.tx > 0 ? Math.min(3, p.tx | 0) : 0, fl: p.fl > 0 ? p.fl : 0, sx: p.sx, sz: p.sz, sy: p.sy, sh: p.sh, sm: p.sm ? 1 : 0, smL: p.smL > 0 ? p.smL : 20 };
+    if (p.p3) { o.p3 = 1; o.pt0 = +p.pt0 || 0; o.pitch = +p.pitch || 0; o.sw = +p.sw || 0; o.hx = +p.hx || 0; o.dy = 0; o.gf = 0; o.ang = p.ang || 0; o.len = Math.max(1, p.len === undefined ? 200 : +p.len); return o; }   // a 3D segment (phase 6): pitches and banks to any angle (loops, corkscrews, ceilings); runs on Surface Run, not the height map. Its own Rise is unused: its height comes from its pitch
     if (p.disc) { o.disc = 1; o.R = Math.max(2, p.rad > 0 ? p.rad : 40); o.hd = p.h; o.cs = p.cs || 0; o.bk = p.bk || 0; o.ang = 0; o.len = 2 * o.R; o.dy = 0; o.roll = 0; o.w = 0; o.gf = 0; return o; }   // a circular deck: a radius instead of a length; the next segment leaves from its rim, where its heading points
     if (p.t === 'straight') { o.ang = 0; o.len = Math.max(0, p.len || 0); }
     else if (p.t === 'arc') { var a = Math.abs(p.ang || 0), r = Math.max(1, p.r || 1); o.ang = (p.dir === 'R' ? 1 : -1) * a; o.len = r * a * Math.PI / 180; }
@@ -10523,6 +10667,47 @@ requestAnimationFrame(tick);
       }
     }
   }
+  // ---- Path Frames (phase 6b): every path sample's own frame. A sample's yaw (th, the path's heading), pitch (pa, from its rise or a 3D segment's
+  // Pitch) and bank (roll) give its up (the surface's normal: ux, uy, uz); its along (tX, tY, tZ) is measured from its neighbours, and up is squared to it.
+  // across (aX, aY, aZ) = along x up: on level ground, to her right. kap: how fast along turns toward up per unit (+ inside a loop, - over a crest).
+  function sbEulerUp(th, pa, rl) {                               // the surface's up for a yaw, pitch (radians) and bank (degrees, + tips the right side down)
+    var b = rl * Math.PI / 180, cp = Math.cos(pa), spp = Math.sin(pa), Fx = Math.sin(th), Fz = -Math.cos(th);
+    var ux = -Fx * spp, uy = cp, uz = -Fz * spp, cb = Math.cos(b), sb = Math.sin(b);
+    return [ux * cb + Math.cos(th) * sb, uy * cb, uz * cb + Math.sin(th) * sb];
+  }
+  function sbFrames(sm) {
+    var n = sm.length, i, a, b, c, dx, dy, dz, L;
+    for (i = 0; i < n; i++) {
+      a = sm[i]; b = (i > 0 && !a.brk) ? sm[i - 1] : a; c = (i < n - 1 && !sm[i + 1].brk) ? sm[i + 1] : a;
+      dx = c.x - b.x; dy = c.y - b.y; dz = c.z - b.z; L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (L < 1e-6) { dx = Math.sin(a.th); dy = 0; dz = -Math.cos(a.th); L = 1; }
+      a.tX = dx / L; a.tY = dy / L; a.tZ = dz / L;
+      var pa = a.p3 ? a.pa * Math.PI / 180 : Math.asin(Math.max(-1, Math.min(1, a.tY)));
+      var u = sbEulerUp(a.th, pa, a.roll || 0), d = u[0] * a.tX + u[1] * a.tY + u[2] * a.tZ;
+      u[0] -= d * a.tX; u[1] -= d * a.tY; u[2] -= d * a.tZ; var ul = Math.sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2]) || 1;
+      a.uX = u[0] / ul; a.uY = u[1] / ul; a.uZ = u[2] / ul;
+      a.aX = a.tY * a.uZ - a.tZ * a.uY; a.aY = a.tZ * a.uX - a.tX * a.uZ; a.aZ = a.tX * a.uY - a.tY * a.uX;
+      a.pch = a.p3 ? a.pa : pa * 57.29578;                        // her pitch along the path (degrees, unwrapped on a 3D segment: 0 to 360 round a loop), for the Camera Follow
+    }
+    for (i = 0; i < n; i++) {                                    // curvature, from the neighbours' along
+      a = sm[i]; b = (i > 0 && !a.brk) ? sm[i - 1] : a; c = (i < n - 1 && !sm[i + 1].brk) ? sm[i + 1] : a;
+      L = Math.sqrt((c.x - b.x) * (c.x - b.x) + (c.y - b.y) * (c.y - b.y) + (c.z - b.z) * (c.z - b.z));
+      a.kap = L > 1e-6 ? ((c.tX - b.tX) * a.uX + (c.tY - b.tY) * a.uY + (c.tZ - b.tZ) * a.uZ) / L : 0;
+    }
+  }
+  function sb3dSeg(p, sm, j, st, done) {                         // a 3D segment's samples: yaw turns by its Bend, pitch runs from Start Pitch to Pitch, bank from Start Bank to Bank (all evenly), then Side Shift and the corkscrew's Radius move the surface off the centre line. Same as the Path Editor's (keep the two alike)
+    var n = Math.max(2, Math.round(p.len / 2)), d = p.len / n, th0 = st.th, A = p.ang * Math.PI / 180, bx = st.x, by = st.y, bz = st.z, s = st.s, i, u, um, thm, pam, R0x = Math.cos(th0), R0z = Math.sin(th0), th = th0, pa = p.pt0, rl, wd;
+    for (i = 1; i <= n; i++) {
+      u = i / n; um = (i - 0.5) / n; thm = th0 + A * um; pam = (p.pt0 + (p.pitch - p.pt0) * um) * Math.PI / 180;
+      bx += Math.sin(thm) * Math.cos(pam) * d; by += Math.sin(pam) * d; bz -= Math.cos(thm) * Math.cos(pam) * d; s += d;
+      th = th0 + A * u; pa = p.pt0 + (p.pitch - p.pt0) * u; rl = st.rl0 + (p.roll - st.rl0) * u; wd = st.wstep ? st.w1 : st.w0 + (st.w1 - st.w0) * smooth01(u);
+      var sh = p.sw * smooth01(u), x = bx + R0x * sh, y = by, z = bz + R0z * sh;
+      if (p.hx) { var U = sbEulerUp(th, pa * Math.PI / 180, rl), U0 = sbEulerUp(th, pa * Math.PI / 180, 0); x += p.hx * (U0[0] - U[0]); y += p.hx * (U0[1] - U[1]); z += p.hx * (U0[2] - U[2]); }   // a corkscrew: she rides the inside of a tube this Radius round the centre line
+      sm.push({ x: x, z: z, th: th, s: s, y: y, roll: rl, w: wd, p3: 1, pa: pa, tx: p.tx });
+    }
+    var ce = Math.cos(pa * Math.PI / 180);
+    done({ x: sm[sm.length - 1].x, y: sm[sm.length - 1].y, z: sm[sm.length - 1].z, th: ce < 0 ? th + Math.PI : th, s: s });   // the next segment carries on the way it ends up facing (upside down: the other way)
+  }
   function sbBuild(j) {
     j = j || {};
     var B = { winds: [], windP: [], windH: null, discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
@@ -10545,7 +10730,8 @@ requestAnimationFrame(tick);
       rl0 = rl; w0 = wd; w1 = p.w > 0 ? p.w : wd; y0 = y;
       var vj = { i0: sm.length - 1, len: p.len, g: p.len > 0 ? p.dy / p.len : 0, sm: !!p.sm, smL: p.smL, gf: !!gf, cont: pi > 0 && Math.hypot(x - px0, z - pz0) < 0.5 && Math.abs(y - py0) < 0.01 };
       function put(i2, n2, yy) { var tb2 = 0, dkG = deckGround(j.terrain); if (p.fl && !dkG) tb2 = sbTerrBase(j.terrain, x, z); if (gf) yy = sbTerrBase(j.terrain, x, z, true) + p.dy; y = yy; sm.push({ fr: p.fl && !dkG ? p.fl : 0, tb: tb2, x: x, z: z, th: th, s: s, y: y, roll: rl0 + (rl1 - rl0) * smooth01(i2 / n2), w: wstep ? w1 : w0 + (w1 - w0) * smooth01(i2 / n2), fl: p.fl && !dkG && y - p.fl > tb2 ? p.fl : 0, dk: dkG && p.fl > 0 ? p.fl : 0, pv: pov, tx: p.tx }); }   // (on Oceana the path is a deck of its own everywhere, and a slab thickness is simply how deep that deck is: dk)
-      if (p.disc) {                                               // a circular deck: she comes in at its rim; its centre is its radius straight ahead; the next segment leaves from the rim where the deck's heading points (the same heading as the way in: straight across)
+      if (p.p3) { sb3dSeg(p, sm, j, { x: x, y: y, z: z, th: th, s: s, rl0: rl0, w0: w0, w1: w1, wstep: wstep }, function (e) { x = e.x; y = e.y; z = e.z; th = e.th; s = e.s; }); vj.gf = true; }   // a 3D segment: its samples come from its pitch, bend and bank (sb3dSeg)
+      else if (p.disc) {                                               // a circular deck: she comes in at its rim; its centre is its radius straight ahead; the next segment leaves from the rim where the deck's heading points (the same heading as the way in: straight across)
         var Rd = p.R, hh = p.hd !== undefined && p.hd !== null ? p.hd * Math.PI / 180 : th, dcx = x + Math.sin(th) * Rd, dcz = z - Math.cos(th) * Rd;
         var D = { cx: dcx, cz: dcz, R: Rd, hh: hh, tanC: Math.tan(Math.max(-89, Math.min(89, p.cs)) * Math.PI / 180), tanB: Math.tan(Math.max(-89, Math.min(89, p.bk)) * Math.PI / 180), base: 0, ov: pov, tx: p.tx || 0, dk: p.fl || 0, idx: B.discs.length };
         D.base = y - (sbDiscY(D, x, z) - D.base); B.discs.push(D);   // the rim where she comes in is at the height the last segment ended at
@@ -10568,7 +10754,7 @@ requestAnimationFrame(tick);
       B.pathEnd.push(sm[sm.length - 1].s);
     });
     B.total = sm[sm.length - 1].s; B.minY = 1e9; sm.forEach(function (q) { if (q.y < B.minY) B.minY = q.y; });
-    B.hw = B.width / 2; B.hwMax = B.hw; sm.forEach(function (q) { if (q.w / 2 > B.hwMax) B.hwMax = q.w / 2; q.wl = Math.abs(q.roll || 0) > 80.5; });   // wl: banked past 80 degrees, so a true wall (a tilted plane), not part of the height map
+    B.hw = B.width / 2; B.hwMax = B.hw; sm.forEach(function (q) { if (q.w / 2 > B.hwMax) B.hwMax = q.w / 2; q.wl = Math.abs(q.roll || 0) > 80.5 || !!q.p3; }); sbFrames(sm);   // wl: banked past 80 degrees, so a true wall (a tilted plane), not part of the height map
     if (j.ranks) { var rk = j.ranks; B.ranks = [[+rk.S || 800000, 'S', '#e8a400'], [+rk.A || 720000, 'A', '#2e9b4b'], [+rk.B || 640000, 'B', '#2b7fd0'], [+rk.C || 560000, 'C', '#8a5ad0'], [+rk.D || 480000, 'D', '#c9602b'], [0, 'E', '#7a6a5a']]; }
     function at(sv) {
       if (sm.length < 2) return { x: 0, z: 0, th: 0, y: 0 };
@@ -10708,7 +10894,7 @@ requestAnimationFrame(tick);
     for (si = sm.length - 1; si > 0; si--) if (sm[si].endP && !sm[si].brk && Math.hypot(sm[si].x - sm[si - 1].x, sm[si].z - sm[si - 1].z) < 1e-4) sm[si - 1].endP = true;
     var slabH = sbHash(24), nSl = 0; for (var sj = 0; sj < sm.length; sj++) if (sm[sj].fl || (sm[sj + 1] && sm[sj + 1].fl)) { sbAdd(slabH, sm[sj].x, sm[sj].z, sm[sj]); nSl++; }
     var wallH = sbHash(24), nWl = 0; for (var wj = 0; wj < sm.length - 1; wj++) if (sm[wj].wl && sm[wj + 1].wl && !sm[wj + 1].brk) { sbAdd(wallH, sm[wj].x, sm[wj].z, sm[wj]); nWl++; }
-    B.wallH = nWl ? wallH : null;                                  // wall pieces: found by sbWallFind
+    B.wallH = nWl ? wallH : null;                                  // wall pieces: found by srFind (Surface Run)
     B.slabH = nSl ? slabH : null;                                  // floating pieces: their own slabs, found here
     B.ledgeH = ledgeH; B.gapH = gapH; B.mudH = mudH; B.coneH = coneH; B.pathH = pathH; B.maxL = maxL; B.maxG = maxG; B.maxM = maxM;
     var toxH = sbHash(TOX_C); B.toxic.forEach(function (t) {     // toxic patches: each is filed in every cell its square reach covers, so a point looks in its own cell only (sbToxAt)
@@ -11247,88 +11433,13 @@ requestAnimationFrame(tick);
     return top > -1e8 ? top : cY;
   }
 
-  // ---- Walls: a path banked past 80 degrees is a tilted plane, not part of the height map (a height map cannot hold a vertical face). She moves on it as she would on flat ground:
-  // her heading is measured along the wall (0 = along the path, + = toward the higher side), the camera turns the same way, and the pull is the slope table's. ----
-  function sbWallFrame(i, t) {
-    var sm0 = SB.samples, pa = sm0[i], pb = sm0[i + 1], vx = pb.x - pa.x, vz = pb.z - pa.z, L = Math.hypot(vx, vz) || 1e-6, fx = vx / L, fz = vz / L, r = ((pa.roll || 0) + ((pb.roll || 0) - (pa.roll || 0)) * t) * Math.PI / 180;
-    return { i: i, t: t, L: L, fx: fx, fz: fz, lx: -fz, lz: fx, cx: pa.x + vx * t, cz: pa.z + vz * t, yc: pa.y + (pb.y - pa.y) * t, r: r, cr: Math.cos(r), sr: Math.sin(r), hw: ((pa.w || SB.width) + ((pb.w || SB.width) - (pa.w || SB.width)) * t) / 2, th: Math.atan2(fx, -fz), p: (pb.y - pa.y) / L };
-  }
-  function sbWallFind(ex, z, y) {                                // the wall piece nearest (ex, z, y), with where she is on it: a (across, + toward the lower side) and d (out from the face)
-    var best = null, sm0 = SB.samples;
-    sbNear(SB.wallH, ex, z, SB.hwMax + 8, function (p0) {
-      var i = p0.i, pa = sm0[i], pb = sm0[i + 1]; if (!pb) return;
-      var vx = pb.x - pa.x, vz = pb.z - pa.z, L = Math.hypot(vx, vz); if (L < 1e-6) return;
-      var t = ((ex - pa.x) * vx + (z - pa.z) * vz) / (L * L), tc = Math.max(0, Math.min(1, t)), over = Math.abs(t - tc) * L; if (over > 0.8) return;
-      var w = sbWallFrame(i, tc), hl = (ex - w.cx) * w.lx + (z - w.cz) * w.lz, dy = y - w.yc;
-      w.a = hl * w.cr - dy * w.sr; w.d = hl * w.sr + dy * w.cr; w.sc = Math.abs(w.d) + over * 2;
-      if (!best || w.sc < best.sc) best = w;
-    });
-    return best;
-  }
-  function sbWallLeave(w, vf, vl, kn, now) {                      // off the wall: her speed along it and the kick away from it become an ordinary flight
-    var pr = w.p || 0, q = Math.sqrt(1 + pr * pr * w.cr * w.cr), u = vf / q;   // her speed along the wall follows its rise
-    var vx = u * (w.fx + w.sr * pr * w.lx * w.cr) - vl * w.lx * w.cr + kn * w.lx * w.sr, vz = u * (w.fz + w.sr * pr * w.lz * w.cr) - vl * w.lz * w.cr + kn * w.lz * w.sr, vyy = u * pr * w.cr * w.cr + vl * w.sr + kn * w.cr, hs = Math.hypot(vx, vz), h0 = heading;
-    if (hs > 0.5) heading = Math.atan2(-vx, -vz);
-    speed = hs; vy = vyy; grounded = false; wallOn = false; wallCool = now + 250; yaw += wrapA(heading - h0); fallTop = player.position.y;
-  }
-  var wallPY = 0, wallPN = 0, wallQX = 0, wallQY = 0, wallQZ = 0, WALL_STEEP = 60;   // WALL_STEEP: she cannot run into a surface this many degrees steeper than the one she is on (it stops her like a wall)
-  function sbWallBump(w, qx, qz, qy, now) {                       // too steep to run into: put her back where she was, keep only what runs along the face, and treat the hit like any other collision
-    var pp = player.position, Hx = -Math.sin(heading), Hz = -Math.cos(heading), along = Hx * w.fx + Hz * w.fz, hn = Math.abs(Hx * w.lx + Hz * w.lz), h0 = heading, sg = along >= 0 ? 1 : -1;
-    pp.set(qx, qy, qz);
-    var endOn = Math.abs(along) > hn, into = speed * (endOn ? Math.abs(along) : hn);
-    if (endOn) speed = 0;                                         // running straight at the foot of the wall along the path: it stops her dead
-    else { heading = Math.atan2(-sg * w.fx, -sg * w.fz); speed *= Math.abs(along); yaw += Math.max(-0.8, Math.min(0.8, wrapA(heading - h0))); }   // coming at it from the side: she glances off along it
-    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + 1000; if (into >= 50 * TILE && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28); }
-  }
-  function sbWallEnter(now) {
-    var pp0 = player.position, qx = wallQX, qy = wallQY, qz = wallQZ; wallQX = pp0.x; wallQY = pp0.y; wallQZ = pp0.z;
-    var rise = (now > wallPN && now - wallPN < 200) ? (pp0.y - wallPY) / ((now - wallPN) / 1000) : 0; wallPY = pp0.y; wallPN = now;   // how fast she was rising or falling a moment ago
-    if (!SB || !SB.wallH || level !== 3 || wallOn || !playing || now < wallCool) return;
-    var pp = player.position, w = sbWallFind(pp.x - L3_X, pp.z, pp.y);
-    if (grounded && w && Math.abs(w.a) <= w.hw + 0.5 && Math.abs(w.r) * 57.29578 - slDeg > WALL_STEEP) {   // a much steeper face than the ground she is on: she hits it instead of running up it
-      var hlP = (pp.x - L3_X - w.cx) * w.lx + (pp.z - w.cz) * w.lz, hlQ = (qx - L3_X - w.cx) * w.lx + (qz - w.cz) * w.lz;
-      if (Math.abs(w.d) < 1.5 || hlP * hlQ < 0) { sbWallBump(w, qx, qz, qy, now); return; }
-    }
-    if (!w || Math.abs(w.a) > w.hw || w.d < -0.8 || w.d > (grounded ? 1.0 : 0.7)) return;
-    var Hx = -Math.sin(heading), Hz = -Math.cos(heading), vf, vl;
-    var vyE = grounded ? Math.max(-speed, Math.min(speed, rise)) : vy, hsE = grounded ? Math.sqrt(Math.max(0, speed * speed - vyE * vyE)) : speed;   // her real velocity: the run on the ground, and however fast she was climbing the bank
-    var vx3 = Hx * hsE, vz3 = Hz * hsE, vh = vx3 * w.lx + vz3 * w.lz, pr = w.p, q = Math.sqrt(1 + pr * pr * w.cr * w.cr);
-    vf = (vx3 * w.fx + vz3 * w.fz + vyE * pr + w.sr * pr * (vh * w.cr - vyE * w.sr)) / q; vl = -vh * w.cr + vyE * w.sr;   // her 3D velocity on the wall's surface (along it, following its rise, and across its face): the part into the wall is lost, so hitting a wall head-on does not turn her speed straight up it
-    if (vh * w.sr + vyE * w.cr > 2) return;                       // moving away from its face (the wall's own rise or fall along its length does not count: she sticks to it as she does to ground that tips gently away)
-    var h0 = heading; speed = Math.hypot(vf, vl); heading = wrapA(-w.th + Math.atan2(vl, vf)); yaw += wrapA(heading - h0);
-    wallOn = true; grounded = true; vy = 0; wallR = w.r; wallNx = w.lx * w.sr; wallNz = w.lz * w.sr; sgx = sgz = 0;
-    var a = Math.max(-w.hw, Math.min(w.hw, w.a)); pp.set(L3_X + w.cx + w.lx * a * w.cr, w.yc - a * w.sr, w.cz + w.lz * a * w.cr);
-  }
-  function sbWallMove(sdt, now) {
-    var pp = player.position, w = sbWallFind(pp.x - L3_X, pp.z, pp.y);
-    if (!w) { wallOn = false; grounded = false; wallCool = now + 250; return; }
-    var ps = wrapA(heading + w.th), vf = speed * Math.cos(ps), vl = speed * Math.sin(ps);
-    var pr = w.p, q = Math.sqrt(1 + pr * pr * w.cr * w.cr);       // the wall's rise per unit along its plan, and how much longer its surface is than its plan
-    vf -= GRAV * pr * w.cr * w.cr / q * sdt;                       // gravity (straight down) on the wall's surface: the part along the wall (a climb costs speed, a descent adds it)
-    vl -= GRAV * w.sr * sdt;                                       // and the part across its face, toward the lower side
-    speed = Math.hypot(vf, vl);
-    if (speed > 0.5) heading += wrapA(Math.atan2(vl, vf) - ps);   // the pull really bends her direction (a true vector sum that is kept from frame to frame), so only her grip can hold her line
-    if (jumpBuf > 0) { jumpBuf = 0; var kn = (spaceDown ? JUMP_V : JUMP_V * 0.35) * 0.7; sbWallLeave(w, vf, vl, kn, now); return; }
-    var ds = vf * sdt / q, sm0 = SB.samples, i = w.i, L = w.L, t = w.t + ds / L, end = 0, a2 = w.a - vl * sdt + w.sr * pr * ds;   // moved along the surface in 3D
-    while (t > 1) { var nx = sm0[i + 2]; if (nx && sm0[i + 1].wl && nx.wl && !nx.brk) { var L2 = Math.hypot(nx.x - sm0[i + 1].x, nx.z - sm0[i + 1].z) || 1e-6; t = (t - 1) * L / L2; L = L2; i++; } else { t = 1; end = 1; break; } }
-    while (t < 0) { var pv = sm0[i - 1]; if (pv && pv.wl && sm0[i].wl && !sm0[i].brk) { var L3 = Math.hypot(sm0[i].x - pv.x, sm0[i].z - pv.z) || 1e-6; t = 1 + t * L / L3; L = L3; i--; } else { t = 0; end = -1; break; } }
-    var wn = sbWallFrame(i, t), dH = wrapA(w.th - wn.th);          // the wall bends: her heading and the camera turn with it, so her angle along the wall is kept
-    heading += dH; yaw += dH; wallR = wn.r; wallNx = wn.lx * wn.sr; wallNz = wn.lz * wn.sr;
-    var side = Math.abs(a2) > wn.hw, ac = Math.max(-wn.hw, Math.min(wn.hw, a2));
-    pp.set(L3_X + wn.cx + wn.lx * ac * wn.cr, wn.yc - ac * wn.sr, wn.cz + wn.lz * ac * wn.cr);
-    if (side || end) {
-      var ps2 = wrapA(heading + wn.th), vf2 = speed * Math.cos(ps2), vl2 = speed * Math.sin(ps2), sp0 = speed;
-      sbWallLeave(wn, vf2, vl2, 0, now);
-      if (end && !side) { var gH = groundH(pp.x, pp.z); if (Math.abs(pp.y - gH) < 0.8) { grounded = true; vy = 0; speed = sp0; pp.y = gH; } }   // the wall runs out onto the ground: she carries on along it
-    }
-  }
+  // ---- Walls and 3D segments: a path banked past 80 degrees, or a 3D segment, is not part of the height map: she runs on it with Surface Run (physics/surface.js) ----
   function sbWallMeshes() {
     var B = SB; if (!B.wallH) return;
     var sm = B.samples, P = [], C = [], col = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), i, tc = 0, TH = 1.5;
     function quad(a, b, c, d, h, sat, l) { var j = rand01(tc++, 5, 73); col.setHSL(h + (j - 0.5) * 0.01, sat, l + (j - 0.5) * 0.03); [a, b, c, a, c, d].forEach(function (v) { P.push(v[0], v[1], v[2]); C.push(col.r, col.g, col.b); }); }
-    function E(sp) { var hw = (sp.w || B.width) / 2, r = (sp.roll || 0) * Math.PI / 180, cr = Math.cos(r), sr = Math.sin(r), lx = Math.cos(sp.th), lz = Math.sin(sp.th), x = L3_X + sp.x, z = sp.z;
-      var nx = lx * sr * TH, ny = cr * TH, nz = lz * sr * TH;
-      return { L: [x - lx * hw * cr, sp.y + hw * sr, z - lz * hw * cr], R: [x + lx * hw * cr, sp.y - hw * sr, z + lz * hw * cr], Lb: [x - lx * hw * cr - nx, sp.y + hw * sr - ny, z - lz * hw * cr - nz], Rb: [x + lx * hw * cr - nx, sp.y - hw * sr - ny, z + lz * hw * cr - nz] }; }
+    function E(sp) { var hw = (sp.w || B.width) / 2, x = L3_X + sp.x, y = sp.y, z = sp.z, ax = sp.aX * hw, ay = sp.aY * hw, az = sp.aZ * hw, nx = sp.uX * TH, ny = sp.uY * TH, nz = sp.uZ * TH;   // its edges from the Path Frame: across both ways, and its back the slab's thickness under the face
+      return { L: [x - ax, y - ay, z - az], R: [x + ax, y + ay, z + az], Lb: [x - ax - nx, y - ay - ny, z - az - nz], Rb: [x + ax - nx, y + ay - ny, z + az - nz] }; }
     for (i = 0; i < sm.length - 1; i++) {
       var a = sm[i], b = sm[i + 1]; if (!a.wl || !b.wl || b.brk) continue;
       var Ea = E(a), Eb = E(b);
@@ -14447,7 +14558,7 @@ var CHANGELOG = [
     spawn.x = sx; spawn.z = sz; spawn.cp = cpNo; spawn.yaw = face;
     timeLeft = (cpNo > 0 && cpTime[cpNo] !== undefined) ? cpTime[cpNo] : TIME_LIMIT; shownSec = -1; showTime();   // from a checkpoint the clock goes back to what it read when she reached it
     setBall(false, true); setPyr(false, true); clmLetGo(); fpOn = false; freeLook = false; lookBack = false;   // every spawn and reset ends Free Look: the camera starts behind her
-    wallOn = false; speed = 0; heading = face; yaw = face; pitch = 0.35; vy = 0; sgx = 0; sgz = 0; grounded = true; turnRate = 0; leanZ = 0; jumpBuf = 0;
+    wallOn = false; srW = null; speed = 0; heading = face; yaw = face; pitch = 0.35; vy = 0; sgx = 0; sgz = 0; grounded = true; turnRate = 0; leanZ = 0; jumpBuf = 0;
     player.position.set(sx, sbFoot(sx, sz), sz);                 // the ground there whatever her old height (her feet would hide a deck above them)
     player.rotation.y = face;
     updateChunks(sx, sz, 99);
@@ -14604,7 +14715,7 @@ var CHANGELOG = [
       var m = B.movers[i], ds = sbMovInside(m, ex, z); if (!ds) continue;
       if (m.door) { if (y >= ds.lo && y <= ds.hi) return true; } else if (y >= m.base + m.dy && y <= m.base + m.hgt + m.dy) return true;
     }
-    if (B.wallH) { var w = sbWallFind(ex, z, y); if (w && w.d < 0 && w.d > -1 && Math.abs(w.a) <= w.hw + 0.5) return true; }
+    if (B.wallH) { var w = srFind(ex, z, y); if (w && w.d < 0 && w.d > -1 && Math.abs(w.a) <= w.hw + 0.5) return true; }
     for (i = 0; i < MOBS.length; i++) { var q = MOBS[i]; if (q === shooter || q.dead || !q.act || !q.sbp) continue; if (y >= q.fy && y <= q.fy + q.H && Math.hypot(x - q.x, z - q.z) < q.R) return true; }
     return false;
   }
@@ -14718,7 +14829,7 @@ var CHANGELOG = [
     var pp = player.position, bx = pp.x - ex, bz = pp.z - ez, bd = Math.hypot(bx, bz);
     if (bd < 0.001) { bx = -Math.sin(heading); bz = Math.cos(heading); bd = 1; }
     var mx = ex + bx / bd * dist - pp.x, mz = ez + bz / bd * dist - pp.z;
-    if (wallOn && level === 3 && SB) { var w = sbWallFind(pp.x - L3_X, pp.z, pp.y); if (w) { var sa = mx * w.lx + mz * w.lz; mx -= sa * w.lx; mz -= sa * w.lz; } }
+    if (wallOn && level === 3 && SB) { var w = srFind(pp.x - L3_X, pp.z, pp.y); if (w) { var sa = mx * w.lx + mz * w.lz; mx -= sa * w.lx; mz -= sa * w.lz; } }
     pp.x += mx; pp.z += mz;
   }
   function bounceOffBig(e, rs) {                          // thrown back along the ground, not up
@@ -14913,22 +15024,16 @@ var CHANGELOG = [
     dashLineDummy.scale.set(s, 1, s); dashLineDummy.updateMatrix();
     dashLine.setMatrixAt(i, dashLineDummy.matrix);
   }
-  // Along a wall's face from the frame w (the same steps sbWallMove takes, with no pull), heading DL_H, from dot n (now: the first dot goes right at w).
-  // Returns the next dot to lay; if it leaves the wall's side or end, DL_X, DL_Z and DL_H say where and which way the line carries on over the ground
+  // Along a surface from the frame w (Surface Run's steps, with no pull), heading DL_H, from dot n (now: the first dot goes right at w).
+  // Returns the next dot to lay; if it leaves the surface's side or end, DL_X, DL_Z and DL_H say where and which way the line carries on over the ground
   function dashLineWall(w, n, now) {
-    var ps = wrapA(DL_H + w.th), cf = Math.cos(ps), cl = Math.sin(ps), sm0 = SB.samples, i = w.i, t = w.t, L = w.L, a = w.a, wn = w, end = 0;
+    var ps = wrapA(DL_H + w.th), cf = Math.cos(ps), cl = Math.sin(ps), a = w.a, wn = w, end = 0;
     while (n < DASH_LINE_N) {
-      if (!now) {
-        var pr = wn.p, q = Math.sqrt(1 + pr * pr * wn.cr * wn.cr), ds = cf * DASH_LINE_STEP / q;
-        t += ds / L; a += -cl * DASH_LINE_STEP + wn.sr * pr * ds;
-        while (t > 1) { var nx = sm0[i + 2]; if (nx && sm0[i + 1].wl && nx.wl && !nx.brk) { var L2 = Math.hypot(nx.x - sm0[i + 1].x, nx.z - sm0[i + 1].z) || 1e-6; t = (t - 1) * L / L2; L = L2; i++; } else { t = 1; end = 1; break; } }
-        while (t < 0) { var pv = sm0[i - 1]; if (pv && pv.wl && sm0[i].wl && !sm0[i].brk) { var L3 = Math.hypot(sm0[i].x - pv.x, sm0[i].z - pv.z) || 1e-6; t = 1 + t * L / L3; L = L3; i--; } else { t = 0; end = 1; break; } }
-        wn = sbWallFrame(i, t);
-      }
+      if (!now) { var mv = srAdvance(wn.i, wn.t, wn.L, cf * DASH_LINE_STEP); a += -cl * DASH_LINE_STEP; end = mv.end; wn = srFrame(mv.i, mv.t); }
       now = false;
-      var ac = Math.max(-wn.hw, Math.min(wn.hw, a)), x = L3_X + wn.cx + wn.lx * ac * wn.cr, z = wn.cz + wn.lz * ac * wn.cr;
-      if (end || Math.abs(a) > wn.hw) { DL_X = x; DL_Z = z; DL_H = wrapA(ps - wn.th); return n; }   // off its side or end: the rest goes over the ground from here
-      dashLineDot(n, x, wn.yc - ac * wn.sr, z, wn.lx * wn.sr, wn.cr, wn.lz * wn.sr); n++;
+      var ac = Math.max(-wn.hw, Math.min(wn.hw, a)), q = srAt(wn, ac);
+      if (end || Math.abs(a) > wn.hw) { DL_X = L3_X + q[0]; DL_Z = q[2]; DL_H = wrapA(ps - wn.th); return n; }   // off its side or end: the rest goes over the ground from here
+      dashLineDot(n, L3_X + q[0], q[1], q[2], wn.uX, wn.uY, wn.uZ); n++;
     }
     return n;
   }
@@ -14938,13 +15043,13 @@ var CHANGELOG = [
     if (!on) return;
     var walls = level === 3 && SB && SB.wallH, n = 0, k = 0, ny = 1;
     DL_X = player.position.x; DL_Z = player.position.z; DL_H = heading;
-    if (walls && wallOn) { var w0 = sbWallFind(DL_X - L3_X, DL_Z, player.position.y); if (w0) n = dashLineWall(w0, 0, false); }
+    if (walls && wallOn) { var w0 = srFind(DL_X - L3_X, DL_Z, player.position.y); if (w0) n = dashLineWall(w0, 0, false); }
     var yPrev = player.position.y;
     while (n < DASH_LINE_N) {
       k++; var x = DL_X - Math.sin(DL_H) * DASH_LINE_STEP * k, z = DL_Z - Math.cos(DL_H) * DASH_LINE_STEP * k, y = groundH(x, z);
       if (walls) {                                                 // running onto a wall from a bank no more than WALL_STEEP gentler than it (as she would; a much steeper one she hits instead)
-        var w = sbWallFind(x - L3_X, z, yPrev);
-        if (w && Math.abs(w.a) <= w.hw && Math.abs(w.d) < 1.5 && Math.abs(w.r) * 57.29578 - Math.acos(Math.min(1, ny)) * 57.29578 <= WALL_STEEP) {
+        var w = srFind(x - L3_X, z, yPrev);
+        if (w && Math.abs(w.a) <= w.hw && Math.abs(w.d) < 1.5 && Math.acos(Math.max(-1, Math.min(1, w.uY))) * 57.29578 - Math.acos(Math.min(1, ny)) * 57.29578 <= WALL_STEEP) {
           var n2 = dashLineWall(w, n, true); if (n2 > n) { n = n2; k = 0; yPrev = groundH(DL_X, DL_Z); ny = 1; continue; }
         }
       }
@@ -14955,7 +15060,7 @@ var CHANGELOG = [
   }
   window.__dashLine = function () { var a = new THREE.Matrix4(), b = new THREE.Matrix4(); dashLine.getMatrixAt(0, a); dashLine.getMatrixAt(DASH_LINE_N - 1, b); return [dashLine.visible, [a.elements[12], a.elements[13], a.elements[14]], [b.elements[12], b.elements[13], b.elements[14]]]; };   // (tests: shown?, first dot, last dot)
   window.__dashDots = function () { var M = new THREE.Matrix4(), r = []; for (var i = 0; i < DASH_LINE_N; i++) { dashLine.getMatrixAt(i, M); var e = M.elements, l = Math.hypot(e[4], e[5], e[6]) || 1; r.push([e[12], e[13], e[14], e[4] / l, e[5] / l, e[6] / l]); } return r; };   // (tests: every dot, and the way it faces)
-  window.__wallAt = function (x, z, y) { if (!SB || !SB.wallH) return null; var w = sbWallFind(x - L3_X, z, y); return w && Math.abs(w.a) <= w.hw ? w.d : null; };   // (tests: how far a point is out from the nearest wall's face)
+  window.__wallAt = function (x, z, y) { if (!SB || !SB.wallH) return null; var w = srFind(x - L3_X, z, y); return w && Math.abs(w.a) <= w.hw ? w.d : null; };   // (tests: how far a point is out from the nearest wall's face)
   // ---- The Rig Editor: a full-screen panel (its own shadow tree, so its styles stay out of the game) opened from the title screen. Save to game rebuilds Molly. ----
   var rigHost = null;
   function openRig() {
@@ -15031,7 +15136,7 @@ var CHANGELOG = [
     playing = false; keys.w = false; keys.s = false; startEl.hidden = true; speedo.hidden = true; segsEl.hidden = true; seglineEl.hidden = true; hpEl.hidden = true;
     if (uwOn) { uwOn = false; uwEl.classList.remove('on'); }
     player.visible = false; V3.keys = {};
-    VIEW_AHEAD = V3_VIEW; camera.far = V3_FOG + 50; camera.updateProjectionMatrix();
+    VIEW_AHEAD = V3_VIEW; camera.up.set(0, 1, 0); camera.far = V3_FOG + 50; camera.updateProjectionMatrix();
     if (j) v3Build(j);
     var sp0 = SB && SB.startPt, sx = L3_X + (sp0 ? sp0.x : 0), sz = sp0 ? sp0.z : 0, th = sp0 ? -sp0.th : 0;   // start just behind the Player start (or the path's start), looking the way she would run
     V3.yaw = th; V3.pitch = -0.35; V3.x = sx + Math.sin(th) * 30; V3.z = sz + Math.cos(th) * 30; V3.y = (SB ? sbFoot(sx, sz) : 0) + 18;
@@ -15758,7 +15863,7 @@ function showScreen(name) {                                // the menu shows one
     var wSlow = WATER_SLOW * wDepth, wTop = RUN_SPEED * (1 - wSlow);   // Water Slowdown: the same share off her top speed, acceleration and gravity, and onto her friction (x 1 + share)
     var acc = ballOn ? ACCEL * 0.5 : ACCEL;                  // rolling in the barrier: half the acceleration and deceleration
     var cfac = 1;
-    plOn = false; sbWallEnter(now);
+    plOn = false; srEnter(now);
     physSlope(wSlow);                                         // the Physics Engine (physics/physics.js): gravity's pull along the slope under her
     var pull = PHYS.pull, sliding = PHYS.sliding, perpD = PHYS.perpD, sl = PHYS.sl;
     // Dodecadash: standing still in the Barrier, hold S and it spins up in place. Let go and she shoots off at 20 Zips for every second held (120 at most).
@@ -15834,7 +15939,7 @@ function showScreen(name) {                                // the menu shows one
     }
 
     if (plOn && grounded) { var pa1 = toPl(wrapA(heading - plHu)), cp1 = Math.cos(pa1), st1 = Math.sin(plTh); cfac = Math.sqrt(Math.max(0.0025, 1 - cp1 * cp1 * st1 * st1)); }   // how much of each unit along the surface is ground covered (flat view)
-    if (wallOn) sbWallMove(sdt, now);
+    if (wallOn) srMove(sdt, now, wSlow);                 // Surface Run (physics/surface.js): walls, loops, 3D segments
     if (clmOn) brassClimb(sdt); else if (brassClimbTry()) jumpBuf = 0;   // Brass's wall climb (Pyrarmor)
     var segX0 = player.position.x, segZ0 = player.position.z;
     // Jump: leave the ground at the speed that carries her exactly JUMP_H up. A press just before landing is remembered.
@@ -15962,6 +16067,7 @@ function showScreen(name) {                                // the menu shows one
 
     // Her body faces the way she is moving, so it turns exactly as fast as her direction changes.
     // Standing still, she turns to face the camera instead.
+    if (!wallOn && (player.rotation.x || player.rotation.z)) { player.rotation.x = 0; player.rotation.z = 0; }   // off Surface Run her body stands upright again (srPose turns the whole of her on it)
     var prevRot = player.rotation.y;
     if (speed > 0.05 || keys.w || keys.s || sliding || freeLook || lookBack || clmOn) {   // in Free Look she keeps facing her own way
       player.rotation.y = heading;
@@ -15981,7 +16087,7 @@ function showScreen(name) {                                // the menu shows one
     leanZ += (leanTarget - leanZ) * Math.min(1, dt * 8);
     // Side tilt: on a banked path or a cross-slope her frame tilts to the ground under her, as it does for slopes ahead and behind (the right side up when the ground rises to her right)
     var sideTarget = 0;
-    if (wallOn) sideTarget = Math.max(-1.45, Math.min(1.45, -wallR));
+    if (wallOn) sideTarget = 0;                                     // on Surface Run her whole body takes the surface's frame (srPose), so no extra tilt
     else if (grounded) {                                              // (the Barrier leans too, below) the ground's cross-slope averaged over a small patch round her feet, so the facets of bumpy ground do not each flick her
       var gsx = 0, gsz = 0, ppx = player.position.x, ppz = player.position.z;
       for (var soi = 0; soi < SIDE_OFF.length; soi++) { groundGrad(ppx + SIDE_OFF[soi][0], ppz + SIDE_OFF[soi][1]); gsx += ggx; gsz += ggz; }
@@ -15994,7 +16100,7 @@ function showScreen(name) {                                // the menu shows one
     var hsp = Math.abs(speed) + 6, vmove = dt > 0 ? (player.position.y - pitchPrevY) / dt : 0;
     if (!isFinite(vmove) || dt <= 0 || Math.abs(player.position.y - pitchPrevY) > 20) vmove = 0;   // a respawn or teleport is not a motion
     pitchPrevY = player.position.y; vmoveS += (vmove - vmoveS) * Math.min(1, dt * 6);   // smoothed, so bumps under her feet do not nod her up and down
-    var pitchTarget = Math.max(-0.7, Math.min(0.7, tiltSoft(Math.atan2(vmoveS, hsp)) * 0.8)) * (ballOn || !grounded ? 0 : 1);   // only while running on the ground; in the air she eases back to upright
+    var pitchTarget = Math.max(-0.7, Math.min(0.7, tiltSoft(Math.atan2(vmoveS, hsp)) * 0.8)) * (ballOn || !grounded || wallOn ? 0 : 1);   // only while running on the ground; in the air she eases back to upright
     pitchLean += (pitchTarget - pitchLean) * Math.min(1, dt * 8);
     if (ballOn) {
       ballAngle += (dashNow ? Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE : speed) * sdt / BALL_R * RIGCFG['barrier.spin']; ballRoll.rotation.x = -ballAngle;   // charging, it spins in place as fast as it would be rolling at the speed it will take off at
@@ -16059,6 +16165,7 @@ function showScreen(name) {                                // the menu shows one
     body.rotation.x += pk;
     body.position.z = -1.4 * Math.sin(pk);                         // pivot about her middle rather than her feet
 
+    if (wallOn) srPose();                                          // Surface Run: her up is the surface's up
     sun.position.set(player.position.x + 24, player.position.y + 48, player.position.z + 16);
     sun.target.position.copy(player.position);
 
@@ -16071,6 +16178,8 @@ function showScreen(name) {                                // the menu shows one
     var camX = focus.x + bx * boom, camZ = focus.z + bz * boom;
     if (wallOn) { camX += wallNx * 3; camZ += wallNz * 3; }          // on a wall the camera stands a little out from its face
     camera.position.set(camX, focus.y + sp * boom, camZ);        // no ground check: the camera may clip into the ground
+    var cfq = camFollowQ(dt);                                     // Camera Follow (physics/surface.js): on Surface Run the camera turns with the surface's pitch and bank, as far as its dials say
+    if (cfq) { camera.position.sub(focus).applyQuaternion(cfq).add(focus); camera.up.copy(camUp0).applyQuaternion(cfq); } else camera.up.copy(camUp0);
     if (shakeAmp > 0.004) { camera.position.x += (Math.random() - 0.5) * 2 * shakeAmp; camera.position.y += (Math.random() - 0.5) * 2 * shakeAmp; camera.position.z += (Math.random() - 0.5) * 2 * shakeAmp; shakeAmp *= Math.exp(-dt * 9); } else shakeAmp = 0;
     camera.lookAt(focus);
 

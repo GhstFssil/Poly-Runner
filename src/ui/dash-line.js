@@ -23,22 +23,16 @@
     dashLineDummy.scale.set(s, 1, s); dashLineDummy.updateMatrix();
     dashLine.setMatrixAt(i, dashLineDummy.matrix);
   }
-  // Along a wall's face from the frame w (the same steps sbWallMove takes, with no pull), heading DL_H, from dot n (now: the first dot goes right at w).
-  // Returns the next dot to lay; if it leaves the wall's side or end, DL_X, DL_Z and DL_H say where and which way the line carries on over the ground
+  // Along a surface from the frame w (Surface Run's steps, with no pull), heading DL_H, from dot n (now: the first dot goes right at w).
+  // Returns the next dot to lay; if it leaves the surface's side or end, DL_X, DL_Z and DL_H say where and which way the line carries on over the ground
   function dashLineWall(w, n, now) {
-    var ps = wrapA(DL_H + w.th), cf = Math.cos(ps), cl = Math.sin(ps), sm0 = SB.samples, i = w.i, t = w.t, L = w.L, a = w.a, wn = w, end = 0;
+    var ps = wrapA(DL_H + w.th), cf = Math.cos(ps), cl = Math.sin(ps), a = w.a, wn = w, end = 0;
     while (n < DASH_LINE_N) {
-      if (!now) {
-        var pr = wn.p, q = Math.sqrt(1 + pr * pr * wn.cr * wn.cr), ds = cf * DASH_LINE_STEP / q;
-        t += ds / L; a += -cl * DASH_LINE_STEP + wn.sr * pr * ds;
-        while (t > 1) { var nx = sm0[i + 2]; if (nx && sm0[i + 1].wl && nx.wl && !nx.brk) { var L2 = Math.hypot(nx.x - sm0[i + 1].x, nx.z - sm0[i + 1].z) || 1e-6; t = (t - 1) * L / L2; L = L2; i++; } else { t = 1; end = 1; break; } }
-        while (t < 0) { var pv = sm0[i - 1]; if (pv && pv.wl && sm0[i].wl && !sm0[i].brk) { var L3 = Math.hypot(sm0[i].x - pv.x, sm0[i].z - pv.z) || 1e-6; t = 1 + t * L / L3; L = L3; i--; } else { t = 0; end = 1; break; } }
-        wn = sbWallFrame(i, t);
-      }
+      if (!now) { var mv = srAdvance(wn.i, wn.t, wn.L, cf * DASH_LINE_STEP); a += -cl * DASH_LINE_STEP; end = mv.end; wn = srFrame(mv.i, mv.t); }
       now = false;
-      var ac = Math.max(-wn.hw, Math.min(wn.hw, a)), x = L3_X + wn.cx + wn.lx * ac * wn.cr, z = wn.cz + wn.lz * ac * wn.cr;
-      if (end || Math.abs(a) > wn.hw) { DL_X = x; DL_Z = z; DL_H = wrapA(ps - wn.th); return n; }   // off its side or end: the rest goes over the ground from here
-      dashLineDot(n, x, wn.yc - ac * wn.sr, z, wn.lx * wn.sr, wn.cr, wn.lz * wn.sr); n++;
+      var ac = Math.max(-wn.hw, Math.min(wn.hw, a)), q = srAt(wn, ac);
+      if (end || Math.abs(a) > wn.hw) { DL_X = L3_X + q[0]; DL_Z = q[2]; DL_H = wrapA(ps - wn.th); return n; }   // off its side or end: the rest goes over the ground from here
+      dashLineDot(n, L3_X + q[0], q[1], q[2], wn.uX, wn.uY, wn.uZ); n++;
     }
     return n;
   }
@@ -48,13 +42,13 @@
     if (!on) return;
     var walls = level === 3 && SB && SB.wallH, n = 0, k = 0, ny = 1;
     DL_X = player.position.x; DL_Z = player.position.z; DL_H = heading;
-    if (walls && wallOn) { var w0 = sbWallFind(DL_X - L3_X, DL_Z, player.position.y); if (w0) n = dashLineWall(w0, 0, false); }
+    if (walls && wallOn) { var w0 = srFind(DL_X - L3_X, DL_Z, player.position.y); if (w0) n = dashLineWall(w0, 0, false); }
     var yPrev = player.position.y;
     while (n < DASH_LINE_N) {
       k++; var x = DL_X - Math.sin(DL_H) * DASH_LINE_STEP * k, z = DL_Z - Math.cos(DL_H) * DASH_LINE_STEP * k, y = groundH(x, z);
       if (walls) {                                                 // running onto a wall from a bank no more than WALL_STEEP gentler than it (as she would; a much steeper one she hits instead)
-        var w = sbWallFind(x - L3_X, z, yPrev);
-        if (w && Math.abs(w.a) <= w.hw && Math.abs(w.d) < 1.5 && Math.abs(w.r) * 57.29578 - Math.acos(Math.min(1, ny)) * 57.29578 <= WALL_STEEP) {
+        var w = srFind(x - L3_X, z, yPrev);
+        if (w && Math.abs(w.a) <= w.hw && Math.abs(w.d) < 1.5 && Math.acos(Math.max(-1, Math.min(1, w.uY))) * 57.29578 - Math.acos(Math.min(1, ny)) * 57.29578 <= WALL_STEEP) {
           var n2 = dashLineWall(w, n, true); if (n2 > n) { n = n2; k = 0; yPrev = groundH(DL_X, DL_Z); ny = 1; continue; }
         }
       }
@@ -65,4 +59,4 @@
   }
   window.__dashLine = function () { var a = new THREE.Matrix4(), b = new THREE.Matrix4(); dashLine.getMatrixAt(0, a); dashLine.getMatrixAt(DASH_LINE_N - 1, b); return [dashLine.visible, [a.elements[12], a.elements[13], a.elements[14]], [b.elements[12], b.elements[13], b.elements[14]]]; };   // (tests: shown?, first dot, last dot)
   window.__dashDots = function () { var M = new THREE.Matrix4(), r = []; for (var i = 0; i < DASH_LINE_N; i++) { dashLine.getMatrixAt(i, M); var e = M.elements, l = Math.hypot(e[4], e[5], e[6]) || 1; r.push([e[12], e[13], e[14], e[4] / l, e[5] / l, e[6] / l]); } return r; };   // (tests: every dot, and the way it faces)
-  window.__wallAt = function (x, z, y) { if (!SB || !SB.wallH) return null; var w = sbWallFind(x - L3_X, z, y); return w && Math.abs(w.a) <= w.hw ? w.d : null; };   // (tests: how far a point is out from the nearest wall's face)
+  window.__wallAt = function (x, z, y) { if (!SB || !SB.wallH) return null; var w = srFind(x - L3_X, z, y); return w && Math.abs(w.a) <= w.hw ? w.d : null; };   // (tests: how far a point is out from the nearest wall's face)

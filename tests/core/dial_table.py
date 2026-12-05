@@ -13,7 +13,7 @@ stat = {r['k']: r for r in rows if not r['built']}; built = [r for r in rows if 
 chk('stat dials: one row per stat, same keys', sorted(stat) == sorted(OLD), sorted(set(stat) ^ set(OLD)))
 chk('stat dials: defaults unchanged', all(stat[k]['d'] == OLD[k] for k in OLD if k in stat))
 chk('every slider row has a range around its default', all(r['u'] == 'tog' or r['lo'] <= r['d'] <= r['hi'] for r in rows))
-chk('built-in dials: 9, each at its default on a fresh load', len(built) == 9 and all(abs(r['v'] - r['d']) < 1e-9 for r in built), [(r['k'], r['v']) for r in built])
+chk('built-in dials: 21 (9 + 12 Camera Follow), each at its default on a fresh load', len(built) == 21 and all(abs(r['v'] - r['d']) < 1e-9 for r in built), [(r['k'], r['v']) for r in built])
 v = pg.evaluate("()=>{__cfgSet('stat.top',100);var t=__physDials.rows.find(r=>r.k==='stat.top').v();__cfgSet('stat.top',80);return t;}")
 chk('a stat dial reads the live stat (Top Speed 100 Zips)', abs(v - 100) < 1e-9, v)
 r = pg.evaluate("()=>{var R=__physDials,row=R.rows.find(r=>r.k==='phys.steepRelMin');R.set('phys.steepRelMin',40);var a=row.v();R.set('phys.steepRelMin',9999);var b=row.v();var c=R.set('stat.top',5);R.reset();return [a,b,c,row.v()];}")

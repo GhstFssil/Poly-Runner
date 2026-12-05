@@ -18,7 +18,7 @@
     { k: 'stat.colH', l: 'Collision Box Height (standing; × her Overall scale)', u: 'units', lo: 1.5, hi: 8, st: 0.1, d: 3.6, ch: 'all', v: function () { return PLAYER_H / mollyScale; } },
     { k: 'stat.colW', l: 'Collision Box Width (× her Overall scale)', u: 'units', lo: 0.4, hi: 4, st: 0.05, d: 1, ch: 'all', v: function () { return PLAYER_RADIUS * 2 / mollyScale; } },
     { k: 'stat.wallGrip', l: 'Wall Grip (x her grip)', u: 'x', lo: 0, hi: 2, st: 0.05, d: 1, ch: 'all', v: function () { return WALL_GRIP; } },
-    { k: 'stat.fadeWall', l: 'Wall grip fades with the bank (× its cosine: none on a vertical wall)', u: 'tog', d: 1, ch: 'all', v: function () { return WALL_FADE; } },
+    { k: 'stat.fadeWall', l: 'Wall grip fades with Stick (× the surface\'s push as a share of gravity: none on a vertical wall)', u: 'tog', d: 1, ch: 'all', v: function () { return WALL_FADE; } },
     { k: 'stat.fric', l: 'Friction (slowdown when not driving)', u: 'Zips/s²', lo: 0, hi: 40, st: 0.1, d: 11.4, ch: "all (Comet's Hover: comet.hov.fric)", v: function () { return FRIC / TILE; } },
     { k: 'stat.overDrag', l: 'Overspeed Drag (how fast she bleeds back to top speed when past it while driving; -1 = her Friction)', u: 'Zips/s²', lo: -1, hi: 60, st: 0.1, d: -1, ch: 'all', v: function () { return OVER_DRAG < 0 ? -1 : OVER_DRAG / TILE; } },
     { k: 'stat.fadeFric', l: 'Friction Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return FRIC_FADE; } },
@@ -39,6 +39,13 @@
     { k: 'phys.termSlope', l: 'Terminal Velocity on Slopes (1 = on: gravity\'s part along the ground is held to Terminal Velocity too, both ways)', u: '(1 = on)', lo: 0, hi: 1, st: 1, d: 0, ch: 'all', v: function () { return TERM_SLOPE; }, set: function (x) { TERM_SLOPE = Math.round(x); } },
     { k: 'phys.airGrip', l: 'Air Grip (share of steering left in the air)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.35, ch: 'all', v: function () { return AIR_GRIP; }, set: function (x) { AIR_GRIP = x; } }
   ];
+  ['yaw', 'pitch', 'roll'].forEach(function (ax) {                // Camera Follow (Surface Run, phase 6): four built-in dials per axis
+    var N = ax.charAt(0).toUpperCase() + ax.slice(1), D = { yaw: [100, 4, 0, 0], pitch: [100, 3, 0, 60], roll: [100, 3, 0, 100] }[ax];
+    DIALS.push({ k: 'cam.' + ax + 'Follow', l: 'Camera Follow, ' + N + ': how closely the camera turns with the surface (0 = stays with the world, 100 = locked to her)', u: '%', lo: 0, hi: 100, st: 1, d: D[0], ch: 'all', v: function () { return CAM_F[ax].k * 100; }, set: function (x) { CAM_F[ax].k = x / 100; } });
+    DIALS.push({ k: 'cam.' + ax + 'Ease', l: 'Camera Follow, ' + N + ': how fast it catches up (per second)', u: '/s', lo: 0.2, hi: 30, st: 0.1, d: D[1], ch: 'all', v: function () { return CAM_F[ax].ease; }, set: function (x) { CAM_F[ax].ease = x; } });
+    DIALS.push({ k: 'cam.' + ax + 'Speed', l: 'Camera Follow, ' + N + ': starts following from this speed', u: 'Zips', lo: 0, hi: 160, st: 1, d: D[2], ch: 'all', v: function () { return CAM_F[ax].spd; }, set: function (x) { CAM_F[ax].spd = x; } });
+    DIALS.push({ k: 'cam.' + ax + 'Angle', l: 'Camera Follow, ' + N + ': starts following once the surface is this far ' + (ax === 'yaw' ? 'from level' : ax === 'pitch' ? 'pitched' : 'banked'), u: '°', lo: 0, hi: 180, st: 1, d: D[3], ch: 'all', v: function () { return CAM_F[ax].ang; }, set: function (x) { CAM_F[ax].ang = x; } });
+  });
   function dialRow(k) { for (var i = 0; i < DIALS.length; i++) if (DIALS[i].k === k) return DIALS[i]; return null; }
   function dialDef(k) { var r = dialRow(k); return r ? r.d : undefined; }
   function statDialDefs() { var o = {}; DIALS.forEach(function (r) { if (!r.set) o[r.k] = r.d; }); return o; }   // the stat dials' defaults, for RIGCFG
@@ -56,12 +63,13 @@
     { l: 'Fall', f: 'vy = pushes + gravity\'s part; gravity\'s part −= GRAV × dt, held to −Terminal Velocity', u: 'Zips', v: function () { return vy / TILE; } },
     { l: 'Uphill Floor', f: 'running uphill: speed ≥ MIN_UP (if she was at or above it)', u: 'Zips', v: function () { return MIN_UP / TILE; } },
     { l: 'Drive', f: 'ACCEL (× √(share left ÷ Fading Drive) over its last share of top speed), up to top speed', u: 'Zips/s²', v: function () { return ACCEL / TILE; } },
+    { l: 'Stick', f: 'on Surface Run: the surface\'s push = speed along the path² × its curve + gravity\'s part into it; under 0 she leaves it (shown as a share of gravity)', u: '× GRAV', v: function () { return wallOn ? PHYS.stick : 1; } },
     { l: 'Overspeed Drag', f: 'past top speed while driving: OVER_DRAG (FRIC if below 0) × ½ in the Barrier × (1 + Water Slowdown), down to top speed', u: 'Zips/s²', v: function () { return (OVER_DRAG < 0 ? FRIC : OVER_DRAG) / TILE; } }
   ];
   function physLive() {                                         // the Physics Readout's numbers (display units)
     vpTo(speed); vpY(vy);                                       // settle the Velocity Parts first (books only: movement never reads them)
     return { speed: speed / TILE, slope: grounded ? slDeg : 0, pull: PHYS.pull / TILE, drive: keys.w ? ACCEL / TILE : 0, fric: PHYS.fricN / TILE,
       radius: speed * speed / GRIP, vy: vy / TILE, lim: PHYS.lim || '', grounded: !!grounded,
-      vDrive: VP.drive / TILE, vGrav: VP.grav / TILE, vPush: VP.push / TILE, vyGrav: VP.gy / TILE, vyPush: VP.py / TILE, rampG: 1 + GRAMP * VP.tg, rampA: 1 + GRAMP * VP.ta };   // Velocity Parts (Zips)
+      vDrive: VP.drive / TILE, vGrav: VP.grav / TILE, vPush: VP.push / TILE, vyGrav: VP.gy / TILE, vyPush: VP.py / TILE, rampG: 1 + GRAMP * VP.tg, rampA: 1 + GRAMP * VP.ta, stick: wallOn ? PHYS.stick : null };   // Velocity Parts (Zips)
   }
   window.__physDials = { rows: DIALS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode

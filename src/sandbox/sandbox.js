@@ -32,6 +32,7 @@
   }
   function sbSeg(p) {                                            // a path segment as the game builds it. Old files have straights and left/right arcs; the same thing is a segment with no curve angle, or with a negative one
     var o = { dy: p.dy || 0, roll: p.roll || 0, b0: p.b0, w: p.w > 0 ? p.w : 0, w0: p.w0 > 0 ? p.w0 : 0, wm: p.wm, ov: p.ov ? 1 : 0, gf: p.gf ? 1 : 0, tx: p.tx > 0 ? Math.min(3, p.tx | 0) : 0, fl: p.fl > 0 ? p.fl : 0, sx: p.sx, sz: p.sz, sy: p.sy, sh: p.sh, sm: p.sm ? 1 : 0, smL: p.smL > 0 ? p.smL : 20 };
+    if (p.p3) { o.p3 = 1; o.pt0 = +p.pt0 || 0; o.pitch = +p.pitch || 0; o.sw = +p.sw || 0; o.hx = +p.hx || 0; o.dy = 0; o.gf = 0; o.ang = p.ang || 0; o.len = Math.max(1, p.len === undefined ? 200 : +p.len); return o; }   // a 3D segment (phase 6): pitches and banks to any angle (loops, corkscrews, ceilings); runs on Surface Run, not the height map. Its own Rise is unused: its height comes from its pitch
     if (p.disc) { o.disc = 1; o.R = Math.max(2, p.rad > 0 ? p.rad : 40); o.hd = p.h; o.cs = p.cs || 0; o.bk = p.bk || 0; o.ang = 0; o.len = 2 * o.R; o.dy = 0; o.roll = 0; o.w = 0; o.gf = 0; return o; }   // a circular deck: a radius instead of a length; the next segment leaves from its rim, where its heading points
     if (p.t === 'straight') { o.ang = 0; o.len = Math.max(0, p.len || 0); }
     else if (p.t === 'arc') { var a = Math.abs(p.ang || 0), r = Math.max(1, p.r || 1); o.ang = (p.dir === 'R' ? 1 : -1) * a; o.len = r * a * Math.PI / 180; }
@@ -88,6 +89,47 @@
       }
     }
   }
+  // ---- Path Frames (phase 6b): every path sample's own frame. A sample's yaw (th, the path's heading), pitch (pa, from its rise or a 3D segment's
+  // Pitch) and bank (roll) give its up (the surface's normal: ux, uy, uz); its along (tX, tY, tZ) is measured from its neighbours, and up is squared to it.
+  // across (aX, aY, aZ) = along x up: on level ground, to her right. kap: how fast along turns toward up per unit (+ inside a loop, - over a crest).
+  function sbEulerUp(th, pa, rl) {                               // the surface's up for a yaw, pitch (radians) and bank (degrees, + tips the right side down)
+    var b = rl * Math.PI / 180, cp = Math.cos(pa), spp = Math.sin(pa), Fx = Math.sin(th), Fz = -Math.cos(th);
+    var ux = -Fx * spp, uy = cp, uz = -Fz * spp, cb = Math.cos(b), sb = Math.sin(b);
+    return [ux * cb + Math.cos(th) * sb, uy * cb, uz * cb + Math.sin(th) * sb];
+  }
+  function sbFrames(sm) {
+    var n = sm.length, i, a, b, c, dx, dy, dz, L;
+    for (i = 0; i < n; i++) {
+      a = sm[i]; b = (i > 0 && !a.brk) ? sm[i - 1] : a; c = (i < n - 1 && !sm[i + 1].brk) ? sm[i + 1] : a;
+      dx = c.x - b.x; dy = c.y - b.y; dz = c.z - b.z; L = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (L < 1e-6) { dx = Math.sin(a.th); dy = 0; dz = -Math.cos(a.th); L = 1; }
+      a.tX = dx / L; a.tY = dy / L; a.tZ = dz / L;
+      var pa = a.p3 ? a.pa * Math.PI / 180 : Math.asin(Math.max(-1, Math.min(1, a.tY)));
+      var u = sbEulerUp(a.th, pa, a.roll || 0), d = u[0] * a.tX + u[1] * a.tY + u[2] * a.tZ;
+      u[0] -= d * a.tX; u[1] -= d * a.tY; u[2] -= d * a.tZ; var ul = Math.sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2]) || 1;
+      a.uX = u[0] / ul; a.uY = u[1] / ul; a.uZ = u[2] / ul;
+      a.aX = a.tY * a.uZ - a.tZ * a.uY; a.aY = a.tZ * a.uX - a.tX * a.uZ; a.aZ = a.tX * a.uY - a.tY * a.uX;
+      a.pch = a.p3 ? a.pa : pa * 57.29578;                        // her pitch along the path (degrees, unwrapped on a 3D segment: 0 to 360 round a loop), for the Camera Follow
+    }
+    for (i = 0; i < n; i++) {                                    // curvature, from the neighbours' along
+      a = sm[i]; b = (i > 0 && !a.brk) ? sm[i - 1] : a; c = (i < n - 1 && !sm[i + 1].brk) ? sm[i + 1] : a;
+      L = Math.sqrt((c.x - b.x) * (c.x - b.x) + (c.y - b.y) * (c.y - b.y) + (c.z - b.z) * (c.z - b.z));
+      a.kap = L > 1e-6 ? ((c.tX - b.tX) * a.uX + (c.tY - b.tY) * a.uY + (c.tZ - b.tZ) * a.uZ) / L : 0;
+    }
+  }
+  function sb3dSeg(p, sm, j, st, done) {                         // a 3D segment's samples: yaw turns by its Bend, pitch runs from Start Pitch to Pitch, bank from Start Bank to Bank (all evenly), then Side Shift and the corkscrew's Radius move the surface off the centre line. Same as the Path Editor's (keep the two alike)
+    var n = Math.max(2, Math.round(p.len / 2)), d = p.len / n, th0 = st.th, A = p.ang * Math.PI / 180, bx = st.x, by = st.y, bz = st.z, s = st.s, i, u, um, thm, pam, R0x = Math.cos(th0), R0z = Math.sin(th0), th = th0, pa = p.pt0, rl, wd;
+    for (i = 1; i <= n; i++) {
+      u = i / n; um = (i - 0.5) / n; thm = th0 + A * um; pam = (p.pt0 + (p.pitch - p.pt0) * um) * Math.PI / 180;
+      bx += Math.sin(thm) * Math.cos(pam) * d; by += Math.sin(pam) * d; bz -= Math.cos(thm) * Math.cos(pam) * d; s += d;
+      th = th0 + A * u; pa = p.pt0 + (p.pitch - p.pt0) * u; rl = st.rl0 + (p.roll - st.rl0) * u; wd = st.wstep ? st.w1 : st.w0 + (st.w1 - st.w0) * smooth01(u);
+      var sh = p.sw * smooth01(u), x = bx + R0x * sh, y = by, z = bz + R0z * sh;
+      if (p.hx) { var U = sbEulerUp(th, pa * Math.PI / 180, rl), U0 = sbEulerUp(th, pa * Math.PI / 180, 0); x += p.hx * (U0[0] - U[0]); y += p.hx * (U0[1] - U[1]); z += p.hx * (U0[2] - U[2]); }   // a corkscrew: she rides the inside of a tube this Radius round the centre line
+      sm.push({ x: x, z: z, th: th, s: s, y: y, roll: rl, w: wd, p3: 1, pa: pa, tx: p.tx });
+    }
+    var ce = Math.cos(pa * Math.PI / 180);
+    done({ x: sm[sm.length - 1].x, y: sm[sm.length - 1].y, z: sm[sm.length - 1].z, th: ce < 0 ? th + Math.PI : th, s: s });   // the next segment carries on the way it ends up facing (upside down: the other way)
+  }
   function sbBuild(j) {
     j = j || {};
     var B = { winds: [], windP: [], windH: null, discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
@@ -110,7 +152,8 @@
       rl0 = rl; w0 = wd; w1 = p.w > 0 ? p.w : wd; y0 = y;
       var vj = { i0: sm.length - 1, len: p.len, g: p.len > 0 ? p.dy / p.len : 0, sm: !!p.sm, smL: p.smL, gf: !!gf, cont: pi > 0 && Math.hypot(x - px0, z - pz0) < 0.5 && Math.abs(y - py0) < 0.01 };
       function put(i2, n2, yy) { var tb2 = 0, dkG = deckGround(j.terrain); if (p.fl && !dkG) tb2 = sbTerrBase(j.terrain, x, z); if (gf) yy = sbTerrBase(j.terrain, x, z, true) + p.dy; y = yy; sm.push({ fr: p.fl && !dkG ? p.fl : 0, tb: tb2, x: x, z: z, th: th, s: s, y: y, roll: rl0 + (rl1 - rl0) * smooth01(i2 / n2), w: wstep ? w1 : w0 + (w1 - w0) * smooth01(i2 / n2), fl: p.fl && !dkG && y - p.fl > tb2 ? p.fl : 0, dk: dkG && p.fl > 0 ? p.fl : 0, pv: pov, tx: p.tx }); }   // (on Oceana the path is a deck of its own everywhere, and a slab thickness is simply how deep that deck is: dk)
-      if (p.disc) {                                               // a circular deck: she comes in at its rim; its centre is its radius straight ahead; the next segment leaves from the rim where the deck's heading points (the same heading as the way in: straight across)
+      if (p.p3) { sb3dSeg(p, sm, j, { x: x, y: y, z: z, th: th, s: s, rl0: rl0, w0: w0, w1: w1, wstep: wstep }, function (e) { x = e.x; y = e.y; z = e.z; th = e.th; s = e.s; }); vj.gf = true; }   // a 3D segment: its samples come from its pitch, bend and bank (sb3dSeg)
+      else if (p.disc) {                                               // a circular deck: she comes in at its rim; its centre is its radius straight ahead; the next segment leaves from the rim where the deck's heading points (the same heading as the way in: straight across)
         var Rd = p.R, hh = p.hd !== undefined && p.hd !== null ? p.hd * Math.PI / 180 : th, dcx = x + Math.sin(th) * Rd, dcz = z - Math.cos(th) * Rd;
         var D = { cx: dcx, cz: dcz, R: Rd, hh: hh, tanC: Math.tan(Math.max(-89, Math.min(89, p.cs)) * Math.PI / 180), tanB: Math.tan(Math.max(-89, Math.min(89, p.bk)) * Math.PI / 180), base: 0, ov: pov, tx: p.tx || 0, dk: p.fl || 0, idx: B.discs.length };
         D.base = y - (sbDiscY(D, x, z) - D.base); B.discs.push(D);   // the rim where she comes in is at the height the last segment ended at
@@ -133,7 +176,7 @@
       B.pathEnd.push(sm[sm.length - 1].s);
     });
     B.total = sm[sm.length - 1].s; B.minY = 1e9; sm.forEach(function (q) { if (q.y < B.minY) B.minY = q.y; });
-    B.hw = B.width / 2; B.hwMax = B.hw; sm.forEach(function (q) { if (q.w / 2 > B.hwMax) B.hwMax = q.w / 2; q.wl = Math.abs(q.roll || 0) > 80.5; });   // wl: banked past 80 degrees, so a true wall (a tilted plane), not part of the height map
+    B.hw = B.width / 2; B.hwMax = B.hw; sm.forEach(function (q) { if (q.w / 2 > B.hwMax) B.hwMax = q.w / 2; q.wl = Math.abs(q.roll || 0) > 80.5 || !!q.p3; }); sbFrames(sm);   // wl: banked past 80 degrees, so a true wall (a tilted plane), not part of the height map
     if (j.ranks) { var rk = j.ranks; B.ranks = [[+rk.S || 800000, 'S', '#e8a400'], [+rk.A || 720000, 'A', '#2e9b4b'], [+rk.B || 640000, 'B', '#2b7fd0'], [+rk.C || 560000, 'C', '#8a5ad0'], [+rk.D || 480000, 'D', '#c9602b'], [0, 'E', '#7a6a5a']]; }
     function at(sv) {
       if (sm.length < 2) return { x: 0, z: 0, th: 0, y: 0 };
@@ -273,7 +316,7 @@
     for (si = sm.length - 1; si > 0; si--) if (sm[si].endP && !sm[si].brk && Math.hypot(sm[si].x - sm[si - 1].x, sm[si].z - sm[si - 1].z) < 1e-4) sm[si - 1].endP = true;
     var slabH = sbHash(24), nSl = 0; for (var sj = 0; sj < sm.length; sj++) if (sm[sj].fl || (sm[sj + 1] && sm[sj + 1].fl)) { sbAdd(slabH, sm[sj].x, sm[sj].z, sm[sj]); nSl++; }
     var wallH = sbHash(24), nWl = 0; for (var wj = 0; wj < sm.length - 1; wj++) if (sm[wj].wl && sm[wj + 1].wl && !sm[wj + 1].brk) { sbAdd(wallH, sm[wj].x, sm[wj].z, sm[wj]); nWl++; }
-    B.wallH = nWl ? wallH : null;                                  // wall pieces: found by sbWallFind
+    B.wallH = nWl ? wallH : null;                                  // wall pieces: found by srFind (Surface Run)
     B.slabH = nSl ? slabH : null;                                  // floating pieces: their own slabs, found here
     B.ledgeH = ledgeH; B.gapH = gapH; B.mudH = mudH; B.coneH = coneH; B.pathH = pathH; B.maxL = maxL; B.maxG = maxG; B.maxM = maxM;
     var toxH = sbHash(TOX_C); B.toxic.forEach(function (t) {     // toxic patches: each is filed in every cell its square reach covers, so a point looks in its own cell only (sbToxAt)
@@ -812,88 +855,13 @@
     return top > -1e8 ? top : cY;
   }
 
-  // ---- Walls: a path banked past 80 degrees is a tilted plane, not part of the height map (a height map cannot hold a vertical face). She moves on it as she would on flat ground:
-  // her heading is measured along the wall (0 = along the path, + = toward the higher side), the camera turns the same way, and the pull is the slope table's. ----
-  function sbWallFrame(i, t) {
-    var sm0 = SB.samples, pa = sm0[i], pb = sm0[i + 1], vx = pb.x - pa.x, vz = pb.z - pa.z, L = Math.hypot(vx, vz) || 1e-6, fx = vx / L, fz = vz / L, r = ((pa.roll || 0) + ((pb.roll || 0) - (pa.roll || 0)) * t) * Math.PI / 180;
-    return { i: i, t: t, L: L, fx: fx, fz: fz, lx: -fz, lz: fx, cx: pa.x + vx * t, cz: pa.z + vz * t, yc: pa.y + (pb.y - pa.y) * t, r: r, cr: Math.cos(r), sr: Math.sin(r), hw: ((pa.w || SB.width) + ((pb.w || SB.width) - (pa.w || SB.width)) * t) / 2, th: Math.atan2(fx, -fz), p: (pb.y - pa.y) / L };
-  }
-  function sbWallFind(ex, z, y) {                                // the wall piece nearest (ex, z, y), with where she is on it: a (across, + toward the lower side) and d (out from the face)
-    var best = null, sm0 = SB.samples;
-    sbNear(SB.wallH, ex, z, SB.hwMax + 8, function (p0) {
-      var i = p0.i, pa = sm0[i], pb = sm0[i + 1]; if (!pb) return;
-      var vx = pb.x - pa.x, vz = pb.z - pa.z, L = Math.hypot(vx, vz); if (L < 1e-6) return;
-      var t = ((ex - pa.x) * vx + (z - pa.z) * vz) / (L * L), tc = Math.max(0, Math.min(1, t)), over = Math.abs(t - tc) * L; if (over > 0.8) return;
-      var w = sbWallFrame(i, tc), hl = (ex - w.cx) * w.lx + (z - w.cz) * w.lz, dy = y - w.yc;
-      w.a = hl * w.cr - dy * w.sr; w.d = hl * w.sr + dy * w.cr; w.sc = Math.abs(w.d) + over * 2;
-      if (!best || w.sc < best.sc) best = w;
-    });
-    return best;
-  }
-  function sbWallLeave(w, vf, vl, kn, now) {                      // off the wall: her speed along it and the kick away from it become an ordinary flight
-    var pr = w.p || 0, q = Math.sqrt(1 + pr * pr * w.cr * w.cr), u = vf / q;   // her speed along the wall follows its rise
-    var vx = u * (w.fx + w.sr * pr * w.lx * w.cr) - vl * w.lx * w.cr + kn * w.lx * w.sr, vz = u * (w.fz + w.sr * pr * w.lz * w.cr) - vl * w.lz * w.cr + kn * w.lz * w.sr, vyy = u * pr * w.cr * w.cr + vl * w.sr + kn * w.cr, hs = Math.hypot(vx, vz), h0 = heading;
-    if (hs > 0.5) heading = Math.atan2(-vx, -vz);
-    speed = hs; vy = vyy; grounded = false; wallOn = false; wallCool = now + 250; yaw += wrapA(heading - h0); fallTop = player.position.y;
-  }
-  var wallPY = 0, wallPN = 0, wallQX = 0, wallQY = 0, wallQZ = 0, WALL_STEEP = 60;   // WALL_STEEP: she cannot run into a surface this many degrees steeper than the one she is on (it stops her like a wall)
-  function sbWallBump(w, qx, qz, qy, now) {                       // too steep to run into: put her back where she was, keep only what runs along the face, and treat the hit like any other collision
-    var pp = player.position, Hx = -Math.sin(heading), Hz = -Math.cos(heading), along = Hx * w.fx + Hz * w.fz, hn = Math.abs(Hx * w.lx + Hz * w.lz), h0 = heading, sg = along >= 0 ? 1 : -1;
-    pp.set(qx, qy, qz);
-    var endOn = Math.abs(along) > hn, into = speed * (endOn ? Math.abs(along) : hn);
-    if (endOn) speed = 0;                                         // running straight at the foot of the wall along the path: it stops her dead
-    else { heading = Math.atan2(-sg * w.fx, -sg * w.fz); speed *= Math.abs(along); yaw += Math.max(-0.8, Math.min(0.8, wrapA(heading - h0))); }   // coming at it from the side: she glances off along it
-    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + 1000; if (into >= 50 * TILE && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28); }
-  }
-  function sbWallEnter(now) {
-    var pp0 = player.position, qx = wallQX, qy = wallQY, qz = wallQZ; wallQX = pp0.x; wallQY = pp0.y; wallQZ = pp0.z;
-    var rise = (now > wallPN && now - wallPN < 200) ? (pp0.y - wallPY) / ((now - wallPN) / 1000) : 0; wallPY = pp0.y; wallPN = now;   // how fast she was rising or falling a moment ago
-    if (!SB || !SB.wallH || level !== 3 || wallOn || !playing || now < wallCool) return;
-    var pp = player.position, w = sbWallFind(pp.x - L3_X, pp.z, pp.y);
-    if (grounded && w && Math.abs(w.a) <= w.hw + 0.5 && Math.abs(w.r) * 57.29578 - slDeg > WALL_STEEP) {   // a much steeper face than the ground she is on: she hits it instead of running up it
-      var hlP = (pp.x - L3_X - w.cx) * w.lx + (pp.z - w.cz) * w.lz, hlQ = (qx - L3_X - w.cx) * w.lx + (qz - w.cz) * w.lz;
-      if (Math.abs(w.d) < 1.5 || hlP * hlQ < 0) { sbWallBump(w, qx, qz, qy, now); return; }
-    }
-    if (!w || Math.abs(w.a) > w.hw || w.d < -0.8 || w.d > (grounded ? 1.0 : 0.7)) return;
-    var Hx = -Math.sin(heading), Hz = -Math.cos(heading), vf, vl;
-    var vyE = grounded ? Math.max(-speed, Math.min(speed, rise)) : vy, hsE = grounded ? Math.sqrt(Math.max(0, speed * speed - vyE * vyE)) : speed;   // her real velocity: the run on the ground, and however fast she was climbing the bank
-    var vx3 = Hx * hsE, vz3 = Hz * hsE, vh = vx3 * w.lx + vz3 * w.lz, pr = w.p, q = Math.sqrt(1 + pr * pr * w.cr * w.cr);
-    vf = (vx3 * w.fx + vz3 * w.fz + vyE * pr + w.sr * pr * (vh * w.cr - vyE * w.sr)) / q; vl = -vh * w.cr + vyE * w.sr;   // her 3D velocity on the wall's surface (along it, following its rise, and across its face): the part into the wall is lost, so hitting a wall head-on does not turn her speed straight up it
-    if (vh * w.sr + vyE * w.cr > 2) return;                       // moving away from its face (the wall's own rise or fall along its length does not count: she sticks to it as she does to ground that tips gently away)
-    var h0 = heading; speed = Math.hypot(vf, vl); heading = wrapA(-w.th + Math.atan2(vl, vf)); yaw += wrapA(heading - h0);
-    wallOn = true; grounded = true; vy = 0; wallR = w.r; wallNx = w.lx * w.sr; wallNz = w.lz * w.sr; sgx = sgz = 0;
-    var a = Math.max(-w.hw, Math.min(w.hw, w.a)); pp.set(L3_X + w.cx + w.lx * a * w.cr, w.yc - a * w.sr, w.cz + w.lz * a * w.cr);
-  }
-  function sbWallMove(sdt, now) {
-    var pp = player.position, w = sbWallFind(pp.x - L3_X, pp.z, pp.y);
-    if (!w) { wallOn = false; grounded = false; wallCool = now + 250; return; }
-    var ps = wrapA(heading + w.th), vf = speed * Math.cos(ps), vl = speed * Math.sin(ps);
-    var pr = w.p, q = Math.sqrt(1 + pr * pr * w.cr * w.cr);       // the wall's rise per unit along its plan, and how much longer its surface is than its plan
-    vf -= GRAV * pr * w.cr * w.cr / q * sdt;                       // gravity (straight down) on the wall's surface: the part along the wall (a climb costs speed, a descent adds it)
-    vl -= GRAV * w.sr * sdt;                                       // and the part across its face, toward the lower side
-    speed = Math.hypot(vf, vl);
-    if (speed > 0.5) heading += wrapA(Math.atan2(vl, vf) - ps);   // the pull really bends her direction (a true vector sum that is kept from frame to frame), so only her grip can hold her line
-    if (jumpBuf > 0) { jumpBuf = 0; var kn = (spaceDown ? JUMP_V : JUMP_V * 0.35) * 0.7; sbWallLeave(w, vf, vl, kn, now); return; }
-    var ds = vf * sdt / q, sm0 = SB.samples, i = w.i, L = w.L, t = w.t + ds / L, end = 0, a2 = w.a - vl * sdt + w.sr * pr * ds;   // moved along the surface in 3D
-    while (t > 1) { var nx = sm0[i + 2]; if (nx && sm0[i + 1].wl && nx.wl && !nx.brk) { var L2 = Math.hypot(nx.x - sm0[i + 1].x, nx.z - sm0[i + 1].z) || 1e-6; t = (t - 1) * L / L2; L = L2; i++; } else { t = 1; end = 1; break; } }
-    while (t < 0) { var pv = sm0[i - 1]; if (pv && pv.wl && sm0[i].wl && !sm0[i].brk) { var L3 = Math.hypot(sm0[i].x - pv.x, sm0[i].z - pv.z) || 1e-6; t = 1 + t * L / L3; L = L3; i--; } else { t = 0; end = -1; break; } }
-    var wn = sbWallFrame(i, t), dH = wrapA(w.th - wn.th);          // the wall bends: her heading and the camera turn with it, so her angle along the wall is kept
-    heading += dH; yaw += dH; wallR = wn.r; wallNx = wn.lx * wn.sr; wallNz = wn.lz * wn.sr;
-    var side = Math.abs(a2) > wn.hw, ac = Math.max(-wn.hw, Math.min(wn.hw, a2));
-    pp.set(L3_X + wn.cx + wn.lx * ac * wn.cr, wn.yc - ac * wn.sr, wn.cz + wn.lz * ac * wn.cr);
-    if (side || end) {
-      var ps2 = wrapA(heading + wn.th), vf2 = speed * Math.cos(ps2), vl2 = speed * Math.sin(ps2), sp0 = speed;
-      sbWallLeave(wn, vf2, vl2, 0, now);
-      if (end && !side) { var gH = groundH(pp.x, pp.z); if (Math.abs(pp.y - gH) < 0.8) { grounded = true; vy = 0; speed = sp0; pp.y = gH; } }   // the wall runs out onto the ground: she carries on along it
-    }
-  }
+  // ---- Walls and 3D segments: a path banked past 80 degrees, or a 3D segment, is not part of the height map: she runs on it with Surface Run (physics/surface.js) ----
   function sbWallMeshes() {
     var B = SB; if (!B.wallH) return;
     var sm = B.samples, P = [], C = [], col = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), i, tc = 0, TH = 1.5;
     function quad(a, b, c, d, h, sat, l) { var j = rand01(tc++, 5, 73); col.setHSL(h + (j - 0.5) * 0.01, sat, l + (j - 0.5) * 0.03); [a, b, c, a, c, d].forEach(function (v) { P.push(v[0], v[1], v[2]); C.push(col.r, col.g, col.b); }); }
-    function E(sp) { var hw = (sp.w || B.width) / 2, r = (sp.roll || 0) * Math.PI / 180, cr = Math.cos(r), sr = Math.sin(r), lx = Math.cos(sp.th), lz = Math.sin(sp.th), x = L3_X + sp.x, z = sp.z;
-      var nx = lx * sr * TH, ny = cr * TH, nz = lz * sr * TH;
-      return { L: [x - lx * hw * cr, sp.y + hw * sr, z - lz * hw * cr], R: [x + lx * hw * cr, sp.y - hw * sr, z + lz * hw * cr], Lb: [x - lx * hw * cr - nx, sp.y + hw * sr - ny, z - lz * hw * cr - nz], Rb: [x + lx * hw * cr - nx, sp.y - hw * sr - ny, z + lz * hw * cr - nz] }; }
+    function E(sp) { var hw = (sp.w || B.width) / 2, x = L3_X + sp.x, y = sp.y, z = sp.z, ax = sp.aX * hw, ay = sp.aY * hw, az = sp.aZ * hw, nx = sp.uX * TH, ny = sp.uY * TH, nz = sp.uZ * TH;   // its edges from the Path Frame: across both ways, and its back the slab's thickness under the face
+      return { L: [x - ax, y - ay, z - az], R: [x + ax, y + ay, z + az], Lb: [x - ax - nx, y - ay - ny, z - az - nz], Rb: [x + ax - nx, y + ay - ny, z + az - nz] }; }
     for (i = 0; i < sm.length - 1; i++) {
       var a = sm[i], b = sm[i + 1]; if (!a.wl || !b.wl || b.brk) continue;
       var Ea = E(a), Eb = E(b);
