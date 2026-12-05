@@ -27,7 +27,7 @@ base = L['vyGrav']
 ramp(50); place(*P0, dy=400, air=True); L, b = run(60)
 chk('a 1 s fall at 50%/s: gravity gives 20 x (1 + 0.25) = 25 Zips, not 20', b == 0 and abs(base + 20) < 0.5 and abs(L['vyGrav'] + 25) < 0.5 and abs(L['rampA'] - 1.5) < 0.05, (base, L))
 L, b = run(120)
-chk('it keeps growing until Terminal Velocity holds gravity\'s part', b == 0 and L['rampA'] > 2.9 and L['lim'] == 'Terminal Velocity', L)
+chk('it keeps growing (3 s at 50%/s: x2.5) while Terminal Velocity holds gravity\'s part', b == 0 and abs(L['rampA'] - 2.5) < 0.05 and L['lim'] == 'Terminal Velocity', L)
 place(*P0); L, b = run(5, jump=True)
 chk('landing starts it over: a new jump begins at x1', b == 0 and not L['grounded'] and L['rampA'] < 1.1, L)
 ramp(0); place(C[0] + 15, C[1], speed=20, h=-3.14159265 / 2); L0, b0 = run(90)

@@ -6,11 +6,11 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - Velocity becomes separate parts that add up each step: **drive** (her running), **gravity** (always on), **pushes** (wind, boosts, jumps). The surface takes away what pushes into it; friction and drag act on the rest.
 - **Gravity Ramp**: gravity's acceleration grows the longer it pulls, with no cap on the growth. It resets when gravity's own velocity drops to 0.
 - **Terminal Velocity**: one stat, the most gravity's own velocity can reach, everywhere (falling, slopes, later loops). Her other parts add on top. It replaced Max Fall Speed (v216, saved as `stat.fall`); on slopes behind the built-in dial Terminal Velocity on Slopes (off).
-- Also planned: drive that fades near top speed (no hard cap), **Overspeed Drag** (its own stat), the uphill floor as a stat, friction falling off with the slope (normal force).
+- Phase 4 added (v216, each off or unchanged by default): Fading Drive, **Overspeed Drag** (its own stat), the Uphill Floor as a stat, Friction Fades on Slopes (normal force), wind as a push.
 - Phases: 1 inventory (this file); 2 move today's rules into the engine with no change in feel (done, v215); 3 dial table + Dev Mode readouts (done, on `next` for v216); 4 velocity as parts (drive, gravity, pushes) on the surface, then new behaviour, each off by default; 5 test track and measured curves; 6 3D path surfaces and loops on the same engine.
 
 ## The Dial Table (phase 3, `src/physics/dials.js`)
-- `DIALS`: one row per number the rules read: key, label, unit, range, step, default, which characters use it, its live value. **Stat dials** are the 20 character stats (same frozen keys and defaults); RIGCFG's defaults, the Rig Editor's `DEF` and Stats tab (`STAT_ROWS`), the stat cards and Movement details read them. **Built-in dials** (`phys.*`: Uphill Floor `MIN_UP`, `CLIMB_SLOPE`, `STEEP_REL_MIN`, `LAUNCH_ANGLE`, `DROP_SLOPE`, `STEP_UP`, `MAX_TURN`, `SCRUB`, `AIR_GRIP`) change only from Dev Mode's Physics Panel, for the session; not saved, not per character (Ricky, 2026-12-05).
+- `DIALS`: one row per number the rules read: key, label, unit, range, step, default, which characters use it, its live value. **Stat dials** are the character stats (25 in v216) (same frozen keys and defaults); RIGCFG's defaults, the Rig Editor's `DEF` and Stats tab (`STAT_ROWS`), the stat cards and Movement details read them. **Built-in dials** (`phys.*`: `CLIMB_SLOPE`, `STEEP_REL_MIN`, `LAUNCH_ANGLE`, `DROP_SLOPE`, `STEP_UP`, `MAX_TURN`, `SCRUB`, `AIR_GRIP`) change only from Dev Mode's Physics Panel, for the session; not saved, not per character (Ricky, 2026-12-05).
 - `PHYS_RULES`: the rules written out with their values now (the Physics Panel). `physLive()`: the Physics Readout. `PHYS.fricN` and `PHYS.lim` (the limit holding her) are written by `physSpeed` / `physAir` for these; movement is unchanged (`physics_same.py` passes).
 - `window.__physDials` exposes it to the Rig Editor's script and Dev Mode. Not yet dials: `BOUNCE_*`, `RP_*` (start.html), `FP_*`, `DASH_*` (molly.js), `HOV_SKIM` (comet.js).
 
@@ -20,7 +20,12 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - Everything else is settled at the next step (`vpTo`, `vpY`): a loss (friction, Overspeed past top, turn scrub, bumps, landing's cfac) comes off every part in proportion; a gain (Dodecadash, Runner's Pose, Style Boost, wind, a set speed) is a push; a stop clears them. Jumps and launches are pushes in vy; landing clears vy's parts.
 - Terminal Velocity (4b, v216) is the first rule that reads them: it caps `VP.gy` (and `VP.grav` with `phys.termSlope`). Test: `tests/core/terminal_velocity.py`.
 - Gravity Ramp (4c, v216): `stat.gramp` (%/s, 0 = off) multiplies gravity by 1 + ramp x seconds pulled: in the air (`VP.ta`, reset on landing) and the slope's pull (`VP.tg`, runs only while pull != 0, reset when `VP.grav` reaches 0 or changes sign). Test: `tests/core/gravity_ramp.py` (written, not yet run).
-- Not yet: the other parts-driven rules (fading drive and Overspeed Drag need them to), wind credited as a push both ways (a headwind now comes off in proportion), the surface taking away what pushes into it as 3D vectors.
+- Fading Drive (4d, v216): `stat.driveFade` (% of top speed, 0 = off): over that last share her drive is x sqrt(share left / fade share), so she eases into top speed and still reaches it. Time From 0 to Top Speed then means the time to the start of the fade plus the fade. Test: `tests/core/fading_drive.py`.
+- Overspeed Drag (4e, v216): `stat.overDrag` (Zips/s², -1 = her Friction, so unchanged): driving past top speed she bleeds back at this (x ½ in the Barrier, x 1 + Water Slowdown); coasting and braking stay Friction. Test: `tests/core/overspeed_drag.py`.
+- Uphill Floor (4f, v216): `stat.minUp` (30 Zips), was the built-in dial `phys.minUp`. Still also the mud ramp's grip speed. Test: `tests/core/uphill_floor.py`.
+- Friction Fades on Slopes (4g, v216): `stat.fadeFric` (off): friction on the ground x cos(slope), and the sliding check uses it too. Overspeed Drag does not fade. Test: `tests/core/friction_fades_on_slopes.py`.
+- Wind (4h, v216): what the wind adds or takes from her speed is a push, both ways (`vpPush`, called from loop.js); its up push was already a vy push. Test: `tests/core/velocity_parts_wind.py`.
+- Left for phase 6: the surface taking away what pushes into it as 3D vectors (today landing clears vy and keeps her ground speed; a 2D model has nothing more to remove).
 
 ## Character stats (inputs) -> variables
 Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet's Hover swaps in `comet.hov.*` for top, accelT, brake, gripZ, jumpH, fric; Brass's Pyrarmor swaps `brass.pyr.top`.
@@ -30,7 +35,11 @@ Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet
 | `stat.top` | `RUN_SPEED` | top speed her drive reaches (default 80 Zips) |
 | `stat.accelT` | `ACCEL_TIME`, `ACCEL` | seconds 0 -> top; ACCEL = top / time, constant |
 | `stat.brake` | `BRAKE_MULT` | holding S: friction x this |
-| `stat.fric` | `FRIC` | slowdown when not driving: coasting, braking, and past top speed |
+| `stat.fric` | `FRIC` | slowdown when not driving: coasting, braking, and past top speed (unless Overspeed Drag is set) |
+| `stat.driveFade` | `DRIVE_FADE` | Fading Drive: share of top speed over which her drive eases off (0 off) |
+| `stat.overDrag` | `OVER_DRAG` | Overspeed Drag: past top speed while driving (-1 = Friction) |
+| `stat.fadeFric` | `FRIC_FADE` | friction x cos(slope) on the ground, if on |
+| `stat.minUp` | `MIN_UP` | Uphill Floor (30 Zips; a built-in dial before v216) |
 | `stat.grav` | `GRAV` | gravity (20 Zips/s^2): falling, jump arc, slope pull |
 | `stat.fall` | `TERM_V` | Terminal Velocity: the most gravity's part of vy can reach (and of her ground speed, with `phys.termSlope`); pushes add on top. Was Max Fall Speed (clamped all of vy) |
 | `stat.jumpH` | `JUMP_H`, `JUMP_V` | jump apex; JUMP_V = sqrt(2 GRAV JUMP_H) |
@@ -49,7 +58,6 @@ Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet
 
 | Name | Value | Meaning |
 |---|---|---|
-| `MIN_UP` | 30 Zips | running uphill never drops her below this |
 | `CLIMB_SLOPE` | 1.05 (~46°) | steeper than this is too steep / a wall (Relative Slope Check on top) |
 | `STEEP_REL_MIN` | 10 Zips | Relative Slope Check applies at this speed or more |
 | `LAUNCH_ANGLE` | 0.4 rad (~23°) | slope steepening this sharply throws her into the air |
@@ -68,7 +76,7 @@ Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet
 ## Where the rules are (`src/physics/physics.js` since phase 2, v215, unless noted)
 Phase 2 moved the constants, stat variables and slope helpers out of `start.html`, and the slope, speed, fall line, steering and air rules out of `loop.js`, unchanged: `physSlope` (Slope pull), `physSpeed` (Speed), `physFallLine` (the across part of the slope pull), `physSteer` (Steering), `physAir` (Air). `loop.js` calls them in the old order. `tests/core/physics_same.py` checks 16 cases frame by frame against a recorded run; later phases keep it passing while new behaviour is off. Still in `loop.js` and other files: sub-steps, ground, wall check, launches, landing, wind, wall paths, the per-character moves.
 - **Slope pull**: `slopeAt` (start.html) gives `slA` = GRAV x sin(angle) and the fall line; split into `pull` (along her heading, added to speed) and `perpD` x slA (across: turns her heading, a vector sum at 8+ u/s). Zeroed at a `lowPoint`, off on wall paths.
-- **Speed** (one number, plus `heading`): holding W: speed += pull; drive adds ACCEL up to top, a hard cap; past top, FRIC pulls her back to top; uphill floor MIN_UP. Not holding W: speed += pull - friction (x BRAKE_MULT with S). Mud ramp and Star Throw charge are special cases.
+- **Speed** (one number, plus `heading`): holding W: speed += pull; drive adds ACCEL up to top, a hard cap (eased in with Fading Drive); past top, Overspeed Drag (FRIC unless set) pulls her back to top; uphill floor MIN_UP. Not holding W: speed += pull - friction (x BRAKE_MULT with S). Mud ramp and Star Throw charge are special cases.
 - **Sliding**: only where slA beats FRIC with neither W nor S held.
 - **Steering**: `maxStep` = GRIP / speed (x drift, air, wall and slope fades), capped by MAX_TURN.
 - **Wind**: `sbWindAt` / `sbWindDv` (sandbox.js): a vector sum on speed and heading; lifts her when its up push beats GRAV.
@@ -79,8 +87,8 @@ Phase 2 moved the constants, stat variables and slope helpers out of `start.html
 
 ## Overlaps and problems found
 - **The drive hides slope pull uphill**: ACCEL (~12.9 Zips/s^2) beats the pull below ~40°, and top speed is the same on any slope; MIN_UP stops climbs at 30 Zips.
-- **Friction does two jobs**: coasting, and dragging her back to top speed. Downhill gains are eaten unless FRIC is tiny, which makes flat coasting icy.
-- **Friction ignores the slope**; grip fades with it (if `stat.fadeSlope`).
+- **Friction does two jobs**: coasting, and dragging her back to top speed (v216: Overspeed Drag can take the second job). Downhill gains are eaten unless FRIC is tiny, which makes flat coasting icy.
+- **Friction ignores the slope** unless Friction Fades on Slopes is on (v216); grip fades with it (if `stat.fadeSlope`).
 - **Max Fall Speed vs Terminal Velocity**: settled in v216: Max Fall Speed is gone; Terminal Velocity caps only gravity's part (the value migrated as `stat.fall`). Pushes are no longer clamped (a fast launch up keeps its speed; a jump then a long fall tops out at Terminal Velocity less the jump).
 - **No 3D velocity on the ground**: speed + heading, height pinned to the ground; gravity added to vy while grounded would be discarded. The engine's velocity parts (drive, gravity, pushes) and that surface handling are phase 4 (Ricky, 2026-12-05), so phase 2 could be an exact move.
 - **Speeds settle on per-step rules**, not forces, so special cases (mud, Star Throw charge, faceplant) each patch the speed directly.

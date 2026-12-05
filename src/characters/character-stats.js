@@ -138,6 +138,9 @@
     WALL_FADE = C['stat.fadeWall'] ? 1 : 0; SLOPE_FADE = C['stat.fadeSlope'] ? 1 : 0; DRIFT_GRIP = C['stat.driftGrip'] === undefined ? 1 : Math.max(0, C['stat.driftGrip']);
     WATER_SLOW = Math.max(0, Math.min(100, C['stat.water'] || 0)) / 100;
     GRAMP = Math.max(0, C['stat.gramp'] || 0) / 100;          // Gravity Ramp (%/s)
+    DRIVE_FADE = Math.max(0, Math.min(100, C['stat.driveFade'] || 0)) / 100;   // Fading Drive (% of top speed)
+    OVER_DRAG = typeof C['stat.overDrag'] === 'number' && C['stat.overDrag'] >= 0 ? C['stat.overDrag'] * TILE : -1;   // Overspeed Drag (below 0: her Friction)
+    FRIC_FADE = C['stat.fadeFric'] ? 1 : 0; MIN_UP = Math.max(0, typeof C['stat.minUp'] === 'number' ? C['stat.minUp'] : 30) * TILE;   // Friction Fades on Slopes; Uphill Floor
     MAXHP = Math.max(1, Math.min(12, Math.round(C['stat.hearts']))); WALL_GRIP = Math.max(0, C['stat.wallGrip']); FRIC = Math.max(0, C['stat.fric']) * TILE;
     PLAYER_H = Math.max(1.2, C['stat.colH']) * mollyScale; PLAYER_RADIUS = Math.max(0.1, C['stat.colW'] / 2) * mollyScale; SLIDE_H = mollyScale;   // her collision box: how tall standing (a slide squeezes it to 1) and how wide, all times the model's Overall scale
     if (typeof hovOn !== 'undefined' && hovOn) {                   // Comet's Hover: its own movement stats while it is on

@@ -8,7 +8,7 @@
         "New in Dev Mode",
         [
           "Physics Readout: her speed, the slope under her, its pull, her drive and friction, turn radius and fall speed, live under the speedometer, with the limit holding her (Top Speed, Uphill Floor, Max Fall Speed).",
-          "Physics Panel: every movement rule written out with its value right now, every stat with its live value, and dials for the built-in numbers (Uphill Floor, Too Steep, Launch Angle, Turn Scrub, Air Grip and more) to play with for the session.",
+          "Physics Panel: every movement rule written out with its value right now, every stat with its live value, and dials for the built-in numbers (Too Steep, Launch Angle, Turn Scrub, Air Grip and more) to play with for the session.",
           "The Physics Readout also splits her speed into its parts: how much is her own running, how much gravity gave or took, and how much came from pushes (boosts, dashes, wind, jumps)."
         ]
       ],
@@ -17,7 +17,11 @@
         [
           "Max Fall Speed is now Terminal Velocity: it caps only the speed gravity gives her, and anything that pushes her (a jump, a launch, wind) adds on top. A fast launch upward keeps its speed, and a long fall after a jump tops out a little slower. Saved settings keep their value.",
           "Dev Mode: a new built-in dial, Terminal Velocity on Slopes (off), caps gravity's part of her speed on the ground too.",
-          "New stat, Gravity Ramp (off by default): gravity pulls harder the longer it has been pulling, in the air and down slopes, and starts over when she lands or gravity's push runs out."
+          "New stat, Gravity Ramp (off by default): gravity pulls harder the longer it has been pulling, in the air and down slopes, and starts over when she lands or gravity's push runs out.",
+          "New stat, Fading Drive (off by default): her running eases off over the last stretch before top speed instead of stopping dead at it.",
+          "New stat, Overspeed Drag: how fast she slows back to top speed when going faster than it. It matches her Friction until set, so nothing changes unless you set it.",
+          "New stat, Friction Fades on Slopes (off by default): on a slope she has less weight on her feet, so less friction.",
+          "The Uphill Floor is now a character stat (still 30 Zips), so each runner can have their own."
         ]
       ],
       [

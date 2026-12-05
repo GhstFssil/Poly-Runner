@@ -94,7 +94,7 @@
         var wvx = -Math.sin(heading) * speed, wvz = -Math.cos(heading) * speed, wdv = sbWindDv(wnd, wvx, grounded ? 0 : vy, wvz, sdt);
         if (wdv > 0) {
           wvx += wnd.dx * wdv; wvz += wnd.dz * wdv; var wsp = Math.hypot(wvx, wvz);
-          if (wsp > 1e-4) { var wnh = Math.atan2(-wvx, -wvz); if (fpOn) fpHead = wnh; heading = wnh; } speed = wsp; if (fpOn) fpSpeed = Math.max(fpSpeed, wsp);
+          if (wsp > 1e-4) { var wnh = Math.atan2(-wvx, -wvz); if (fpOn) fpHead = wnh; heading = wnh; } vpPush(wsp); speed = wsp; if (fpOn) fpSpeed = Math.max(fpSpeed, wsp);
           if (!grounded) vy += wnd.dy * wdv;
           else if (wnd.dy * wnd.acc > GRAV) { grounded = false; vy = wnd.dy * wdv; player.position.y += 0.02; cfac = 1; }
         }

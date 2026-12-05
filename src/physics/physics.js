@@ -21,8 +21,11 @@
   var TERM_V = 100;        // Terminal Velocity: the most gravity's own part of her velocity can reach, 50 Zips (units/s); her pushes add on top. Set by the stat (saved as stat.fall)
   var GRAMP = 0;           // Gravity Ramp (share per second): gravity's pull grows by this much for every second it has pulled, without limit, until gravity's part of her velocity is back to 0. Set by the stat (0: off)
   var TERM_SLOPE = 0;      // Terminal Velocity on Slopes (built-in dial, off): when 1, gravity's part along the ground is held to TERM_V too
-  var MIN_UP = 60;         // running uphill, the slope bleeds her speed down to 30 Zips and no further
-  var FRIC = 160 / 7;       // friction (units/s^2): her slowdown whenever she is not driving herself (coasting, braking, or past her own top speed). Set by the Friction stat
+  var MIN_UP = 60;         // Uphill Floor: running uphill, the slope bleeds her speed down to 30 Zips and no further. Set by the stat (stat.minUp; the mud ramp's grip speed too)
+  var FRIC = 160 / 7;       // friction (units/s^2): her slowdown whenever she is not driving herself (coasting, braking, and past her own top speed unless Overspeed Drag is set). Set by the Friction stat
+  var DRIVE_FADE = 0;      // Fading Drive (share of top speed): 0 = her drive is full strength right up to top speed; above 0 it fades to nothing over that last share (x the square root of the share left), so she eases into top speed
+  var OVER_DRAG = -1;      // Overspeed Drag (units/s^2): driving past her top speed (downhill, after a push), how fast she bleeds back to it. Below 0: her Friction, as before. Set by the stat
+  var FRIC_FADE = 0;       // Friction Fades on Slopes (stat): on, her friction on the ground is x the cosine of the slope (less weight on her feet)
   // Surface-plane movement: on a slope she moves, turns and takes the slope's pull as if the surface were a flat plane. plOn/plHu/plTh describe that plane (downhill heading, tilt)
   var plOn = false, plHu = 0, plTh = 0;
   var wallOn = false, wallCool = 0, wallR = 0, wallNx = 0, wallNz = 0;                   // on a true wall (a path banked past 80 degrees): her bank angle, and a short pause before she can catch a wall again after leaving one
@@ -84,6 +87,11 @@
   function vpRampGround(g0, pull, sdt) {                      // Gravity Ramp on the ground: the clock runs while the slope pulls; it starts over when gravity's part reaches 0 or changes sign
     if (g0 * VP.grav < 0 || Math.abs(VP.grav) < 1e-3) VP.tg = 0; else if (pull) VP.tg += sdt;
   }
+  function vpPush(t) {                                         // her speed becomes t because something pushed her (wind): the change, gain or loss, is a push
+    vpTo(speed); if (t <= 0) { vpTo(0); return; }
+    VP.push += t - (VP.drive + VP.grav + VP.push);
+  }
+  function fricCos() { return FRIC_FADE && playing && grounded && !wallOn ? Math.cos(Math.min(slDeg, 89) * Math.PI / 180) : 1; }   // Friction Fades on Slopes
   var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '' };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)
     var pull = 0, sliding = false, perpD = 0, sl = 0;
@@ -96,7 +104,7 @@
         perpD = slDx * -Math.cos(heading) + slDz * Math.sin(heading);
         if (slDeg > 0.5) { plOn = true; plTh = Math.min(slDeg, 80) * Math.PI / 180; plHu = Math.atan2(-slDx, -slDz); var pa0 = toPl(wrapA(heading - plHu)); sl = Math.cos(pa0); perpD = -Math.sin(pa0); }   // measured along the surface
         pull = slA * sl;
-        sliding = !keys.w && !keys.s && !starCharging && slA > FRIC * (ballOn ? 0.5 : 1) * (1 + wSlow);   // only where gravity beats friction (charging a Star Throw, friction always holds)
+        sliding = !keys.w && !keys.s && !starCharging && slA > FRIC * (ballOn ? 0.5 : 1) * (1 + wSlow) * fricCos();   // only where gravity beats friction (charging a Star Throw, friction always holds)
       }
     }
     PHYS.pull = pull; PHYS.sliding = sliding; PHYS.perpD = perpD; PHYS.sl = sl;
@@ -106,14 +114,20 @@
   function physSpeed(pull, sl, acc, wTop, wSlow, mudStall, chg, sdt) {   // returns her friction this step (fricN)
     var fricN = FRIC * (ballOn ? 0.5 : 1);                   // half in the Barrier, like its acceleration
     fricN *= 1 + wSlow;                                      // Water Slowdown: friction x (1 + share)
+    var overN = OVER_DRAG < 0 ? fricN : OVER_DRAG * (ballOn ? 0.5 : 1) * (1 + wSlow);   // Overspeed Drag (its own stat, or her friction), before the slope takes any weight off her feet
+    if (FRIC_FADE) fricN *= fricCos();                       // Friction Fades on Slopes
     PHYS.fricN = fricN; PHYS.lim = '';
     vpTo(speed); vpY(vy);                                    // Velocity Parts: settle what changed her speed and vy since the last step
     var g0 = VP.grav;
     if (keys.w && !mudStall && !chg) {
       var s0 = speed;
       speed += pull * sdt; VP.grav += pull * sdt;            // gravity along the surface, up or down
-      if (speed < wTop) { var sA = speed; speed = Math.min(wTop, speed + acc * (1 - wSlow) * sdt); VP.drive += speed - sA; if (speed >= wTop) PHYS.lim = 'Top Speed'; }   // her drive, up to her top speed (both less in water)
-      else { speed = Math.max(wTop, speed - fricN * sdt); vpTo(speed); PHYS.lim = speed > wTop ? 'Past Top Speed' : 'Top Speed'; }  // past it she is not driving: friction acts, but cannot take her below what she can hold
+      if (speed < wTop) {                                    // her drive, up to her top speed (both less in water)
+        var sA = speed, aD = acc * (1 - wSlow), fz = DRIVE_FADE * wTop;
+        if (fz > 0 && wTop - speed < fz) { aD *= Math.sqrt((wTop - speed) / fz); PHYS.lim = 'Fading Drive'; }   // Fading Drive: over the last share it eases off to nothing at top speed
+        speed = Math.min(wTop, speed + aD * sdt); VP.drive += speed - sA; if (speed >= wTop) PHYS.lim = 'Top Speed';
+      }
+      else { speed = Math.max(wTop, speed - overN * sdt); vpTo(speed); PHYS.lim = speed > wTop ? 'Past Top Speed' : 'Top Speed'; }  // past it she is not driving: Overspeed Drag (her friction unless set) acts, but cannot take her below what she can hold
       if (pull < 0) { var s1 = speed; speed = s0 >= MIN_UP ? Math.max(speed, MIN_UP) : Math.max(speed, s0); VP.grav += speed - s1; if (speed > s1) PHYS.lim = 'Uphill Floor'; }   // the 30-Zip uphill floor (below it she never loses ground while running): it holds back gravity's part
     } else {
       var fric = keys.s ? fricN * BRAKE_MULT : fricN;

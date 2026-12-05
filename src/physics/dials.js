@@ -5,6 +5,7 @@
   var DIALS = [
     { k: 'stat.top', l: 'Top Speed', u: 'Zips', lo: 20, hi: 160, st: 1, d: 80, ch: "all (Comet's Hover: comet.hov.top; Brass's Pyrarmor: brass.pyr.top)", v: function () { return RUN_SPEED / TILE; } },
     { k: 'stat.accelT', l: 'Time From 0 to Top Speed', u: 's', lo: 1, hi: 20, st: 0.1, d: 7, ch: "all (Comet's Hover: comet.hov.accelT)", v: function () { return ACCEL_TIME; } },
+    { k: 'stat.driveFade', l: 'Fading Drive (% of top speed over which her drive eases off to nothing; 0 = full drive right up to top speed)', u: '%', lo: 0, hi: 100, st: 1, d: 0, ch: 'all', v: function () { return DRIVE_FADE * 100; } },
     { k: 'stat.brake', l: 'Braking Strength (x coasting)', u: 'x', lo: 1, hi: 8, st: 0.1, d: 3, ch: "all (Comet's Hover: comet.hov.brake)", v: function () { return BRAKE_MULT; } },
     { k: 'stat.jumpH', l: 'Jump Height', u: 'units', lo: 2, hi: 20, st: 0.1, d: 7.2, ch: "all (Comet's Hover: comet.hov.jumpH)", v: function () { return JUMP_H; } },
     { k: 'stat.grav', l: 'Gravity', u: 'Zips/s²', lo: 5, hi: 60, st: 0.5, d: 20, ch: 'all', v: function () { return GRAV / TILE; } },
@@ -19,13 +20,15 @@
     { k: 'stat.wallGrip', l: 'Wall Grip (x her grip)', u: 'x', lo: 0, hi: 2, st: 0.05, d: 1, ch: 'all', v: function () { return WALL_GRIP; } },
     { k: 'stat.fadeWall', l: 'Wall grip fades with the bank (× its cosine: none on a vertical wall)', u: 'tog', d: 1, ch: 'all', v: function () { return WALL_FADE; } },
     { k: 'stat.fric', l: 'Friction (slowdown when not driving)', u: 'Zips/s²', lo: 0, hi: 40, st: 0.1, d: 11.4, ch: "all (Comet's Hover: comet.hov.fric)", v: function () { return FRIC / TILE; } },
+    { k: 'stat.overDrag', l: 'Overspeed Drag (how fast she bleeds back to top speed when past it while driving; -1 = her Friction)', u: 'Zips/s²', lo: -1, hi: 60, st: 0.1, d: -1, ch: 'all', v: function () { return OVER_DRAG < 0 ? -1 : OVER_DRAG / TILE; } },
+    { k: 'stat.fadeFric', l: 'Friction Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return FRIC_FADE; } },
+    { k: 'stat.minUp', l: 'Uphill Floor (running uphill never drops her below this; also the mud ramp\'s grip speed)', u: 'Zips', lo: 0, hi: 80, st: 1, d: 30, ch: 'all', v: function () { return MIN_UP / TILE; } },
     { k: 'stat.slamAcc', l: 'Barrier slam: how hard S in the air drives it down', u: 'Zips/s²', lo: 5, hi: 200, st: 1, d: 40, ch: 'Molly (the Barrier)', v: function () { return SLAM_ACC / TILE; } },
     { k: 'stat.slamMax', l: 'Barrier Slam: Top Speed', u: 'Zips', lo: 10, hi: 200, st: 1, d: 60, ch: 'Molly (the Barrier)', v: function () { return SLAM_MAX / TILE; } },
     { k: 'stat.strafe', l: 'Strafe Distance (Q/E hop; 2 = one tile)', u: 'units', lo: 0.5, hi: 12, st: 0.1, d: 2, ch: 'Molly', v: function () { return STRAFE_DIST; } },
     { k: 'stat.sidestep', l: 'Sidestep Speed (mouse buttons held)', u: 'Zips', lo: 1, hi: 40, st: 0.5, d: 6, ch: 'all', v: function () { return SIDESTEP_SPEED / TILE; } },
     { k: 'stat.water', l: 'Water Slowdown (% off her top speed, acceleration and gravity, and onto her friction, fully under; in proportion to depth)', u: '%', lo: 0, hi: 100, st: 1, d: 0, ch: 'all', v: function () { return WATER_SLOW * 100; } },
     // built-in dials (Dev Mode only)
-    { k: 'phys.minUp', l: 'Uphill Floor (running uphill never drops her below this)', u: 'Zips', lo: 0, hi: 80, st: 1, d: 30, ch: 'all', v: function () { return MIN_UP / TILE; }, set: function (x) { MIN_UP = x * TILE; } },
     { k: 'phys.climbSlope', l: 'Too Steep (rise per unit run; 1.05 is about 46°)', u: 'rise/run', lo: 0.2, hi: 4, st: 0.05, d: 1.05, ch: 'all', v: function () { return CLIMB_SLOPE; }, set: function (x) { CLIMB_SLOPE = x; } },
     { k: 'phys.steepRelMin', l: 'Relative Slope Check from this speed', u: 'Zips', lo: 0, hi: 80, st: 1, d: 10, ch: 'all', v: function () { return STEEP_REL_MIN / TILE; }, set: function (x) { STEEP_REL_MIN = x * TILE; } },
     { k: 'phys.launchAngle', l: 'Launch Angle (slope steepening this sharply throws her up; 0.4 is about 23°)', u: 'rad', lo: 0.05, hi: 1.5, st: 0.01, d: 0.4, ch: 'all', v: function () { return LAUNCH_ANGLE; }, set: function (x) { LAUNCH_ANGLE = x; } },
@@ -46,12 +49,14 @@
     { l: 'Acceleration', f: 'ACCEL = top speed / time to top speed', u: 'Zips/s²', v: function () { return ACCEL / TILE; } },
     { l: 'Jump Speed', f: 'JUMP_V = √(2 × GRAV × JUMP_H)', u: 'Zips', v: function () { return JUMP_V / TILE; } },
     { l: 'Slope Pull', f: 'slA = GRAV × sin(slope), split along her heading (pull) and across it (fall line)', u: 'Zips/s²', v: function () { return PHYS.pull / TILE; } },
-    { l: 'Friction Now', f: 'FRIC (× ½ in the Barrier) × (1 + Water Slowdown); × Braking Strength holding S', u: 'Zips/s²', v: function () { return PHYS.fricN / TILE; } },
+    { l: 'Friction Now', f: 'FRIC (× ½ in the Barrier) × (1 + Water Slowdown) (× cos(slope) with Friction Fades on Slopes); × Braking Strength holding S', u: 'Zips/s²', v: function () { return PHYS.fricN / TILE; } },
     { l: 'Braking', f: 'FRIC × BRAKE_MULT', u: 'Zips/s²', v: function () { return FRIC * BRAKE_MULT / TILE; } },
     { l: 'Turn Radius', f: 'speed² / GRIP (× Grip While Drifting, Air Grip, wall and slope fades)', u: 'units', v: function () { return speed * speed / GRIP; } },
     { l: 'Fastest Turn', f: 'min(MAX_TURN, GRIP / speed)', u: 'rad/s', v: function () { return Math.min(MAX_TURN, GRIP / Math.max(speed, 1)); } },
     { l: 'Fall', f: 'vy = pushes + gravity\'s part; gravity\'s part −= GRAV × dt, held to −Terminal Velocity', u: 'Zips', v: function () { return vy / TILE; } },
-    { l: 'Uphill Floor', f: 'running uphill: speed ≥ MIN_UP (if she was at or above it)', u: 'Zips', v: function () { return MIN_UP / TILE; } }
+    { l: 'Uphill Floor', f: 'running uphill: speed ≥ MIN_UP (if she was at or above it)', u: 'Zips', v: function () { return MIN_UP / TILE; } },
+    { l: 'Drive', f: 'ACCEL (× √(share left ÷ Fading Drive) over its last share of top speed), up to top speed', u: 'Zips/s²', v: function () { return ACCEL / TILE; } },
+    { l: 'Overspeed Drag', f: 'past top speed while driving: OVER_DRAG (FRIC if below 0) × ½ in the Barrier × (1 + Water Slowdown), down to top speed', u: 'Zips/s²', v: function () { return (OVER_DRAG < 0 ? FRIC : OVER_DRAG) / TILE; } }
   ];
   function physLive() {                                         // the Physics Readout's numbers (display units)
     vpTo(speed); vpY(vy);                                       // settle the Velocity Parts first (books only: movement never reads them)
