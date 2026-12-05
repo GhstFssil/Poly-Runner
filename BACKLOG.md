@@ -32,6 +32,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (Ricky, 2026-11-30) Test suite clean-up: run every test, find the flaky and stale ones, and fix or remove each.
 
 ## Nightly sweep suggestions
+- [ ] (Claude, 2026-12-05) Physics Curves finding: mud on the path doesn't slow anyone holding W at top speed (Test Track, every character). Intended?
+- [ ] (Claude, 2026-12-05) Physics Curves finding: Comet's Hover is held to 80 Zips going downhill and coasts to 0 on every ramp; coasting into a tailwind she stops in it. Intended?
+
 Questions and suggestions the sweep may not act on (possible bugs that might be intended, features, physics, tuning, looks, design) are appended below by the sweeps themselves, one line each, tagged with the night (`YYYY-MM-DD-<tag>`); details are in that night's report in `sweep-reports/`. Ricky promotes or deletes them.
 - [ ] (2026-12-04-bugs) Collision cooldown: the code waits a full second between hits that cost speed (bumpUntil = now + 1000), but the comments in src/core/state.js (bumpUntil) and src/core/loop.js (glance-off block) say a quarter second. Which is intended? If one second, only the comments need updating.
 - [ ] (2026-12-04-perf) The test scripts only work from a clone at /home/claude/poly-runner: tests/setup.sh, tests/chk.py, tests/mk_test.py, tools/mk_pe_embed.py (also tools/mk_electron.py, tools/package.py) hard-code that path, and a cloud session clones to /home/user/Poly-Runner (the sweep used a symlink). Could they find the repo from their own location? The Python playwright package was also missing there (playwright==1.63.0 matches the preinstalled Chromium).

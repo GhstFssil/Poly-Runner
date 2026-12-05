@@ -12,7 +12,7 @@ F = 1 / 60
 def near(m, e, rel=0.02, fr=0): return m is not None and e is not None and abs(m - e) <= max(abs(e) * rel, fr * F)
 for c, r in res.items():
     E, M = r['expected'], r['measured']; n = c + ': '
-    chk(n + 'the mode is on', r['modeOn'])
+    chk(n + 'the mode is on from the first run to the last', r['modeOn'])
     if E['driveFade'] == 0: chk(n + '0 to top speed takes top / ACCEL (within 2 frames)', near(M['tTop'], E['tTop'], 0, 2), (M['tTop'], E['tTop']))
     chk(n + 'coasting to a stop takes top / Friction (2%)', near(M['tCoast'], E['tCoast']), (M['tCoast'], E['tCoast']))
     chk(n + 'braking to a stop takes top / (Friction x Braking) (2%)', near(M['tBrake'], E['tBrake'], 0.02, 2), (M['tBrake'], E['tBrake']))

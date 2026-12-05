@@ -21,7 +21,7 @@
 <h2>Expected (from her stats) against measured</h2><p class="sub">Times in seconds, speeds in Zips, distances in units. Red: more than 2% (or 2 frames) off what her stats say.</p>
 <div class="scroll"><table id="tExp"></table></div>
 <h2>Ramps (holding W unless coasting)</h2><div class="scroll"><table id="tRamp"></table></div>
-<h2>Turn radius on the Circle Pad (W and A held)</h2><div class="scroll"><table id="tTurn"></table></div>
+<h2>Turn radius on the Circle Pad (W held, turning as hard as she can)</h2><div class="scroll"><table id="tTurn"></table></div>
 <h2>Mud, wind and water</h2><div class="scroll"><table id="tMisc"></table></div>
 </main>
 <script>
@@ -40,7 +40,7 @@ CHARTS.forEach(function (ch) {
   if (!ser.length) return;
   var W = 340, H = 190, ml = 34, mr = 8, mt = 8, mb = 22, x1 = 0, y0 = 0, y1 = 0;
   ser.forEach(function (s) { s.p.forEach(function (q) { x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); });
-  function nice(v) { var m = Math.pow(10, Math.floor(Math.log10(Math.max(Math.abs(v), 1e-6)))); return Math.ceil(Math.abs(v) / m) * m * Math.sign(v); }
+  function nice(v) { var a = Math.abs(v), m = Math.pow(10, Math.floor(Math.log10(Math.max(a, 1e-6)))), st = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].filter(function (k) { return k * m >= a - 1e-9; })[0]; return st * m * Math.sign(v); }   // the next round number at or above v
   y1 = y1 > 0 ? nice(y1) : 0; y0 = y0 < 0 ? nice(y0) : 0; x1 = nice(x1) || 1;
   function X(v) { return ml + v / x1 * (W - ml - mr); } function Y(v) { return mt + (y1 - v) / ((y1 - y0) || 1) * (H - mt - mb); }
   var g = '', i;

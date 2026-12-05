@@ -7,9 +7,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TRACK_FILE = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'src', 'data', 'test-track.json')
 CONFIGS = ['molly', 'comet', 'comet_hover', 'brass', 'brass_pyr']
 NOKEYS = {'w': False, 's': False, 'a': False, 'd': False, 'jump': False}
-# runs frames in the page, one evaluate per run: k = keys (held for the whole run), stop = a JS condition on s (the frame's state), every = keep every nth frame
+# runs frames in the page, one evaluate per run: k = keys (held for the whole run), stop = a JS condition on s (the frame's state), every = keep every nth frame,
+# Power is topped up every frame (Hover and Pyrarmor drain it and would switch off in a long run); steer = keep the camera this far (radians) left of her heading, so she turns as fast as her grip allows
 RUN_JS = r"""a=>{var k=a.k,n=a.n,ev=a.every||1,stop=a.stop?new Function('s','return '+a.stop):null,out=[],L,p,i,t=0;
-  for(i=1;i<=n;i++){__fstep(1,1000/60,i===1?k:null);t=i/60;L=__physDials.live();var st=__state();
+  for(i=1;i<=n;i++){__st({segs:100});if(a.steer)__yaw(__state().heading+a.steer);__fstep(1,1000/60,i===1?k:null);t=i/60;L=__physDials.live();var st=__state();
     var s={t:t,speed:L.speed,vy:L.vy,vDrive:L.vDrive,vGrav:L.vGrav,vPush:L.vPush,vyGrav:L.vyGrav,vyPush:L.vyPush,lim:L.lim,slope:L.slope,g:st.grounded,x:st.x,y:st.y,z:st.z,h:st.heading};
     if(i%ev===0)out.push(s); if(stop&&stop(s)){if(i%ev!==0)out.push(s);break;}}
   if(out.length&&out[out.length-1].t!==t){out.push(s);} return out;}"""
@@ -33,9 +34,9 @@ class Curves:
         y = pg.evaluate("a=>__gH(a[0],a[1])", [x, z]) + dy
         pg.evaluate("a=>{__put(a[0],a[1],a[2]);__hd(0);__yaw(0);__st({speed:a[3],ballOn:false,segs:100});if(a[4])__vy(0);}", [x, y, z, speed, air])
     def at(self, s, **kw): self.place(self.x0, self.zat(s), **kw)
-    def run(self, n, stop=None, every=1, **k):
+    def run(self, n, stop=None, every=1, steer=0, **k):
         kk = dict(NOKEYS); kk.update(k)
-        return self.pg.evaluate(RUN_JS, {'k': kk, 'n': n, 'stop': stop, 'every': every})
+        return self.pg.evaluate(RUN_JS, {'k': kk, 'n': n, 'stop': stop, 'every': every, 'steer': steer})
 
     # --- characters and modes
     def use(self, cfg):
@@ -47,9 +48,10 @@ class Curves:
         for _ in range(3):
             if bool(pg.evaluate(state)) == want: break
             pg.evaluate("__st({segs:100})"); pg.keyboard.press('Digit2'); self.run(2)
-        self.char = cfg
+        self.char = cfg; self.mode = (state, want)
         for k, v in self.dials.items(): self.set_dial(k, v)
         return bool(pg.evaluate(state)) == want
+    def mode_on(self): return bool(self.pg.evaluate(self.mode[0])) == self.mode[1]
     def set_dial(self, k, v):
         if k.startswith('phys.'): return self.pg.evaluate("a=>__physDials.set(a[0],a[1])", [k, v])
         return self.pg.evaluate("a=>__cfgSet(a[0],a[1])", [k, v])
@@ -82,10 +84,9 @@ class Curves:
         M['tCoast'] = round(r[-1]['t'], 4) if r[-1]['speed'] < 1e-3 else None; M['dCoast'] = dist(r, z0); C['coast'] = [[q['t'], q['speed']] for q in r[::10]]
         self.at(20, speed=top * 2); z0 = self.zat(20); r = self.run(4800, "s.speed<1e-3", s=True)
         M['tBrake'] = round(r[-1]['t'], 4) if r[-1]['speed'] < 1e-3 else None; M['dBrake'] = dist(r, z0); C['brake'] = [[q['t'], q['speed']] for q in r[::3]]
-        # Jump from standing, held: apex above where she left and time in the air
-        self.at(300); y0 = self.pg.evaluate("__state().y"); r = self.run(600, "s.t>0.1&&s.g", jump=True)
+        # Jump from standing: space held for the take-off (a full jump), let go straight after (held at the top, Comet's Hover would start to Fly)
+        self.at(300); y0 = self.pg.evaluate("__state().y"); r = self.run(2, jump=True); r += [dict(q, t=q['t'] + r[-1]['t']) for q in self.run(600, "s.t>0.1&&s.g")]
         M['jumpH'] = round(max(q['y'] for q in r) - y0, 4); M['airtime'] = round(r[-1]['t'] - (first(r, lambda q: not q['g']) or r[0])['t'] + 1 / 60, 4)
-        self.run(2)
         # Fall: from 1,000 units over the Circle Pad, Gravity Ramp off, then at 50 %/s
         px, pz = self.X + 300, -500
         gr0 = E['gramp']
@@ -94,10 +95,10 @@ class Curves:
             vmin = min(q['vy'] for q in r); hit = first(r, lambda q: q['vy'] <= -E['termV'] * 0.999)
             M[key + 'Term'] = round(-vmin, 4); M[key + 'TTerm'] = round(hit['t'], 4) if hit else None; C[key] = [[q['t'], q['vy']] for q in r[::5] if not q['g']]
         self.set_dial('stat.gramp', gr0)
-        # Turn radius on the Circle Pad: W and A held from each speed; radius = speed / turn rate over the last second
+        # Turn radius on the Circle Pad: W held, the camera kept well to her left from each speed; radius = speed / turn rate over the last second
         M['turn'] = []
         for v in ([20, 40, 60, top] if not quick else [40, top]):
-            self.place(px, pz + 120, speed=v * 2); r = self.run(90, w=True, a=True)
+            self.place(px, pz + 120, speed=v * 2); r = self.run(90, steer=1.0, w=True)
             seg = r[30:]; dh = 0
             for a_, b_ in zip(seg, seg[1:]):
                 d = b_['h'] - a_['h']; d = (d + math.pi) % (2 * math.pi) - math.pi; dh += d
@@ -112,7 +113,7 @@ class Curves:
             self.at(self.S[k + '_run'] + 20, speed=top * 2); r = self.run(2400, "s.z<%r" % self.zat(tp), w=True)
             on = [q for q in r if q['z'] < self.zat(up + 50)]
             o['upFromTop'] = {'min': round(min(q['speed'] for q in on), 3) if on else None, 'atTop': round(r[-1]['speed'], 3), 'lims': sorted(set(q['lim'] for q in on if q['lim'])), 't': round(r[-1]['t'], 3)}
-            self.at(up + 5); r = self.run(3600, "s.z<%r" % self.zat(tp), w=True)
+            self.at(up + 5); r = self.run(3600, "s.z<%r||(s.t>2&&s.speed<0.05)" % self.zat(tp), w=True)
             o['upFromRest'] = {'atTop': round(r[-1]['speed'], 3), 't': round(r[-1]['t'], 3), 'made': r[-1]['z'] < self.zat(tp)}
             C[k + 'Up'] = [[q['t'], q['speed']] for q in r[::10]]
             for key, keys in (('downDriving', {'w': True}), ('downCoasting', {})):
@@ -135,10 +136,10 @@ class Curves:
         C['water'] = [[q['t'], q['speed']] for q in r[::5]]
         return E, M, C
 
-    def all(self, configs=None, quick=False):
+    def all(self, configs=None, quick=False):   # modeOn: Hover or Pyrarmor was on (or off) at the start and is still at the end
         out = {}
         for c in configs or CONFIGS:
             ok = self.use(c)
             E, M, C = self.measure(quick)
-            out[c] = {'modeOn': ok, 'expected': {k: (round(v, 4) if isinstance(v, float) else v) for k, v in E.items()}, 'measured': M, 'curves': C}
+            out[c] = {'modeOn': ok and self.mode_on(), 'expected': {k: (round(v, 4) if isinstance(v, float) else v) for k, v in E.items()}, 'measured': M, 'curves': C}
         return out
