@@ -237,3 +237,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-04 21:09 | main (docs) | Shared-branch rule (Ricky): every session first merges main and next (Poly: and every Nightly-*) into its working branch; sweeps take main and each other, never next; docs-only pushes start from main
 - 2026-12-05 00:38 | v215 | Physics Engine phase 2: movement constants, stat variables, slope helpers and the slope/speed/fall line/steering/air rules moved unchanged into src/physics/physics.js (Ricky asked); exact-run test core/physics_same.py + fixture, __fstep/__unhold test hooks; GLOSSARY, ARCHITECTURE, PHYSICS.md, HANDOFF; CHANGELOG and label v215
 - 2026-12-05 01:25 | main | bugs sweep 2026-12-05: notes for Ricky (one BACKLOG item); fix of tree trunk reach is on Nightly-bugs
+- 2026-12-05 02:09 | main | perf sweep 2026-12-05: slice 2 notes for Ricky in BACKLOG (tree rebuild spike, tree foot while skimming); report on Nightly-perf
