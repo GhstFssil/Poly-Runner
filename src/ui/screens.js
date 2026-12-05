@@ -18,6 +18,7 @@
   // Dev Mode: Molly's position (Oceana Crags counts x from its own start; on a built level Y is the editor's true Y, from where her feet are at the path's start), under the speedometer and on the Dev Mode card while paused
   var showCoords = false, coordsEl = document.getElementById('coords'), dvCoordsEl = document.getElementById('dvcoords');
   function updateCoords() {
+    if (showPhys) updatePhysRead();
     if (!showCoords) return;
     var p = player.position, t = 'X ' + (p.x - (level === 3 ? L3_X : 0)).toFixed(1) + '   Y ' + (p.y - (level === 3 && SB && SB.y0 ? SB.y0 : 0)).toFixed(1) + '   Z ' + p.z.toFixed(1);
     coordsEl.textContent = t; dvCoordsEl.textContent = t;
@@ -26,6 +27,43 @@
     showCoords = !showCoords; coordsEl.hidden = dvCoordsEl.hidden = !showCoords;
     document.getElementById('dvcoordsBtn').textContent = 'Show Coordinates: ' + (showCoords ? 'On' : 'Off'); updateCoords();
   });
+  // Dev Mode: the Physics Readout (under the speedometer, every frame) and the Physics Panel (the Dial Table and the rules, from either Dev Mode screen)
+  var showPhys = false, physReadEl = document.getElementById('physRead'), physBack = 'dev';
+  function pf(v, d) { if (!isFinite(v)) return '—'; var r = v.toFixed(d === undefined ? 1 : d); return r.charAt(0) === '-' ? '−' + r.slice(1) : r; }
+  function updatePhysRead() {
+    var L = window.__physDials.live();
+    physReadEl.textContent = 'Speed ' + pf(L.speed) + ' Zips' + (L.lim ? '   [' + L.lim + ']' : '') + '\n' +
+      'Slope ' + pf(L.slope) + '°   Pull ' + pf(L.pull) + ' Zips/s²\n' +
+      'Drive ' + pf(L.drive) + '   Friction ' + pf(L.fric) + ' Zips/s²\n' +
+      'Turn Radius ' + pf(L.radius, 0) + ' units   vy ' + pf(L.vy) + ' Zips' + (L.grounded ? '' : '   (in the air)');
+  }
+  on('dvphysBtn', function () {
+    showPhys = !showPhys; physReadEl.hidden = !showPhys;
+    document.getElementById('dvphysBtn').textContent = 'Physics Readout: ' + (showPhys ? 'On' : 'Off'); if (showPhys) updatePhysRead();
+  });
+  function physPanel() {
+    var D = window.__physDials, el = document.getElementById('physBody'), h = '', esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    h += '<h2>Built-in Dials (this session only)</h2><table>';
+    D.rows.forEach(function (r) { if (!r.set) return;
+      h += '<tr><td>' + esc(r.l) + '<br><small style="opacity:.6">' + r.k + ' · default ' + r.d + ' ' + r.u + '</small></td><td><input type="range" data-k="' + r.k + '" min="' + r.lo + '" max="' + r.hi + '" step="' + r.st + '" value="' + r.v() + '"></td>' +
+        '<td class="pv"><input type="number" data-k="' + r.k + '" min="' + r.lo + '" max="' + r.hi + '" step="' + r.st + '" value="' + +r.v().toFixed(4) + '"> ' + r.u + '</td></tr>'; });
+    h += '</table><h2>Rules</h2><table>';
+    D.rules.forEach(function (r) { h += '<tr><td>' + esc(r.l) + '</td><td class="pf">' + esc(r.f) + '</td><td class="pv">' + pf(r.v(), 2) + ' ' + r.u + '</td></tr>'; });
+    h += '</table><h2>Stat Dials (the Rig Editor\'s Stats tab)</h2><table>';
+    D.rows.forEach(function (r) { if (r.set) return;
+      h += '<tr><td>' + esc(r.l) + '<br><small style="opacity:.6">' + r.k + ' · ' + esc(r.ch) + '</small></td><td class="pv">' + (r.u === 'tog' ? (r.v() ? 'On' : 'Off') : pf(r.v(), 2) + ' ' + r.u) + '</td></tr>'; });
+    el.innerHTML = h + '</table>';
+    el.querySelectorAll('input[data-k]').forEach(function (inp) {
+      inp.oninput = function () { if (D.set(inp.getAttribute('data-k'), parseFloat(inp.value))) { var row = D.rows.filter(function (r) { return r.k === inp.getAttribute('data-k'); })[0];
+        el.querySelectorAll('input[data-k="' + row.k + '"]').forEach(function (o) { if (o !== inp) o.value = +row.v().toFixed(4); }); } };
+      inp.onchange = function () { physPanel(); };
+    });
+  }
+  function openPhys(back) { physBack = back; physPanel(); showScreen('phys'); }
+  on('dvphysPanel', function () { openPhys('dev'); });
+  on('dtPhys', function () { openPhys('devt'); });
+  on('physReset', function () { window.__physDials.reset(); physPanel(); });
+  on('physBack', function () { showScreen(physBack); });
   on('dvinvBtn', function () { invulnMode = !invulnMode; document.getElementById('dvinvBtn').textContent = 'Invulnerable: ' + (invulnMode ? 'On' : 'Off'); });
   on('bCpsBack', function () { showScreen('pause'); });
   var mapPE = null, lvMaps = {};

@@ -24,6 +24,7 @@
           <button class="go2" id="dtSandbox" type="button">Sandbox: Play My Last Layout</button>
           <button class="go2" id="dtBlank" type="button">Sandbox: Blank Ground</button>
           <button class="go2" id="dtSaves" type="button">Saved Sandboxes</button>
+          <button class="go2" id="dtPhys" type="button">Physics Panel</button>
         </div>
         <button class="go2 back" id="dtBack" type="button">Back</button>
       </div>
@@ -127,9 +128,22 @@
           <button class="go2" id="dvpower" type="button">Fill Power Line</button>
           <button class="go2" id="dvcoordsBtn" type="button">Show Coordinates: Off</button>
           <button class="go2" id="dvinvBtn" type="button">Invulnerable: Off</button>
+          <button class="go2" id="dvphysBtn" type="button">Physics Readout: Off</button>
+          <button class="go2" id="dvphysPanel" type="button">Physics Panel</button>
           <p id="dvcoords" hidden></p>
         </div>
         <button class="go2 back" id="bDevBack" type="button">Back</button>
+      </div>
+    </section>
+    <section class="scr" id="scr-phys" aria-label="Physics Panel">
+      <div class="card" id="physCard">
+        <h1>Physics Panel</h1>
+        <p class="physNote">The Physics Engine's rules and the numbers they read (the Dial Table). Built-in dials change here, for this session only. Stats change in the Rig Editor's Stats tab.</p>
+        <div id="physBody"></div>
+        <div class="menu">
+          <button class="go2" id="physReset" type="button">Reset Built-in Dials</button>
+        </div>
+        <button class="go2 back" id="physBack" type="button">Back</button>
       </div>
     </section>
     <section class="scr" id="scr-cps" aria-label="Checkpoints">
@@ -168,7 +182,7 @@
   <div id="segline" hidden aria-hidden="true"></div>
   <div id="segs" hidden role="status" aria-label="Segs collected"><span class="slabel"><span class="gem"></span>SEGS</span><span class="sval" id="segval">0</span></div>
   <div id="speedo" hidden role="img" aria-label="Speedometer in Zips, tile lengths per second, with the time left">
-    <div id="coords" hidden></div>
+    <div id="devhud"><div id="physRead" hidden></div><div id="coords" hidden></div></div>
     <div class="timer" id="timer"><span class="tlabel">TIME LEFT</span><span class="tval" id="timeval">5:00</span></div>
     <svg viewBox="0 0 200 124" id="stat">
       <path class="track" id="track"></path>

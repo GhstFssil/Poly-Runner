@@ -7,7 +7,12 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - **Gravity Ramp**: gravity's acceleration grows the longer it pulls, with no cap on the growth. It resets when gravity's own velocity drops to 0.
 - **Terminal Velocity**: one stat, the most gravity's own velocity can reach, everywhere (falling, slopes, later loops). Her other parts add on top. It replaces Max Fall Speed (see Overlaps).
 - Also planned: drive that fades near top speed (no hard cap), **Overspeed Drag** (its own stat), the uphill floor as a stat, friction falling off with the slope (normal force).
-- Phases: 1 inventory (this file); 2 move today's rules into the engine with no change in feel (done, v215); 3 dial table + Dev Mode readouts; 4 velocity as parts (drive, gravity, pushes) on the surface, then new behaviour, each off by default; 5 test track and measured curves; 6 3D path surfaces and loops on the same engine.
+- Phases: 1 inventory (this file); 2 move today's rules into the engine with no change in feel (done, v215); 3 dial table + Dev Mode readouts (done, on `next` for v216); 4 velocity as parts (drive, gravity, pushes) on the surface, then new behaviour, each off by default; 5 test track and measured curves; 6 3D path surfaces and loops on the same engine.
+
+## The Dial Table (phase 3, `src/physics/dials.js`)
+- `DIALS`: one row per number the rules read: key, label, unit, range, step, default, which characters use it, its live value. **Stat dials** are the 20 character stats (same frozen keys and defaults); RIGCFG's defaults, the Rig Editor's `DEF` and Stats tab (`STAT_ROWS`), the stat cards and Movement details read them. **Built-in dials** (`phys.*`: Uphill Floor `MIN_UP`, `CLIMB_SLOPE`, `STEEP_REL_MIN`, `LAUNCH_ANGLE`, `DROP_SLOPE`, `STEP_UP`, `MAX_TURN`, `SCRUB`, `AIR_GRIP`) change only from Dev Mode's Physics Panel, for the session; not saved, not per character (Ricky, 2026-12-05).
+- `PHYS_RULES`: the rules written out with their values now (the Physics Panel). `physLive()`: the Physics Readout. `PHYS.fricN` and `PHYS.lim` (the limit holding her) are written by `physSpeed` / `physAir` for these; movement is unchanged (`physics_same.py` passes).
+- `window.__physDials` exposes it to the Rig Editor's script and Dev Mode. Not yet dials: `BOUNCE_*`, `RP_*` (start.html), `FP_*`, `DASH_*` (molly.js), `HOV_SKIM` (comet.js).
 
 ## Character stats (inputs) -> variables
 Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet's Hover swaps in `comet.hov.*` for top, accelT, brake, gripZ, jumpH, fric; Brass's Pyrarmor swaps `brass.pyr.top`.

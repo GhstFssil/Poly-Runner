@@ -148,8 +148,19 @@
     z-index: 1;
   }
   #speedo[hidden] { display: none; }
-  #coords { position: absolute; left: 0; bottom: calc(100% + 6px); padding: 4px 10px; border-radius: 10px; background: rgba(246, 236, 221, 0.92); box-shadow: 0 4px 12px rgba(43, 29, 20, 0.22); color: var(--card-ink); font-family: var(--font-mono); font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #coords[hidden], #dvcoords[hidden] { display: none; }
+  #devhud { position: absolute; left: 0; bottom: calc(100% + 6px); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; }
+  #coords, #physRead { padding: 4px 10px; border-radius: 10px; background: rgba(246, 236, 221, 0.92); box-shadow: 0 4px 12px rgba(43, 29, 20, 0.22); color: var(--card-ink); font-family: var(--font-mono); font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #coords[hidden], #dvcoords[hidden], #physRead[hidden] { display: none; }
+  #physRead { white-space: pre; line-height: 1.35; }
+  #physCard { width: min(720px, 100%); box-sizing: border-box; }
+  #physCard .physNote { margin: 0 0 10px; font-size: 13px; opacity: .8; }
+  #physCard h2 { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; margin: 14px 0 6px; }
+  #physCard table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  #physCard td { padding: 4px 6px 4px 0; border-top: 1px solid rgba(58, 38, 22, .18); vertical-align: middle; }
+  #physCard td.pv { font-family: var(--font-mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #physCard td.pf { font-family: var(--font-mono); font-size: 11.5px; opacity: .85; }
+  #physCard input[type=number] { width: 72px; font-family: var(--font-mono); }
+  #physCard input[type=range] { width: 140px; }
   #dvcoords { margin: 10px 0 0; text-align: center; font-family: var(--font-mono); font-size: 14px; color: var(--card-ink); font-variant-numeric: tabular-nums; }
   #segline {
     position: absolute; left: 50%; bottom: 0; height: 5px; width: 0; transform: translateX(-50%);
@@ -291,6 +302,7 @@
           <button class="go2" id="dtSandbox" type="button">Sandbox: Play My Last Layout</button>
           <button class="go2" id="dtBlank" type="button">Sandbox: Blank Ground</button>
           <button class="go2" id="dtSaves" type="button">Saved Sandboxes</button>
+          <button class="go2" id="dtPhys" type="button">Physics Panel</button>
         </div>
         <button class="go2 back" id="dtBack" type="button">Back</button>
       </div>
@@ -394,9 +406,22 @@
           <button class="go2" id="dvpower" type="button">Fill Power Line</button>
           <button class="go2" id="dvcoordsBtn" type="button">Show Coordinates: Off</button>
           <button class="go2" id="dvinvBtn" type="button">Invulnerable: Off</button>
+          <button class="go2" id="dvphysBtn" type="button">Physics Readout: Off</button>
+          <button class="go2" id="dvphysPanel" type="button">Physics Panel</button>
           <p id="dvcoords" hidden></p>
         </div>
         <button class="go2 back" id="bDevBack" type="button">Back</button>
+      </div>
+    </section>
+    <section class="scr" id="scr-phys" aria-label="Physics Panel">
+      <div class="card" id="physCard">
+        <h1>Physics Panel</h1>
+        <p class="physNote">The Physics Engine's rules and the numbers they read (the Dial Table). Built-in dials change here, for this session only. Stats change in the Rig Editor's Stats tab.</p>
+        <div id="physBody"></div>
+        <div class="menu">
+          <button class="go2" id="physReset" type="button">Reset Built-in Dials</button>
+        </div>
+        <button class="go2 back" id="physBack" type="button">Back</button>
       </div>
     </section>
     <section class="scr" id="scr-cps" aria-label="Checkpoints">
@@ -435,7 +460,7 @@
   <div id="segline" hidden aria-hidden="true"></div>
   <div id="segs" hidden role="status" aria-label="Segs collected"><span class="slabel"><span class="gem"></span>SEGS</span><span class="sval" id="segval">0</span></div>
   <div id="speedo" hidden role="img" aria-label="Speedometer in Zips, tile lengths per second, with the time left">
-    <div id="coords" hidden></div>
+    <div id="devhud"><div id="physRead" hidden></div><div id="coords" hidden></div></div>
     <div class="timer" id="timer"><span class="tlabel">TIME LEFT</span><span class="tval" id="timeval">5:00</span></div>
     <svg viewBox="0 0 200 124" id="stat">
       <path class="track" id="track"></path>
@@ -13608,6 +13633,19 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v216', d: 'Dec 5, 2026', t: 'Dev Mode: the Physics Readout and the Physics Panel', g: [
+    ['New in Dev Mode', [
+      'Physics Readout: her speed, the slope under her, its pull, her drive and friction, turn radius and fall speed, live under the speedometer, with the limit holding her (Top Speed, Uphill Floor, Max Fall Speed).',
+      'Physics Panel: every movement rule written out with its value right now, every stat with its live value, and dials for the built-in numbers (Uphill Floor, Too Steep, Launch Angle, Turn Scrub, Air Grip and more) to play with for the session.'
+    ]],
+    ['Fixed', [
+      'A tree standing high above her (on a shelf, or on a slope over a tunnel) no longer blocks her as she runs underneath it.',
+      'A respawn no longer picks up Segs along the line back to the spawn.'
+    ]],
+    ['Under the hood', [
+      'The stats and their defaults now come from one list, the Physics Engine\'s Dial Table. Nothing about how she moves has changed.'
+    ]]
+  ] },
   { v: 'v215', d: 'Dec 5, 2026', t: 'Under the hood: the Physics Engine begins', g: [
     ['Under the hood', [
       'Molly\'s movement rules now live in one place, the start of the Physics Engine. She moves exactly as before.',
@@ -15211,7 +15249,7 @@ function showScreen(name) {                                // the menu shows one
     screenNow = name;
     var all = startEl.querySelectorAll('.scr');
     for (var q = 0; q < all.length; q++) all[q].classList.toggle('on', all[q].id === 'scr-' + name);
-    startEl.classList.toggle('splash', !(name === 'pause' || name === 'dev' || name === 'cps' || name === 'controls' && controlsBack === 'pause' || name === 'settings' && settingsBack === 'pause'));   // every menu screen has the checks; only the pause screen and what opens from it stay see-through over the game
+    startEl.classList.toggle('splash', !(name === 'pause' || name === 'dev' || name === 'cps' || name === 'phys' && physBack === 'dev' || name === 'controls' && controlsBack === 'pause' || name === 'settings' && settingsBack === 'pause'));   // every menu screen has the checks; only the pause screen and what opens from it stay see-through over the game
     if (name === 'pause' || name === 'chars' || name === 'pickchar') refreshStatCards();
     if (name === 'pause') { document.getElementById('bPE').hidden = level !== 3 || !!(SB && SB.official); document.getElementById('bCps').hidden = false; }
     if (name === 'dev') { if (typeof updateCoords === 'function') updateCoords(); cpFill(document.getElementById('dvDyn')); }     // Oceana Crags has just the one checkpoint so far
@@ -15341,6 +15379,7 @@ function showScreen(name) {                                // the menu shows one
   // Dev Mode: Molly's position (Oceana Crags counts x from its own start; on a built level Y is the editor's true Y, from where her feet are at the path's start), under the speedometer and on the Dev Mode card while paused
   var showCoords = false, coordsEl = document.getElementById('coords'), dvCoordsEl = document.getElementById('dvcoords');
   function updateCoords() {
+    if (showPhys) updatePhysRead();
     if (!showCoords) return;
     var p = player.position, t = 'X ' + (p.x - (level === 3 ? L3_X : 0)).toFixed(1) + '   Y ' + (p.y - (level === 3 && SB && SB.y0 ? SB.y0 : 0)).toFixed(1) + '   Z ' + p.z.toFixed(1);
     coordsEl.textContent = t; dvCoordsEl.textContent = t;
@@ -15349,6 +15388,43 @@ function showScreen(name) {                                // the menu shows one
     showCoords = !showCoords; coordsEl.hidden = dvCoordsEl.hidden = !showCoords;
     document.getElementById('dvcoordsBtn').textContent = 'Show Coordinates: ' + (showCoords ? 'On' : 'Off'); updateCoords();
   });
+  // Dev Mode: the Physics Readout (under the speedometer, every frame) and the Physics Panel (the Dial Table and the rules, from either Dev Mode screen)
+  var showPhys = false, physReadEl = document.getElementById('physRead'), physBack = 'dev';
+  function pf(v, d) { if (!isFinite(v)) return '—'; var r = v.toFixed(d === undefined ? 1 : d); return r.charAt(0) === '-' ? '−' + r.slice(1) : r; }
+  function updatePhysRead() {
+    var L = window.__physDials.live();
+    physReadEl.textContent = 'Speed ' + pf(L.speed) + ' Zips' + (L.lim ? '   [' + L.lim + ']' : '') + '\n' +
+      'Slope ' + pf(L.slope) + '°   Pull ' + pf(L.pull) + ' Zips/s²\n' +
+      'Drive ' + pf(L.drive) + '   Friction ' + pf(L.fric) + ' Zips/s²\n' +
+      'Turn Radius ' + pf(L.radius, 0) + ' units   vy ' + pf(L.vy) + ' Zips' + (L.grounded ? '' : '   (in the air)');
+  }
+  on('dvphysBtn', function () {
+    showPhys = !showPhys; physReadEl.hidden = !showPhys;
+    document.getElementById('dvphysBtn').textContent = 'Physics Readout: ' + (showPhys ? 'On' : 'Off'); if (showPhys) updatePhysRead();
+  });
+  function physPanel() {
+    var D = window.__physDials, el = document.getElementById('physBody'), h = '', esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    h += '<h2>Built-in Dials (this session only)</h2><table>';
+    D.rows.forEach(function (r) { if (!r.set) return;
+      h += '<tr><td>' + esc(r.l) + '<br><small style="opacity:.6">' + r.k + ' · default ' + r.d + ' ' + r.u + '</small></td><td><input type="range" data-k="' + r.k + '" min="' + r.lo + '" max="' + r.hi + '" step="' + r.st + '" value="' + r.v() + '"></td>' +
+        '<td class="pv"><input type="number" data-k="' + r.k + '" min="' + r.lo + '" max="' + r.hi + '" step="' + r.st + '" value="' + +r.v().toFixed(4) + '"> ' + r.u + '</td></tr>'; });
+    h += '</table><h2>Rules</h2><table>';
+    D.rules.forEach(function (r) { h += '<tr><td>' + esc(r.l) + '</td><td class="pf">' + esc(r.f) + '</td><td class="pv">' + pf(r.v(), 2) + ' ' + r.u + '</td></tr>'; });
+    h += '</table><h2>Stat Dials (the Rig Editor\'s Stats tab)</h2><table>';
+    D.rows.forEach(function (r) { if (r.set) return;
+      h += '<tr><td>' + esc(r.l) + '<br><small style="opacity:.6">' + r.k + ' · ' + esc(r.ch) + '</small></td><td class="pv">' + (r.u === 'tog' ? (r.v() ? 'On' : 'Off') : pf(r.v(), 2) + ' ' + r.u) + '</td></tr>'; });
+    el.innerHTML = h + '</table>';
+    el.querySelectorAll('input[data-k]').forEach(function (inp) {
+      inp.oninput = function () { if (D.set(inp.getAttribute('data-k'), parseFloat(inp.value))) { var row = D.rows.filter(function (r) { return r.k === inp.getAttribute('data-k'); })[0];
+        el.querySelectorAll('input[data-k="' + row.k + '"]').forEach(function (o) { if (o !== inp) o.value = +row.v().toFixed(4); }); } };
+      inp.onchange = function () { physPanel(); };
+    });
+  }
+  function openPhys(back) { physBack = back; physPanel(); showScreen('phys'); }
+  on('dvphysPanel', function () { openPhys('dev'); });
+  on('dtPhys', function () { openPhys('devt'); });
+  on('physReset', function () { window.__physDials.reset(); physPanel(); });
+  on('physBack', function () { showScreen(physBack); });
   on('dvinvBtn', function () { invulnMode = !invulnMode; document.getElementById('dvinvBtn').textContent = 'Invulnerable: ' + (invulnMode ? 'On' : 'Off'); });
   on('bCpsBack', function () { showScreen('pause'); });
   var mapPE = null, lvMaps = {};

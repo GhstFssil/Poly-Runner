@@ -1,5 +1,32 @@
 [
   {
+    "v": "v216",
+    "d": "Dec 5, 2026",
+    "t": "Dev Mode: the Physics Readout and the Physics Panel",
+    "g": [
+      [
+        "New in Dev Mode",
+        [
+          "Physics Readout: her speed, the slope under her, its pull, her drive and friction, turn radius and fall speed, live under the speedometer, with the limit holding her (Top Speed, Uphill Floor, Max Fall Speed).",
+          "Physics Panel: every movement rule written out with its value right now, every stat with its live value, and dials for the built-in numbers (Uphill Floor, Too Steep, Launch Angle, Turn Scrub, Air Grip and more) to play with for the session."
+        ]
+      ],
+      [
+        "Fixed",
+        [
+          "A tree standing high above her (on a shelf, or on a slope over a tunnel) no longer blocks her as she runs underneath it.",
+          "A respawn no longer picks up Segs along the line back to the spawn."
+        ]
+      ],
+      [
+        "Under the hood",
+        [
+          "The stats and their defaults now come from one list, the Physics Engine's Dial Table. Nothing about how she moves has changed."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v215",
     "d": "Dec 5, 2026",
     "t": "Under the hood: the Physics Engine begins",

@@ -148,8 +148,19 @@
     z-index: 1;
   }
   #speedo[hidden] { display: none; }
-  #coords { position: absolute; left: 0; bottom: calc(100% + 6px); padding: 4px 10px; border-radius: 10px; background: rgba(246, 236, 221, 0.92); box-shadow: 0 4px 12px rgba(43, 29, 20, 0.22); color: var(--card-ink); font-family: var(--font-mono); font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  #coords[hidden], #dvcoords[hidden] { display: none; }
+  #devhud { position: absolute; left: 0; bottom: calc(100% + 6px); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none; }
+  #coords, #physRead { padding: 4px 10px; border-radius: 10px; background: rgba(246, 236, 221, 0.92); box-shadow: 0 4px 12px rgba(43, 29, 20, 0.22); color: var(--card-ink); font-family: var(--font-mono); font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #coords[hidden], #dvcoords[hidden], #physRead[hidden] { display: none; }
+  #physRead { white-space: pre; line-height: 1.35; }
+  #physCard { width: min(720px, 100%); box-sizing: border-box; }
+  #physCard .physNote { margin: 0 0 10px; font-size: 13px; opacity: .8; }
+  #physCard h2 { font-size: 15px; letter-spacing: .06em; text-transform: uppercase; margin: 14px 0 6px; }
+  #physCard table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  #physCard td { padding: 4px 6px 4px 0; border-top: 1px solid rgba(58, 38, 22, .18); vertical-align: middle; }
+  #physCard td.pv { font-family: var(--font-mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #physCard td.pf { font-family: var(--font-mono); font-size: 11.5px; opacity: .85; }
+  #physCard input[type=number] { width: 72px; font-family: var(--font-mono); }
+  #physCard input[type=range] { width: 140px; }
   #dvcoords { margin: 10px 0 0; text-align: center; font-family: var(--font-mono); font-size: 14px; color: var(--card-ink); font-variant-numeric: tabular-nums; }
   #segline {
     position: absolute; left: 50%; bottom: 0; height: 5px; width: 0; transform: translateX(-50%);
