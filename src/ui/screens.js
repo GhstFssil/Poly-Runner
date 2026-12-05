@@ -35,7 +35,8 @@
     physReadEl.textContent = 'Speed ' + pf(L.speed) + ' Zips' + (L.lim ? '   [' + L.lim + ']' : '') + '\n' +
       'Slope ' + pf(L.slope) + '°   Pull ' + pf(L.pull) + ' Zips/s²\n' +
       'Drive ' + pf(L.drive) + '   Friction ' + pf(L.fric) + ' Zips/s²\n' +
-      'Turn Radius ' + pf(L.radius, 0) + ' units   vy ' + pf(L.vy) + ' Zips' + (L.grounded ? '' : '   (in the air)');
+      'Parts: Drive ' + pf(L.vDrive) + '   Gravity ' + pf(L.vGrav) + '   Pushes ' + pf(L.vPush) + ' Zips\n' +
+      'Turn Radius ' + pf(L.radius, 0) + ' units   vy ' + pf(L.vy) + ' Zips' + (L.grounded ? '' : '   (in the air: Gravity ' + pf(L.vyGrav) + '   Pushes ' + pf(L.vyPush) + ')');
   }
   on('dvphysBtn', function () {
     showPhys = !showPhys; physReadEl.hidden = !showPhys;

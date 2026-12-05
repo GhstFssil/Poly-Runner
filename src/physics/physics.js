@@ -62,6 +62,17 @@
     return true;
   }
 
+  // Velocity Parts (phase 4a): her velocity split by what made it. Along her heading the parts drive, grav and push add up to speed; up and down, gy and py add up to vy.
+  // Phase 4a only keeps these books: movement still reads speed and vy alone, so nothing moves differently (physics_same.py). The rules below credit their own
+  // changes; any change made elsewhere (a dash, a boost, wind, a bump, turn scrub, landing) is settled by vpTo / vpY the next time the engine looks.
+  var VP = { drive: 0, grav: 0, push: 0, gy: 0, py: 0 };
+  function vpTo(t) {                                           // her speed is now t: a loss comes off every part in proportion, a gain is a push, a stop clears them all
+    var s = VP.drive + VP.grav + VP.push, d = t - s;
+    if (t === 0) { VP.drive = VP.grav = VP.push = 0; return; }
+    if (Math.abs(d) < 1e-6) return;
+    if (d < 0 && s > 0 && t > 0) { var k = t / s; VP.drive *= k; VP.grav *= k; VP.push *= k; } else VP.push += d;
+  }
+  function vpY(v) { if (v === 0) { VP.gy = VP.py = 0; return; } var d = v - VP.gy - VP.py; if (Math.abs(d) >= 1e-6) VP.py += d; }   // her vy is now v: a jump, a launch or wind is a push; landing clears both
   var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '' };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)
     var pull = 0, sliding = false, perpD = 0, sl = 0;
@@ -85,18 +96,20 @@
     var fricN = FRIC * (ballOn ? 0.5 : 1);                   // half in the Barrier, like its acceleration
     fricN *= 1 + wSlow;                                      // Water Slowdown: friction x (1 + share)
     PHYS.fricN = fricN; PHYS.lim = '';
+    vpTo(speed); vpY(vy);                                    // Velocity Parts: settle what changed her speed and vy since the last step
     if (keys.w && !mudStall && !chg) {
       var s0 = speed;
-      speed += pull * sdt;                                   // gravity along the surface, up or down
-      if (speed < wTop) { speed = Math.min(wTop, speed + acc * (1 - wSlow) * sdt); if (speed >= wTop) PHYS.lim = 'Top Speed'; }   // her drive, up to her top speed (both less in water)
-      else { speed = Math.max(wTop, speed - fricN * sdt); PHYS.lim = speed > wTop ? 'Past Top Speed' : 'Top Speed'; }  // past it she is not driving: friction acts, but cannot take her below what she can hold
-      if (pull < 0) { var s1 = speed; speed = s0 >= MIN_UP ? Math.max(speed, MIN_UP) : Math.max(speed, s0); if (speed > s1) PHYS.lim = 'Uphill Floor'; }   // the 30-Zip uphill floor (below it she never loses ground while running)
+      speed += pull * sdt; VP.grav += pull * sdt;            // gravity along the surface, up or down
+      if (speed < wTop) { var sA = speed; speed = Math.min(wTop, speed + acc * (1 - wSlow) * sdt); VP.drive += speed - sA; if (speed >= wTop) PHYS.lim = 'Top Speed'; }   // her drive, up to her top speed (both less in water)
+      else { speed = Math.max(wTop, speed - fricN * sdt); vpTo(speed); PHYS.lim = speed > wTop ? 'Past Top Speed' : 'Top Speed'; }  // past it she is not driving: friction acts, but cannot take her below what she can hold
+      if (pull < 0) { var s1 = speed; speed = s0 >= MIN_UP ? Math.max(speed, MIN_UP) : Math.max(speed, s0); VP.grav += speed - s1; if (speed > s1) PHYS.lim = 'Uphill Floor'; }   // the 30-Zip uphill floor (below it she never loses ground while running): it holds back gravity's part
     } else {
       var fric = keys.s ? fricN * BRAKE_MULT : fricN;
       if (ballOn && playing && !grounded && keys.s) fric = 0;   // S in the air drives the Barrier down, it does not brake it
       if (mudStall) fric = sl < 0 ? fricN * BRAKE_MULT : 0;     // the mud grabs her going up; once she faces down it lets her slide
       if (chg && grounded) fric = Math.max(fric, pull);
       speed = Math.max(0, speed + (pull - fric) * sdt);
+      VP.grav += pull * sdt; vpTo(speed);                    // gravity's part takes the pull; friction comes off every part in proportion
     }
     return fricN;
   }
@@ -104,7 +117,7 @@
     if (grounded && slA > 0 && !keys.s && playing && !fpOn) {   // the fall line drags her heading round toward downhill, whether she runs or stands. Running across a slope (along a banked path, say) the pull is stronger still, so it takes real steering to hold a line and from about 55 degrees it cannot be held
       var aP = perpD * slA;   // the part of the slope's pull across her heading (units/s^2): a pure vector sum, no multipliers
       var dpsi;
-      if (speed >= 8) { var vP = aP * sdt; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
+      if (speed >= 8) { var vP = aP * sdt, sF = speed; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); VP.grav += speed - sF; }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
       else if ((slA > fricN && !chg) || mudStall) dpsi = Math.max(-MAX_TURN * sdt, Math.min(MAX_TURN * sdt, aP / Math.max(speed, 8) * sdt));   // at a crawl or standing a true sum would swing her round at once
       else dpsi = 0;                                           // standing on a slope friction can hold: it does not turn her
       if (plOn) heading = plHu + fromPl(toPl(wrapA(heading - plHu)) + dpsi); else heading += dpsi;
@@ -126,6 +139,11 @@
     return turnStep;
   }
   function physAir(hdt, wSlow) {                              // in the air: gravity (less Fly's lift and water), clamped to Max Fall Speed; the Barrier's slam instead while S is held
-    var nvy = (ballOn && playing && keys.s) ? Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt) : Math.max(-FALL_MAX, Math.min(FALL_MAX, vy - GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * hdt)); player.position.y += (vy + nvy) * 0.5 * hdt; vy = nvy;
+    vpY(vy);
+    var slam = ballOn && playing && keys.s, dG = -GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * hdt;
+    var nvy = slam ? Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt) : Math.max(-FALL_MAX, Math.min(FALL_MAX, vy + dG)); player.position.y += (vy + nvy) * 0.5 * hdt;
+    if (slam) VP.py += nvy - vy;                             // Velocity Parts: the slam is a push; gravity's part takes gravity, and Max Fall Speed's clamp comes off gravity falling, off the pushes rising
+    else { VP.gy += dG; var cl = nvy - (vy + dG); if (cl) { if (nvy < 0) VP.gy += cl; else VP.py += cl; } }
+    vy = nvy;
     if (Math.abs(nvy) >= FALL_MAX && !(ballOn && playing && keys.s)) PHYS.lim = 'Max Fall Speed';
   }

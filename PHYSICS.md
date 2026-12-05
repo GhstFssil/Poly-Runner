@@ -14,6 +14,12 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - `PHYS_RULES`: the rules written out with their values now (the Physics Panel). `physLive()`: the Physics Readout. `PHYS.fricN` and `PHYS.lim` (the limit holding her) are written by `physSpeed` / `physAir` for these; movement is unchanged (`physics_same.py` passes).
 - `window.__physDials` exposes it to the Rig Editor's script and Dev Mode. Not yet dials: `BOUNCE_*`, `RP_*` (start.html), `FP_*`, `DASH_*` (molly.js), `HOV_SKIM` (comet.js).
 
+## Velocity Parts (phase 4a, `src/physics/physics.js`)
+- `VP`: drive, grav, push along her heading (they add up to `speed`); gy, py up and down (they add up to `vy`). Books only so far: no rule reads them, so movement is exact (`physics_same.py`); the Physics Readout shows them. Test: `tests/core/velocity_parts.py`.
+- Credited by the rules: drive's gain up to top speed; the slope pull and the fall line's vector sum to gravity; the Uphill Floor holds back gravity's part; in the air gravity to gy, the Barrier slam to py, Max Fall Speed's clamp off gy (falling) or py (rising).
+- Everything else is settled at the next step (`vpTo`, `vpY`): a loss (friction, Overspeed past top, turn scrub, bumps, landing's cfac) comes off every part in proportion; a gain (Dodecadash, Runner's Pose, Style Boost, wind, a set speed) is a push; a stop clears them. Jumps and launches are pushes in vy; landing clears vy's parts.
+- Not yet: the parts drive movement (Gravity Ramp, Terminal Velocity, fading drive and Overspeed Drag need them to), wind credited as a push both ways (a headwind now comes off in proportion), the surface taking away what pushes into it as 3D vectors.
+
 ## Character stats (inputs) -> variables
 Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet's Hover swaps in `comet.hov.*` for top, accelT, brake, gripZ, jumpH, fric; Brass's Pyrarmor swaps `brass.pyr.top`.
 

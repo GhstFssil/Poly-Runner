@@ -52,7 +52,9 @@
     { l: 'Uphill Floor', f: 'running uphill: speed ≥ MIN_UP (if she was at or above it)', u: 'Zips', v: function () { return MIN_UP / TILE; } }
   ];
   function physLive() {                                         // the Physics Readout's numbers (display units)
+    vpTo(speed); vpY(vy);                                       // settle the Velocity Parts first (books only: movement never reads them)
     return { speed: speed / TILE, slope: grounded ? slDeg : 0, pull: PHYS.pull / TILE, drive: keys.w ? ACCEL / TILE : 0, fric: PHYS.fricN / TILE,
-      radius: speed * speed / GRIP, vy: vy / TILE, lim: PHYS.lim || '', grounded: !!grounded };
+      radius: speed * speed / GRIP, vy: vy / TILE, lim: PHYS.lim || '', grounded: !!grounded,
+      vDrive: VP.drive / TILE, vGrav: VP.grav / TILE, vPush: VP.push / TILE, vyGrav: VP.gy / TILE, vyPush: VP.py / TILE };   // Velocity Parts (Zips)
   }
   window.__physDials = { rows: DIALS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode

@@ -8,7 +8,8 @@
         "New in Dev Mode",
         [
           "Physics Readout: her speed, the slope under her, its pull, her drive and friction, turn radius and fall speed, live under the speedometer, with the limit holding her (Top Speed, Uphill Floor, Max Fall Speed).",
-          "Physics Panel: every movement rule written out with its value right now, every stat with its live value, and dials for the built-in numbers (Uphill Floor, Too Steep, Launch Angle, Turn Scrub, Air Grip and more) to play with for the session."
+          "Physics Panel: every movement rule written out with its value right now, every stat with its live value, and dials for the built-in numbers (Uphill Floor, Too Steep, Launch Angle, Turn Scrub, Air Grip and more) to play with for the session.",
+          "The Physics Readout also splits her speed into its parts: how much is her own running, how much gravity gave or took, and how much came from pushes (boosts, dashes, wind, jumps)."
         ]
       ],
       [
