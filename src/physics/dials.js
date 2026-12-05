@@ -11,7 +11,7 @@
     { k: 'stat.gripZ', l: 'Sideways Grip (turning)', u: 'Zips/s²', lo: 5, hi: 60, st: 0.5, d: 20, ch: "all (Comet's Hover: comet.hov.gripZ)", v: function () { return GRIP / TILE; } },
     { k: 'stat.fadeSlope', l: 'Grip Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return SLOPE_FADE; } },
     { k: 'stat.driftGrip', l: 'Grip While Drifting (x her grip)', u: 'x', lo: 0, hi: 3, st: 0.05, d: 1, ch: 'all', v: function () { return DRIFT_GRIP; } },
-    { k: 'stat.fall', l: 'Max Fall Speed', u: 'Zips', lo: 20, hi: 120, st: 1, d: 50, ch: 'all', v: function () { return FALL_MAX / TILE; } },
+    { k: 'stat.fall', l: 'Terminal Velocity (the most gravity\'s own part of her speed can reach; her pushes add on top)', u: 'Zips', lo: 20, hi: 120, st: 1, d: 50, ch: 'all', v: function () { return TERM_V / TILE; } },
     { k: 'stat.hearts', l: 'Hearts', u: 'n', lo: 1, hi: 8, st: 1, d: 3, ch: 'all', v: function () { return MAXHP; } },
     { k: 'stat.colH', l: 'Collision Box Height (standing; × her Overall scale)', u: 'units', lo: 1.5, hi: 8, st: 0.1, d: 3.6, ch: 'all', v: function () { return PLAYER_H / mollyScale; } },
     { k: 'stat.colW', l: 'Collision Box Width (× her Overall scale)', u: 'units', lo: 0.4, hi: 4, st: 0.05, d: 1, ch: 'all', v: function () { return PLAYER_RADIUS * 2 / mollyScale; } },
@@ -32,6 +32,7 @@
     { k: 'phys.stepUp', l: 'Step Up (a ledge she steps up with no speed loss)', u: 'units', lo: 0, hi: 4, st: 0.1, d: 1, ch: 'all', v: function () { return STEP_UP; }, set: function (x) { STEP_UP = x; } },
     { k: 'phys.maxTurn', l: 'Fastest Heading Swing', u: 'rad/s', lo: 1, hi: 20, st: 0.5, d: 7, ch: 'all', v: function () { return MAX_TURN; }, set: function (x) { MAX_TURN = x; } },
     { k: 'phys.scrub', l: 'Turn Scrub (share of speed lost per radian turned)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.1, ch: 'all', v: function () { return SCRUB; }, set: function (x) { SCRUB = x; } },
+    { k: 'phys.termSlope', l: 'Terminal Velocity on Slopes (1 = on: gravity\'s part along the ground is held to Terminal Velocity too, both ways)', u: '(1 = on)', lo: 0, hi: 1, st: 1, d: 0, ch: 'all', v: function () { return TERM_SLOPE; }, set: function (x) { TERM_SLOPE = Math.round(x); } },
     { k: 'phys.airGrip', l: 'Air Grip (share of steering left in the air)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.35, ch: 'all', v: function () { return AIR_GRIP; }, set: function (x) { AIR_GRIP = x; } }
   ];
   function dialRow(k) { for (var i = 0; i < DIALS.length; i++) if (DIALS[i].k === k) return DIALS[i]; return null; }
@@ -48,7 +49,7 @@
     { l: 'Braking', f: 'FRIC × BRAKE_MULT', u: 'Zips/s²', v: function () { return FRIC * BRAKE_MULT / TILE; } },
     { l: 'Turn Radius', f: 'speed² / GRIP (× Grip While Drifting, Air Grip, wall and slope fades)', u: 'units', v: function () { return speed * speed / GRIP; } },
     { l: 'Fastest Turn', f: 'min(MAX_TURN, GRIP / speed)', u: 'rad/s', v: function () { return Math.min(MAX_TURN, GRIP / Math.max(speed, 1)); } },
-    { l: 'Fall', f: 'vy −= GRAV × dt, held to ± Max Fall Speed', u: 'Zips', v: function () { return vy / TILE; } },
+    { l: 'Fall', f: 'vy = pushes + gravity\'s part; gravity\'s part −= GRAV × dt, held to −Terminal Velocity', u: 'Zips', v: function () { return vy / TILE; } },
     { l: 'Uphill Floor', f: 'running uphill: speed ≥ MIN_UP (if she was at or above it)', u: 'Zips', v: function () { return MIN_UP / TILE; } }
   ];
   function physLive() {                                         // the Physics Readout's numbers (display units)

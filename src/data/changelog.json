@@ -13,6 +13,13 @@
         ]
       ],
       [
+        "Changed",
+        [
+          "Max Fall Speed is now Terminal Velocity: it caps only the speed gravity gives her, and anything that pushes her (a jump, a launch, wind) adds on top. A fast launch upward keeps its speed, and a long fall after a jump tops out a little slower. Saved settings keep their value.",
+          "Dev Mode: a new built-in dial, Terminal Velocity on Slopes (off), caps gravity's part of her speed on the ground too."
+        ]
+      ],
+      [
         "Fixed",
         [
           "A tree standing high above her (on a shelf, or on a slope over a tunnel) no longer blocks her as she runs underneath it.",

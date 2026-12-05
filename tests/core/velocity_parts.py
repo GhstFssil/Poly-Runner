@@ -32,6 +32,6 @@ chk('uphill run: gravity takes away (its part is below 0), drive gives', b == 0 
 place(*P0, speed=40); L, b = run(10, w=True, jump=True)
 chk('jump: in the air, vy is a push up less gravity so far', b == 0 and not L['grounded'] and L['vyPush'] > 0 and L['vyGrav'] < 0, L)
 place(*P0, dy=300, air=True); L, b = run(180)
-chk('long fall: all gravity, held at Max Fall Speed', b == 0 and abs(L['vyPush']) < 1e-3 and abs(L['vyGrav'] + pg.evaluate("__physDials.rows.find(r=>r.k==='stat.fall').v()")) < 1e-3, L)
+chk('long fall: all gravity, held at Terminal Velocity', b == 0 and abs(L['vyPush']) < 1e-3 and abs(L['vyGrav'] + pg.evaluate("__physDials.rows.find(r=>r.k==='stat.fall').v()")) < 1e-3, L)
 pg.evaluate("__unhold()")
 chk_errors(g); done(g)

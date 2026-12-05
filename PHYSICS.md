@@ -5,7 +5,7 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - One physics area, `src/physics/`, where every formula lives. The character stats (Rig Editor Stats tab, `stat.*` in RIGCFG) are only the inputs to its variables. Stat keys are frozen saved data: renaming one needs a migration.
 - Velocity becomes separate parts that add up each step: **drive** (her running), **gravity** (always on), **pushes** (wind, boosts, jumps). The surface takes away what pushes into it; friction and drag act on the rest.
 - **Gravity Ramp**: gravity's acceleration grows the longer it pulls, with no cap on the growth. It resets when gravity's own velocity drops to 0.
-- **Terminal Velocity**: one stat, the most gravity's own velocity can reach, everywhere (falling, slopes, later loops). Her other parts add on top. It replaces Max Fall Speed (see Overlaps).
+- **Terminal Velocity**: one stat, the most gravity's own velocity can reach, everywhere (falling, slopes, later loops). Her other parts add on top. It replaced Max Fall Speed (v216, saved as `stat.fall`); on slopes behind the built-in dial Terminal Velocity on Slopes (off).
 - Also planned: drive that fades near top speed (no hard cap), **Overspeed Drag** (its own stat), the uphill floor as a stat, friction falling off with the slope (normal force).
 - Phases: 1 inventory (this file); 2 move today's rules into the engine with no change in feel (done, v215); 3 dial table + Dev Mode readouts (done, on `next` for v216); 4 velocity as parts (drive, gravity, pushes) on the surface, then new behaviour, each off by default; 5 test track and measured curves; 6 3D path surfaces and loops on the same engine.
 
@@ -16,9 +16,10 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 
 ## Velocity Parts (phase 4a, `src/physics/physics.js`)
 - `VP`: drive, grav, push along her heading (they add up to `speed`); gy, py up and down (they add up to `vy`). Books only so far: no rule reads them, so movement is exact (`physics_same.py`); the Physics Readout shows them. Test: `tests/core/velocity_parts.py`.
-- Credited by the rules: drive's gain up to top speed; the slope pull and the fall line's vector sum to gravity; the Uphill Floor holds back gravity's part; in the air gravity to gy, the Barrier slam to py, Max Fall Speed's clamp off gy (falling) or py (rising).
+- Credited by the rules: drive's gain up to top speed; the slope pull and the fall line's vector sum to gravity; the Uphill Floor holds back gravity's part; in the air gravity to gy (held to Terminal Velocity), the Barrier slam to py.
 - Everything else is settled at the next step (`vpTo`, `vpY`): a loss (friction, Overspeed past top, turn scrub, bumps, landing's cfac) comes off every part in proportion; a gain (Dodecadash, Runner's Pose, Style Boost, wind, a set speed) is a push; a stop clears them. Jumps and launches are pushes in vy; landing clears vy's parts.
-- Not yet: the parts drive movement (Gravity Ramp, Terminal Velocity, fading drive and Overspeed Drag need them to), wind credited as a push both ways (a headwind now comes off in proportion), the surface taking away what pushes into it as 3D vectors.
+- Terminal Velocity (4b, v216) is the first rule that reads them: it caps `VP.gy` (and `VP.grav` with `phys.termSlope`). Test: `tests/core/terminal_velocity.py`.
+- Not yet: the other parts-driven rules (Gravity Ramp, fading drive and Overspeed Drag need them to), wind credited as a push both ways (a headwind now comes off in proportion), the surface taking away what pushes into it as 3D vectors.
 
 ## Character stats (inputs) -> variables
 Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet's Hover swaps in `comet.hov.*` for top, accelT, brake, gripZ, jumpH, fric; Brass's Pyrarmor swaps `brass.pyr.top`.
@@ -30,7 +31,7 @@ Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet
 | `stat.brake` | `BRAKE_MULT` | holding S: friction x this |
 | `stat.fric` | `FRIC` | slowdown when not driving: coasting, braking, and past top speed |
 | `stat.grav` | `GRAV` | gravity (20 Zips/s^2): falling, jump arc, slope pull |
-| `stat.fall` | `FALL_MAX` | Max Fall Speed: clamps her whole vertical speed in the air (both ways) |
+| `stat.fall` | `TERM_V` | Terminal Velocity: the most gravity's part of vy can reach (and of her ground speed, with `phys.termSlope`); pushes add on top. Was Max Fall Speed (clamped all of vy) |
 | `stat.jumpH` | `JUMP_H`, `JUMP_V` | jump apex; JUMP_V = sqrt(2 GRAV JUMP_H) |
 | `stat.gripZ` | `GRIP` | sideways grip: turn radius = speed^2 / GRIP |
 | `stat.fadeSlope` | `SLOPE_FADE` | grip x cos(slope) on ground, if on |
@@ -70,7 +71,7 @@ Phase 2 moved the constants, stat variables and slope helpers out of `start.html
 - **Sliding**: only where slA beats FRIC with neither W nor S held.
 - **Steering**: `maxStep` = GRIP / speed (x drift, air, wall and slope fades), capped by MAX_TURN.
 - **Wind**: `sbWindAt` / `sbWindDv` (sandbox.js): a vector sum on speed and heading; lifts her when its up push beats GRAV.
-- **Air**: vy -= GRAV (less Fly lift, water) each sub-step, clamped to +-FALL_MAX; Barrier slam instead with S.
+- **Air**: gravity's part of vy -= GRAV (less Fly lift, water) each sub-step, held to -TERM_V; pushes on top, unclamped; Barrier slam instead with S.
 - **Ground**: a height map (`groundH`, `groundGrad`); grounded she is pinned to it. Paths, decks, platforms, lanes are always standable (`ggPath`); open ground uses `tooSteep` (Relative Slope Check, `slopeWide`). Wall check per sub-step (`climbRise`). Launch off lips by `LAUNCH_ANGLE`. Landing via `landFall`.
 - **Wall paths**: `sbWallEnter` / wall-running (sandbox.js, `wallOn`, WALL_STEEP 60°).
 - **Per character**: Comet Hover and Fly (comet.js), Brass Wall Climb and Punch (brass.js), Molly's moves (molly.js, molly-moves.js).
@@ -79,6 +80,6 @@ Phase 2 moved the constants, stat variables and slope helpers out of `start.html
 - **The drive hides slope pull uphill**: ACCEL (~12.9 Zips/s^2) beats the pull below ~40°, and top speed is the same on any slope; MIN_UP stops climbs at 30 Zips.
 - **Friction does two jobs**: coasting, and dragging her back to top speed. Downhill gains are eaten unless FRIC is tiny, which makes flat coasting icy.
 - **Friction ignores the slope**; grip fades with it (if `stat.fadeSlope`).
-- **Max Fall Speed vs Terminal Velocity**: FALL_MAX clamps her whole vertical speed in the air, up and down, whatever caused it (wind, launches), and never applies on slopes. Terminal Velocity caps only gravity's part, everywhere. Slated to be scrapped once Terminal Velocity exists (migrate `stat.fall`).
+- **Max Fall Speed vs Terminal Velocity**: settled in v216: Max Fall Speed is gone; Terminal Velocity caps only gravity's part (the value migrated as `stat.fall`). Pushes are no longer clamped (a fast launch up keeps its speed; a jump then a long fall tops out at Terminal Velocity less the jump).
 - **No 3D velocity on the ground**: speed + heading, height pinned to the ground; gravity added to vy while grounded would be discarded. The engine's velocity parts (drive, gravity, pushes) and that surface handling are phase 4 (Ricky, 2026-12-05), so phase 2 could be an exact move.
 - **Speeds settle on per-step rules**, not forces, so special cases (mud, Star Throw charge, faceplant) each patch the speed directly.

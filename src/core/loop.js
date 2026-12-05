@@ -218,7 +218,7 @@
         if (bumpTurned || bumpedStep) { bumpTurned = false; sgx = ggx; sgz = ggz; if (pp.y - g < 3) pp.y = Math.min(pp.y, g + 0.05); }   // she has just hit something and been pushed clear: the ground under her is not a lip, so it never throws her into the air
         var dNow = -(ggx * fx + ggz * fz), runDrop = -(sgx * fx + sgz * fz);
         if (pp.y - g > 0.05 && (Math.atan(dNow) - Math.atan(runDrop) > LAUNCH_ANGLE || pp.y - g > 0.35 + Math.max(0, dNow, runDrop) * Math.max(stepLen, 0.4))) {
-          grounded = false; speed *= 1 / Math.sqrt(1 + runDrop * runDrop); cfac = 1; vy = Math.max(-FALL_MAX, Math.min(40, -speed * runDrop));
+          grounded = false; speed *= 1 / Math.sqrt(1 + runDrop * runDrop); cfac = 1; vy = Math.max(-TERM_V, Math.min(40, -speed * runDrop));
         } else if (!ballOn && (Math.abs(speed) >= STEEP_REL_MIN ? tooSteep(pp.x, pp.z, sgx, sgz) : tooSteep(pp.x, pp.z)) && !lowPoint(pp.x, pp.z)) {   // Relative Slope Check: running, judged against the slope she is on (sgx, sgz); slow, against level ground
           pp.y = g; grounded = false; vy = Math.min(vy, 0); cfac = 1;   // ground this steep is not somewhere to stand: she loses her footing and slides down it
         } else {

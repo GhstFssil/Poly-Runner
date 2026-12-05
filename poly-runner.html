@@ -9452,7 +9452,7 @@ requestAnimationFrame(tick);
     { k: 'stat.gripZ', l: 'Sideways Grip (turning)', u: 'Zips/s²', lo: 5, hi: 60, st: 0.5, d: 20, ch: "all (Comet's Hover: comet.hov.gripZ)", v: function () { return GRIP / TILE; } },
     { k: 'stat.fadeSlope', l: 'Grip Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return SLOPE_FADE; } },
     { k: 'stat.driftGrip', l: 'Grip While Drifting (x her grip)', u: 'x', lo: 0, hi: 3, st: 0.05, d: 1, ch: 'all', v: function () { return DRIFT_GRIP; } },
-    { k: 'stat.fall', l: 'Max Fall Speed', u: 'Zips', lo: 20, hi: 120, st: 1, d: 50, ch: 'all', v: function () { return FALL_MAX / TILE; } },
+    { k: 'stat.fall', l: 'Terminal Velocity (the most gravity\'s own part of her speed can reach; her pushes add on top)', u: 'Zips', lo: 20, hi: 120, st: 1, d: 50, ch: 'all', v: function () { return TERM_V / TILE; } },
     { k: 'stat.hearts', l: 'Hearts', u: 'n', lo: 1, hi: 8, st: 1, d: 3, ch: 'all', v: function () { return MAXHP; } },
     { k: 'stat.colH', l: 'Collision Box Height (standing; × her Overall scale)', u: 'units', lo: 1.5, hi: 8, st: 0.1, d: 3.6, ch: 'all', v: function () { return PLAYER_H / mollyScale; } },
     { k: 'stat.colW', l: 'Collision Box Width (× her Overall scale)', u: 'units', lo: 0.4, hi: 4, st: 0.05, d: 1, ch: 'all', v: function () { return PLAYER_RADIUS * 2 / mollyScale; } },
@@ -9473,6 +9473,7 @@ requestAnimationFrame(tick);
     { k: 'phys.stepUp', l: 'Step Up (a ledge she steps up with no speed loss)', u: 'units', lo: 0, hi: 4, st: 0.1, d: 1, ch: 'all', v: function () { return STEP_UP; }, set: function (x) { STEP_UP = x; } },
     { k: 'phys.maxTurn', l: 'Fastest Heading Swing', u: 'rad/s', lo: 1, hi: 20, st: 0.5, d: 7, ch: 'all', v: function () { return MAX_TURN; }, set: function (x) { MAX_TURN = x; } },
     { k: 'phys.scrub', l: 'Turn Scrub (share of speed lost per radian turned)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.1, ch: 'all', v: function () { return SCRUB; }, set: function (x) { SCRUB = x; } },
+    { k: 'phys.termSlope', l: 'Terminal Velocity on Slopes (1 = on: gravity\'s part along the ground is held to Terminal Velocity too, both ways)', u: '(1 = on)', lo: 0, hi: 1, st: 1, d: 0, ch: 'all', v: function () { return TERM_SLOPE; }, set: function (x) { TERM_SLOPE = Math.round(x); } },
     { k: 'phys.airGrip', l: 'Air Grip (share of steering left in the air)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.35, ch: 'all', v: function () { return AIR_GRIP; }, set: function (x) { AIR_GRIP = x; } }
   ];
   function dialRow(k) { for (var i = 0; i < DIALS.length; i++) if (DIALS[i].k === k) return DIALS[i]; return null; }
@@ -9489,7 +9490,7 @@ requestAnimationFrame(tick);
     { l: 'Braking', f: 'FRIC × BRAKE_MULT', u: 'Zips/s²', v: function () { return FRIC * BRAKE_MULT / TILE; } },
     { l: 'Turn Radius', f: 'speed² / GRIP (× Grip While Drifting, Air Grip, wall and slope fades)', u: 'units', v: function () { return speed * speed / GRIP; } },
     { l: 'Fastest Turn', f: 'min(MAX_TURN, GRIP / speed)', u: 'rad/s', v: function () { return Math.min(MAX_TURN, GRIP / Math.max(speed, 1)); } },
-    { l: 'Fall', f: 'vy −= GRAV × dt, held to ± Max Fall Speed', u: 'Zips', v: function () { return vy / TILE; } },
+    { l: 'Fall', f: 'vy = pushes + gravity\'s part; gravity\'s part −= GRAV × dt, held to −Terminal Velocity', u: 'Zips', v: function () { return vy / TILE; } },
     { l: 'Uphill Floor', f: 'running uphill: speed ≥ MIN_UP (if she was at or above it)', u: 'Zips', v: function () { return MIN_UP / TILE; } }
   ];
   function physLive() {                                         // the Physics Readout's numbers (display units)
@@ -9519,7 +9520,8 @@ requestAnimationFrame(tick);
   var STEP_UP = 1;          // a ledge this small or smaller she just steps up, with no loss of speed
   var CLIMB_SLOPE = 1.05;   // ground steeper than this (rise per unit run, a little over 45 degrees) stops her like a wall
   var DROP_SLOPE = 0.35;   // ground that falls away faster than this leaves her in the air
-  var FALL_MAX = 100;      // free-fall speed limit: 50 Zips (units/s)
+  var TERM_V = 100;        // Terminal Velocity: the most gravity's own part of her velocity can reach, 50 Zips (units/s); her pushes add on top. Set by the stat (saved as stat.fall)
+  var TERM_SLOPE = 0;      // Terminal Velocity on Slopes (built-in dial, off): when 1, gravity's part along the ground is held to TERM_V too
   var MIN_UP = 60;         // running uphill, the slope bleeds her speed down to 30 Zips and no further
   var FRIC = 160 / 7;       // friction (units/s^2): her slowdown whenever she is not driving herself (coasting, braking, or past her own top speed). Set by the Friction stat
   // Surface-plane movement: on a slope she moves, turns and takes the slope's pull as if the surface were a flat plane. plOn/plHu/plTh describe that plane (downhill heading, tilt)
@@ -9574,6 +9576,12 @@ requestAnimationFrame(tick);
     if (d < 0 && s > 0 && t > 0) { var k = t / s; VP.drive *= k; VP.grav *= k; VP.push *= k; } else VP.push += d;
   }
   function vpY(v) { if (v === 0) { VP.gy = VP.py = 0; return; } var d = v - VP.gy - VP.py; if (Math.abs(d) >= 1e-6) VP.py += d; }   // her vy is now v: a jump, a launch or wind is a push; landing clears both
+  function vpTermGround() {                                    // Terminal Velocity on Slopes: gravity's part along the ground held to TERM_V, either way (off by default)
+    if (!TERM_SLOPE) return;
+    var x = VP.grav > TERM_V ? VP.grav - TERM_V : VP.grav < -TERM_V ? VP.grav + TERM_V : 0;
+    if (!x) return;
+    VP.grav -= x; speed = Math.max(0, speed - x); if (speed === 0) vpTo(0); PHYS.lim = 'Terminal Velocity';
+  }
   var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0, fricN: 0, lim: '' };   // physSlope's results for this step; physSpeed's friction and the limit holding her (for the Physics Readout)
   function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)
     var pull = 0, sliding = false, perpD = 0, sl = 0;
@@ -9612,13 +9620,14 @@ requestAnimationFrame(tick);
       speed = Math.max(0, speed + (pull - fric) * sdt);
       VP.grav += pull * sdt; vpTo(speed);                    // gravity's part takes the pull; friction comes off every part in proportion
     }
+    vpTermGround();
     return fricN;
   }
   function physFallLine(perpD, fricN, chg, mudStall, sdt) {
     if (grounded && slA > 0 && !keys.s && playing && !fpOn) {   // the fall line drags her heading round toward downhill, whether she runs or stands. Running across a slope (along a banked path, say) the pull is stronger still, so it takes real steering to hold a line and from about 55 degrees it cannot be held
       var aP = perpD * slA;   // the part of the slope's pull across her heading (units/s^2): a pure vector sum, no multipliers
       var dpsi;
-      if (speed >= 8) { var vP = aP * sdt, sF = speed; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); VP.grav += speed - sF; }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
+      if (speed >= 8) { var vP = aP * sdt, sF = speed; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); VP.grav += speed - sF; vpTermGround(); }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
       else if ((slA > fricN && !chg) || mudStall) dpsi = Math.max(-MAX_TURN * sdt, Math.min(MAX_TURN * sdt, aP / Math.max(speed, 8) * sdt));   // at a crawl or standing a true sum would swing her round at once
       else dpsi = 0;                                           // standing on a slope friction can hold: it does not turn her
       if (plOn) heading = plHu + fromPl(toPl(wrapA(heading - plHu)) + dpsi); else heading += dpsi;
@@ -9639,14 +9648,12 @@ requestAnimationFrame(tick);
     }
     return turnStep;
   }
-  function physAir(hdt, wSlow) {                              // in the air: gravity (less Fly's lift and water), clamped to Max Fall Speed; the Barrier's slam instead while S is held
+  function physAir(hdt, wSlow) {                              // in the air: gravity (less Fly's lift and water) builds gravity's part of vy up to Terminal Velocity, pushes on top; the Barrier's slam instead while S is held
     vpY(vy);
-    var slam = ballOn && playing && keys.s, dG = -GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * hdt;
-    var nvy = slam ? Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt) : Math.max(-FALL_MAX, Math.min(FALL_MAX, vy + dG)); player.position.y += (vy + nvy) * 0.5 * hdt;
-    if (slam) VP.py += nvy - vy;                             // Velocity Parts: the slam is a push; gravity's part takes gravity, and Max Fall Speed's clamp comes off gravity falling, off the pushes rising
-    else { VP.gy += dG; var cl = nvy - (vy + dG); if (cl) { if (nvy < 0) VP.gy += cl; else VP.py += cl; } }
-    vy = nvy;
-    if (Math.abs(nvy) >= FALL_MAX && !(ballOn && playing && keys.s)) PHYS.lim = 'Max Fall Speed';
+    var slam = ballOn && playing && keys.s, dG = -GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * hdt, nvy;
+    if (slam) { nvy = Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt); VP.py += nvy - vy; }   // the slam is a push
+    else { var g0 = VP.gy + dG, g1 = Math.max(-TERM_V, g0); if (g0 <= -TERM_V) PHYS.lim = 'Terminal Velocity'; nvy = vy + (g1 - VP.gy); VP.gy = g1; }
+    player.position.y += (vy + nvy) * 0.5 * hdt; vy = nvy;
   }
   // ---- Renderer / scene ----
   var GFX = { aa: true, soft: true, fog: 1 };                   // graphics settings, kept in the browser
@@ -12572,7 +12579,7 @@ requestAnimationFrame(tick);
     var C = RIGCFG;
     // any number can be typed into a stat, so the ones that would break the game (a negative jump, no grip at all, a top speed below nothing) are held to the nearest value that still works
     RUN_SPEED = Math.max(1, C['stat.top']) * TILE; ACCEL_TIME = Math.max(0.5, C['stat.accelT']); ACCEL = RUN_SPEED / ACCEL_TIME; BRAKE_MULT = Math.max(0, C['stat.brake']);
-    GRAV = Math.max(1, C['stat.grav']) * TILE; GRIP = Math.max(0.5, C['stat.gripZ']) * TILE; JUMP_H = Math.max(0, C['stat.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); FALL_MAX = Math.max(1, C['stat.fall']) * TILE; SLAM_ACC = Math.max(1, C['stat.slamAcc']) * TILE; SLAM_MAX = Math.max(1, C['stat.slamMax']) * TILE; STRAFE_DIST = Math.max(0.25, C['stat.strafe']); SIDESTEP_SPEED = Math.max(0.5, C['stat.sidestep']) * TILE;   // (Grass Canyon's big curve keeps the radius it was built with, TURN_R: it is part of the level, not of her stats)
+    GRAV = Math.max(1, C['stat.grav']) * TILE; GRIP = Math.max(0.5, C['stat.gripZ']) * TILE; JUMP_H = Math.max(0, C['stat.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); TERM_V = Math.max(1, C['stat.fall']) * TILE; SLAM_ACC = Math.max(1, C['stat.slamAcc']) * TILE; SLAM_MAX = Math.max(1, C['stat.slamMax']) * TILE; STRAFE_DIST = Math.max(0.25, C['stat.strafe']); SIDESTEP_SPEED = Math.max(0.5, C['stat.sidestep']) * TILE;   // (Grass Canyon's big curve keeps the radius it was built with, TURN_R: it is part of the level, not of her stats)
     WALL_FADE = C['stat.fadeWall'] ? 1 : 0; SLOPE_FADE = C['stat.fadeSlope'] ? 1 : 0; DRIFT_GRIP = C['stat.driftGrip'] === undefined ? 1 : Math.max(0, C['stat.driftGrip']);
     WATER_SLOW = Math.max(0, Math.min(100, C['stat.water'] || 0)) / 100;
     MAXHP = Math.max(1, Math.min(12, Math.round(C['stat.hearts']))); WALL_GRIP = Math.max(0, C['stat.wallGrip']); FRIC = Math.max(0, C['stat.fric']) * TILE;
@@ -12589,7 +12596,7 @@ requestAnimationFrame(tick);
     var top = Math.max(1, g('stat.top', dialDef('stat.top'))), aT = Math.max(0.5, g('stat.accelT', dialDef('stat.accelT'))), br = Math.max(0, g('stat.brake', dialDef('stat.brake'))), jh = Math.max(0, g('stat.jumpH', dialDef('stat.jumpH'))), gz = Math.max(0.5, g('stat.gripZ', dialDef('stat.gripZ'))), gv = Math.max(1, g('stat.grav', dialDef('stat.grav'))), fl = Math.max(1, g('stat.fall', dialDef('stat.fall'))), hh = Math.max(1, Math.min(12, Math.round(g('stat.hearts', dialDef('stat.hearts')))));   // the same limits the game applies (grip and gravity are kept in Zips/s²: 1 Zip = 2 units)
     var acc = top / aT, fr = Math.max(0, g('stat.fric', dialDef('stat.fric'))), wgp = Math.max(0, g('stat.wallGrip', dialDef('stat.wallGrip'))), air = 2 * Math.sqrt(2 * gv * 2 * jh) / (gv * 2), brk = fr * br, f1 = function (v) { return isFinite(v) ? (Math.round(v * 10) / 10).toString() : '—'; };
     var scl = Math.max(0.05, Math.min(20, g('scale', 1)));       // her Overall scale: the collision box is the two stats times this
-    var tiles = [['Height', f1(Math.max(1.2, g('stat.colH', dialDef('stat.colH'))) * scl), 'units'], ['Width', f1(Math.max(0.2, g('stat.colW', dialDef('stat.colW'))) * scl), 'units'], ['Hearts', String(hh), ''], ['Top speed', f1(top), 'Zips'], ['Acceleration', f1(acc), 'Zips/s²'], ['Braking', f1(brk), 'Zips/s²'], ['Jump Height', f1(jh), 'units'], ['Gravity', f1(gv), 'Zips/s²'], ['Max Fall Speed', f1(fl), 'Zips'], ['Sideways Grip', f1(gz), 'Zips/s²'], ['Wall Grip', '×' + f1(wgp), g('stat.fadeWall', dialDef('stat.fadeWall')) ? 'fades with the bank' : 'at any bank'], ['Friction', f1(fr), 'Zips/s²']];
+    var tiles = [['Height', f1(Math.max(1.2, g('stat.colH', dialDef('stat.colH'))) * scl), 'units'], ['Width', f1(Math.max(0.2, g('stat.colW', dialDef('stat.colW'))) * scl), 'units'], ['Hearts', String(hh), ''], ['Top speed', f1(top), 'Zips'], ['Acceleration', f1(acc), 'Zips/s²'], ['Braking', f1(brk), 'Zips/s²'], ['Jump Height', f1(jh), 'units'], ['Gravity', f1(gv), 'Zips/s²'], ['Terminal Velocity', f1(fl), 'Zips'], ['Sideways Grip', f1(gz), 'Zips/s²'], ['Wall Grip', '×' + f1(wgp), g('stat.fadeWall', dialDef('stat.fadeWall')) ? 'fades with the bank' : 'at any bank'], ['Friction', f1(fr), 'Zips/s²']];
     var h = '<div style="background:#f6ecdd;color:#3a2616;border-radius:14px;padding:12px 14px;font-family:inherit;text-align:left;box-sizing:border-box">';
     h += '<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #3a2616;padding-bottom:4px;margin-bottom:8px"><b style="font-size:' + (compact ? 17 : 22) + 'px;letter-spacing:.08em">' + (CHAR_NAME[c.__who] || 'Molly').toUpperCase() + '</b><span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7">Runner</span></div>';
     h += '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">';
@@ -13658,6 +13665,10 @@ var CHANGELOG = [
       'Physics Readout: her speed, the slope under her, its pull, her drive and friction, turn radius and fall speed, live under the speedometer, with the limit holding her (Top Speed, Uphill Floor, Max Fall Speed).',
       'Physics Panel: every movement rule written out with its value right now, every stat with its live value, and dials for the built-in numbers (Uphill Floor, Too Steep, Launch Angle, Turn Scrub, Air Grip and more) to play with for the session.',
       'The Physics Readout also splits her speed into its parts: how much is her own running, how much gravity gave or took, and how much came from pushes (boosts, dashes, wind, jumps).'
+    ]],
+    ['Changed', [
+      'Max Fall Speed is now Terminal Velocity: it caps only the speed gravity gives her, and anything that pushes her (a jump, a launch, wind) adds on top. A fast launch upward keeps its speed, and a long fall after a jump tops out a little slower. Saved settings keep their value.',
+      'Dev Mode: a new built-in dial, Terminal Velocity on Slopes (off), caps gravity\'s part of her speed on the ground too.'
     ]],
     ['Fixed', [
       'A tree standing high above her (on a shelf, or on a slope over a tunnel) no longer blocks her as she runs underneath it.',
@@ -15825,7 +15836,7 @@ function showScreen(name) {                                // the menu shows one
         if (bumpTurned || bumpedStep) { bumpTurned = false; sgx = ggx; sgz = ggz; if (pp.y - g < 3) pp.y = Math.min(pp.y, g + 0.05); }   // she has just hit something and been pushed clear: the ground under her is not a lip, so it never throws her into the air
         var dNow = -(ggx * fx + ggz * fz), runDrop = -(sgx * fx + sgz * fz);
         if (pp.y - g > 0.05 && (Math.atan(dNow) - Math.atan(runDrop) > LAUNCH_ANGLE || pp.y - g > 0.35 + Math.max(0, dNow, runDrop) * Math.max(stepLen, 0.4))) {
-          grounded = false; speed *= 1 / Math.sqrt(1 + runDrop * runDrop); cfac = 1; vy = Math.max(-FALL_MAX, Math.min(40, -speed * runDrop));
+          grounded = false; speed *= 1 / Math.sqrt(1 + runDrop * runDrop); cfac = 1; vy = Math.max(-TERM_V, Math.min(40, -speed * runDrop));
         } else if (!ballOn && (Math.abs(speed) >= STEEP_REL_MIN ? tooSteep(pp.x, pp.z, sgx, sgz) : tooSteep(pp.x, pp.z)) && !lowPoint(pp.x, pp.z)) {   // Relative Slope Check: running, judged against the slope she is on (sgx, sgz); slow, against level ground
           pp.y = g; grounded = false; vy = Math.min(vy, 0); cfac = 1;   // ground this steep is not somewhere to stand: she loses her footing and slides down it
         } else {
