@@ -260,3 +260,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 12:50 | next (v216) | Physics Engine phase 4c: Gravity Ramp stat (stat.gramp, %/s, off): gravity grows while it pulls, resets when gravity's part is 0; readout shows it; test core/gravity_ramp.py written, not run (Ricky: tests wait until publishing)
 - 2026-12-05 12:51 | main (docs) | HANDOFF: phase 4c (Gravity Ramp) on next
 - 2026-12-05 13:04 | main (docs) | PHYSICS-PHASE6-PLAN.md: plan for Physics Engine phase 6 (3D path surfaces, loops, Stick rule, Path Editor Loop/Corkscrew presets and Stay-On readout); ARCHITECTURE.md points to it
+- 2026-12-05 13:20 | main (docs) | PHYSICS-PHASE7-PLAN.md: draft plan for Physics Engine phase 7 (the rest onto the engine), for Ricky to confirm once phases 4-6 are done
