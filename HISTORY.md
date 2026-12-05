@@ -224,3 +224,5 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-04 17:10 | main | bugs sweep 2026-12-04: one question added to BACKLOG.md (collision cooldown comments); fix for Sunset Hill sky waits on Nightly-bugs
 - 2026-12-04 17:36 | main | perf sweep 2026-12-04: two notes for Ricky in BACKLOG.md (test paths, flaky sidestep test); report on Nightly-perf
 - 2026-12-04 17:43 | Nightly-gameplay-edges | gameplay-edges: slice 1; nothing found (2 questions for Ricky); report sweep-reports/2026-12-04-gameplay-edges.md
+- 2026-12-04 17:43 | main | gameplay-edges: notes for Ricky from 2026-12-04-gameplay-edges (2 BACKLOG items)
+- 2026-12-04 19:19 | Nightly-path-editor-edges | path-editor-edges: slice 1; fixed the map crashing (and Load From Box failing) on a path over 100000 units or negative segment lengths, test path_long.py; report sweep-reports/2026-12-04-path-editor-edges.md
