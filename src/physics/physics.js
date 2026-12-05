@@ -1,0 +1,129 @@
+  // ---- Physics Engine (PHYSICS.md): how she moves. The constants and the variables the character stats set, the slope under her,
+  // and the rules loop.js calls each step: physSlope, physSpeed, physFallLine, physSteer, physAir. Phase 2 moved these here unchanged.
+  var RUN_SPEED = 160;     // top speed in world units per second (80 Zips)
+  var ACCEL_TIME = 7;      // seconds to go from 0 to top speed, and back to 0
+  var ACCEL = RUN_SPEED / ACCEL_TIME;
+  var BRAKE_MULT = 3;      // holding S slides her to a stop 3 times faster than coasting: top speed to standing in about 2.3 seconds
+  var GRIP = 40;           // most sideways acceleration her feet can give (units/s^2): turn radius = speed^2 / GRIP. Set by the Sideways grip stat (kept in Zips/s^2: 20)
+  var MAX_TURN = 7;        // fastest she can swing her direction (rad/s), which is what limits turns at low speed
+  var SCRUB = 0.1;         // fraction of her speed lost per radian she turns
+  var JUMP_H = 7.2;        // jump apex above her feet: twice her 3.6-unit height
+  var GRAV = 40;           // downward acceleration (units/s^2), so the jump takes about 1.2 s. Set by the Gravity stat (kept in Zips/s^2: 20)
+  var JUMP_V = Math.sqrt(2 * GRAV * JUMP_H);
+  var WALL_GRIP = 1;       // how much of her grip survives on a wall: her grip times this times the cosine of the wall's angle, so a vertical wall gives none at all
+  var WALL_FADE = 1;       // that cosine can be switched off (the 'Wall Grip Fades With the Bank' stat): then a wall of any angle leaves her grip x Wall grip
+  var SLOPE_FADE = 0;      // the same fade on ordinary ground (the 'Grip Fades on Slopes' stat): off, her grip is the same on any slope; on, it is her grip x the cosine of the slope under her
+  var DRIFT_GRIP = 1;      // her grip while a Drift is held, as a multiple of her grip (the 'Grip While Drifting' stat): 1 = the same as always
+  var AIR_GRIP = 0.35;     // how much of her steering is left once her feet are off the ground
+  var STEP_UP = 1;          // a ledge this small or smaller she just steps up, with no loss of speed
+  var CLIMB_SLOPE = 1.05;   // ground steeper than this (rise per unit run, a little over 45 degrees) stops her like a wall
+  var DROP_SLOPE = 0.35;   // ground that falls away faster than this leaves her in the air
+  var FALL_MAX = 100;      // free-fall speed limit: 50 Zips (units/s)
+  var MIN_UP = 60;         // running uphill, the slope bleeds her speed down to 30 Zips and no further
+  var FRIC = 160 / 7;       // friction (units/s^2): her slowdown whenever she is not driving herself (coasting, braking, or past her own top speed). Set by the Friction stat
+  // Surface-plane movement: on a slope she moves, turns and takes the slope's pull as if the surface were a flat plane. plOn/plHu/plTh describe that plane (downhill heading, tilt)
+  var plOn = false, plHu = 0, plTh = 0;
+  var wallOn = false, wallCool = 0, wallR = 0, wallNx = 0, wallNz = 0;                   // on a true wall (a path banked past 80 degrees): her bank angle, and a short pause before she can catch a wall again after leaving one
+  function wrapA(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+  function toPl(a) { return Math.atan2(Math.sin(a) * Math.cos(plTh), Math.cos(a)); }      // a horizontal bearing (from downhill) -> the angle it makes along the surface
+  function fromPl(p) { return Math.atan2(Math.sin(p), Math.cos(p) * Math.cos(plTh)); }    // and back
+  var slA = 0, slDx = 0, slDz = 0, slDeg = 0;        // set by slopeAt: gravity's pull along the surface (units/s^2), the downhill direction, the angle
+  function slopeAt(x, z) {
+    groundGrad(x, z); var gx = ggx, gz = ggz, m = Math.sqrt(gx * gx + gz * gz);
+    if (m < 1e-4) { slA = 0; slDeg = 0; return; }
+    slDx = -gx / m; slDz = -gz / m; slDeg = Math.atan(m) * 57.29578;
+    slA = GRAV * m / Math.sqrt(1 + m * m);                       // gravity (straight down) projected on the surface: GRAV x sin(angle) along the fall line
+  }
+  var LAUNCH_ANGLE = 0.4;  // how sharply the slope under her must steepen (radians, about 23 degrees) to throw her into the air
+  var sgx = 0, sgz = 0;    // the ground's gradient as she has been running over it (smoothed over a few units), so turning does not look like a change in slope
+  function gradAt(x, z) { groundGrad(x, z); }
+  var STEEP_REL_MIN = 10 * TILE;   // Relative Slope Check: at this speed (10 Zips) or more, "too steep" is judged against the slope she is running on; slower, or landing, against level ground
+  function tooSteep(x, z, rx, rz) {                             // open ground too steep to stand on: more than CLIMB_SLOPE's angle steeper than the slope (gradient rx, rz) she is on, level ground if none is given. Paths keep their banks and slopes, as do decks, platforms and lanes; she can always stand on those
+    gradAt(x, z); if (ggx * ggx + ggz * ggz <= CLIMB_SLOPE * CLIMB_SLOPE || ggPath) return false;
+    if (level === 3 && SB) { worldH0(x, z); if (wL2 === 1) return false; }
+    if ((rx || rz) && slopeWide(x, z, ggx, ggz)) {                // the angle between the two surfaces (their normals), not the ground's own steepness; a steep blip under a unit wide does not count
+      var cs = (1 + ggx * rx + ggz * rz) / Math.sqrt((1 + ggx * ggx + ggz * ggz) * (1 + rx * rx + rz * rz));
+      if (cs >= 1 / Math.sqrt(1 + CLIMB_SLOPE * CLIMB_SLOPE)) return false;
+    }
+    return true;
+  }
+  function slopeWide(x, z, dx, dz) {                            // Relative Slope Check: is there a steep surface (steeper than CLIMB_SLOPE) at least a unit wide, measured along it, within 0.45 of (x, z) on the line (dx, dz) through it? A micro-slope (a lip, a step) is not
+    var dl = Math.sqrt(dx * dx + dz * dz); if (dl < 1e-9) return false; dx /= dl; dz /= dl;
+    var k, t, h, hp = groundH(x - dx, z - dz), L = 0, near = false;
+    for (k = 1; k <= 40; k++) { t = -1 + k * 0.05; h = groundH(x + dx * t, z + dz * t);
+      if (Math.abs(h - hp) > CLIMB_SLOPE * 0.05) { L += Math.sqrt(0.0025 + (h - hp) * (h - hp)); if (Math.abs(t - 0.025) <= 0.475) near = true; if (near && L >= 1) return true; }
+      else { L = 0; near = false; }
+      hp = h; }
+    return false;
+  }
+  function lowPoint(x, z) {                                     // the bottom of a cone or V too narrow for the ground grid to have a flat spot: steep wherever she stands, but nothing within 1.2 is lower, so there is nowhere to slide to and she can stand
+    var g0 = groundH(x, z), r, a;
+    for (r = 0.6; r < 1.3; r += 0.6) for (a = 0; a < 8; a++) if (groundH(x + Math.cos(a * Math.PI / 4) * r, z + Math.sin(a * Math.PI / 4) * r) < g0 - 0.05) return false;
+    return true;
+  }
+
+  var PHYS = { pull: 0, sliding: false, perpD: 0, sl: 0 };   // physSlope's results for this step
+  function physSlope(wSlow) {                                 // Slopes: on the ground, the slope pushes her along its fall line. pull is that push along her heading (+ downhill)
+    var pull = 0, sliding = false, perpD = 0, sl = 0;
+    if (playing && grounded && !wallOn) {
+      slopeAt(player.position.x, player.position.z);
+      slA *= 1 - wSlow;                                      // gravity's pull along the slope, less in water
+      if (slA > 0 && lowPoint(player.position.x, player.position.z)) slA = 0;   // the very bottom of a cone or bowl counts as flat: nowhere within 1.2 is lower, so no pull
+      if (slA > 0) {
+        sl = slDx * -Math.sin(heading) + slDz * -Math.cos(heading);
+        perpD = slDx * -Math.cos(heading) + slDz * Math.sin(heading);
+        if (slDeg > 0.5) { plOn = true; plTh = Math.min(slDeg, 80) * Math.PI / 180; plHu = Math.atan2(-slDx, -slDz); var pa0 = toPl(wrapA(heading - plHu)); sl = Math.cos(pa0); perpD = -Math.sin(pa0); }   // measured along the surface
+        pull = slA * sl;
+        sliding = !keys.w && !keys.s && !starCharging && slA > FRIC * (ballOn ? 0.5 : 1) * (1 + wSlow);   // only where gravity beats friction (charging a Star Throw, friction always holds)
+      }
+    }
+    PHYS.pull = pull; PHYS.sliding = sliding; PHYS.perpD = perpD; PHYS.sl = sl;
+  }
+  // Speed along her heading: her drive + gravity along the surface - friction. Her drive only works up to her top speed; whenever she is not driving
+  // (coasting, braking, or already past her top speed) friction acts instead. Two rules sit on top: running uphill never drops her below 30 Zips, and the mud ramp.
+  function physSpeed(pull, sl, acc, wTop, wSlow, mudStall, chg, sdt) {   // returns her friction this step (fricN)
+    var fricN = FRIC * (ballOn ? 0.5 : 1);                   // half in the Barrier, like its acceleration
+    fricN *= 1 + wSlow;                                      // Water Slowdown: friction x (1 + share)
+    if (keys.w && !mudStall && !chg) {
+      var s0 = speed;
+      speed += pull * sdt;                                   // gravity along the surface, up or down
+      if (speed < wTop) speed = Math.min(wTop, speed + acc * (1 - wSlow) * sdt);   // her drive, up to her top speed (both less in water)
+      else speed = Math.max(wTop, speed - fricN * sdt);  // past it she is not driving: friction acts, but cannot take her below what she can hold
+      if (pull < 0) speed = s0 >= MIN_UP ? Math.max(speed, MIN_UP) : Math.max(speed, s0);   // the 30-Zip uphill floor (below it she never loses ground while running)
+    } else {
+      var fric = keys.s ? fricN * BRAKE_MULT : fricN;
+      if (ballOn && playing && !grounded && keys.s) fric = 0;   // S in the air drives the Barrier down, it does not brake it
+      if (mudStall) fric = sl < 0 ? fricN * BRAKE_MULT : 0;     // the mud grabs her going up; once she faces down it lets her slide
+      if (chg && grounded) fric = Math.max(fric, pull);
+      speed = Math.max(0, speed + (pull - fric) * sdt);
+    }
+    return fricN;
+  }
+  function physFallLine(perpD, fricN, chg, mudStall, sdt) {
+    if (grounded && slA > 0 && !keys.s && playing && !fpOn) {   // the fall line drags her heading round toward downhill, whether she runs or stands. Running across a slope (along a banked path, say) the pull is stronger still, so it takes real steering to hold a line and from about 55 degrees it cannot be held
+      var aP = perpD * slA;   // the part of the slope's pull across her heading (units/s^2): a pure vector sum, no multipliers
+      var dpsi;
+      if (speed >= 8) { var vP = aP * sdt; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
+      else if ((slA > fricN && !chg) || mudStall) dpsi = Math.max(-MAX_TURN * sdt, Math.min(MAX_TURN * sdt, aP / Math.max(speed, 8) * sdt));   // at a crawl or standing a true sum would swing her round at once
+      else dpsi = 0;                                           // standing on a slope friction can hold: it does not turn her
+      if (plOn) heading = plHu + fromPl(toPl(wrapA(heading - plHu)) + dpsi); else heading += dpsi;
+    }
+  }
+  function physSteer(sdt) {                                   // returns how far her heading turned this step
+    var turnStep;
+    var maxStep = Math.min(MAX_TURN, GRIP * (driftHeld ? DRIFT_GRIP : 1) / Math.max(speed, 1)) * sdt * (grounded ? 1 : AIR_GRIP) * (wallOn ? WALL_GRIP * (WALL_FADE ? Math.max(0, Math.cos(wallR)) : 1) : SLOPE_FADE && grounded ? Math.cos(Math.min(slDeg, 89) * Math.PI / 180) : 1);   // on a wall, and (if that stat is on) on a slope, her grip fades with the cosine of the angle
+    if (plOn && grounded) {                                // on a slope the turn is made along the surface, exactly as it would be on flat ground
+      var phA = toPl(wrapA(heading - plHu)), pyA = toPl(wrapA(yaw - plHu)), stP = Math.max(-maxStep, Math.min(maxStep, wrapA(pyA - phA)));
+      var nhA = plHu + fromPl(phA + stP); turnStep = wrapA(nhA - heading); heading = nhA;
+      speed *= Math.max(0, 1 - SCRUB * Math.abs(stP));
+    } else {
+      var want = Math.atan2(Math.sin(yaw - heading), Math.cos(yaw - heading));
+      turnStep = Math.max(-maxStep, Math.min(maxStep, want));
+      heading += turnStep;
+      speed *= Math.max(0, 1 - SCRUB * Math.abs(turnStep));
+    }
+    return turnStep;
+  }
+  function physAir(hdt, wSlow) {                              // in the air: gravity (less Fly's lift and water), clamped to Max Fall Speed; the Barrier's slam instead while S is held
+    var nvy = (ballOn && playing && keys.s) ? Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt) : Math.max(-FALL_MAX, Math.min(FALL_MAX, vy - GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * hdt)); player.position.y += (vy + nvy) * 0.5 * hdt; vy = nvy;
+  }
