@@ -12,6 +12,9 @@ New items go here until they are sorted into a group below.
 - [ ] (Claude, 2026-12-04) No test: inspector layout (labels of at most two words, each box in its fixed grid slot, the same slot in the next-stamp panel and when placed, no sideways overflow, a typed value lands on the stamp). `path_editor/inspector_smoke.py` was deleted (Ricky) while it failed on the Shape box bug above.
 - [ ] (Claude, 2026-12-04) Rig Editor: Save to Game from Barrier mode is turned away ("This build could not be loaded into the game"; console: GLTFLoader loadNode TypeError), on v213 too; from any other mode it saves. No test for that mode until fixed (`rig_editor/save_to_game.py` skips it).
 - [ ] (Claude, 2026-12-04) `mobs/stomp_and_damage_tiers.py` keeps its plain sleeps: "Barrier, minion, feet 0.45 below the top of its head: no stomp" reads her vy 0.12 s after the drop, and the Barrier's side push-back (vy about 6 to 8) decays through 0 right there, so any state wait or game-time wait reads either side of it. Needs a sharper "no stomp" (e.g. not dead, and her vy below the stomp's bounce) — Ricky's call.
+- [ ] (Ricky, 2026-12-5) Gravity ramp should be a physics engine dial, not a stat.
+- [ ] (Ricky, 2026-12-5) Separate mud ramp grip speed and uphill floor stats - the former goes in engine dials.
+- [ ] (Ricky, 2026-12-5) Organize character stats better.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
