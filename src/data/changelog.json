@@ -1,5 +1,18 @@
 [
   {
+    "v": "v217",
+    "d": "Dec 5, 2026",
+    "t": "Copy Settings in the Physics Panel",
+    "g": [
+      [
+        "New",
+        [
+          "Physics Panel: a Copy Settings button copies every dial's value as text, the ones you changed listed first, so you can paste them into a bug report."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v216",
     "d": "Dec 5, 2026",
     "t": "Dev Mode: the Physics Readout and the Physics Panel",

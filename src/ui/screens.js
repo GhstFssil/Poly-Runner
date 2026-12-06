@@ -109,6 +109,20 @@
   on('dvphysPanel', function () { openPhys('dev'); });
   on('dtPhys', function () { openPhys('devt'); });
   on('physReset', function () { window.__physDials.reset(); physPanel(); });
+  function physSettingsText() {                                // Copy Settings: every dial's value now, the ones off their defaults first (to paste into a bug report)
+    var D = window.__physDials, n = function (x) { return typeof x === 'number' ? +x.toFixed(4) : x; }, ch = [], all = [], ver = (document.querySelector('.ver') || {}).textContent || '';
+    var sh = (typeof SHIPPED !== 'undefined' && SHIPPED[CHAR]) || {};   // a stat's default is what this character ships with
+    D.rows.forEach(function (r) { var d = !r.set && typeof sh[r.k] === 'number' ? sh[r.k] : r.d, v = n(r.v()), line = r.k + ' = ' + v + ' ' + r.u + ' (default ' + d + ')' + (r.set ? '' : ' [stat]'); all.push(line); if (Math.abs(v - d) > 1e-6) ch.push(line); });
+    return 'Poly Runner ' + ver + ' physics settings, playing as ' + (typeof CHAR_NAME !== 'undefined' ? CHAR_NAME[CHAR] : '?') + '\n\nChanged from default (' + ch.length + '):\n' + (ch.join('\n') || '(none)') + '\n\nAll dials:\n' + all.join('\n') + '\n';
+  }
+  window.__physSettingsText = physSettingsText;
+  on('physCopy', function () {
+    var t = physSettingsText(), ta = document.getElementById('physCopyText'), b = document.getElementById('physCopy');
+    ta.value = t; ta.hidden = false;
+    var ok = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy Settings'; }, 1500); };
+    var fb = function () { ta.select(); try { if (document.execCommand('copy')) { ok(); return; } } catch (e) {} b.textContent = 'Select and copy the text below'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+  });
   on('physBack', function () { showScreen(physBack); });
   on('dvinvBtn', function () { invulnMode = !invulnMode; document.getElementById('dvinvBtn').textContent = 'Invulnerable: ' + (invulnMode ? 'On' : 'Off'); });
   on('bCpsBack', function () { showScreen('pause'); });
