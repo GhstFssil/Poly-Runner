@@ -2,8 +2,8 @@
   // Everything shown is in Zips and Zips/s^2 (1 Zip = TILE units a second), and uses the game's own constants, so the tables cannot drift from the rules above.
   function moveVals(c) {
     function g(k, d) { return typeof c[k] === 'number' && isFinite(c[k]) ? c[k] : d; }
-    var top = Math.max(1, g('stat.top', 80)), aT = Math.max(0.5, g('stat.accelT', 7));
-    return { G: Math.max(1, g('stat.grav', 20)), top: top, aT: aT, acc: top / aT, br: Math.max(0, g('stat.brake', 3)), fr: Math.max(0, g('stat.fric', 11.4)), grip: Math.max(0.5, g('stat.gripZ', 20)), wg: Math.max(0, g('stat.wallGrip', 1)), fw: g('stat.fadeWall', 1) ? 1 : 0, fs: g('stat.fadeSlope', 0) ? 1 : 0,
+    var top = Math.max(1, g('stat.top', dialDef('stat.top'))), aT = Math.max(0.5, g('stat.accelT', dialDef('stat.accelT')));
+    return { G: Math.max(1, g('stat.grav', dialDef('stat.grav'))), top: top, aT: aT, acc: top / aT, br: Math.max(0, g('stat.brake', dialDef('stat.brake'))), fr: Math.max(0, g('stat.fric', dialDef('stat.fric'))), grip: Math.max(0.5, g('stat.gripZ', dialDef('stat.gripZ'))), wg: Math.max(0, g('stat.wallGrip', dialDef('stat.wallGrip'))), fw: g('stat.fadeWall', dialDef('stat.fadeWall')) ? 1 : 0, fs: g('stat.fadeSlope', dialDef('stat.fadeSlope')) ? 1 : 0,
       flo: MIN_UP / TILE, scrub: SCRUB, maxTurn: MAX_TURN, air: AIR_GRIP, dash: DASH_MAX, climb: Math.atan(CLIMB_SLOPE) * 57.29578, launch: LAUNCH_ANGLE * 57.29578 };
   }
   function msF(v, d) { if (!isFinite(v)) return '—'; var p = Math.pow(10, d === undefined ? 1 : d), r = Math.round(v * p) / p; return (r < 0 ? '−' : '') + Math.abs(r); }
@@ -168,8 +168,9 @@
     var bo = window.__makeBarrier(RIGCFG, ballGroup); ballRoll = bo.roll; ballMesh = bo.mesh; ballEdges = bo.edges; ballFast = bo.fast;
   }
   rigRead(); barrierBuild();
-  var fpOn = false, fpSpeed = 0, fpHead = 0, fpBlend = 0, FP_MIN = 60, FP_DECEL = 25;   // face-plant: leaving the Barrier at 60 Zips or more, she skids to a stop at 25 Zips a second, helpless until she does
-  var ballIsSphere = false, dashNow = false, dashHold = 0, DASH_RATE = 20, DASH_MAX = 120;
+  var fpOn = false, fpSpeed = 0, fpHead = 0, fpBlend = 0, FP_MIN, FP_DECEL;   // FP_MIN, FP_DECEL: Faceplant stats (applyStats, from the rigRead above)
+    // face-plant: leaving the Barrier at 60 Zips or more, she skids to a stop at 25 Zips a second, helpless until she does
+  var ballIsSphere = false, dashNow = false, dashHold = 0, DASH_RATE, DASH_MAX;   // Dodecadash stats (applyStats)
   ballGroup.add(new THREE.Mesh(new THREE.DodecahedronGeometry(BALL_R * 1.14, 0),
     new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide })));
   // ---- Molly's model: a low-poly rigged runner (a .glb embedded in the page) whose clips are driven by what she is doing. ----

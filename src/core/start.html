@@ -14,7 +14,7 @@
 
   var SKY = 0x9fc7e8;
   var TILE = 2;            // one tile, in world units. 1 Zip = one tile per second.
-  var RP_TIME = 3, RP_SPEED = 50 * TILE;   // Runner's Pose: hold S standing still for 3 s, then launch at 50 Zips
+  var RP_TIME = 3, RP_SPEED = 50 * TILE;   // (stats since phase 7d: stat.rpTime, stat.rpSpeed, set by applyStats)   // Runner's Pose: hold S standing still for 3 s, then launch at 50 Zips
   var BOUNCE_KEEP = 0.5, BOUNCE_MIN = 8, SLAM_ACC = 40 * TILE, SLAM_MAX = 60 * TILE, STRAFE_DIST = TILE, SIDESTEP_SPEED = 6 * TILE;   // the Barrier: it bounces back up at half the speed it landed at, and S in the air drives it straight down (40 Zips/s^2, 60 Zips at most)
   var slideBlend = 0;      // 0 standing/running pose, 1 full baseball slide
   var STRIDE_REF = 9;      // speed at which the run animation reaches full amplitude

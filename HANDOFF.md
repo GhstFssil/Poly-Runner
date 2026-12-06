@@ -1,29 +1,30 @@
 # Handoff
-Last updated 2026-12-05 (Physics Engine phase 2, v215). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-05 21:15 (v217 published: Copy Settings, upward-push fix). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
-The Physics Engine (PHYSICS.md): every movement formula in `src/physics/`, character stats as its inputs, dials to play with.
+Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Done (2026-12-05)
-- Phase 2, an exact move (v215, published): `src/physics/physics.js` (loads right after `start.html`) holds the movement constants, the stat-set variables, the slope helpers, and five rules `loop.js` calls in the old order: `physSlope`, `physSpeed`, `physFallLine`, `physSteer`, `physAir`.
-- `tests/core/physics_same.py`: 16 cases (flat, coast, brake, steer, drift, past top speed, up/down/across a hill, standing on it, jump, fall, Barrier roll and slam) at exactly 1/60 s per frame, compared every 5 frames with `tests/fixtures/physics_same.json`. Test-copy hooks `__fstep(n, ms, keys)` / `__unhold()` (mk_test.py) run frames on their own clock.
-- GLOSSARY: Physics Engine (no longer proposed), physics area. ARCHITECTURE, PHYSICS.md updated.
+- Physics Engine phases 2 to 7 (v216, published).
+- v217 (published): Physics Panel Copy Settings (`physCopy`, `physSettingsText`, test `ui/copy_settings`); in the air gravity cancels an upward push before Terminal Velocity holds her fall (`physAir`; `core/terminal_velocity` updated). ui 9 pass; core 32 pass, `gravity_ramp` flaky once (ran beside a crashed browser), passes alone twice.
+- BACKLOG: Rise field for 3D segments (Ricky's idea).
 
 ## In progress
-- Nothing.
+- Ricky's bug reports (BACKLOG): Terminal Velocity on Slopes holds a climb's loss too (endless climbs); the "launch" to Y 2000 is a teleport: a height-map segment above a 3D wall makes a solid pillar, and leaving the wall lifts her to its top (workaround: Slab Thickness).
 
 ## Decisions
-- (Ricky) Phase 2 is a pure move; velocity as parts (drive, gravity, pushes) moves to phase 4.
-- (Claude) Constants keep their names (`MIN_UP`, `SCRUB`...) so other areas (brass.js, molly.js, molly-moves.js) are untouched; phase 3 turns them into the dial table.
-- (Claude) `physics_same.py --record` rewrites the fixture: only when a movement change is meant. New behaviour in phases 3-4 is off by default, so the fixture must keep passing.
+- (Ricky) A character's move number is a stat; a stamp or sandbox trait is a built-in dial.
+- (Claude) Copy Settings counts a stat as changed against what the character ships with (`SHIPPED`), a built-in dial against its default.
+- (Claude) Engine Calls only assign; the Velocity Parts settle lazily at the next step.
 
 ## Next steps
-1. Phase 3 plan for Ricky: the dial table (key, label, unit, range, default, characters) fed by the character stats, Dev Mode readouts. Physics panel = formulas here, stats tab = inputs (Ricky, 2026-12-03).
-2. Then phase 4: velocity parts on the surface, Gravity Ramp + Terminal Velocity (migrate `stat.fall`), fading drive, Overspeed Drag, uphill floor as a stat, friction falloff; each off by default.
-3. Older: the BACKLOG entries from 2026-12-04 (Save to Game from Barrier mode; `stomp_and_damage_tiers` sleeps).
+1. Ricky: fix Terminal Velocity on Slopes as suggested in BACKLOG?
+2. Ricky: the 3D-wall pillar: auto-slab next to 3D segments, or a Path Editor warning?
 
 ## Gotchas
 - One browser test at a time (about 2.3 GB each). `run_area.py all` takes about 80 min.
-- `physics_same.py` holds the browser's frames while it runs (`__held`); it calls `__unhold()` at the end.
-- The game is one script: anything moved into `physics.js` must not be read at load time by `start.html` (nothing is now).
-- `ticks()` only counts while playing; swiftshader runs heavy scenes slowly.
+- Physics Recorder exports (`frames`: t, y, speed, the parts, keys, x, z) find jumps fast: look for a frame-to-frame y change.
+- Rig() takes `storage={'runnerRig2': json}` to load someone's saved stats into a test browser.
+- Move stats in molly.js, comet.js and lock-heading.js are declared without values (`rigRead()` runs `applyStats` first).
+- `physics_same.py --record` only when a movement change is meant. `physLive()` settles the parts before reading.
+- The Path Editor's `seg3d` and the game's `sb3dSeg` must stay alike (`path_editor/loop_preset.py`).

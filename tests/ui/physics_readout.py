@@ -1,0 +1,32 @@
+# Physics Readout: Dev Mode's readout shows her speed and the limit holding her as she runs; the Physics Panel lists the dials and rules, sets a built-in dial and resets it
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
+from check import *
+from rig import *
+g = Rig(w=900, h=700, draw=False); pg = g.pg
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
+J = {'width': 9, 'terrain': 'grass', 'pieces': [{'t': 'straight', 'len': 800}], 'objects': []}
+pg.evaluate("j=>__sbStart(j)", J); ticks(pg, 1.2)
+pg.evaluate("()=>document.getElementById('dvphysBtn').click()")
+chk('readout on: shown, button says On', pg.evaluate("()=>!document.getElementById('physRead').hidden&&document.getElementById('dvphysBtn').textContent==='Physics Readout: On'"))
+pg.evaluate("()=>__st({speed:200})"); pg.keyboard.down('w')
+until(pg, "()=>document.getElementById('physRead').textContent.indexOf('[Past Top Speed]')>=0", 5000)
+t = pg.evaluate("document.getElementById('physRead').textContent")
+chk('readout while running past top speed: speed, the limit, slope, friction, turn radius', all(w in t for w in ['Speed ', 'Zips', '[Past Top Speed]', 'Slope ', 'Friction ', 'Turn Radius ']), t)
+pg.keyboard.up('w')
+pg.keyboard.press('Escape'); until(pg, "()=>!__dbg().playing", 3000)
+pg.evaluate("()=>{document.getElementById('bDev').click();document.getElementById('dvphysPanel').click();}")
+until(pg, "()=>document.getElementById('scr-phys').classList.contains('on')", 3000)
+chk('panel from the pause menu keeps the pause look (not the splash checks)', pg.evaluate("()=>!document.getElementById('start').classList.contains('splash')"))
+n = pg.evaluate("()=>[document.querySelectorAll('#physBody input[type=number]').length,document.querySelectorAll('#physBody tr').length]")
+chk('panel: 28 built-in dials, plus the 12 rules and the 39 stat dials', n[0] == 28 and n[1] == 28 + 12 + 39, n)
+pg.fill('#physBody input[type=number][data-k="phys.steepRelMin"]', '40'); pg.dispatch_event('#physBody input[type=number][data-k="phys.steepRelMin"]', 'input')
+v = pg.evaluate("()=>[__physDials.rows.find(r=>r.k==='phys.steepRelMin').v(),document.querySelector('#physBody input[type=range][data-k=\"phys.steepRelMin\"]').value]")
+chk('panel: typing 40 sets the Relative Slope Check speed to 40 Zips and moves its slider', v[0] == 40 and float(v[1]) == 40, v)
+pg.screenshot(path='/tmp/physics_panel.png')
+pg.evaluate("()=>document.getElementById('physReset').click()")
+chk('Reset Built-in Dials: back to 10 Zips', pg.evaluate("()=>__physDials.rows.find(r=>r.k==='phys.steepRelMin').v()") == 10)
+pg.evaluate("()=>document.getElementById('physBack').click()")
+chk('Back returns to Dev Mode', pg.evaluate("()=>document.getElementById('scr-dev').classList.contains('on')"))
+pg.evaluate("()=>document.getElementById('dvphysBtn').click()")
+chk('readout off: hidden', pg.evaluate("()=>document.getElementById('physRead').hidden"))
+chk_errors(g); done(g)

@@ -17,7 +17,7 @@
     punPend = punchParams(punLvl); punPh = 2; punPT = 0; punW = 1;
     punCool = brassC('punch.cool');
     var mx = Math.max(1, Math.round(brassC('punch.cMax')));
-    if (punLvl > 0) { var lu = brassC('punch.lunge') * TILE * punLvl / mx; if (speed < lu) speed = lu; }   // a charged punch lunges her forward
+    if (punLvl > 0) { var lu = brassC('punch.lunge') * TILE * punLvl / mx; if (speed < lu) physSpeedTo(lu); }   // a charged punch lunges her forward
   }
   function punchLand(pr, now) {                                  // the strike: the nearest mob or Target straight ahead, within reach
     var rot = player.rotation.y, fx = -Math.sin(rot), fz = -Math.cos(rot), pp = player.position, reach = Math.max(0.1, brassC('punch.reach')) * Math.max(0.05, mollyScale);
@@ -112,7 +112,7 @@
     return l > 0.2 ? { x: gx / l, z: gz / l } : { x: -fx, z: -fz };
   }
   function clmSteep(F, nx, nz) { var d = 0.5; return (groundH(F.x - nx * d, F.z - nz * d) - groundH(F.x + nx * d, F.z + nz * d)) / (2 * d) > CLIMB_SLOPE; }
-  function clmFaceH(h) { heading = Math.atan2(clmNX, clmNZ); player.rotation.y = heading; if (h) yaw = heading; }
+  function clmFaceH(h) { physHeadingTo(Math.atan2(clmNX, clmNZ)); player.rotation.y = heading; if (h) yaw = heading; }
   function brassClimbTry() {                                     // Space with W held, in Pyrarmor, facing a face: grab it
     if (clmOn || !isBrass() || !pyrOn || !playing || !(jumpBuf > 0) || !keys.w || fpOn || wallOn) return false;
     var pp = player.position, fx = -Math.sin(heading), fz = -Math.cos(heading), y = pp.y + 0.6 * Math.max(0.5, mollyScale);
@@ -120,13 +120,13 @@
     var n = clmNorm(F, fx, fz); if (n.x * -fx + n.z * -fz < 0.5 || !clmSteep(F, n.x, n.z)) return false;   // she must be facing it, and it must be too steep to walk
     clmOn = true; clmNX = n.x; clmNZ = n.z; clmVU = 0; clmVS = 0; clmPull = null; jumpBuf = 0;
     pp.x = F.x + clmNX * PLAYER_RADIUS; pp.z = F.z + clmNZ * PLAYER_RADIUS; pp.y = Math.max(pp.y, groundH(pp.x, pp.z));
-    grounded = false; vy = 0; speed = 0; fallTop = pp.y; clmFaceH(false);
+    grounded = false; physVyTo(0); physSpeedTo(0); fallTop = pp.y; clmFaceH(false);
     return true;
   }
   function clmLetGo() { clmOn = false; clmPull = null; clmVU = clmVS = 0; }
   function brassClimb(dt) {                                      // one step on the face (the loop skips her usual movement while she climbs)
     var pp = player.position, R = PLAYER_RADIUS;
-    speed = 0; vy = 0; grounded = false; fallTop = pp.y;
+    physSpeedTo(0); physVyTo(0); grounded = false; fallTop = pp.y;
     if (clmPull) {                                               // pulling up: up to the lip first, then over it
       var P = clmPull; P.t += dt; var u = Math.min(1, P.t / Math.max(0.05, brassC('climb.pull'))), uy = Math.min(1, u / 0.6), ux = Math.max(0, (u - 0.6) / 0.4);
       pp.y = P.y0 + (P.y1 - P.y0) * smooth01(uy); pp.x = P.x0 + (P.x1 - P.x0) * smooth01(ux); pp.z = P.z0 + (P.z1 - P.z0) * smooth01(ux);
@@ -136,8 +136,8 @@
     }
     if (!pyrOn || !isBrass() || !playing || fpOn || wallOn) { clmLetGo(); return; }
     if (jumpBuf > 0) {                                           // Space: jump off, away from the face
-      jumpBuf = 0; clmLetGo(); heading = Math.atan2(-clmNX, -clmNZ); yaw = heading; player.rotation.y = heading;
-      speed = Math.max(0, brassC('climb.jump')) * TILE; vy = JUMP_V; pp.x += clmNX * 0.1; pp.z += clmNZ * 0.1; pp.y += 0.02; return;
+      jumpBuf = 0; clmLetGo(); physHeadingTo(Math.atan2(-clmNX, -clmNZ)); yaw = heading; player.rotation.y = heading;
+      physSpeedTo(Math.max(0, brassC('climb.jump')) * TILE); physVyTo(JUMP_V); pp.x += clmNX * 0.1; pp.z += clmNZ * 0.1; pp.y += 0.02; return;
     }
     var top = Math.max(0, brassC('climb.top')) * TILE, ac = top / Math.max(0.01, brassC('climb.accelT')) * dt;
     var wu = (keys.w ? 1 : 0) - (keys.s ? 1 : 0), ws = (keys.d ? 1 : 0) - (keys.a ? 1 : 0), wl = Math.hypot(wu, ws) || 1;
