@@ -298,3 +298,5 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-06 01:04 | Nightly-bugs | bugs: slice 3; nothing found (4 stale comments in level2.js left for Ricky); report sweep-reports/2026-12-06-bugs.md
 - 2026-12-06 02:27 | Nightly-perf | perf: slice 3; mtSpikes (Oceana Crags rock spikes) skips spikes out of reach, ~45% less time, identical heights; report sweep-reports/2026-12-06-perf.md
 - 2026-12-06 03:41 | Nightly-gameplay-edges | gameplay-edges: slice 3; fixed a Sandbox load leaving the old Ground Chunks' geometry on the GPU (test sandbox/ground_chunk); report sweep-reports/2026-12-06-gameplay-edges.md
+- 2026-12-06 03:41 | main | gameplay-edges 2026-12-06: three notes for Ricky in BACKLOG (layout mesh leak, poison clock, Crags 2 spawn on a spike); report on Nightly-gameplay-edges
+- 2026-12-06 04:32 | Nightly-path-editor-edges | path-editor-edges: slice 3; type sections no longer set a box on selected stamps that don't have it (a free ledge was moved onto the path, u null); report sweep-reports/2026-12-06-path-editor-edges.md

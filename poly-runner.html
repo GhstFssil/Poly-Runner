@@ -1613,7 +1613,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   }
   function groupChange(t, T) {                                    // a field in a type's section: set it on every selected stamp of that type
     var k = t.dataset.ok; if (!k || t.value === MIXED) return;   // (mixed) picked again: nothing changes. Anything else, an emptied box included, does what it does for one stamp
-    var list = selList().filter(function (q) { return q.t === T; }); if (!list.length) return;
+    var list = selList().filter(function (q) { return q.t === T && k in ctlVals(inspHTML(q, false)); }); if (!list.length) return;   // only the stamps whose own inspector has this box (a free ledge has no Start, a joined one no Rotation)
     snap();
     list.forEach(function (q) {
       if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid && lid !== q.id) { q.links = (q.links || []).concat([lid]); if (!q.modeA) q.modeA = 'open'; } return; }
