@@ -282,3 +282,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 17:45 | main (docs) | HANDOFF and BACKLOG from next: Physics Engine phase 7 done on next (v216 unpublished)
 - 2026-12-05 16:18 | v216 | Published next to main as v216 (Physics Engine phases 2-7) after untested areas ran: 114 pass, 0 flaky, 0 failing
 - 2026-12-05 16:45 | main | CLAUDE.md: dropped the one-browser-test rule (run_area.py already does it); publish rule now says Ricky's request to publish is the go-ahead (Ricky's request)
+- 2026-12-05 20:06 | main (docs) | BACKLOG: Rise field for 3D segments (Ricky)
