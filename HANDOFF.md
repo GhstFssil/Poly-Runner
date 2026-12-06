@@ -1,35 +1,30 @@
 # Handoff
-Last updated 2026-12-05 (Physics Engine phase 7 done, published as v216). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-05 20:20 (v217 on `next`, unpublished: Copy Settings). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
-The Physics Engine (PHYSICS.md): every movement formula in `src/physics/`, character stats as its inputs, dials to play with. With phase 7 this is done.
+Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Done (2026-12-05)
-- Phases 2 (v215), 3, 4a-4h, 5, 6 on `next` (see PHYSICS.md). Phase 4 completed. Phase 5 completed. Phase 6 completed.
-- Phase 7 (PHYSICS-PHASE7-PLAN.md; PHYSICS.md, Phase 7). Phase 7 completed.
-  - 7a Engine Calls (`physSpeedTo`, `physVyTo`, `physHeadingTo`): nothing outside `src/physics/` writes speed, vy or heading; `tests/core/physics_engine.py` (a source scan, seconds).
-  - 7b `src/physics/ground.js` (`physMove`): the sub-step move from `loop.js`, unchanged. Bump Dials; Barrier Bounce stat.
-  - 7c Wind and platform momentum into physics.js (`physWind`, `physCarry`, `physAddVel`).
-  - 7d Move Stats (11 `stat.*`: Dodecadash, Runner's Pose, Faceplant, Hover Faceplant, Water Skim, Lock Heading) and built-in dials (Style Boost speed and lift, Mob Bump). Defaults unchanged.
-  - 7e Patches as Forces, all off: `stat.fpForce`, `stat.starForce`, `phys.mudForce` (`physFaceplant`, `physMudTurn`).
-  - Dial counts now: 28 built-in, 39 stat dials (dial_table, physics_readout updated). CHANGELOG v216: an "Under the hood" group. BACKLOG: Physics Engine entry closed, so the Faceplant item is no longer paused.
+- Physics Engine phases 2 to 7 (v216, published).
+- `next`: Physics Panel Copy Settings button (`physCopy`, `physSettingsText`, test `ui/copy_settings`); CHANGELOG v217. ui area: 9 pass.
+- BACKLOG: Rise field for 3D segments (Ricky's idea).
 
 ## In progress
-- Nothing. v216 published 2026-12-05 after a full run of every untested area (core, ui, sandbox, characters, mobs, levels, path_editor): 114 pass, 0 flaky, 0 failing. The phase 7 smoke set (incl. rig_editor/stat_limits) passed earlier.
+- Ricky's bug reports (BACKLOG, 2026-12-05): Terminal Velocity in the air lets an upward push float her forever (confirmed on stock settings; the Barrier bounce); Terminal Velocity on Slopes holds a climb's loss too (endless climbs); the 2 s launch to Y 2000 on his 90° 3D segment, not reproduced.
 
 ## Decisions
-- (Ricky) A character's move number is a stat; a stamp or sandbox trait is a built-in dial. Defaults stay as they are; no default changes planned in phase 7.
-- (Claude) Engine Calls only assign; the Velocity Parts still settle lazily at the next step, so movement stays exact (settling at once would change Gravity Ramp timing).
-- (Claude) Lock Heading's numbers count as a character move (stats, Molly and Comet); the bump numbers and Mob Bump as world traits (dials).
-- (Claude) With Faceplant Skid as a Force on, the skid adds to her own ground friction (on flat ground she stops a little sooner than with it off).
-- (Claude) Left as code: the jump's shape (short hop 0.35, Barrier 0.7071), the 40-unit cap on a lip launch, `brass.*` / `comet.*` move settings (already per character). `BOUNCE_MIN` (start.html) was never used.
+- (Ricky) A character's move number is a stat; a stamp or sandbox trait is a built-in dial.
+- (Claude) Copy Settings counts a stat as changed against what the character ships with (`SHIPPED`), a built-in dial against its default.
+- (Claude) Engine Calls only assign; the Velocity Parts settle lazily at the next step.
 
 ## Next steps
-1. Ricky: try the new Stats-tab numbers and the three force switches; say which built-in dials should become saved settings.
-2. BACKLOG: half-buried walls can catch her and eat her speed; mobs, hearts, checkpoints and wind not on 3D segments yet; Faceplant on lower-body hits (now unblocked).
+1. Ricky: say whether to fix the two Terminal Velocity bugs as suggested in BACKLOG (movement changes: `physics_same.py --record` after).
+2. Ricky: for the launch, Physics Recorder on, do the run, Export Recording, plus Copy Settings; send both.
+3. Publish v217 when Ricky asks.
 
 ## Gotchas
 - One browser test at a time (about 2.3 GB each). `run_area.py all` takes about 80 min.
-- Move stats in molly.js, comet.js and lock-heading.js are declared without values: `rigRead()` in molly.js runs `applyStats` before those parts load, and an initializer there would reset them.
+- Rig() takes `storage={'runnerRig2': json}` to load someone's saved stats into a test browser.
+- Move stats in molly.js, comet.js and lock-heading.js are declared without values (`rigRead()` runs `applyStats` first).
 - `physics_same.py --record` only when a movement change is meant. `physLive()` settles the parts before reading.
 - The Path Editor's `seg3d` and the game's `sb3dSeg` must stay alike (`path_editor/loop_preset.py`).
