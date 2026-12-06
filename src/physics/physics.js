@@ -201,10 +201,10 @@
     }
     return turnStep;
   }
-  function physAir(hdt, wSlow) {                              // in the air: gravity (less Fly's lift and water) builds gravity's part of vy up to Terminal Velocity, pushes on top; the Barrier's slam instead while S is held
+  function physAir(hdt, wSlow) {                              // in the air: gravity (less Fly's lift and water) builds gravity's part of vy until it has cancelled any upward push and she falls at Terminal Velocity (a downward push adds on top); the Barrier's slam instead while S is held
     vpY(vy);
     var slam = ballOn && playing && keys.s, dG = -GRAV * (flyOn ? 1 - cometC('fly.lift') : 1) * (1 - wSlow) * (1 + GRAMP * VP.ta) * hdt, nvy;   // Gravity Ramp: x (1 + ramp x seconds gravity has pulled)
     if (slam) { nvy = Math.max(-SLAM_MAX, vy - SLAM_ACC * hdt); VP.py += nvy - vy; }   // the slam is a push
-    else { var g0 = VP.gy + dG, g1 = Math.max(-TERM_V, g0); if (g0 <= -TERM_V) PHYS.lim = 'Terminal Velocity'; nvy = vy + (g1 - VP.gy); VP.gy = g1; if (dG) VP.ta += hdt; }
+    else { var tf = -TERM_V - Math.max(0, VP.py), g0 = VP.gy + dG, g1 = Math.max(tf, g0); if (g0 <= tf) PHYS.lim = 'Terminal Velocity'; nvy = vy + (g1 - VP.gy); VP.gy = g1; if (dG) VP.ta += hdt; }
     player.position.y += (vy + nvy) * 0.5 * hdt; vy = nvy;
   }

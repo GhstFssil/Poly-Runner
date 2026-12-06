@@ -1,4 +1,4 @@
-# Terminal Velocity: gravity's own part of her velocity stops at Terminal Velocity, her pushes add on top; on slopes too when Terminal Velocity on Slopes is on
+# Terminal Velocity: gravity cancels an upward push, then her fall stops at Terminal Velocity, a downward push adding on top (a push up bigger than Terminal Velocity still comes back down); on slopes too when Terminal Velocity on Slopes is on
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 from rig import *
@@ -23,7 +23,10 @@ def run(n, **k):
     return L, bad
 TV = pg.evaluate("__physDials.rows.find(r=>r.k==='stat.fall').v()")
 place(*P0, dy=400, air=True); pg.evaluate("__vy(20)"); L, b = run(240)
-chk('a long fall after a push up: gravity held at Terminal Velocity, the push still on top', b == 0 and not L['grounded'] and abs(L['vyGrav'] + TV) < 1e-3 and abs(L['vyPush'] - 10) < 0.5 and abs(L['vy'] - (L['vyPush'] - TV)) < 1e-3 and L['lim'] == 'Terminal Velocity', L)
+chk('a long fall after a push up: gravity cancels the push, then she falls at Terminal Velocity', b == 0 and not L['grounded'] and abs(L['vy'] + TV) < 1e-3 and abs(L['vyGrav'] + TV + L['vyPush']) < 1e-3 and abs(L['vyPush'] - 10) < 0.5 and L['lim'] == 'Terminal Velocity', L)
+place(*P0, dy=5, air=True); pg.evaluate("a=>__vy(a)", (TV + 10) * 2); L, b = run(60); top = pg.evaluate("__dbg().y")
+L2, b2 = run(600)
+chk('a push up bigger than Terminal Velocity: she slows, stops rising and comes back down (no floating away)', b + b2 == 0 and L2['grounded'] and pg.evaluate("__dbg().y") < top, (round(top, 1), L, L2))
 place(*P0, dy=500, air=True); pg.evaluate("__vy(-60)"); L, b = run(180)
 chk('a push down adds past Terminal Velocity', b == 0 and not L['grounded'] and abs(L['vyGrav'] + TV) < 1e-3 and L['vyPush'] < -29 and abs(L['vy'] - (L['vyPush'] - TV)) < 1e-3, L)
 place(C[0] + 15, C[1], speed=20, h=-3.14159265 / 2); L, b = run(90)

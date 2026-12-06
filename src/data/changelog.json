@@ -2,12 +2,18 @@
   {
     "v": "v217",
     "d": "Dec 5, 2026",
-    "t": "Copy Settings in the Physics Panel",
+    "t": "Copy Settings, and a Barrier bounce that floated away",
     "g": [
       [
         "New",
         [
           "Physics Panel: a Copy Settings button copies every dial's value as text, the ones you changed listed first, so you can paste them into a bug report."
+        ]
+      ],
+      [
+        "Fixed",
+        [
+          "A big upward push (a Barrier bounce, a launch) bigger than Terminal Velocity no longer floats her upward forever: gravity now cancels the push before Terminal Velocity limits her fall."
         ]
       ]
     ]

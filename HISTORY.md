@@ -285,3 +285,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 20:06 | main (docs) | BACKLOG: Rise field for 3D segments (Ricky)
 - 2026-12-05 20:20 | next (v217) | Physics Panel: Copy Settings button (every dial as text, changed ones first; stats compared with what the character ships with), so Ricky can send his settings in a bug report; test ui/copy_settings
 - 2026-12-05 20:22 | main (docs) | BACKLOG: two Terminal Velocity bugs (air push floats forever; slopes hold a climb's loss) and the unreproduced 3D launch; HANDOFF updated
+- 2026-12-05 21:05 | v217 | Terminal Velocity in the air: gravity now cancels an upward push before holding her fall to Terminal Velocity (a push up bigger than Terminal Velocity, like a Barrier bounce, floated her away forever); core/terminal_velocity updated; published v217 with Copy Settings
