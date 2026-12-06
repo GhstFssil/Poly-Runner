@@ -287,4 +287,9 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 20:22 | main (docs) | BACKLOG: two Terminal Velocity bugs (air push floats forever; slopes hold a climb's loss) and the unreproduced 3D launch; HANDOFF updated
 - 2026-12-05 21:05 | v217 | Terminal Velocity in the air: gravity now cancels an upward push before holding her fall to Terminal Velocity (a push up bigger than Terminal Velocity, like a Barrier bounce, floated her away forever); core/terminal_velocity updated; published v217 with Copy Settings
 - 2026-12-05 21:15 | main (docs) | BACKLOG: the 3D launch is a teleport (a height-map segment above a 3D wall is a solid pillar; leaving the wall lifts her to its top), air push bug closed (v217); HANDOFF updated
+- 2026-12-06 01:05 | main | bugs 2026-12-06: For Ricky note in BACKLOG (stale level2.js comments); report on Nightly-bugs
+- 2026-12-06 02:28 | main | perf nightly 2026-12-06-perf: slice 3; mtSpikes faster on Nightly-perf (identical output); sbNear idea added to BACKLOG; report sweep-reports/2026-12-06-perf.md on Nightly-perf
 - 2026-12-06 01:04 | Nightly-bugs | bugs: slice 3; nothing found (4 stale comments in level2.js left for Ricky); report sweep-reports/2026-12-06-bugs.md
+- 2026-12-06 01:04 | Nightly-bugs | bugs: slice 3; nothing found (4 stale comments in level2.js left for Ricky); report sweep-reports/2026-12-06-bugs.md
+- 2026-12-06 02:27 | Nightly-perf | perf: slice 3; mtSpikes (Oceana Crags rock spikes) skips spikes out of reach, ~45% less time, identical heights; report sweep-reports/2026-12-06-perf.md
+- 2026-12-06 03:41 | Nightly-gameplay-edges | gameplay-edges: slice 3; fixed a Sandbox load leaving the old Ground Chunks' geometry on the GPU (test sandbox/ground_chunk); report sweep-reports/2026-12-06-gameplay-edges.md
