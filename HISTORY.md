@@ -284,3 +284,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 16:45 | main | CLAUDE.md: dropped the one-browser-test rule (run_area.py already does it); publish rule now says Ricky's request to publish is the go-ahead (Ricky's request)
 - 2026-12-05 20:06 | main (docs) | BACKLOG: Rise field for 3D segments (Ricky)
 - 2026-12-05 20:20 | next (v217) | Physics Panel: Copy Settings button (every dial as text, changed ones first; stats compared with what the character ships with), so Ricky can send his settings in a bug report; test ui/copy_settings
+- 2026-12-05 20:22 | main (docs) | BACKLOG: two Terminal Velocity bugs (air push floats forever; slopes hold a climb's loss) and the unreproduced 3D launch; HANDOFF updated
