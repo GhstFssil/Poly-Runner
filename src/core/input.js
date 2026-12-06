@@ -21,7 +21,7 @@
     if (e.code === 'KeyD') keys.d = false;
     if (e.code === 'Space') {
       spaceDown = false;
-      if (!grounded && vy > 0) vy = 0;       // let go early and she stops rising and starts to fall at once
+      if (!grounded && vy > 0) physVyTo(0);       // let go early and she stops rising and starts to fall at once
     }
   });
   window.addEventListener('blur', function () { keys.w = false; keys.s = false; keys.a = false; keys.d = false; spaceDown = false; sideKeys.l = sideKeys.r = false; });

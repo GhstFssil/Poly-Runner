@@ -1,0 +1,358 @@
+{
+ "molly": {
+  "tTop": 7,
+  "dTop": 561.333,
+  "tCoast": 33.3333,
+  "dCoast": 2665.333,
+  "tBrake": 4.1667,
+  "dBrake": 332.0,
+  "jumpH": 7.22,
+  "airtime": 1.2167,
+  "fallTerm": 50,
+  "fallTTerm": 2.5,
+  "fallRampTerm": 50,
+  "fallRampTTerm": 1.75,
+  "turn": [
+   {
+    "v": 29.507,
+    "radius": 86.679,
+    "rate": 0.6808,
+    "expected": 87.067
+   },
+   {
+    "v": 49.507,
+    "radius": 244.934,
+    "rate": 0.4042,
+    "expected": 245.096
+   },
+   {
+    "v": 69.507,
+    "radius": 483.186,
+    "rate": 0.2877,
+    "expected": 483.124
+   },
+   {
+    "v": 79.967,
+    "radius": 639.733,
+    "rate": 0.25,
+    "expected": 639.467
+   }
+  ],
+  "ramps": {
+   "10": {
+    "upFromTop": {
+     "min": 80,
+     "atTop": 80,
+     "lims": [
+      "Top Speed"
+     ],
+     "t": 17.15
+    },
+    "upFromRest": {
+     "atTop": 69.779,
+     "t": 8.45,
+     "made": true
+    },
+    "downDriving": {
+     "atBottom": 80.925,
+     "max": 80.965,
+     "lims": [
+      "Past Top Speed",
+      "Top Speed"
+     ],
+     "t": 6.667
+    },
+    "downCoasting": {
+     "atBottom": 0,
+     "max": 0,
+     "lims": [],
+     "t": 40
+    }
+   },
+   "20": {
+    "upFromTop": {
+     "min": 80,
+     "atTop": 80,
+     "lims": [
+      "Top Speed"
+     ],
+     "t": 5.733
+    },
+    "upFromRest": {
+     "atTop": 55.192,
+     "t": 10.8,
+     "made": true
+    },
+    "downDriving": {
+     "atBottom": 87.074,
+     "max": 87.074,
+     "lims": [
+      "Past Top Speed",
+      "Top Speed"
+     ],
+     "t": 6.333
+    },
+    "downCoasting": {
+     "atBottom": 51.615,
+     "max": 51.615,
+     "lims": [],
+     "t": 15.517
+    }
+   },
+   "30": {
+    "upFromTop": {
+     "min": 80,
+     "atTop": 80,
+     "lims": [
+      "Top Speed"
+     ],
+     "t": 6.05
+    },
+    "upFromRest": {
+     "atTop": 34.357,
+     "t": 17.217,
+     "made": true
+    },
+    "downDriving": {
+     "atBottom": 96.003,
+     "max": 96.003,
+     "lims": [
+      "Past Top Speed",
+      "Top Speed"
+     ],
+     "t": 6.2
+    },
+    "downCoasting": {
+     "atBottom": 70.777,
+     "max": 70.777,
+     "lims": [],
+     "t": 11.233
+    }
+   },
+   "45": {
+    "upFromTop": {
+     "min": 66.046,
+     "atTop": 66.264,
+     "lims": [],
+     "t": 7.483
+    },
+    "upFromRest": {
+     "atTop": 3.866,
+     "t": 60,
+     "made": false
+    },
+    "downDriving": {
+     "atBottom": 114.315,
+     "max": 114.315,
+     "lims": [
+      "Past Top Speed"
+     ],
+     "t": 6.517
+    },
+    "downCoasting": {
+     "atBottom": 97.664,
+     "max": 97.664,
+     "lims": [],
+     "t": 9.35
+    }
+   }
+  },
+  "mud": {
+   "min": 80,
+   "exit": 80
+  },
+  "wind": {
+   "max": 120,
+   "maxPush": 120,
+   "lims": [
+    "Past Top Speed",
+    "Top Speed"
+   ]
+  },
+  "windCoast": {
+   "max": 118.58,
+   "exit": 118.06
+  },
+  "water": {
+   "max": 54.454,
+   "t": 4.6
+  }
+ },
+ "comet_hover": {
+  "tTop": 7,
+  "dTop": 561.333,
+  "tCoast": 7.0333,
+  "dCoast": 560.07,
+  "tBrake": 2.35,
+  "dBrake": 185.803,
+  "jumpH": 7.22,
+  "airtime": 1.2167,
+  "fallTerm": 50,
+  "fallTTerm": 2.5,
+  "fallRampTerm": 50,
+  "fallRampTTerm": 1.75,
+  "turn": [
+   {
+    "v": 29.507,
+    "radius": 86.679,
+    "rate": 0.6808,
+    "expected": 87.067
+   },
+   {
+    "v": 49.507,
+    "radius": 244.934,
+    "rate": 0.4042,
+    "expected": 245.096
+   },
+   {
+    "v": 69.507,
+    "radius": 483.186,
+    "rate": 0.2877,
+    "expected": 483.124
+   },
+   {
+    "v": 79.967,
+    "radius": 639.733,
+    "rate": 0.25,
+    "expected": 639.467
+   }
+  ],
+  "ramps": {
+   "10": {
+    "upFromTop": {
+     "min": 80,
+     "atTop": 80,
+     "lims": [
+      "Top Speed"
+     ],
+     "t": 17.15
+    },
+    "upFromRest": {
+     "atTop": 69.779,
+     "t": 8.45,
+     "made": true
+    },
+    "downDriving": {
+     "atBottom": 80,
+     "max": 80,
+     "lims": [
+      "Top Speed"
+     ],
+     "t": 6.667
+    },
+    "downCoasting": {
+     "atBottom": 0,
+     "max": 0,
+     "lims": [],
+     "t": 40
+    }
+   },
+   "20": {
+    "upFromTop": {
+     "min": 80,
+     "atTop": 80,
+     "lims": [
+      "Top Speed"
+     ],
+     "t": 5.733
+    },
+    "upFromRest": {
+     "atTop": 55.192,
+     "t": 10.8,
+     "made": true
+    },
+    "downDriving": {
+     "atBottom": 80,
+     "max": 80,
+     "lims": [
+      "Top Speed"
+     ],
+     "t": 6.417
+    },
+    "downCoasting": {
+     "atBottom": 0,
+     "max": 0,
+     "lims": [],
+     "t": 40
+    }
+   },
+   "30": {
+    "upFromTop": {
+     "min": 80,
+     "atTop": 80,
+     "lims": [
+      "Top Speed"
+     ],
+     "t": 6.05
+    },
+    "upFromRest": {
+     "atTop": 34.357,
+     "t": 17.217,
+     "made": true
+    },
+    "downDriving": {
+     "atBottom": 80,
+     "max": 80,
+     "lims": [
+      "Top Speed"
+     ],
+     "t": 6.433
+    },
+    "downCoasting": {
+     "atBottom": 0,
+     "max": 0,
+     "lims": [],
+     "t": 40
+    }
+   },
+   "45": {
+    "upFromTop": {
+     "min": 66.046,
+     "atTop": 66.264,
+     "lims": [],
+     "t": 7.483
+    },
+    "upFromRest": {
+     "atTop": 3.866,
+     "t": 60,
+     "made": false
+    },
+    "downDriving": {
+     "atBottom": 88.575,
+     "max": 88.726,
+     "lims": [
+      "Past Top Speed",
+      "Top Speed"
+     ],
+     "t": 6.967
+    },
+    "downCoasting": {
+     "atBottom": 0,
+     "max": 0,
+     "lims": [],
+     "t": 40
+    }
+   }
+  },
+  "mud": {
+   "min": 80,
+   "exit": 80
+  },
+  "wind": {
+   "max": 120,
+   "maxPush": 120,
+   "lims": [
+    "Past Top Speed",
+    "Top Speed"
+   ]
+  },
+  "windCoast": {
+   "max": 19.81,
+   "exit": 0
+  },
+  "water": {
+   "max": 54.52,
+   "t": 4.6
+  }
+ }
+}

@@ -53,7 +53,7 @@
     var wSlow = WATER_SLOW * wDepth, wTop = RUN_SPEED * (1 - wSlow);   // Water Slowdown: the same share off her top speed, acceleration and gravity, and onto her friction (x 1 + share)
     var acc = ballOn ? ACCEL * 0.5 : ACCEL;                  // rolling in the barrier: half the acceleration and deceleration
     var cfac = 1;
-    plOn = false; sbWallEnter(now);
+    plOn = false; srEnter(now);
     physSlope(wSlow);                                         // the Physics Engine (physics/physics.js): gravity's pull along the slope under her
     var pull = PHYS.pull, sliding = PHYS.sliding, perpD = PHYS.perpD, sl = PHYS.sl;
     // Dodecadash: standing still in the Barrier, hold S and it spins up in place. Let go and she shoots off at 20 Zips for every second held (120 at most).
@@ -61,7 +61,7 @@
     dashNow = playing && ballOn && grounded && speed < 0.5 && keys.s && !keys.w;
     if (dashNow) dashHold += sdt;
     else {
-      if (dashHold >= 0.25 && playing && ballOn && grounded && !keys.w && !keys.s) speed = Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE;
+      if (dashHold >= 0.25 && playing && ballOn && grounded && !keys.w && !keys.s) physSpeedTo(Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE);
       dashHold = 0;
     }
     cometInput(sdt); brassInput(sdt);
@@ -75,7 +75,7 @@
     var rpOn = playing && grounded && !ballOn && isMolly() && speed < 0.5 && keys.s && !keys.w;   // Molly only
     if (rpOn) { rpHold += sdt; if (rpHold >= RP_TIME) { if (!rpReady) { rpReady = true; rpFlash = 0; } rpFlash += sdt; } }
     else {
-      if (rpReady && playing && grounded && !ballOn && !keys.w && !keys.s) speed = RP_SPEED;
+      if (rpReady && playing && grounded && !ballOn && !keys.w && !keys.s) physSpeedTo(RP_SPEED);
       rpHold = 0; rpReady = false; rpFlash = 0;
     }
     var glow = rpReady && rpFlash < RP_FLASH_T ? 0.55 * Math.max(0, Math.sin(rpFlash / RP_FLASH_T * Math.PI * 4)) : 0;   // two soft pulses
@@ -88,36 +88,19 @@
     var fricN = physSpeed(pull, sl, acc, wTop, wSlow, mudStall, chg, sdt);   // the Physics Engine: her speed along her heading
     physFallLine(perpD, fricN, chg, mudStall, sdt);          // the Physics Engine: the fall line turns her heading
 
-    if (level === 3 && playing && !wallOn) {                 // Wind: a true vector sum, like the slope's pull above. Her velocity plus the wind's push (up to its top speed along it) gives her new speed and direction. An upward push lifts her off the ground once it beats gravity
-      var wnd = sbWindAt(player.position.x, player.position.y + 1, player.position.z);
-      if (wnd) {
-        var wvx = -Math.sin(heading) * speed, wvz = -Math.cos(heading) * speed, wdv = sbWindDv(wnd, wvx, grounded ? 0 : vy, wvz, sdt);
-        if (wdv > 0) {
-          wvx += wnd.dx * wdv; wvz += wnd.dz * wdv; var wsp = Math.hypot(wvx, wvz);
-          if (wsp > 1e-4) { var wnh = Math.atan2(-wvx, -wvz); if (fpOn) fpHead = wnh; heading = wnh; } speed = wsp; if (fpOn) fpSpeed = Math.max(fpSpeed, wsp);
-          if (!grounded) vy += wnd.dy * wdv;
-          else if (wnd.dy * wnd.acc > GRAV) { grounded = false; vy = wnd.dy * wdv; player.position.y += 0.02; cfac = 1; }
-        }
-      }
-    }
-    if (fpOn) {                                              // sliding along on her face: slowed at 25 Zips a second, no steering, until she stops
-      fpSpeed = Math.max(0, fpSpeed - FP_DECEL * TILE * sdt); speed = Math.min(speed, fpSpeed); heading = fpHead;
-      if (fpSpeed <= 0.01 && speed <= 0.01) { fpOn = false; speed = 0; }
-    }
+    if (level === 3 && playing && !wallOn && physWind(sdt)) cfac = 1;   // the Physics Engine: Wind (a push; an upward one lifts her off the ground)
+    if (fpOn) physFaceplant(sdt);                            // the Physics Engine: sliding along on her face, no steering, until she stops
     // Steering. Her direction of travel is her own; the camera only says where she wants to go. While she runs or brakes
     // her feet can swing that direction toward the camera at GRIP / speed rad/s, so the faster she goes the wider the arc.
     // With no key down she coasts in a straight line. Turning bleeds a little speed.
     var turnStep = 0, driftNow = 0;
-    if (fpOn) heading = fpHead;
-    if (mudStall) {                                          // spun round to face downhill
-      var tg = Math.atan2(-slDx, -slDz), dg = Math.atan2(Math.sin(tg - heading), Math.cos(tg - heading));
-      heading += Math.max(-6 * sdt, Math.min(6 * sdt, dg));
-    }
+    if (fpOn) physHeadingTo(fpHead);
+    if (mudStall) physMudTurn(sdt);                          // the Physics Engine: the mud ramp turns her to face downhill
     {                                                        // Drift: A or D at 30 Zips or more swings her momentum (and the camera with it) 15 degrees that way, quickly. It lasts while the key is held, and after it is let go it cannot start again for 1 second
       var dSide = keys.a && !keys.d ? 1 : keys.d && !keys.a ? -1 : 0, dOk = playing && grounded && !ballOn && !sliding && !fpOn && !mudStall && speed >= RIGCFG['m.drift.minZips'] * 2;
       if (driftHeld && (!dOk || dSide !== driftSide)) { driftHeld = false; driftKick = 0; driftCool = RIGCFG['m.drift.cool']; }
       else if (!driftHeld) { driftCool = Math.max(0, driftCool - sdt); if (dSide && dOk && driftCool <= 0) { driftHeld = true; driftSide = dSide; driftKick = RIGCFG['m.drift.angle'] * Math.PI / 180; } }
-      if (driftHeld && driftKick > 0) { var kst = Math.min(driftKick, RIGCFG['m.drift.angle'] * Math.PI / 180 / Math.max(0.02, RIGCFG['m.drift.time']) * sdt); heading += driftSide * kst; yaw += driftSide * kst; driftKick -= kst; }
+      if (driftHeld && driftKick > 0) { var kst = Math.min(driftKick, RIGCFG['m.drift.angle'] * Math.PI / 180 / Math.max(0.02, RIGCFG['m.drift.time']) * sdt); physHeadingTo(heading + (driftSide * kst)); yaw += driftSide * kst; driftKick -= kst; }
       if (driftHeld) driftNow = driftSide;
     }
     if (lookBack) {                                          // Free Look just ended: the camera swings back behind her before she steers by it again
@@ -129,16 +112,16 @@
     }
 
     if (plOn && grounded) { var pa1 = toPl(wrapA(heading - plHu)), cp1 = Math.cos(pa1), st1 = Math.sin(plTh); cfac = Math.sqrt(Math.max(0.0025, 1 - cp1 * cp1 * st1 * st1)); }   // how much of each unit along the surface is ground covered (flat view)
-    if (wallOn) sbWallMove(sdt, now);
+    if (wallOn) srMove(sdt, now, wSlow);                 // Surface Run (physics/surface.js): walls, loops, 3D segments
     if (clmOn) brassClimb(sdt); else if (brassClimbTry()) jumpBuf = 0;   // Brass's wall climb (Pyrarmor)
     var segX0 = player.position.x, segZ0 = player.position.z;
     // Jump: leave the ground at the speed that carries her exactly JUMP_H up. A press just before landing is remembered.
     jumpBuf = Math.max(0, jumpBuf - sdt);
     if (jumpBuf > 0 && grounded && playing && !wallOn) {
-      vy = (spaceDown ? JUMP_V : JUMP_V * 0.35) * (ballOn ? 0.7071 : 1); grounded = false; jumpBuf = 0; player.position.y += 0.02; speed *= cfac; cfac = 1;
+      physVyTo((spaceDown ? JUMP_V : JUMP_V * 0.35) * (ballOn ? 0.7071 : 1)); grounded = false; jumpBuf = 0; player.position.y += 0.02; physSpeedTo(speed * (cfac)); cfac = 1;
       if (level === 3 && sbRampEnd(player.position.x, player.position.z)) {   // a jump from the last 5 units of the ramp: a Style Boost
-        vy = Math.max(vy, 44);                                                       // she leaves at least as hard as the ramp itself would throw her, so the boost never costs her the gap
-        speed += 20 * TILE; styleStacks += 1; styleUntil = now + 3000;                // +20 Zips; Segs count one more times as much for the next 3 s (each new boost restarts the clock)
+        physVyTo(Math.max(vy, STYLE_LIFT));                                                       // she leaves at least as hard as the ramp itself would throw her, so the boost never costs her the gap
+        physSpeedTo(speed + STYLE_BOOST); styleStacks += 1; styleUntil = now + 3000;                // +20 Zips; Segs count one more times as much for the next 3 s (each new boost restarts the clock)
         burstConfetti(player.position.x, player.position.y, player.position.z, -Math.sin(heading) * speed, -Math.cos(heading) * speed);
       }
     }   // already let go: just a hop
@@ -146,101 +129,9 @@
     // Move in small steps so she can't skip past a trunk at top speed. Hitting a trunk, a wall or a ledge face too steep
     // to walk up stops her dead. Each step also runs gravity and checks the ground (the same triangles the mesh draws):
     // she follows it on foot, goes airborne when it falls away, and lands when she meets it.
-    if (fpOn) heading = fpHead;
-    var fx = -Math.sin(heading), fz = -Math.cos(heading);
-    var moveDist = speed * cfac * sdt;
-    var steps = wallOn || clmOn ? 0 : Math.max(1, Math.ceil(moveDist / 0.4), Math.ceil(sdt / 0.017));
-    var stepLen = moveDist / steps, hdt = sdt / steps;
-    var pp = player.position, blocked = false, bumpTurned = false;
-    // Relative Slope Check: running (10 Zips or more) she can climb ground up to CLIMB_SLOPE's angle steeper than the slope she is on
-    // along her heading, never less than she could from level ground, and only onto a steep surface at least a unit wide (slopeWide)
-    var climbRise = CLIMB_SLOPE;
-    if (grounded && Math.abs(speed) >= STEEP_REL_MIN) { var crA = Math.atan(sgx * fx + sgz * fz) + Math.atan(CLIMB_SLOPE); if (crA > Math.atan(CLIMB_SLOPE)) climbRise = crA >= Math.PI / 2 ? Infinity : Math.tan(crA); }
-    for (var si = 0; si < steps; si++) {
-      var bumpedStep = false;
-      if (grounded || ballOn) fallTop = pp.y; else if (pp.y > fallTop) fallTop = pp.y;
-      if (!grounded) physAir(hdt, wSlow);                    // the Physics Engine: gravity in the air
-      if (!blocked) {
-        var ox = pp.x, oz = pp.z;
-        pp.x += fx * stepLen;
-        pp.z += fz * stepLen;
-        var c0x = pp.x, c0z = pp.z;
-        var hitSolid = collide();
-        var gH = groundH(pp.x, pp.z);
-        var bumpNX = 0, bumpNZ = 0, bumped = false, ledgeHit = false;
-        if (hitSolid) {
-          bumpNX = pp.x - c0x; bumpNZ = pp.z - c0z; bumped = true;          // pushed out of a trunk or wall: the way she was pushed is its surface normal
-        } else if (gH > pp.y + CLIMB_SLOPE * stepLen + 0.03 && !(gH <= pp.y + climbRise * stepLen + 0.03 && slopeWide((ox + c0x) / 2, (oz + c0z) / 2, fx, fz))) {
-          bumpNX = groundH(c0x - 1.25, c0z) - groundH(c0x + 1.25, c0z) + 0.5 * (groundH(c0x - 3.5, c0z) - groundH(c0x + 3.5, c0z));     // a ledge face: it faces downhill (sampled wide, so a rough rock face cannot send her off at an odd angle)
-          bumpNZ = groundH(c0x, c0z - 1.25) - groundH(c0x, c0z + 1.25) + 0.5 * (groundH(c0x, c0z - 3.5) - groundH(c0x, c0z + 3.5));
-          pp.x = ox; pp.z = oz; bumped = true; ledgeHit = true;
-        }
-        if (bumped) {
-          bumpedStep = true;
-          // A collision no longer stops her: she glances off along the surface (a head-on hit goes whichever way the camera favours),
-          // and, once every quarter second, loses 30 Zips and shakes the camera. At 50 Zips or more, outside the Barrier, it costs a heart.
-          var bl = Math.sqrt(bumpNX * bumpNX + bumpNZ * bumpNZ);
-          if (bl < 1e-6) { bumpNX = -fx; bumpNZ = -fz; bl = 1; }
-          bumpNX /= bl; bumpNZ /= bl;
-          var bdn = fx * bumpNX + fz * bumpNZ, btx = fx - bdn * bumpNX, btz = fz - bdn * bumpNZ, btl = Math.sqrt(btx * btx + btz * btz);
-          var headOn = btl < 0.3;                                  // within about 17 degrees of head-on: it stops her instead of spinning her off
-          if (btl < 0.15) {
-            var cfx = -Math.sin(yaw), cfz = -Math.cos(yaw), sgn = (cfx * -bumpNZ + cfz * bumpNX) >= 0 ? 1 : -1;
-            btx = -bumpNZ * sgn; btz = bumpNX * sgn; btl = 1;
-          }
-          if (bdn < 0 && now >= bumpUntil && speed > 0.5) {   // only a real hit, heading into it, and at most once a second
-            btx /= btl; btz /= btl;
-            if (!headOn) {
-              fx = btx; fz = btz;
-              var newH = Math.atan2(-fx, -fz), dH = Math.atan2(Math.sin(newH - heading), Math.cos(newH - heading));
-              heading = newH;
-              yaw += Math.max(-0.8, Math.min(0.8, dH));
-              bumpTurned = true;
-            }       // the camera swings round with her (by up to about 45 degrees), so she does not just steer back into it
-            bumpUntil = now + 1000;                          // a full second before another collision can cost her anything. In between she is only pushed clear, never turned, so she cannot circle a trunk
-            var wasFast = speed * -bdn >= 50 * TILE;           // a heart goes only if the part of her speed driving straight into the surface is 50 Zips or more, so a glancing blow is safe
-            speed = headOn ? 0 : Math.max(0, speed - 30 * TILE);
-            if (wasFast && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28);
-            stepLen = speed * cfac * hdt;
-            if (speed <= 0.01) blocked = true;
-          } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
-            fx = btx / btl; fz = btz / btl; heading = Math.atan2(-fx, -fz); stepLen = speed * cfac * hdt;
-          } else if (ledgeHit) {                              // a ledge face that stopped the step but is not being run into (along it, or its sampled face points away): she cannot move, so her speed goes too, instead of staying on while she stands pinned
-            speed = 0; stepLen = 0; blocked = true;
-          }
-        }
-      }
-      var g = groundH(pp.x, pp.z);
-      if (grounded) {
-        // She follows the ground at whatever angle it runs, carrying her speed along it. Only a sudden change in the angle (a lip,
-        // a cliff, the top of a ramp) throws her into the air, and then she leaves at the angle she was running.
-        gradAt(pp.x, pp.z);
-        if (bumpTurned || bumpedStep) { bumpTurned = false; sgx = ggx; sgz = ggz; if (pp.y - g < 3) pp.y = Math.min(pp.y, g + 0.05); }   // she has just hit something and been pushed clear: the ground under her is not a lip, so it never throws her into the air
-        var dNow = -(ggx * fx + ggz * fz), runDrop = -(sgx * fx + sgz * fz);
-        if (pp.y - g > 0.05 && (Math.atan(dNow) - Math.atan(runDrop) > LAUNCH_ANGLE || pp.y - g > 0.35 + Math.max(0, dNow, runDrop) * Math.max(stepLen, 0.4))) {
-          grounded = false; speed *= 1 / Math.sqrt(1 + runDrop * runDrop); cfac = 1; vy = Math.max(-FALL_MAX, Math.min(40, -speed * runDrop));
-        } else if (!ballOn && (Math.abs(speed) >= STEEP_REL_MIN ? tooSteep(pp.x, pp.z, sgx, sgz) : tooSteep(pp.x, pp.z)) && !lowPoint(pp.x, pp.z)) {   // Relative Slope Check: running, judged against the slope she is on (sgx, sgz); slow, against level ground
-          pp.y = g; grounded = false; vy = Math.min(vy, 0); cfac = 1;   // ground this steep is not somewhere to stand: she loses her footing and slides down it
-        } else {
-          pp.y = g;
-          var kq = Math.min(1, Math.max(stepLen, 0.4) / 6);
-          sgx += (ggx - sgx) * kq; sgz += (ggz - sgz) * kq;
-        }
-      }
-      var slidSteep = false;
-      if (!grounded && pp.y <= g && !ballOn && vy <= 0 && tooSteep(pp.x, pp.z)) {   // come down on ground too steep to stand on: no landing. She slides down it, moved downhill as far as she sank, so she stays on its face and falls along it
-        var sgl = Math.sqrt(ggx * ggx + ggz * ggz), sink = g - pp.y, smv = Math.min(2, sink / sgl + 0.02), sux = ggx / sgl, suz = ggz / sgl, sn0 = Math.max(1, Math.ceil(smv / 0.2)), sbt = smv, sbg = 1e9, sk;
-        for (sk = 1; sk <= sn0; sk++) { var st1 = smv * sk / sn0, sg1 = groundH(pp.x - sux * st1, pp.z - suz * st1); if (sg1 < sbg) { sbg = sg1; sbt = st1; } else if (sg1 > sbg + 0.05) break; }   // no further than the lowest point on the way: in a narrow cone or V the bottom is closer than that, and going past it put her on the far face, sliding back and forth for ever
-        pp.x -= sux * sbt; pp.z -= suz * sbt;
-        var g2 = groundH(pp.x, pp.z); if (pp.y < g2) pp.y = g2;
-        g = g2; slidSteep = tooSteep(pp.x, pp.z) && !lowPoint(pp.x, pp.z);   // still on the face: no landing this step (at the bottom of a cone or V, with nowhere lower to go, she lands)
-      }
-      if (!grounded && pp.y <= g && !slidSteep) {
-        pp.y = g;
-        if (vy <= 0 && ballOn && playing && Math.floor(-vy * BOUNCE_KEEP / TILE) >= 1) { vy = Math.floor(-vy * BOUNCE_KEEP / TILE) * TILE; shake(Math.min(0.3, vy * 0.004)); }   // the Barrier does not land: it bounces back up at half the speed it came down at, keeping its run along the ground
-        else if (vy <= 0) { grounded = true; vy = 0; gradAt(pp.x, pp.z); sgx = ggx; sgz = ggz; landFall(fallTop - pp.y); }
-      }
-    }
+    if (fpOn) physHeadingTo(fpHead);
+    physMove(sdt, now, wSlow, cfac);                         // the Physics Engine (physics/ground.js): sub-steps, bumps, the ground, launches, landing
+    var pp = player.position;
     var sub = false, bottomY = PLANE_Y - 150;
     if (playing) {
       if (level === 3 && SB) {
@@ -257,13 +148,14 @@
 
     // Her body faces the way she is moving, so it turns exactly as fast as her direction changes.
     // Standing still, she turns to face the camera instead.
+    if (!wallOn && (player.rotation.x || player.rotation.z)) { player.rotation.x = 0; player.rotation.z = 0; }   // off Surface Run her body stands upright again (srPose turns the whole of her on it)
     var prevRot = player.rotation.y;
     if (speed > 0.05 || keys.w || keys.s || sliding || freeLook || lookBack || clmOn) {   // in Free Look she keeps facing her own way
       player.rotation.y = heading;
     } else {
       var diff = Math.atan2(Math.sin(yaw - prevRot), Math.cos(yaw - prevRot));
       player.rotation.y += diff * Math.min(1, dt * 10);
-      heading = player.rotation.y;
+      physHeadingTo(player.rotation.y);
     }
     var step = Math.atan2(Math.sin(player.rotation.y - prevRot), Math.cos(player.rotation.y - prevRot));
     var rate = dt > 0 ? step / dt : 0;
@@ -276,7 +168,7 @@
     leanZ += (leanTarget - leanZ) * Math.min(1, dt * 8);
     // Side tilt: on a banked path or a cross-slope her frame tilts to the ground under her, as it does for slopes ahead and behind (the right side up when the ground rises to her right)
     var sideTarget = 0;
-    if (wallOn) sideTarget = Math.max(-1.45, Math.min(1.45, -wallR));
+    if (wallOn) sideTarget = 0;                                     // on Surface Run her whole body takes the surface's frame (srPose), so no extra tilt
     else if (grounded) {                                              // (the Barrier leans too, below) the ground's cross-slope averaged over a small patch round her feet, so the facets of bumpy ground do not each flick her
       var gsx = 0, gsz = 0, ppx = player.position.x, ppz = player.position.z;
       for (var soi = 0; soi < SIDE_OFF.length; soi++) { groundGrad(ppx + SIDE_OFF[soi][0], ppz + SIDE_OFF[soi][1]); gsx += ggx; gsz += ggz; }
@@ -289,7 +181,7 @@
     var hsp = Math.abs(speed) + 6, vmove = dt > 0 ? (player.position.y - pitchPrevY) / dt : 0;
     if (!isFinite(vmove) || dt <= 0 || Math.abs(player.position.y - pitchPrevY) > 20) vmove = 0;   // a respawn or teleport is not a motion
     pitchPrevY = player.position.y; vmoveS += (vmove - vmoveS) * Math.min(1, dt * 6);   // smoothed, so bumps under her feet do not nod her up and down
-    var pitchTarget = Math.max(-0.7, Math.min(0.7, tiltSoft(Math.atan2(vmoveS, hsp)) * 0.8)) * (ballOn || !grounded ? 0 : 1);   // only while running on the ground; in the air she eases back to upright
+    var pitchTarget = Math.max(-0.7, Math.min(0.7, tiltSoft(Math.atan2(vmoveS, hsp)) * 0.8)) * (ballOn || !grounded || wallOn ? 0 : 1);   // only while running on the ground; in the air she eases back to upright
     pitchLean += (pitchTarget - pitchLean) * Math.min(1, dt * 8);
     if (ballOn) {
       ballAngle += (dashNow ? Math.min(DASH_MAX, DASH_RATE * dashHold) * TILE : speed) * sdt / BALL_R * RIGCFG['barrier.spin']; ballRoll.rotation.x = -ballAngle;   // charging, it spins in place as fast as it would be rolling at the speed it will take off at
@@ -312,7 +204,7 @@
     updateTrees(player.position.x, player.position.z);
     updateSegs(player.position.x, player.position.z);
     tickSegs(now, segX0, segZ0, player.position.x, player.position.z, player.position.y);
-    setZips(speed / TILE); updateCoords();
+    setZips(speed / TILE); updateCoords(sdt);   // sdt: the Physics Recorder logs frames of play only
 
     // Run bob and lean (the model's clips pose the limbs).
     var k = Math.min(1, speed / STRIDE_REF);
@@ -354,6 +246,7 @@
     body.rotation.x += pk;
     body.position.z = -1.4 * Math.sin(pk);                         // pivot about her middle rather than her feet
 
+    if (wallOn) srPose();                                          // Surface Run: her up is the surface's up
     sun.position.set(player.position.x + 24, player.position.y + 48, player.position.z + 16);
     sun.target.position.copy(player.position);
 
@@ -366,6 +259,8 @@
     var camX = focus.x + bx * boom, camZ = focus.z + bz * boom;
     if (wallOn) { camX += wallNx * 3; camZ += wallNz * 3; }          // on a wall the camera stands a little out from its face
     camera.position.set(camX, focus.y + sp * boom, camZ);        // no ground check: the camera may clip into the ground
+    var cfq = camFollowQ(dt);                                     // Camera Follow (physics/surface.js): on Surface Run the camera turns with the surface's pitch and bank, as far as its dials say
+    if (cfq) { camera.position.sub(focus).applyQuaternion(cfq).add(focus); camera.up.copy(camUp0).applyQuaternion(cfq); } else camera.up.copy(camUp0);
     if (shakeAmp > 0.004) { camera.position.x += (Math.random() - 0.5) * 2 * shakeAmp; camera.position.y += (Math.random() - 0.5) * 2 * shakeAmp; camera.position.z += (Math.random() - 0.5) * 2 * shakeAmp; shakeAmp *= Math.exp(-dt * 9); } else shakeAmp = 0;
     camera.lookAt(focus);
 
