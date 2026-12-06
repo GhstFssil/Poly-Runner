@@ -289,3 +289,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 21:15 | main (docs) | BACKLOG: the 3D launch is a teleport (a height-map segment above a 3D wall is a solid pillar; leaving the wall lifts her to its top), air push bug closed (v217); HANDOFF updated
 - 2026-12-06 01:05 | main | bugs 2026-12-06: For Ricky note in BACKLOG (stale level2.js comments); report on Nightly-bugs
 - 2026-12-06 01:04 | Nightly-bugs | bugs: slice 3; nothing found (4 stale comments in level2.js left for Ricky); report sweep-reports/2026-12-06-bugs.md
+- 2026-12-06 02:27 | Nightly-perf | perf: slice 3; mtSpikes (Oceana Crags rock spikes) skips spikes out of reach, ~45% less time, identical heights; report sweep-reports/2026-12-06-perf.md
