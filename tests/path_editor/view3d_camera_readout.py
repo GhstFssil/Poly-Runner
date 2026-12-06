@@ -31,7 +31,7 @@ pg.keyboard.press('Escape'); frames(pg, 3); chk('Esc cancels: no carry, layout u
 # G, turn, G: dropped where the crosshair line put it, one undo step
 g.ev("__v3dbg({yaw:%f,pitch:-0.5})"%y0); frames(pg, 3)
 pg.keyboard.press('g'); frames(pg, 3); g.ev("__v3dbg({yaw:%f})"%(y0+0.3)); frames(pg, 3)
-at=dbg()['carry']['at']; pg.keyboard.press('g'); frames(pg, 3)
+at=dbg()['carry']['at']; pg.keyboard.press('g'); frames(pg, 3); until(pg, "()=>!__v3dbg().carry", 5000); frames(pg, 10)
 o=obj(A); chk('G drops it (expect no carry, moved)', dbg()['carry'] is None and js()!=j0, (dbg()['carry'],js()!=j0,))
 m1=marks()[0]
 chk('it stands where it was carried (expect ~0, and under 0.75: near the ground it stays on it)', abs(m1[2]-at[2])<0.1 and abs(m1[1]-0.2-at[1])<0.75, (round(m1[2]-at[2],2),round(m1[1]-0.2-at[1],2),))
