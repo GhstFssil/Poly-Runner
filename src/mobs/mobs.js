@@ -77,7 +77,7 @@
       var m = B.movers[i], ds = sbMovInside(m, ex, z); if (!ds) continue;
       if (m.door) { if (y >= ds.lo && y <= ds.hi) return true; } else if (y >= m.base + m.dy && y <= m.base + m.hgt + m.dy) return true;
     }
-    if (B.wallH) { var w = sbWallFind(ex, z, y); if (w && w.d < 0 && w.d > -1 && Math.abs(w.a) <= w.hw + 0.5) return true; }
+    if (B.wallH) { var w = srFind(ex, z, y); if (w && w.d < 0 && w.d > -1 && Math.abs(w.a) <= w.hw + 0.5) return true; }
     for (i = 0; i < MOBS.length; i++) { var q = MOBS[i]; if (q === shooter || q.dead || !q.act || !q.sbp) continue; if (y >= q.fy && y <= q.fy + q.H && Math.hypot(x - q.x, z - q.z) < q.R) return true; }
     return false;
   }
@@ -191,12 +191,12 @@
     var pp = player.position, bx = pp.x - ex, bz = pp.z - ez, bd = Math.hypot(bx, bz);
     if (bd < 0.001) { bx = -Math.sin(heading); bz = Math.cos(heading); bd = 1; }
     var mx = ex + bx / bd * dist - pp.x, mz = ez + bz / bd * dist - pp.z;
-    if (wallOn && level === 3 && SB) { var w = sbWallFind(pp.x - L3_X, pp.z, pp.y); if (w) { var sa = mx * w.lx + mz * w.lz; mx -= sa * w.lx; mz -= sa * w.lz; } }
+    if (wallOn && level === 3 && SB) { var w = srFind(pp.x - L3_X, pp.z, pp.y); if (w) { var sa = mx * w.lx + mz * w.lz; mx -= sa * w.lx; mz -= sa * w.lz; } }
     pp.x += mx; pp.z += mz;
   }
   function bounceOffBig(e, rs) {                          // thrown back along the ground, not up
     if (invulnMode) return;
-    pushOutOf(e.x, e.z, rs + 2); speed *= 0.35; shake(0.5);
+    pushOutOf(e.x, e.z, rs + 2); physSpeedTo(speed * MOB_BUMP); shake(0.5);
   }
   function mobWind(e, dt) {                                    // Wind pushes every mob, idle ones too: a push velocity of its own (pwx, pwz; a Gazer's also up and down), on top of how it moves, never past the wind's top speed. Out of the wind it dies away
     if (level !== 3) return;
@@ -278,12 +278,12 @@
       if (ballOn && ((hd < rs && vOver && hits > 0) || onHead)) {
         if (now > e.invUntil) {
           var dealt = onHead ? 1 : hits; e.invUntil = now + 700; if (e.big) e.restUntil = now + BIG_REST; e.hearts -= dealt; e.pulse = now;
-          if (onHead) { vy = Math.max(vy, e.c.stomp * TILE); grounded = false; }   // a stomp: a bounce off its head, even when that kills it
+          if (onHead) { physVyTo(Math.max(vy, e.c.stomp * TILE)); grounded = false; }   // a stomp: a bounce off its head, even when that kills it
           if (e.hearts <= 0) { killMob(e, now); continue; }
           e.flashUntil = now + 1000;
           if (!onHead) bounceOffBig(e, rs);                  // hit from the side and still standing: it throws her back like any solid thing
         }
-      } else if (!ballOn && onHeadZone && now > e.invUntil) { e.invUntil = now + 400; vy = Math.max(vy, e.c.stomp * TILE); grounded = false; }   // landing on its head without the Barrier: the same bounce, no damage
+      } else if (!ballOn && onHeadZone && now > e.invUntil) { e.invUntil = now + 400; physVyTo(Math.max(vy, e.c.stomp * TILE)); grounded = false; }   // landing on its head without the Barrier: the same bounce, no damage
 
       else if (e.big && ballOn && !invulnMode && ((hd < rs && vOver) || onHeadZone) && now > (e.zapUntil || 0)) {   // the Barrier touches a Big Minion (side or head) without damaging it: the Barrier loses 20 segs and she is thrown back
         e.zapUntil = now + 1000; setPower(segCount - 20); bounceOffBig(e, rs);
