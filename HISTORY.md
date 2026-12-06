@@ -288,3 +288,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-05 21:05 | v217 | Terminal Velocity in the air: gravity now cancels an upward push before holding her fall to Terminal Velocity (a push up bigger than Terminal Velocity, like a Barrier bounce, floated her away forever); core/terminal_velocity updated; published v217 with Copy Settings
 - 2026-12-05 21:15 | main (docs) | BACKLOG: the 3D launch is a teleport (a height-map segment above a 3D wall is a solid pillar; leaving the wall lifts her to its top), air push bug closed (v217); HANDOFF updated
 - 2026-12-06 01:05 | main | bugs 2026-12-06: For Ricky note in BACKLOG (stale level2.js comments); report on Nightly-bugs
+- 2026-12-06 02:28 | main | perf nightly 2026-12-06-perf: slice 3; mtSpikes faster on Nightly-perf (identical output); sbNear idea added to BACKLOG; report sweep-reports/2026-12-06-perf.md on Nightly-perf
