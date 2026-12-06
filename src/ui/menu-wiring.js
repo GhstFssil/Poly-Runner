@@ -10,7 +10,7 @@ function showScreen(name) {                                // the menu shows one
     screenNow = name;
     var all = startEl.querySelectorAll('.scr');
     for (var q = 0; q < all.length; q++) all[q].classList.toggle('on', all[q].id === 'scr-' + name);
-    startEl.classList.toggle('splash', !(name === 'pause' || name === 'dev' || name === 'cps' || name === 'controls' && controlsBack === 'pause' || name === 'settings' && settingsBack === 'pause'));   // every menu screen has the checks; only the pause screen and what opens from it stay see-through over the game
+    startEl.classList.toggle('splash', !(name === 'pause' || name === 'dev' || name === 'cps' || name === 'phys' && physBack === 'dev' || name === 'controls' && controlsBack === 'pause' || name === 'settings' && settingsBack === 'pause'));   // every menu screen has the checks; only the pause screen and what opens from it stay see-through over the game
     if (name === 'pause' || name === 'chars' || name === 'pickchar') refreshStatCards();
     if (name === 'pause') { document.getElementById('bPE').hidden = level !== 3 || !!(SB && SB.official); document.getElementById('bCps').hidden = false; }
     if (name === 'dev') { if (typeof updateCoords === 'function') updateCoords(); cpFill(document.getElementById('dvDyn')); }     // Oceana Crags has just the one checkpoint so far
@@ -103,6 +103,7 @@ function showScreen(name) {                                // the menu shows one
   on('dtPath', openPE);
   on('dtSandbox', function () { pickThen(function () { var j = null; try { j = JSON.parse(localStorage.getItem('polyrunner-last-export')); } catch (e) {} startSandbox(j); }, 'devt'); });   // sandboxes ask who runs them, like the levels (screens.js)
   on('dtBlank', function () { pickThen(function () { startSandbox(null); }, 'devt'); });
+  on('dtTrack', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(TEST_TRACK))); document.getElementById('bPE').hidden = true; }, 'devt'); });   // the Test Track: the Physics Engine's measuring course (Physics Recorder in Dev Mode)
   function readSaves() { try { return JSON.parse(localStorage.getItem('polyrunner-sandboxes') || '{}') || {}; } catch (e) { return {}; } }
   function fillSaves() {
     var box = document.getElementById('saveList'), all = readSaves(), names = Object.keys(all).sort(function (a, b) { return all[b].saved - all[a].saved; });

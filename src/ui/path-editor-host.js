@@ -50,7 +50,7 @@
     playing = false; keys.w = false; keys.s = false; startEl.hidden = true; speedo.hidden = true; segsEl.hidden = true; seglineEl.hidden = true; hpEl.hidden = true;
     if (uwOn) { uwOn = false; uwEl.classList.remove('on'); }
     player.visible = false; V3.keys = {};
-    VIEW_AHEAD = V3_VIEW; camera.far = V3_FOG + 50; camera.updateProjectionMatrix();
+    VIEW_AHEAD = V3_VIEW; camera.up.set(0, 1, 0); camera.far = V3_FOG + 50; camera.updateProjectionMatrix();
     if (j) v3Build(j);
     var sp0 = SB && SB.startPt, sx = L3_X + (sp0 ? sp0.x : 0), sz = sp0 ? sp0.z : 0, th = sp0 ? -sp0.th : 0;   // start just behind the Player start (or the path's start), looking the way she would run
     V3.yaw = th; V3.pitch = -0.35; V3.x = sx + Math.sin(th) * 30; V3.z = sz + Math.cos(th) * 30; V3.y = (SB ? sbFoot(sx, sz) : 0) + 18;

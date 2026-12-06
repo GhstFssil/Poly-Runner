@@ -17,7 +17,9 @@
   on('dvpower', function () { setPower(POWER_MAX); var b = document.getElementById('dvpower'); b.textContent = 'Power Line full!'; setTimeout(function () { b.textContent = 'Fill Power Line'; }, 1200); });
   // Dev Mode: Molly's position (Oceana Crags counts x from its own start; on a built level Y is the editor's true Y, from where her feet are at the path's start), under the speedometer and on the Dev Mode card while paused
   var showCoords = false, coordsEl = document.getElementById('coords'), dvCoordsEl = document.getElementById('dvcoords');
-  function updateCoords() {
+  function updateCoords(sdt) {
+    if (showPhys) updatePhysRead();
+    if (physRec.on || physRec.graph) physRecTick(sdt || 0);
     if (!showCoords) return;
     var p = player.position, t = 'X ' + (p.x - (level === 3 ? L3_X : 0)).toFixed(1) + '   Y ' + (p.y - (level === 3 && SB && SB.y0 ? SB.y0 : 0)).toFixed(1) + '   Z ' + p.z.toFixed(1);
     coordsEl.textContent = t; dvCoordsEl.textContent = t;
@@ -26,6 +28,102 @@
     showCoords = !showCoords; coordsEl.hidden = dvCoordsEl.hidden = !showCoords;
     document.getElementById('dvcoordsBtn').textContent = 'Show Coordinates: ' + (showCoords ? 'On' : 'Off'); updateCoords();
   });
+  // Dev Mode: the Physics Readout (under the speedometer, every frame) and the Physics Panel (the Dial Table and the rules, from either Dev Mode screen)
+  var showPhys = false, physReadEl = document.getElementById('physRead'), physBack = 'dev';
+  function pf(v, d) { if (!isFinite(v)) return '—'; var r = v.toFixed(d === undefined ? 1 : d); return r.charAt(0) === '-' ? '−' + r.slice(1) : r; }
+  function updatePhysRead() {
+    var L = window.__physDials.live();
+    physReadEl.textContent = 'Speed ' + pf(L.speed) + ' Zips' + (L.lim ? '   [' + L.lim + ']' : '') + '\n' +
+      'Slope ' + pf(L.slope) + '°   Pull ' + pf(L.pull) + ' Zips/s²\n' +
+      'Drive ' + pf(L.drive) + '   Friction ' + pf(L.fric) + ' Zips/s²\n' +
+      'Parts: Drive ' + pf(L.vDrive) + '   Gravity ' + pf(L.vGrav) + '   Pushes ' + pf(L.vPush) + ' Zips' + (L.rampG > 1 || L.rampA > 1 ? '   Gravity Ramp x' + pf(L.grounded ? L.rampG : L.rampA, 2) : '') + '\n' +
+      'Turn Radius ' + pf(L.radius, 0) + ' units   vy ' + pf(L.vy) + ' Zips' + (L.grounded ? '' : '   (in the air: Gravity ' + pf(L.vyGrav) + '   Pushes ' + pf(L.vyPush) + ')');
+  }
+  on('dvphysBtn', function () {
+    showPhys = !showPhys; physReadEl.hidden = !showPhys;
+    document.getElementById('dvphysBtn').textContent = 'Physics Readout: ' + (showPhys ? 'On' : 'Off'); if (showPhys) updatePhysRead();
+  });
+  // Dev Mode: the Physics Recorder: while on, every frame of play is logged (time, speed, vy, the Velocity Parts, slope, pull, friction, the limit holding her, keys, position),
+  // the last 10 seconds drawn as a live graph above the Physics Readout; Export Recording saves the log as JSON. Turning it on starts a fresh log.
+  var physRec = { on: false, graph: false, t: 0, rows: [], MAX: 36000 }, recCv = document.getElementById('physGraph'), recCx = recCv ? recCv.getContext('2d') : null;
+  var REC_LINES = [['speed', '#3b2a1e', 2.5, 'Speed'], ['vDrive', '#257de0', 1.5, 'Drive'], ['vGrav', '#f47230', 1.5, 'Gravity'], ['vPush', '#00b894', 1.5, 'Pushes'], ['vy', '#6a4ce2', 1.5, 'vy']];   // speed in the card's ink, the parts and vy in a colour-blind-safe order
+  function physRecTick(sdt) {
+    if (!physRec.on || !(sdt > 0)) return;
+    var L = window.__physDials.live(), p = player.position; physRec.t += sdt;
+    physRec.rows.push({ t: +physRec.t.toFixed(4), dt: +sdt.toFixed(5), speed: L.speed, vy: L.vy, vDrive: L.vDrive, vGrav: L.vGrav, vPush: L.vPush, vyGrav: L.vyGrav, vyPush: L.vyPush,
+      slope: L.slope, pull: L.pull, fric: L.fric, drive: L.drive, lim: L.lim, grounded: L.grounded, ramp: L.grounded ? L.rampG : L.rampA,
+      keys: (keys.w ? 'W' : '') + (keys.a ? 'A' : '') + (keys.s ? 'S' : '') + (keys.d ? 'D' : ''), x: p.x, y: p.y, z: p.z });
+    if (physRec.rows.length > physRec.MAX) physRec.rows.splice(0, physRec.rows.length - physRec.MAX);
+    drawRecGraph();
+  }
+  function drawRecGraph() {                                      // the last 10 seconds: speed (thick), drive, gravity and pushes along her heading, and vy, in Zips
+    if (!recCx) return;
+    var W = recCv.width, H = recCv.height, R = physRec.rows, n = R.length, t1 = n ? R[n - 1].t : 0, t0 = t1 - 10, lo = 0, hi = 20, i, j;
+    for (i = n - 1; i >= 0 && R[i].t >= t0; i--) REC_LINES.forEach(function (ln) { var v = R[i][ln[0]]; if (v > hi) hi = v; if (v < lo) lo = v; });
+    hi = Math.ceil(hi / 20) * 20; lo = Math.floor(lo / 20) * 20;
+    recCx.clearRect(0, 0, W, H); recCx.fillStyle = 'rgba(246,236,221,0.92)'; recCx.fillRect(0, 0, W, H);
+    function Y(v) { return H - 12 - (v - lo) / (hi - lo) * (H - 18); }
+    recCx.strokeStyle = 'rgba(59,42,30,0.25)'; recCx.lineWidth = 1; recCx.beginPath(); recCx.moveTo(0, Y(0)); recCx.lineTo(W, Y(0)); recCx.stroke();
+    REC_LINES.forEach(function (ln) {
+      recCx.strokeStyle = ln[1]; recCx.lineWidth = ln[2]; recCx.beginPath(); var first = true;
+      for (j = Math.max(0, i + 1); j < n; j++) { var x = (R[j].t - t0) / 10 * W, y = Y(R[j][ln[0]]); if (first) { recCx.moveTo(x, y); first = false; } else recCx.lineTo(x, y); }
+      recCx.stroke();
+    });
+    recCx.fillStyle = '#3b2a1e'; recCx.font = '10px monospace'; recCx.fillText(hi + ' Zips', 3, 10); recCx.fillText(lo + '', 3, H - 2);
+    var lx = 44; REC_LINES.forEach(function (ln) { recCx.fillStyle = ln[1]; recCx.fillRect(lx, H - 8, 8, 4); recCx.fillStyle = '#3b2a1e'; recCx.fillText(ln[3], lx + 10, H - 2); lx += 16 + recCx.measureText(ln[3]).width; });   // the legend: a swatch and a name for each line
+  }
+  function setPhysRec(on) {
+    physRec.on = physRec.graph = on; if (on) { physRec.rows = []; physRec.t = 0; }
+    if (recCv) recCv.hidden = !on;
+    document.getElementById('dvrecBtn').textContent = 'Physics Recorder: ' + (on ? 'On' : 'Off');
+    document.getElementById('dvrecExp').textContent = 'Export Recording (' + physRec.rows.length + ' frames)';
+    if (on) drawRecGraph();
+  }
+  on('dvrecBtn', function () { setPhysRec(!physRec.on); });
+  on('dvrecExp', function () {
+    if (!physRec.rows.length) return;
+    var out = { recorded: new Date().toISOString(), char: CHAR, units: 'Zips (1 Zip = 2 units/s), degrees, units', frames: physRec.rows };
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' }));
+    a.download = 'physics-recording-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  window.__physRec = { set: setPhysRec, rows: function () { return physRec.rows; } };
+  function physPanel() {
+    var D = window.__physDials, el = document.getElementById('physBody'), h = '', esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    h += '<h2>Built-in Dials (this session only)</h2><table>';
+    D.rows.forEach(function (r) { if (!r.set) return;
+      h += '<tr><td>' + esc(r.l) + '<br><small style="opacity:.6">' + r.k + ' · default ' + r.d + ' ' + r.u + '</small></td><td><input type="range" data-k="' + r.k + '" min="' + r.lo + '" max="' + r.hi + '" step="' + r.st + '" value="' + r.v() + '"></td>' +
+        '<td class="pv"><input type="number" data-k="' + r.k + '" min="' + r.lo + '" max="' + r.hi + '" step="' + r.st + '" value="' + +r.v().toFixed(4) + '"> ' + r.u + '</td></tr>'; });
+    h += '</table><h2>Rules</h2><table>';
+    D.rules.forEach(function (r) { h += '<tr><td>' + esc(r.l) + '</td><td class="pf">' + esc(r.f) + '</td><td class="pv">' + pf(r.v(), 2) + ' ' + r.u + '</td></tr>'; });
+    h += '</table><h2>Stat Dials (the Rig Editor\'s Stats tab)</h2><table>';
+    D.rows.forEach(function (r) { if (r.set) return;
+      h += '<tr><td>' + esc(r.l) + '<br><small style="opacity:.6">' + r.k + ' · ' + esc(r.ch) + '</small></td><td class="pv">' + (r.u === 'tog' ? (r.v() ? 'On' : 'Off') : pf(r.v(), 2) + ' ' + r.u) + '</td></tr>'; });
+    el.innerHTML = h + '</table>';
+    el.querySelectorAll('input[data-k]').forEach(function (inp) {
+      inp.oninput = function () { if (D.set(inp.getAttribute('data-k'), parseFloat(inp.value))) { var row = D.rows.filter(function (r) { return r.k === inp.getAttribute('data-k'); })[0];
+        el.querySelectorAll('input[data-k="' + row.k + '"]').forEach(function (o) { if (o !== inp) o.value = +row.v().toFixed(4); }); } };
+      inp.onchange = function () { physPanel(); };
+    });
+  }
+  function openPhys(back) { physBack = back; physPanel(); showScreen('phys'); }
+  on('dvphysPanel', function () { openPhys('dev'); });
+  on('dtPhys', function () { openPhys('devt'); });
+  on('physReset', function () { window.__physDials.reset(); physPanel(); });
+  function physSettingsText() {                                // Copy Settings: every dial's value now, the ones off their defaults first (to paste into a bug report)
+    var D = window.__physDials, n = function (x) { return typeof x === 'number' ? +x.toFixed(4) : x; }, ch = [], all = [], ver = (document.querySelector('.ver') || {}).textContent || '';
+    var sh = (typeof SHIPPED !== 'undefined' && SHIPPED[CHAR]) || {};   // a stat's default is what this character ships with
+    D.rows.forEach(function (r) { var d = !r.set && typeof sh[r.k] === 'number' ? sh[r.k] : r.d, v = n(r.v()), line = r.k + ' = ' + v + ' ' + r.u + ' (default ' + d + ')' + (r.set ? '' : ' [stat]'); all.push(line); if (Math.abs(v - d) > 1e-6) ch.push(line); });
+    return 'Poly Runner ' + ver + ' physics settings, playing as ' + (typeof CHAR_NAME !== 'undefined' ? CHAR_NAME[CHAR] : '?') + '\n\nChanged from default (' + ch.length + '):\n' + (ch.join('\n') || '(none)') + '\n\nAll dials:\n' + all.join('\n') + '\n';
+  }
+  window.__physSettingsText = physSettingsText;
+  on('physCopy', function () {
+    var t = physSettingsText(), ta = document.getElementById('physCopyText'), b = document.getElementById('physCopy');
+    ta.value = t; ta.hidden = false;
+    var ok = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy Settings'; }, 1500); };
+    var fb = function () { ta.select(); try { if (document.execCommand('copy')) { ok(); return; } } catch (e) {} b.textContent = 'Select and copy the text below'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+  });
+  on('physBack', function () { showScreen(physBack); });
   on('dvinvBtn', function () { invulnMode = !invulnMode; document.getElementById('dvinvBtn').textContent = 'Invulnerable: ' + (invulnMode ? 'On' : 'Off'); });
   on('bCpsBack', function () { showScreen('pause'); });
   var mapPE = null, lvMaps = {};
