@@ -291,3 +291,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-06 02:28 | main | perf nightly 2026-12-06-perf: slice 3; mtSpikes faster on Nightly-perf (identical output); sbNear idea added to BACKLOG; report sweep-reports/2026-12-06-perf.md on Nightly-perf
 - 2026-12-06 03:41 | main | gameplay-edges 2026-12-06: three notes for Ricky in BACKLOG (layout mesh leak, poison clock, Crags 2 spawn on a spike); report on Nightly-gameplay-edges
 - 2026-12-06 04:32 | main | path-editor-edges 2026-12-06: one BACKLOG note for Ricky (clamping typed inspector values); fix and report on Nightly-path-editor-edges
+- 2026-12-06 01:04 | Nightly-bugs | bugs: slice 3; nothing found (4 stale comments in level2.js left for Ricky); report sweep-reports/2026-12-06-bugs.md
