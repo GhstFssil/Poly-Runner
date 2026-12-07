@@ -301,3 +301,17 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-06 03:41 | main | gameplay-edges 2026-12-06: three notes for Ricky in BACKLOG (layout mesh leak, poison clock, Crags 2 spawn on a spike); report on Nightly-gameplay-edges
 - 2026-12-06 04:32 | Nightly-path-editor-edges | path-editor-edges: slice 3; type sections no longer set a box on selected stamps that don't have it (a free ledge was moved onto the path, u null); report sweep-reports/2026-12-06-path-editor-edges.md
 - 2026-12-06 05:19 | Nightly-tests | tests: area characters; 10/10 pass, nothing fixed; restored tests/core/sidestep.py with a heading-settle wait (3/3); report sweep-reports/2026-12-06-tests.md
+- 2026-12-06 05:32 | main | tests sweep 2026-12-06: notes for Ricky in BACKLOG (Strafe streaks missing test, two test names, Sidestep test back); report on Nightly-tests
+- 2026-12-06 18:47 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edits of 2026-12-01 20:45 and 21:04 and 2026-12-05 19:22 had no line (docs benchmark item 9)
+- 2026-12-06 18:47 | main (docs) | correction: Physics Engine phase 7a and 7b were committed 2026-12-05 15:13 and 15:17 (their lines say 15:40 and 16:05); the 2026-12-05 01:25 Nightly-bugs line is one entry, repeated three times by union merges
+- 2026-12-06 18:47 | main (docs) | Docs benchmark answers (Ricky): BACKLOG entries use the (XYYMMDD) code, sweeps (CYYMMDD) <tag>: (CLAUDE.md, SWEEPS.md, SWEEP-TESTS.md; all entries converted, 3 untagged ones R261206, duplicate Sidestep and stale view3d_picking notes removed); test names need not be GLOSSARY terms; zips wording shared, attribution bullet dropped; ARCHITECTURE lists PHYSICS.md and both phase plans as done
+- 2026-12-06 18:54 | main (docs) | CLAUDE.md trimmed 32 -> 26 rules (Ricky approved, docs benchmark item 1): test layout/names/contract moved to ARCHITECTURE.md Run and test, audit-notes folded into HISTORY rule, nightly rules merged, publish rules merged, decimal bump points to ARCHITECTURE; No test entries use (CYYMMDD)
+- 2026-12-06 20:47 | main (docs) | Added PROJECT-TASKS.md (multi-session tasks: plan in BACKLOG.md, review, chained scheduled phase sessions) and the HANDOFF task lock; CLAUDE.md points to it; sweeps stand down while a task runs
+- 2026-12-06 21:06 | main (docs) | Added the backlog sweep (SWEEP-BACKLOG.md, like BSH's; answers rewrite the entry directly, five questions a night); moved "never change features" from CLAUDE.md/SWEEPS.md into each other sweep's file
+- 2026-12-06 21:31 | main | backlog sweep 2026-12-06: BACKLOG.md, two C261203 test points parked under Built on Nightly-backlog
+- 2026-12-06 21:49 | main | backlog: Ricky's answers to the 2026-12-06 sweep questions; 4 entries rewritten and moved to top of Planned, checkpoint clock trap deleted (intended)
+- 2026-12-07 00:29 | main | Nightly 2026-12-07-backlog: BACKLOG.md, 2 answered items parked as built on Nightly-backlog, 2 suggestions; report sweep-reports/2026-12-07-backlog.md on Nightly-backlog
+- 2026-12-07 01:05 | main | bugs: nightly 2026-12-07-bugs notes for Ricky (one BACKLOG question); report on Nightly-bugs
+- 2026-12-07 02:31 | main | perf: notes for Ricky from Nightly 2026-12-07-perf (doors test flaky once); report on Nightly-perf
+- 2026-12-07 03:51 | main | gameplay-edges: notes for Ricky from 2026-12-07-gameplay-edges (3 BACKLOG items)
+- 2026-12-07 04:25 | main | path-editor-edges: notes for Ricky from Nightly-path-editor-edges (2 BACKLOG items); report sweep-reports/2026-12-07-path-editor-edges.md on that branch

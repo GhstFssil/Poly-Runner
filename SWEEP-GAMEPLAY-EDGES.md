@@ -2,6 +2,8 @@
 
 Tag `gameplay-edges`, branch `Nightly-gameplay-edges`, slice set `gameplay` (15 slices: the game and the Rig Editor, without the Path Editor, which has its own sweep). Every night this sweep runs what one slice of the code does, headless, pushes it to its edges, and looks at the result and the behaviour; it fixes only what is clearly broken. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
 
+Never change features, physics, tuning numbers, level content, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
+
 ## The work
 This sweep watches the game run rather than reading for bugs (the bugs sweep does that). Find out what the slice draws or does, then drive it headless to its edges and check both what it looks like and how it behaves.
 

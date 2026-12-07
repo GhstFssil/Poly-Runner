@@ -2,6 +2,8 @@
 
 Tag `perf`, branch `Nightly-perf`, slice set `all` (20 slices of about 5%). Every night this sweep measures one slice of the code for wasted work and makes it lighter only where the output is provably the same. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
 
+Never change features, physics, tuning numbers, level content, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
+
 ## The work
 Headless software rendering says nothing about real GPU speed, so measure only what it can: JavaScript time per frame and per build (`performance.now()` around terrain chunks, Sandbox builds, rig rebuilds, the main update), allocations inside per-frame code (new objects, arrays, strings, closures made every frame), repeated work that could be cached, draw calls, triangle and material counts, texture and geometry sizes, and anything that scales badly.
 
