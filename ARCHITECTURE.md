@@ -17,7 +17,7 @@
 - `tests/`: the Playwright + swiftshader harness: one folder per area (`tests/<area>/`), shared code in `tests/lib/` (`rig.py` has the `Rig` class, `check.py` the PASS/FAIL contract), scripts that take arguments or only report in `tests/tools/`, committed inputs in `tests/fixtures/`.
 - `.github/workflows/release.yml`: publishes under the `<div class="ver">` label when a push to `main` touches the game, `desktop/` or the release tooling.
 - `site/` and `.github/workflows/pages.yml`: the Downloads page on GitHub Pages (poly-runner.theunassumingtavern.dev, Settings > Pages > Source: GitHub Actions). The workflow runs after each `Build downloads` run, on `site/` changes on `main`, or by hand; it puts the newest release's zips in `files/` and writes `latest.json` (`version`, `app`, `date`, `game` / `desktop`: `{name, size}`).
-- `SWEEPS.md` (shared rules) and `SWEEP-BUGS.md`, `SWEEP-PERF.md`, `SWEEP-GAMEPLAY-EDGES.md`, `SWEEP-PATH-EDITOR-EDGES.md`, `SWEEP-TESTS.md`: the five nightly sweeps; their state files and reports go in `sweep-reports/`.
+- `SWEEPS.md` (shared rules) and `SWEEP-BUGS.md`, `SWEEP-PERF.md`, `SWEEP-GAMEPLAY-EDGES.md`, `SWEEP-PATH-EDITOR-EDGES.md`, `SWEEP-TESTS.md`, `SWEEP-BACKLOG.md`: the six nightly sweeps; their state files and reports go in `sweep-reports/`.
 - `GLOSSARY.md`: the one list of terms (what each means, which spelling to use, which names are frozen because they hold saved data). Use it in text, comments and docs; add a term when you introduce one.
 - `audit-notes.md`: the long log, frozen on 2026-11-20 (last entry v184); `HISTORY.md` continues it. The `var CHANGELOG` in the game is the player-facing log.
 

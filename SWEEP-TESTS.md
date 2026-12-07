@@ -2,6 +2,8 @@
 
 Tag `tests`, branch `Nightly-tests`, one test area per night, in this order: core, sandbox, characters, mobs, ui, levels, path_editor, rig_editor (then core again). Every night this sweep checks one area's tests for flaky, stale and unclear ones, makes slow ones faster with the same checks, and lists features in that area with no test. It changes only tests, never the game. The shared rules are in `SWEEPS.md`: read it first, then this file (its "Take tonight's share" step: the state file's "Next area" in place of a slice). Together with CLAUDE.md they are the whole job.
 
+Never change features, physics, tuning numbers, level content, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
+
 ## The work
 1. **Run the area.** `python3 tests/run_area.py <area>` (one test at a time, failures re-run twice). Keep its times for the report.
 2. **Failing, flaky and stale tests**, by CLAUDE.md's Testing rules: run a failing one on the previous version's tag (`--prev <tag> --only <names>`).
