@@ -2,13 +2,15 @@
 
 Tag `tests`, branch `Nightly-tests`, one test area per night, in this order: core, sandbox, characters, mobs, ui, levels, path_editor, rig_editor (then core again). Every night this sweep checks one area's tests for flaky, stale and unclear ones, makes slow ones faster with the same checks, and lists features in that area with no test. It changes only tests, never the game. The shared rules are in `SWEEPS.md`: read it first, then this file (its "Take tonight's share" step: the state file's "Next area" in place of a slice). Together with CLAUDE.md they are the whole job.
 
+Never change features, physics, tuning numbers, level content, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
+
 ## The work
 1. **Run the area.** `python3 tests/run_area.py <area>` (one test at a time, failures re-run twice). Keep its times for the report.
 2. **Failing, flaky and stale tests**, by CLAUDE.md's Testing rules: run a failing one on the previous version's tag (`--prev <tag> --only <names>`).
    - Fails only on the current build: a regression. Leave the game and the test alone; it goes first in the report, the message and "For Ricky".
-   - Flaky, or stale with no change of behaviour: one fix attempt (wait for the game state, rebuild its inputs). If that fails, delete it, add `- [ ] (<night>) No test: <feature>` under "Nightly sweep suggestions" in BACKLOG.md ("For Ricky"), and list it in the report.
+   - Flaky, or stale with no change of behaviour: one fix attempt (wait for the game state, rebuild its inputs). If that fails, delete it, add `- [ ] (CYYMMDD) tests: No test: <feature>` (the night's date) under "Nightly sweep suggestions" in BACKLOG.md ("For Ricky"), and list it in the report.
    - Stale because behaviour changed on purpose (HISTORY.md or the CHANGELOG says so; search them for the feature, don't read them whole): update the test to the new behaviour.
-3. **Unclear tests**: line 1 missing or not saying what it proves, a name that isn't the feature's GLOSSARY.md term, checks without a readable message, unexplained numbers, a plain sleep, writing outside /tmp, a print-only script outside `tests/tools/`. Fix them (`git mv` for a rename, and fix anything that names the old file: state files, docs, `run_area.py`'s lists).
+3. **Unclear tests**: line 1 missing or not saying what it proves, a name that isn't a descriptive one- or two-word name (a GLOSSARY.md term is encouraged, not required), checks without a readable message, unexplained numbers, a plain sleep, writing outside /tmp, a print-only script outside `tests/tools/`. Fix them (`git mv` for a rename, and fix anything that names the old file: state files, docs, `run_area.py`'s lists).
 4. **Slow tests** (the slowest few in the area, and any over 2 minutes): look for fixed waits, repeated page loads or builds that could be shared, more game time than the check needs. Speed one up only if every check still runs with the same values and thresholds; record before and after times (3 runs each). Never loosen, drop or merge away a check.
 5. **Missing tests**: list the area's features (its source files' section comments, the GLOSSARY.md terms for them, and BACKLOG's `No test:` lines) that no test in `tests/<area>/` covers. Each goes to "For Ricky" as `Missing test: <feature>, what it would check`. Don't write them; the one exception is a test for a `No test:` line from this sweep's own earlier nights, if it is quick to write and passes 3 runs out of 3.
 
