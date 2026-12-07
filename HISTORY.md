@@ -306,3 +306,5 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 03:51 | main | gameplay-edges: notes for Ricky from 2026-12-07-gameplay-edges (3 BACKLOG items)
 - 2026-12-07 04:25 | main | path-editor-edges: notes for Ricky from Nightly-path-editor-edges (2 BACKLOG items); report sweep-reports/2026-12-07-path-editor-edges.md on that branch
 - 2026-12-07 05:32 | main | tests: nightly 2026-12-07-tests notes for Ricky (8 missing mobs tests in BACKLOG); report on Nightly-tests
+- 2026-12-07 09:13 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edit of 2026-12-01 11:46 had no line (docs benchmark item 4)
+- 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF brought up to date and no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged; publish wording shaped like the other repos, still --no-ff; two answered GLOSSARY test-name BACKLOG entries removed
