@@ -325,3 +325,5 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 00:28 | Nightly-backlog | backlog: build and test scripts find the repo from their own location instead of /home/claude/poly-runner (setup.sh, chk.py, mk_test.py, mk_pe_embed.py, mk_electron.py; package.py writes its zips beside the repo); test core/repo_paths (answered item)
 - 2026-12-07 00:29 | Nightly-backlog | backlog: items 2 (bumpUntil comment, repo paths in scripts); report sweep-reports/2026-12-07-backlog.md
 - 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
+- 2026-12-07 02:30 | Nightly-perf | perf: slice 4; cave lookups skip empty cells (sbCaveQ ~900 ms -> ~30 ms, terrain chunk builds about 55% less on Sunset Hill, identical output); report sweep-reports/2026-12-07-perf.md
+- 2026-12-07 03:50 | Nightly-gameplay-edges | gameplay-edges: slice 4 (caves, walls and 3D segments); nothing found; report sweep-reports/2026-12-07-gameplay-edges.md
