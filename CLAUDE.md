@@ -1,5 +1,5 @@
 # Poly Runner: working rules
-Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and Claude (tools, mechanics). Don't edit this file without Ricky's approval. Keep it under ~25 lines of rules.
+Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and Claude (tools, mechanics). Don't edit this file without Ricky's approval. Keep it to 25 +/- 3 rules (22 to 28).
 
 ## Session economy
 - Search before reading. Never read a large file whole; read only the relevant range. Don't re-read unchanged files.
