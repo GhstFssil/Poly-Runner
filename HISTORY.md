@@ -322,3 +322,7 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 00:27 | Nightly-backlog | backlog: the bumpUntil comment said a quarter second; it is BUMP_COOL seconds, a second by default (answered item)
 - 2026-12-07 00:28 | Nightly-backlog | backlog: build and test scripts find the repo from their own location instead of /home/claude/poly-runner (setup.sh, chk.py, mk_test.py, mk_pe_embed.py, mk_electron.py; package.py writes its zips beside the repo); test core/repo_paths (answered item)
 - 2026-12-07 00:29 | Nightly-backlog | backlog: items 2 (bumpUntil comment, repo paths in scripts); report sweep-reports/2026-12-07-backlog.md
+- 2026-12-07 00:27 | Nightly-backlog | backlog: the bumpUntil comment said a quarter second; it is BUMP_COOL seconds, a second by default (answered item)
+- 2026-12-07 00:28 | Nightly-backlog | backlog: build and test scripts find the repo from their own location instead of /home/claude/poly-runner (setup.sh, chk.py, mk_test.py, mk_pe_embed.py, mk_electron.py; package.py writes its zips beside the repo); test core/repo_paths (answered item)
+- 2026-12-07 00:29 | Nightly-backlog | backlog: items 2 (bumpUntil comment, repo paths in scripts); report sweep-reports/2026-12-07-backlog.md
+- 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
