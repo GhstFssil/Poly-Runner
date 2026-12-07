@@ -300,3 +300,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-06 21:06 | main (docs) | Added the backlog sweep (SWEEP-BACKLOG.md, like BSH's; answers rewrite the entry directly, five questions a night); moved "never change features" from CLAUDE.md/SWEEPS.md into each other sweep's file
 - 2026-12-06 21:31 | main | backlog sweep 2026-12-06: BACKLOG.md, two C261203 test points parked under Built on Nightly-backlog
 - 2026-12-06 21:49 | main | backlog: Ricky's answers to the 2026-12-06 sweep questions; 4 entries rewritten and moved to top of Planned, checkpoint clock trap deleted (intended)
+- 2026-12-07 00:29 | main | Nightly 2026-12-07-backlog: BACKLOG.md, 2 answered items parked as built on Nightly-backlog, 2 suggestions; report sweep-reports/2026-12-07-backlog.md on Nightly-backlog
