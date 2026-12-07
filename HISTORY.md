@@ -327,3 +327,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
 - 2026-12-07 02:30 | Nightly-perf | perf: slice 4; cave lookups skip empty cells (sbCaveQ ~900 ms -> ~30 ms, terrain chunk builds about 55% less on Sunset Hill, identical output); report sweep-reports/2026-12-07-perf.md
 - 2026-12-07 03:50 | Nightly-gameplay-edges | gameplay-edges: slice 4 (caves, walls and 3D segments); nothing found; report sweep-reports/2026-12-07-gameplay-edges.md
+- 2026-12-07 04:25 | Nightly-path-editor-edges | path-editor-edges: slice 4; fixed a refused Load From Box leaving a broken (even saved) layout, Delete Path orphaning joined pieces, the Width box not showing the clamped width, Stretch making pieces past the Length limits; report sweep-reports/2026-12-07-path-editor-edges.md
