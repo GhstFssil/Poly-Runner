@@ -53,6 +53,9 @@
 - `HISTORY.md` is append-only and merges with git's union driver (`.gitattributes`), so branches that both appended keep every line. Merge on the command line as above (GitHub's web merge button ignores `.gitattributes`).
 
 ## Run and test
+- Layout: `tests/<area>/` per area (core, sandbox, characters, mobs, ui, levels, path_editor, rig_editor); shared code in `tests/lib/`, scripts that take arguments or only report in `tests/tools/`, committed inputs in `tests/fixtures/`; nothing new in the `tests/` root.
+- Names: `<area>/<feature>.py`, a descriptive one- or two-word name in snake_case (the feature's GLOSSARY.md term is encouraged, not required). Split with a word suffix (`dash_line_uneven.py`), never a number. Line 1: `# <Feature>: what it proves`.
+- Contract: `lib/check.py` (`chk()`, `done()`): PASS/FAIL lines, exit 1 on any failure. Before a check, wait for the game state (a hook or `wait_for_function`), never a plain sleep. Build every file the test loads; write only to /tmp.
 - Once per fresh session: `sh tests/setup.sh`.
 - After every edit to `src/`: `python3 tools/build.py && python3 tests/chk.py && python3 tests/mk_test.py` (`chk.py` fails if the game file is out of sync with `src/`). Then `python3 tests/run_area.py <area>` for the area touched (`all` runs every area; `--only name,name` picks tests). It runs one browser test at a time, re-runs a failure alone twice and sorts it as flaky or failing.
 - Old build for comparison: `python3 tests/run_area.py <area> --prev <tag> --only <names>` builds that tag's test copy in /tmp and runs the tests on it.
