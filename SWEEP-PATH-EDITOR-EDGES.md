@@ -2,6 +2,8 @@
 
 Tag `path-editor-edges`, branch `Nightly-path-editor-edges`, slice set `path_editor` (5 slices: `path-editor.html` and the game's side of it, `src/ui/path-editor-host.js`; the whole editor every five nights, so try different edges each time round: the reports of the last pass over the same slice say which). Every night this sweep drives one slice of the Path Editor headless to its edges, checks what it shows and what it hands the game, and fixes only what is clearly broken. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
 
+Never change features, physics, tuning numbers, level content, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
+
 ## The work
 Find out what the slice does (tools, stamps, the inspector, the piece list, presets, layers, the 3D View, saving and opening), then drive it, in the standalone editor (`pe_ready`) and inside the game (`openPE`), and check both what it looks like and what it produces.
 

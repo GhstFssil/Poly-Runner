@@ -1,4 +1,5 @@
 # Physics Engine phase 6: 3D path surfaces and loops (plan)
+**Done: published in v216 (2026-12-05).** Kept as a record; PHYSICS.md describes what was built.
 Plan written 2026-12-05; decisions settled the same day. Built the same day on `next` (v216, unpublished): see PHYSICS.md, Surface Run and 3D segments, for what was built while phases 4 and 5 are in progress on `next`. Starts once both are done. Terms marked **(proposed)** go into GLOSSARY.md in the change that builds them. Units: TILE 2, 1 Zip = 2 u/s; GRAV 20 Zips/s^2 (40 u/s^2).
 
 ## Goal
