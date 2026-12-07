@@ -92,3 +92,11 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261207) gameplay-edges: Console noise: cave, wall and many stamp meshes print "MeshLambertMaterial: 'flatShading' is not a property of this material" (r128's Lambert has no flat shading; these meshes look flat anyway since each triangle has its own vertices). Drop the option? src/sandbox/sandbox.js 500, 877, 913, 971, 1219 and others.
 - [ ] (C261207) path-editor-edges: A layout file with an entry in `objects` that has no type, or isn't a stamp at all (`{}`, `5`), loads with "Loaded." and saves with empty positions (x and z null). Drop such entries on load? path-editor.html, Load From Box (~1405)
 - [ ] (C261207) path-editor-edges: Delete Path now frees a piece joined to one of its stamps where it stands (as deleting that stamp alone does). Or should joined pieces go with the path? path-editor.html, delPath (~1336)
+- [ ] (C261207) tests: Missing test: minion chase, within 100 units a minion chases her and tops out at 10 Zips, an idle one only turns to face her; src/mobs/mobs.js (updateMobs, chase)
+- [ ] (C261207) tests: Missing test: touch damage, a minion touched from the side without the Barrier costs a heart, then the hit cooldown, its head is harmless; src/mobs/mobs.js (touch rules)
+- [ ] (C261207) tests: Missing test: Power refill, beating a minion adds 5 to the Power Line, a Big Minion 20; src/mobs/mobs.js (killMob)
+- [ ] (C261207) tests: Missing test: Big Minion rest, for 1.5 s after it is damaged it cannot hurt her; src/mobs/mobs.js (BIG_REST)
+- [ ] (C261207) tests: Missing test: Wind on mobs, Wind pushes mobs (idle ones too) but cannot blow one up a wall; src/mobs/mobs.js (mobWind)
+- [ ] (C261207) tests: Missing test: mobs keep apart, two mobs chasing her do not overlap; src/mobs/mobs.js (keep each other apart)
+- [ ] (C261207) tests: Missing test: laser blocked, a wall between a Roost Gazer and her stops its shots; src/mobs/mobs.js (gzSight, laserSolid)
+- [ ] (C261207) tests: Missing test: dead pieces and restart, a beaten mob's pieces vanish after 3 s and mobs come back on restart; src/mobs/mobs.js (killMob, resetMobs)
