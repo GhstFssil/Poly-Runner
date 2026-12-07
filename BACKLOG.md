@@ -18,8 +18,6 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (C261204) bugs: Collision cooldown is a full second (bumpUntil = now + 1000, intended): update the comments that say a quarter second; src/core/state.js (bumpUntil), src/core/loop.js (glance-off block). answered 2026-12-06
-- [ ] (C261204) perf: Make the test scripts find the repo from their own location instead of /home/claude/poly-runner: tests/setup.sh, tests/chk.py, tests/mk_test.py, tools/mk_pe_embed.py, tools/mk_electron.py, tools/package.py. answered 2026-12-06
 - [ ] (C261204) gameplay-edges: The respawn messages ("Time's up. Back to checkpoint 2!", "Out of breath. Back to the start!") were dropped on purpose: delete every reference to them, including spawnAt's unused message argument; src/core/spawn.js (spawnAt, outOfHearts), src/core/loop.js (resetLevel). answered 2026-12-06
 - [ ] (C261204) path-editor-edges: Cap a path's length at 100000 units, so its tail never shares distances with the next path; path-editor.html STRIDE, sandbox.js pk * 100000. answered 2026-12-06
 
@@ -42,6 +40,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 ## Built on Nightly-backlog (not yet published)
 - [x] (C261206) backlog: tests for Camera Zoom and Free Look (from C261203); tests/ui/camera_zoom.py, tests/ui/free_look.py
 - [x] (C261206) backlog: test for Wind push and streaks (from C261203); tests/sandbox/wind_push.py
+- [x] (C261207) backlog: the bumpUntil comment says BUMP_COOL seconds (a second by default), not a quarter second (answered C261204 bugs item); comment only, no test
+- [x] (C261207) backlog: build and test scripts find the repo from their own location, package.py zips go beside the repo (answered C261204 perf item); tests/core/repo_paths.py
 
 ## Nightly sweep suggestions
 - [ ] (C261205) Physics Curves finding: mud on the path doesn't slow anyone holding W at top speed (Test Track, every character). Intended?
@@ -83,3 +83,5 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261206) tests: Missing test: Strafe streaks, would check the light lines appear during a sidestep and are gone 0.3 s after; src/characters/strafe-streaks.js
 - [ ] (C261206) tests: Two characters test names aren't GLOSSARY.md terms: tests/characters/hover_pose.py ("Hover pose") and tests/characters/shipped_defaults.py ("Shipped Defaults"). Add them as terms, or pick names you prefer?
 - [ ] (C261206) tests: A Sidestep test is back on Nightly-tests (tests/core/sidestep.py, waits for her heading to settle; 3/3 passes): the 2026-12-04-tests "No test: Sidestep" line can go when it merges.
+- [ ] (C261207) backlog: Bumps on a 3D surface use a fixed second (`now + 1000`), not the Bump dial (BUMP_COOL) that ground bumps use, so the Physics Panel's Bump seconds don't reach them. Use the dial there too? src/physics/surface.js line 64.
+- [ ] (C261207) backlog: Flaky once on 2026-12-07: `core/water_slowdown.py` ("part deep, 50%": 32.1 against 0.48), passed on re-run.
