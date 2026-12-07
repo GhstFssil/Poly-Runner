@@ -312,3 +312,5 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-06 21:20 | Nightly-backlog | backlog: tests ui/camera_zoom and ui/free_look for Camera Zoom and Free Look (BACKLOG C261203, no tests)
 - 2026-12-06 21:30 | Nightly-backlog | backlog: test sandbox/wind_push for Wind push, Top Speed, streaks and On a Cycle (BACKLOG C261203, no tests)
 - 2026-12-06 21:31 | Nightly-backlog | backlog: items Camera Zoom/Free Look tests and Wind push/streaks test (2 built, tests only); report sweep-reports/2026-12-06-backlog.md
+- 2026-12-06 21:31 | main | backlog sweep 2026-12-06: BACKLOG.md, two C261203 test points parked under Built on Nightly-backlog
+- 2026-12-06 21:49 | main | backlog: Ricky's answers to the 2026-12-06 sweep questions; 4 entries rewritten and moved to top of Planned, checkpoint clock trap deleted (intended)

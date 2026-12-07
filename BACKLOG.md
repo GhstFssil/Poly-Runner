@@ -4,7 +4,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Unsorted
 New items go here until they are sorted into a group below.
-- [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Camera Zoom and Free Look, Wind push and streaks, Brass's Wall Climb, Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
+- [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Brass's Wall Climb, Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
 - [ ] (C261204) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)
 - [ ] (C261204) Flaky on v214 and v214.1 (pass then fail on re-run): `path_editor/view3d_camera_readout` ("it stands where it was carried", -0.9). Not caused by the sweep merge.
 - [ ] (C261204) No test: Plates and targets in the game (pressing, targets solid and breaking to the Barrier at speed, linked doors). The old test failed on v213 too: she never got past the first door to the target; deleted after one fix attempt.
@@ -18,6 +18,10 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
+- [ ] (C261204) bugs: Collision cooldown is a full second (bumpUntil = now + 1000, intended): update the comments that say a quarter second; src/core/state.js (bumpUntil), src/core/loop.js (glance-off block). answered 2026-12-06
+- [ ] (C261204) perf: Make the test scripts find the repo from their own location instead of /home/claude/poly-runner: tests/setup.sh, tests/chk.py, tests/mk_test.py, tools/mk_pe_embed.py, tools/mk_electron.py, tools/package.py. answered 2026-12-06
+- [ ] (C261204) gameplay-edges: The respawn messages ("Time's up. Back to checkpoint 2!", "Out of breath. Back to the start!") were dropped on purpose: delete every reference to them, including spawnAt's unused message argument; src/core/spawn.js (spawnAt, outOfHearts), src/core/loop.js (resetLevel). answered 2026-12-06
+- [ ] (C261204) path-editor-edges: Cap a path's length at 100000 units, so its tail never shares distances with the next path; path-editor.html STRIDE, sandbox.js pk * 100000. answered 2026-12-06
 
 ### 1. Movement
 - [ ] (R261206) A collision on the lower half of the body that would normally cause damage causes a faceplant instead. The character continues moving over the surface that caused the collision. Only applies to objects connected to a surface that could be faceplanted across. Ricky (2026-12-03): ledge lips, and slopes too steep to run on that curve down into gentler ground (e.g. 80° into 20°).
@@ -35,16 +39,15 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 - [ ] (R261130) Test suite clean-up: run every test, find the flaky and stale ones, and fix or remove each.
 
+## Built on Nightly-backlog (not yet published)
+- [x] (C261206) backlog: tests for Camera Zoom and Free Look (from C261203); tests/ui/camera_zoom.py, tests/ui/free_look.py
+- [x] (C261206) backlog: test for Wind push and streaks (from C261203); tests/sandbox/wind_push.py
+
 ## Nightly sweep suggestions
 - [ ] (C261205) Physics Curves finding: mud on the path doesn't slow anyone holding W at top speed (Test Track, every character). Intended?
 - [ ] (C261205) Physics Curves finding: Comet's Hover is held to 80 Zips going downhill and coasts to 0 on every ramp; coasting into a tailwind she stops in it. Intended?
 
 Questions and suggestions the sweep may not act on (possible bugs that might be intended, features, physics, tuning, looks, design) are appended below by the sweeps themselves, one line each, tagged with the night (`(CYYMMDD) <tag>:`); details are in that night's report in `sweep-reports/`. Ricky promotes or deletes them.
-- [ ] (C261204) bugs: Collision cooldown: the code waits a full second between hits that cost speed (bumpUntil = now + 1000), but the comments in src/core/state.js (bumpUntil) and src/core/loop.js (glance-off block) say a quarter second. Which is intended? If one second, only the comments need updating.
-- [ ] (C261204) perf: The test scripts only work from a clone at /home/claude/poly-runner: tests/setup.sh, tests/chk.py, tests/mk_test.py, tools/mk_pe_embed.py (also tools/mk_electron.py, tools/package.py) hard-code that path, and a cloud session clones to /home/user/Poly-Runner (the sweep used a symlink). Could they find the repo from their own location? The Python playwright package was also missing there (playwright==1.63.0 matches the preinstalled Chromium).
-- [ ] (C261204) gameplay-edges: Checkpoint clock trap: a checkpoint reached with little time left keeps that clock reading, and "time's up" sends her back to the same checkpoint with the same few seconds, over and over (seen: 0.4 s, respawning every 0.4 s, clock stuck at 0:01; only the menu gets her out). Should time running out from a checkpoint send her to the start, or give a minimum time? src/sandbox/sandbox.js (cpTime[cg.n] = timeLeft), src/core/spawn.js (spawnAt, timeLeft).
-- [ ] (C261204) gameplay-edges: Respawn messages never show: spawnAt is handed "Time's up. Back to checkpoint 2!" / "Out of breath. Back to the start!" but never uses it, and nothing shows the toast any more. Dropped on purpose (then the unused argument could go) or lost? src/core/spawn.js (spawnAt, outOfHearts), src/core/loop.js (resetLevel).
-- [ ] (C261204) path-editor-edges: A path longer than 100000 units: with a second path, its tail shares distances with path 2, so a stamp snapped there lands on path 2, and the 'Path 1: length' line stops at 99996. Cap path length or widen the stride? path-editor.html STRIDE, sandbox.js pk * 100000
 - [ ] (C261204) path-editor-edges: Negative segment lengths in a layout file are kept, so the path runs backwards (the inspector's minimum is 0.5). Clamp on load? path-editor.html upgSeg
 - [ ] (C261204) tests: No test: Sidestep. core/sidestep.py was flaky on v214 and v213 (about 1 run in 3) and was deleted after one fix attempt. Cause: after the spawn her heading is still easing toward the camera yaw, so the start heading it measures against is stale; waiting for heading to match yaw before the first step should fix it. tests/core (deleted on Nightly-tests).
 - [ ] (C261204) tests: Missing test: Dodecadash launch speed, 20 Zips per second held, 120 at most; src/core/loop.js "Dodecadash".
