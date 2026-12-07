@@ -18,7 +18,7 @@ Five sweeps each take a small, fixed share of the work every night, unattended, 
 - On `main` a sweep only appends to `.md` docs (never rewrites them, never sweep reports or state files), then merges `main` into `next` ("For Ricky"). Everything else goes on its own branch.
 
 ## Names
-- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-05-bugs`.
+- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-05-bugs`. A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261205) bugs: `.
 - State: `sweep-reports/STATE-<tag>.md`. Report: `sweep-reports/<night>.md`. Screenshots and other files: `sweep-reports/<night>/`.
 
 ## State
@@ -54,7 +54,7 @@ If the branch has none yet, start at 1 (the tests sweep: `core`) with an empty l
 Every night, one line, appended (never read, edit or delete earlier lines): `echo '- YYYY-MM-DD HH:MM | Nightly-<tag> | <tag>: slice N (or area); what you fixed, or "nothing found"; report sweep-reports/<night>.md' >> HISTORY.md` (America/Chicago time). Commit it with the report on the branch, and add one more line in the "For Ricky" commit on `main`.
 
 ## For Ricky
-Anything that might be a bug but might be intended, or needs a decision (design, tuning, bigger ideas, missing tests), is not changed. Write each one in the report, and append it to BACKLOG.md on `main`, under "## Nightly sweep suggestions", as one line: `- [ ] (<night>) the question, in plain words; where in the code`. Don't repeat an item that is already there. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
+Anything that might be a bug but might be intended, or needs a decision (design, tuning, bigger ideas, missing tests), is not changed. Write each one in the report, and append it to BACKLOG.md on `main`, under "## Nightly sweep suggestions", as one line: `- [ ] (CYYMMDD) <tag>: the question, in plain words; where in the code`. Don't repeat an item that is already there. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
 ```
 git fetch --depth=200 origin main:refs/remotes/origin/main next:refs/remotes/origin/next
 git worktree add --detach /tmp/pr-main origin/main

@@ -13,16 +13,16 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 
 ## Docs
 - Read HANDOFF.md first for the current state. Stable facts (files, characters, world, branches, versions, test commands) live in ARCHITECTURE.md, not in conversation. Read only the section you need.
-- GLOSSARY.md is the one list of terms: use its terms and spellings in text, comments, docs and names, and add a term in the same change that introduces it. Names it lists as frozen hold saved data: never rename them without a migration.
+- GLOSSARY.md is the one list of terms: use its terms and spellings in text, comments, docs and names (test names: encouraged, not required), and add a term in the same change that introduces it. Names it lists as frozen hold saved data: never rename them without a migration.
 - HANDOFF.md (repo root; overwrite each time; Goal, Done, In progress, Decisions, Next steps, Gotchas; under 40 lines): update after each completed step or major decision. If the session gets long, off-topic or cluttered, say so in one line, update HANDOFF.md first, then recommend a fresh session.
-- BACKLOG.md: either of us logs bugs and ideas as `- [ ] (who, YYYY-MM-DD) text` (the sweeps tag theirs `(YYYY-MM-DD-<tag>)`). Don't act on entries unasked. Delete an entry when it's done.
+- BACKLOG.md: either of us logs bugs and ideas as `- [ ] (XYYMMDD) text`, X = who (C Claude, R Ricky), e.g. `(C261206)` (the sweeps write `(CYYMMDD) <tag>: text`). Don't act on entries unasked. Delete an entry when it's done.
 - HISTORY.md: append-only record of every change since 2026-11-20. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed (and why, briefly)' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks. The nightly sweeps add their own line every night.
 - `audit-notes.md` is frozen (log up to 2026-11-20, v184): no new entries; read only its last section if you need it. The player-facing log is `var CHANGELOG` in the game, edited in `src/data/changelog.json`.
 
 ## Testing
 - After every edit: `python3 tools/build.py && python3 tests/chk.py && python3 tests/mk_test.py` (`chk.py` fails if the game file is out of sync with `src/`), then `python3 tests/run_area.py <area>` for the area touched. Once per fresh session: `sh tests/setup.sh`.
 - Folders: `tests/<area>/` per area (core, sandbox, characters, mobs, ui, levels, path_editor, rig_editor). Shared code in `tests/lib/`, scripts that take arguments or only report in `tests/tools/`, committed inputs in `tests/fixtures/`. Nothing new in the `tests/` root.
-- Names: `<area>/<feature>.py`, the feature's GLOSSARY.md term in snake_case. Split with a word suffix (`dash_line_uneven.py`), never a number. Line 1: `# <Feature>: what it proves`.
+- Names: `<area>/<feature>.py`, a descriptive one- or two-word name in snake_case (the feature's GLOSSARY.md term is encouraged, not required). Split with a word suffix (`dash_line_uneven.py`), never a number. Line 1: `# <Feature>: what it proves`.
 - Contract: `lib/check.py` (`chk()`, `done()`): PASS/FAIL lines, exit 1 on any failure. Before a check, wait for the game state (a hook or `wait_for_function`), never a plain sleep. Build every file the test loads; write only to /tmp.
 - A failing test, without asking Ricky: re-run it alone twice, and on the previous build. Fails only on the new build: a regression; fix the game, not the test. Passes sometimes: a flaky test. Fails on both builds, or can't run (missing file or hook): a stale test; if behaviour changed on purpose, update it in the same commit. Any other flaky or stale test gets one fix attempt (state waits, rebuilding its inputs); if that fails, delete it, add `- [ ] (Claude, date) No test: <feature>` to BACKLOG.md, and list it in the report. Never loosen a check or change the game to make a test pass.
 
@@ -36,12 +36,11 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 
 ## Shipping
 - Before starting work, fetch and merge every shared branch into your working branch: `main` and `next`, plus every `Nightly-*` branch. Nightly sweeps take `main` and the other `Nightly-*` branches, never `next` (SWEEPS.md). A docs-only push to `main` starts from `main` alone. On a conflict, stop: interactive, tell Ricky; unattended, write it in the report and leave that merge undone.
-- Publish means merging `next` into `main` as the next version (rules below); the release workflow does the rest; never push tags yourself. Never send a zip or publish an artifact unless asked.
+- Publish means merging `next` into `main` as the next version (rules below); the release workflow does the rest; never push tags yourself. Never give Ricky zips or artifacts unless he asks.
 - Interactive work goes on `next` (in a cloud session, the assigned branch, merged into `next`). Merge `next` into `main` only when Ricky asks to publish (his request is the go-ahead); otherwise ask first. Only docs-only pushes and the sweeps' appends (SWEEPS.md) reach `main` without asking.
 - By default, every push to `main` that makes a release (release.yml's paths: the game, `desktop/`, the release tooling) bumps the `<div class="ver">` label to the next whole number (v184 -> v185) in that same push, with its CHANGELOG entry, unless Ricky says otherwise. The release workflow publishes under the label, so an unchanged label overwrites that release.
 - Nightly sweeps: one decimal bump per merge of `Nightly-*` branches to `main` that makes a release (v184 -> v184.1, then v184.1 -> v184.2); a merge of only tests, sweep reports or docs bumps nothing; branches merged in one sitting share it (details: ARCHITECTURE.md).
 - Docs-only pushes (only `.md` files, `.gitignore`, `.gitattributes`) never change the version unless Ricky explicitly says so. They go straight to `main` by default, then merge `main` into `next`. A session that ends with unpublished work on `next` also pushes its HANDOFF.md and BACKLOG.md changes to `main` this way.
-- Commit messages end with the attribution lines the session was given.
 
 ## Rules maintenance
 - After each release (or on request), suggest changes in one short list: rules to add (friction seen), trim (redundant/outdated/something you'd do anyway), and wording to tighten.
