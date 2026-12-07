@@ -16,6 +16,7 @@ Five sweeps each take a small, fixed share of the work every night, unattended, 
 - Git identity: `git config user.email noreply@anthropic.com` and `git config user.name "Poly Runner nightly sweep"`. Never use or write Ricky's email. Commit messages end with the attribution lines this session was given; if none were given, `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - Never: change features, physics, tuning numbers, level content, looks or design; reformat or refactor beyond the fix; bump the version label or add a CHANGELOG entry (both come when Ricky merges); touch `audit-notes.md` (frozen); send a zip or publish anything; force-push, rebase or rewrite the sweep's branch (Ricky merges from it).
 - On `main` a sweep only appends to `.md` docs (never rewrites them, never sweep reports or state files), then merges `main` into `next` ("For Ricky"). Everything else goes on its own branch.
+- Task lock: if HANDOFF.md on `main` shows a started task with no end (PROJECT-TASKS.md), change nothing, say so in the report, and stop. Never build from a `## Task:` section of BACKLOG.md.
 
 ## Names
 - Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-05-bugs`. A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261205) bugs: `.
