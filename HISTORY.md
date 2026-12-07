@@ -301,3 +301,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-06 21:31 | main | backlog sweep 2026-12-06: BACKLOG.md, two C261203 test points parked under Built on Nightly-backlog
 - 2026-12-06 21:49 | main | backlog: Ricky's answers to the 2026-12-06 sweep questions; 4 entries rewritten and moved to top of Planned, checkpoint clock trap deleted (intended)
 - 2026-12-07 00:29 | main | Nightly 2026-12-07-backlog: BACKLOG.md, 2 answered items parked as built on Nightly-backlog, 2 suggestions; report sweep-reports/2026-12-07-backlog.md on Nightly-backlog
+- 2026-12-07 01:05 | main | bugs: nightly 2026-12-07-bugs notes for Ricky (one BACKLOG question); report on Nightly-bugs
