@@ -17,7 +17,7 @@
 - `tests/`: the Playwright + swiftshader harness: one folder per area (`tests/<area>/`), shared code in `tests/lib/` (`rig.py` has the `Rig` class, `check.py` the PASS/FAIL contract), scripts that take arguments or only report in `tests/tools/`, committed inputs in `tests/fixtures/`.
 - `.github/workflows/release.yml`: publishes under the `<div class="ver">` label when a push to `main` touches the game, `desktop/` or the release tooling.
 - `site/` and `.github/workflows/pages.yml`: the Downloads page on GitHub Pages (poly-runner.theunassumingtavern.dev, Settings > Pages > Source: GitHub Actions). The workflow runs after each `Build downloads` run, on `site/` changes on `main`, or by hand; it puts the newest release's zips in `files/` and writes `latest.json` (`version`, `app`, `date`, `game` / `desktop`: `{name, size}`).
-- `SWEEPS.md` (shared rules) and `SWEEP-BUGS.md`, `SWEEP-PERF.md`, `SWEEP-GAMEPLAY-EDGES.md`, `SWEEP-PATH-EDITOR-EDGES.md`, `SWEEP-TESTS.md`: the five nightly sweeps; their state files and reports go in `sweep-reports/`.
+- `SWEEPS.md` (shared rules) and `SWEEP-BUGS.md`, `SWEEP-PERF.md`, `SWEEP-GAMEPLAY-EDGES.md`, `SWEEP-PATH-EDITOR-EDGES.md`, `SWEEP-TESTS.md`, `SWEEP-BACKLOG.md`: the six nightly sweeps; their state files and reports go in `sweep-reports/`.
 - `GLOSSARY.md`: the one list of terms (what each means, which spelling to use, which names are frozen because they hold saved data). Use it in text, comments and docs; add a term when you introduce one.
 - `audit-notes.md`: the long log, frozen on 2026-11-20 (last entry v184); `HISTORY.md` continues it. The `var CHANGELOG` in the game is the player-facing log.
 
@@ -53,6 +53,9 @@
 - `HISTORY.md` is append-only and merges with git's union driver (`.gitattributes`), so branches that both appended keep every line. Merge on the command line as above (GitHub's web merge button ignores `.gitattributes`).
 
 ## Run and test
+- Layout: `tests/<area>/` per area (core, sandbox, characters, mobs, ui, levels, path_editor, rig_editor); shared code in `tests/lib/`, scripts that take arguments or only report in `tests/tools/`, committed inputs in `tests/fixtures/`; nothing new in the `tests/` root.
+- Names: `<area>/<feature>.py`, a descriptive one- or two-word name in snake_case (the feature's GLOSSARY.md term is encouraged, not required). Split with a word suffix (`dash_line_uneven.py`), never a number. Line 1: `# <Feature>: what it proves`.
+- Contract: `lib/check.py` (`chk()`, `done()`): PASS/FAIL lines, exit 1 on any failure. Before a check, wait for the game state (a hook or `wait_for_function`), never a plain sleep. Build every file the test loads; write only to /tmp.
 - Once per fresh session: `sh tests/setup.sh`.
 - After every edit to `src/`: `python3 tools/build.py && python3 tests/chk.py && python3 tests/mk_test.py` (`chk.py` fails if the game file is out of sync with `src/`). Then `python3 tests/run_area.py <area>` for the area touched (`all` runs every area; `--only name,name` picks tests). It runs one browser test at a time, re-runs a failure alone twice and sorts it as flaky or failing.
 - Old build for comparison: `python3 tests/run_area.py <area> --prev <tag> --only <names>` builds that tag's test copy in /tmp and runs the tests on it.
@@ -69,6 +72,7 @@
 - `BACKLOG.md`: open bugs and ideas (the nightly sweeps append their suggestions here).
 - `HISTORY.md`: append-only record of every change since 2026-11-20; not read unless Ricky asks. The nightly sweeps add their own line each night.
 - `PATHFINDER-PLAN.md`: the plan for the Pathfinder (Dev Mode auto-play at a level's fastest); on the backburner.
-- `PHYSICS-PHASE6-PLAN.md`: the plan for Physics Engine phase 6 (3D path surfaces and loops), to start once phases 4 and 5 are done.
+- `PHYSICS.md`: the Physics Engine inventory (every movement rule and number, where it lives) and what each phase built.
+- `PHYSICS-PHASE6-PLAN.md` (3D path surfaces and loops) and `PHYSICS-PHASE7-PLAN.md` (the rest onto the engine): Physics Engine plans, both done (published in v216); kept as records.
 - `SWEEPS.md`, `SWEEP-*.md`, `sweep-reports/`: the nightly sweeps (see Files).
 - `audit-notes.md`: frozen long log (see Files). `desktop/README.md`: the desktop app.
