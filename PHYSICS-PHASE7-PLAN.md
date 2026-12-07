@@ -1,4 +1,5 @@
 # Physics Engine phase 7: the rest onto the engine (plan)
+**Done: published in v216 (2026-12-05).** Kept as a record; PHYSICS.md, Phase 7, describes what was built.
 Written 2026-12-05 from `next` (phase 4c, v216 unpublished) while phases 4-6 are in progress. Phase 7 was not defined before this plan (PHYSICS.md lists 1-6); Ricky accepted this scope on 2026-12-05 and scheduled the work for 19:00 that night, to start only once phase 6 is done.
 
 ## Goal

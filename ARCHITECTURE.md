@@ -69,6 +69,7 @@
 - `BACKLOG.md`: open bugs and ideas (the nightly sweeps append their suggestions here).
 - `HISTORY.md`: append-only record of every change since 2026-11-20; not read unless Ricky asks. The nightly sweeps add their own line each night.
 - `PATHFINDER-PLAN.md`: the plan for the Pathfinder (Dev Mode auto-play at a level's fastest); on the backburner.
-- `PHYSICS-PHASE6-PLAN.md`: the plan for Physics Engine phase 6 (3D path surfaces and loops), to start once phases 4 and 5 are done.
+- `PHYSICS.md`: the Physics Engine inventory (every movement rule and number, where it lives) and what each phase built.
+- `PHYSICS-PHASE6-PLAN.md` (3D path surfaces and loops) and `PHYSICS-PHASE7-PLAN.md` (the rest onto the engine): Physics Engine plans, both done (published in v216); kept as records.
 - `SWEEPS.md`, `SWEEP-*.md`, `sweep-reports/`: the nightly sweeps (see Files).
 - `audit-notes.md`: frozen long log (see Files). `desktop/README.md`: the desktop app.
