@@ -4,7 +4,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Unsorted
 New items go here until they are sorted into a group below.
-- [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Camera Zoom and Free Look, Wind push and streaks, Brass's Wall Climb, Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
+- [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Brass's Wall Climb, Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
 - [ ] (C261204) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)
 - [ ] (C261204) Flaky on v214 and v214.1 (pass then fail on re-run): `path_editor/view3d_camera_readout` ("it stands where it was carried", -0.9). Not caused by the sweep merge.
 - [ ] (C261204) No test: Plates and targets in the game (pressing, targets solid and breaking to the Barrier at speed, linked doors). The old test failed on v213 too: she never got past the first door to the target; deleted after one fix attempt.
@@ -34,6 +34,10 @@ Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets 
 Parked by Ricky. Not part of backlog reviews: skip this section and never bring these up unless Ricky does first.
 - [ ] (R261129) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 - [ ] (R261130) Test suite clean-up: run every test, find the flaky and stale ones, and fix or remove each.
+
+## Built on Nightly-backlog (not yet published)
+- [x] (C261206) backlog: tests for Camera Zoom and Free Look (from C261203); tests/ui/camera_zoom.py, tests/ui/free_look.py
+- [x] (C261206) backlog: test for Wind push and streaks (from C261203); tests/sandbox/wind_push.py
 
 ## Nightly sweep suggestions
 - [ ] (C261205) Physics Curves finding: mud on the path doesn't slow anyone holding W at top speed (Test Track, every character). Intended?
