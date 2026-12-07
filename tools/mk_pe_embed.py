@@ -1,6 +1,6 @@
 # Builds the Path Editor into the game: a <template> + a boot function, between markers in the source part that holds them (see src/manifest.json), then rebuilds the game file
 import re,sys,os
-src=open('/home/claude/poly-runner/path-editor.html').read()
+src=open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'path-editor.html')).read()
 css=re.search(r'<style>(.*?)</style>',src,re.S).group(1)
 css=css[css.index('*{box-sizing'):].replace('body{','.pe-wrap{',1)
 css=css.replace('.pe-wrap{margin:0;','.pe-wrap{margin:0;position:absolute;inset:0;overflow:auto;')
