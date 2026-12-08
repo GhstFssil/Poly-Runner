@@ -1,5 +1,26 @@
 [
   {
+    "v": "v217.1",
+    "d": "Dec 8, 2026",
+    "t": "Nightly fixes: targets, the Path Editor and wind",
+    "g": [
+      [
+        "Fixed",
+        [
+          "A target's push-out now moves her behind it, not forward through it, and broken target halves are no longer left behind in the next layout.",
+          "Path Editor: a refused Load From Box puts the layout back; Delete Path frees joined pieces; the Width box shows the width actually used; Stretch keeps lengths within the Length limits; layers keep their stamps; Play from the 3D View cleans up after itself.",
+          "Sandbox: loading a level frees the old Ground Chunks."
+        ]
+      ],
+      [
+        "Faster",
+        [
+          "Wind, cave and spike lookups do less work (identical results)."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v217",
     "d": "Dec 5, 2026",
     "t": "Copy Settings, and a Barrier bounce that floated away",
