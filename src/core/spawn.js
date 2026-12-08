@@ -74,8 +74,7 @@
   }
 
   // Dying sends her back to the last checkpoint she reached (or the chosen start if she has reached none).
-  function outOfHearts(why) {
-    var n = spawn.cp; why = why || 'Out of hearts.';
-    spawnAt(spawn.x, spawn.z, n, n ? why + ' Back to checkpoint ' + n + '!' : why + ' Back to the start!', spawn.yaw);
+  function outOfHearts() {
+    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
   }
 
