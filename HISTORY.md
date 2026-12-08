@@ -318,6 +318,7 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 01:05 | main | bugs: nightly 2026-12-07-bugs notes for Ricky (one BACKLOG question); report on Nightly-bugs
 - 2026-12-07 02:31 | main | perf: notes for Ricky from Nightly 2026-12-07-perf (doors test flaky once); report on Nightly-perf
 - 2026-12-07 03:51 | main | gameplay-edges: notes for Ricky from 2026-12-07-gameplay-edges (3 BACKLOG items)
+- 2026-12-07 04:25 | main | path-editor-edges: notes for Ricky from Nightly-path-editor-edges (2 BACKLOG items); report sweep-reports/2026-12-07-path-editor-edges.md on that branch
 - 2026-12-07 00:27 | Nightly-backlog | backlog: the bumpUntil comment said a quarter second; it is BUMP_COOL seconds, a second by default (answered item)
 - 2026-12-07 00:28 | Nightly-backlog | backlog: build and test scripts find the repo from their own location instead of /home/claude/poly-runner (setup.sh, chk.py, mk_test.py, mk_pe_embed.py, mk_electron.py; package.py writes its zips beside the repo); test core/repo_paths (answered item)
 - 2026-12-07 00:29 | Nightly-backlog | backlog: items 2 (bumpUntil comment, repo paths in scripts); report sweep-reports/2026-12-07-backlog.md
@@ -339,3 +340,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 02:30 | Nightly-perf | perf: slice 4; cave lookups skip empty cells (sbCaveQ ~900 ms -> ~30 ms, terrain chunk builds about 55% less on Sunset Hill, identical output); report sweep-reports/2026-12-07-perf.md
 - 2026-12-07 03:50 | Nightly-gameplay-edges | gameplay-edges: slice 4 (caves, walls and 3D segments); nothing found; report sweep-reports/2026-12-07-gameplay-edges.md
 - 2026-12-07 04:25 | Nightly-path-editor-edges | path-editor-edges: slice 4; fixed a refused Load From Box leaving a broken (even saved) layout, Delete Path orphaning joined pieces, the Width box not showing the clamped width, Stretch making pieces past the Length limits; report sweep-reports/2026-12-07-path-editor-edges.md
+- 2026-12-07 05:32 | Nightly-tests | tests: area mobs; readable check names in roost_gazer, state waits in stomp_and_damage_tiers, 8 missing tests listed; report sweep-reports/2026-12-07-tests.md
