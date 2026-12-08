@@ -314,3 +314,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 01:15 | main | bugs: notes for Ricky from Nightly 2026-12-08-bugs (2 BACKLOG items)
 - 2026-12-08 03:14 | main | perf nightly 2026-12-08: two notes for Ricky in BACKLOG (wide-wind lookups, wind bottom under moving platforms); fix on Nightly-perf
 - 2026-12-08 03:32 | main | gameplay-edges: notes for Ricky (2 BACKLOG items) from Nightly-gameplay-edges 2026-12-08
+- 2026-12-08 04:22 | main | path-editor-edges: notes for Ricky from slice 5 (one BACKLOG item); fixes on Nightly-path-editor-edges, report sweep-reports/2026-12-08-path-editor-edges.md
