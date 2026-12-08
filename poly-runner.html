@@ -11975,7 +11975,7 @@ requestAnimationFrame(tick);
       if (hitS < n) { var f0 = (hitS - 1) / n; pp.x = sx0 + (pp.x - sx0) * f0; pp.z = sz0 + (pp.z - sz0) * f0; }   // she would have gone through it this frame: she stops where she first touched it
       for (k = 0; k < offs.length; k++) { q = sbTargetDist(tg, pp.x, pp.y + offs[k], pp.z); if (q.d < rad && (!best || q.d < best.d)) best = q; }
       if (best && best.d < 1e-6) { var qb = sbTargetDist(tg, sx0, sy0 + offs[0], sz0); best.nx = qb.nx; best.nz = qb.nz; }   // still inside: out the side she came from
-      if (best) { var hx = best.nx, hz = best.nz, hl = Math.hypot(hx, hz); if (hl < 0.2) { hx = sx0 - pp.x; hz = sz0 - pp.z; hl = Math.hypot(hx, hz); if (hl < 1e-6) { hx = Math.sin(heading); hz = -Math.cos(heading); hl = 1; } } pp.x += hx / hl * (rad - best.d + 0.02); pp.z += hz / hl * (rad - best.d + 0.02); }   // solid wood: pushed back out, sideways
+      if (best) { var hx = best.nx, hz = best.nz, hl = Math.hypot(hx, hz); if (hl < 0.2) { hx = sx0 - pp.x; hz = sz0 - pp.z; hl = Math.hypot(hx, hz); if (hl < 1e-6) { hx = Math.sin(heading); hz = Math.cos(heading); hl = 1; } } pp.x += hx / hl * (rad - best.d + 0.02); pp.z += hz / hl * (rad - best.d + 0.02); }   // solid wood: pushed back out, sideways
     }
     B.tgP = [pp.x, pp.y, pp.z];
   }
