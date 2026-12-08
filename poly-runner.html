@@ -927,6 +927,8 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (!S.layers || !S.layers.length) S.layers = [{ id: 1, name: 'Layer 1', vis: true, lock: false }];
     var m = 0; S.layers.forEach(function (l) { m = Math.max(m, l.id); }); nextLayer = m + 1;
     if (S.activeLayer === undefined || !lyrById(S.activeLayer)) S.activeLayer = S.layers[0].id;
+    var l0 = S.layers[0].id;                                   // a stamp or path a file leaves without a layer (or names one that is gone) is on the first layer: say so, so adding or moving a layer doesn't carry it off
+    (S.objs || []).forEach(function (o) { if (!lyrById(o.layer)) o.layer = l0; }); (S.more || []).forEach(function (m) { if (!lyrById(m.layer)) m.layer = l0; }); if (!lyrById(S.pathLayer)) S.pathLayer = l0;
   }
   // In the desktop app (it gives the page window.polyrunner) the layout and the presets are also copied to ordinary files, so losing the app's own storage cannot lose the work.
   var bkTimer = 0;
@@ -2423,7 +2425,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     else { if (armed === i) { armed = -1; $('tools').querySelector('[data-tool=select]').click(); } else { var a = i; $('tools').querySelector('[data-tool=select]').click(); armed = a; tool = 'preset'; [].forEach.call($('tools').querySelectorAll('button[data-tool]'), function (x) { x.classList.remove('on'); }); cv.style.cursor = 'crosshair'; $('hint').textContent = 'click the map to stamp “' + presets[a].name + '” · Esc to stop'; } }
     renderPresets(); draw();
   });
-  $('presets').addEventListener('change', function (e) { var t = e.target; if (t.dataset.pname === undefined) return; var p = presets[+t.closest('[data-pi]').dataset.pi]; if (p) { p.name = (t.value || '').trim() || 'Preset'; savePresets(); } });
+  $('presets').addEventListener('change', function (e) { var t = e.target; if (t.dataset.pname === undefined) return; var p = presets[+t.closest('[data-pi]').dataset.pi]; if (p) { p.name = (t.value || '').trim() || 'Preset'; t.value = p.name; savePresets(); } });
 
   // ---- layers (editor only: the game never sees them) ----
   function renderLayers() {
@@ -2457,7 +2459,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }
     var keepSel = selList().filter(objPick); setSelList(keepSel); afterEdit(false); renderLayers(); renderInsp();
   });
-  $('layers').addEventListener('change', function (e) { var t = e.target; if (t.dataset.lname === undefined) return; var l = lyrById(+t.closest('[data-lid]').dataset.lid); if (!l) return; snap(); l.name = (t.value || '').trim() || 'Layer'; afterEdit(false); renderPieces(); renderInsp(); });
+  $('layers').addEventListener('change', function (e) { var t = e.target; if (t.dataset.lname === undefined) return; var l = lyrById(+t.closest('[data-lid]').dataset.lid); if (!l) return; snap(); l.name = (t.value || '').trim() || 'Layer'; t.value = l.name; afterEdit(false); renderPieces(); renderInsp(); });
   $('addLayer').onclick = function () { snap(); S.layers.unshift({ id: nextLayer++, name: 'Layer ' + (S.layers.length + 1), vis: true, lock: false }); S.activeLayer = S.layers[0].id; afterEdit(false); renderPieces(); renderLayers(); };
   $('showAllL').onclick = function () { S.layers.forEach(function (l) { l.vis = true; }); afterEdit(false); renderLayers(); };
 
@@ -11793,14 +11795,24 @@ requestAnimationFrame(tick);
   }
   function sbWindAt(wx, wy, wz) {
     var B = SB; if (!B || !B.windH) return null;
-    var ex = wx - L3_X, best = null;
-    sbNear(B.windH, ex, wz, B.maxW, function (e) {
-      if ((best && e.W.acc <= best.W.acc) || !sbIn(e, ex, wz, 0) || !sbWindOn(e.W.o, B.T || 0)) return;
-      if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
-      if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
-      if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) return;
-      best = e;
-    });
+    var ex = wx - L3_X, best = null, h = B.windH, rad = B.maxW, i0 = Math.floor((ex - rad) / h.c), i1 = Math.floor((ex + rad) / h.c), j0 = Math.floor((wz - rad) / h.c), j1 = Math.floor((wz + rad) / h.c), i, j, q, a, e, r;
+    for (i = i0; i <= i1; i++) for (j = j0; j <= j1; j++) {         // sbNear's cells, in its order, without a closure per call (the streaks ask this for every streak, every frame)
+      a = h.m[(i + 4096) * 8192 + j + 4096]; if (!a) continue;
+      for (q = 0; q < a.length; q++) {
+        e = a[q]; r = e.half + e.hl + 1e-6;                         // a piece's box lies within half + hl of its middle each way: farther off, sbIn is false, so skip it before its cos and sin
+        if (ex - e.x > r || e.x - ex > r || wz - e.z > r || e.z - wz > r) continue;
+        if (best && e.W.acc <= best.W.acc) continue;
+        if (e.sq) {                                                 // sbIn's squared test, with the piece's cos and sin worked out once
+          if (e.c === undefined) { e.c = Math.cos(e.th); e.s = Math.sin(e.th); }
+          var dx = ex - e.x, dz = wz - e.z; if (!(Math.abs(dx * e.c + dz * e.s) <= e.half && Math.abs(dx * e.s - dz * e.c) <= e.hl)) continue;
+        } else if (!sbIn(e, ex, wz, 0)) continue;
+        if (!sbWindOn(e.W.o, B.T || 0)) continue;
+        if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
+        if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
+        if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) continue;
+        best = e;
+      }
+    }
     if (!best) return null;
     var dv = best.W.dv + (best.W.o.tg ? best.gs : 0), c = Math.cos(dv); WIND.dx = best.dx * c; WIND.dz = best.dz * c; WIND.dy = Math.sin(dv); WIND.acc = best.W.acc; WIND.top = best.W.top;   // past +-90 it tips over the top: -135 is -45 blowing the other way
     return WIND;
@@ -15651,7 +15663,7 @@ var CHANGELOG = [
       document.body.appendChild(peHost);
       var sr = peHost.attachShadow({ mode: 'open' }); sr.appendChild(document.getElementById('pe-tpl').content.cloneNode(true));
       peHost.__close = function () { v3Stop(); peHost.hidden = true; };
-      peHost.__play = function (j) { if (v3On) { v3On = false; if (peHost.__v3Reset) peHost.__v3Reset(); if (document.pointerLockElement) document.exitPointerLock(); player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix(); v3Layout(false); } peHost.hidden = true; startSandbox(j); };
+      peHost.__play = function (j) { if (v3On) { v3On = false; if (peHost.__v3Reset) peHost.__v3Reset(); if (document.pointerLockElement) document.exitPointerLock(); v3CarryEnd(); V3.keys = {}; V3.marks.forEach(function (m) { m.visible = false; }); v3Where(false); player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix(); v3Layout(false); } peHost.hidden = true; startSandbox(j); };
       peHost.__terrain = terrainProbe; peHost.__terrBase = function (kind, x, z) { return sbTerrBase(kind, x, z, true) - (deckGround(kind) ? L2_Y : 0); };
       peHost.__v3Toggle = function (on, j) { if (on) v3Start(j); else v3Stop(); };
       peHost.__v3 = function (j) { v3Rebuild(j); };
