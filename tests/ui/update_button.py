@@ -61,7 +61,7 @@ pg.evaluate("window.__upd.version='v199.4'"); until(pg, "()=>document.getElement
 chk('older on the page: Up to date', txt()=='Up to date', txt())
 pg.evaluate("window.__upd={error:'offline'}"); until(pg, "()=>document.getElementById('bUpd').textContent==='Update'", 10000); pg.click('#bUpd'); until(pg, "()=>document.getElementById('bUpd').textContent!=='Checking...'", 5000)
 chk('no connection is said', txt()=='No connection' and pg.evaluate("document.getElementById('bUpd').title")=='offline', txt())
-nv='v%d.1'%int(cur[1:].split('.')[0])
+cp=cur[1:].split('.'); nv='v%s.%d'%(cp[0], int(cp[1])+1 if len(cp)>1 else 1)   # one decimal newer than the page, with or without a decimal
 pg.evaluate("v=>{window.__upd={version:v,game:{name:'polyrunner-game-'+v+'.zip',size:4100000}}}", nv); until(pg, "()=>document.getElementById('bUpd').textContent==='Update'", 10000); pg.click('#bUpd'); until(pg, "()=>document.getElementById('bUpd').textContent!=='Checking...'", 5000)
 chk('newer: offers it, installs nothing yet (%s)'%txt(), txt()=='Get %s?'%nv and pg.evaluate("window.__inst")==0 and '4.1 MB' in pg.evaluate("document.getElementById('bUpd').title"))
 pg.click('#bUpd'); until(pg, "()=>document.getElementById('bUpd').textContent.indexOf('Updated')===0", 5000)
