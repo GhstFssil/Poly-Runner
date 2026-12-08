@@ -927,6 +927,8 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (!S.layers || !S.layers.length) S.layers = [{ id: 1, name: 'Layer 1', vis: true, lock: false }];
     var m = 0; S.layers.forEach(function (l) { m = Math.max(m, l.id); }); nextLayer = m + 1;
     if (S.activeLayer === undefined || !lyrById(S.activeLayer)) S.activeLayer = S.layers[0].id;
+    var l0 = S.layers[0].id;                                   // a stamp or path a file leaves without a layer (or names one that is gone) is on the first layer: say so, so adding or moving a layer doesn't carry it off
+    (S.objs || []).forEach(function (o) { if (!lyrById(o.layer)) o.layer = l0; }); (S.more || []).forEach(function (m) { if (!lyrById(m.layer)) m.layer = l0; }); if (!lyrById(S.pathLayer)) S.pathLayer = l0;
   }
   // In the desktop app (it gives the page window.polyrunner) the layout and the presets are also copied to ordinary files, so losing the app's own storage cannot lose the work.
   var bkTimer = 0;
@@ -2423,7 +2425,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     else { if (armed === i) { armed = -1; $('tools').querySelector('[data-tool=select]').click(); } else { var a = i; $('tools').querySelector('[data-tool=select]').click(); armed = a; tool = 'preset'; [].forEach.call($('tools').querySelectorAll('button[data-tool]'), function (x) { x.classList.remove('on'); }); cv.style.cursor = 'crosshair'; $('hint').textContent = 'click the map to stamp “' + presets[a].name + '” · Esc to stop'; } }
     renderPresets(); draw();
   });
-  $('presets').addEventListener('change', function (e) { var t = e.target; if (t.dataset.pname === undefined) return; var p = presets[+t.closest('[data-pi]').dataset.pi]; if (p) { p.name = (t.value || '').trim() || 'Preset'; savePresets(); } });
+  $('presets').addEventListener('change', function (e) { var t = e.target; if (t.dataset.pname === undefined) return; var p = presets[+t.closest('[data-pi]').dataset.pi]; if (p) { p.name = (t.value || '').trim() || 'Preset'; t.value = p.name; savePresets(); } });
 
   // ---- layers (editor only: the game never sees them) ----
   function renderLayers() {
@@ -2457,7 +2459,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }
     var keepSel = selList().filter(objPick); setSelList(keepSel); afterEdit(false); renderLayers(); renderInsp();
   });
-  $('layers').addEventListener('change', function (e) { var t = e.target; if (t.dataset.lname === undefined) return; var l = lyrById(+t.closest('[data-lid]').dataset.lid); if (!l) return; snap(); l.name = (t.value || '').trim() || 'Layer'; afterEdit(false); renderPieces(); renderInsp(); });
+  $('layers').addEventListener('change', function (e) { var t = e.target; if (t.dataset.lname === undefined) return; var l = lyrById(+t.closest('[data-lid]').dataset.lid); if (!l) return; snap(); l.name = (t.value || '').trim() || 'Layer'; t.value = l.name; afterEdit(false); renderPieces(); renderInsp(); });
   $('addLayer').onclick = function () { snap(); S.layers.unshift({ id: nextLayer++, name: 'Layer ' + (S.layers.length + 1), vis: true, lock: false }); S.activeLayer = S.layers[0].id; afterEdit(false); renderPieces(); renderLayers(); };
   $('showAllL').onclick = function () { S.layers.forEach(function (l) { l.vis = true; }); afterEdit(false); renderLayers(); };
 
@@ -15661,7 +15663,7 @@ var CHANGELOG = [
       document.body.appendChild(peHost);
       var sr = peHost.attachShadow({ mode: 'open' }); sr.appendChild(document.getElementById('pe-tpl').content.cloneNode(true));
       peHost.__close = function () { v3Stop(); peHost.hidden = true; };
-      peHost.__play = function (j) { if (v3On) { v3On = false; if (peHost.__v3Reset) peHost.__v3Reset(); if (document.pointerLockElement) document.exitPointerLock(); player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix(); v3Layout(false); } peHost.hidden = true; startSandbox(j); };
+      peHost.__play = function (j) { if (v3On) { v3On = false; if (peHost.__v3Reset) peHost.__v3Reset(); if (document.pointerLockElement) document.exitPointerLock(); v3CarryEnd(); V3.keys = {}; V3.marks.forEach(function (m) { m.visible = false; }); v3Where(false); player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix(); v3Layout(false); } peHost.hidden = true; startSandbox(j); };
       peHost.__terrain = terrainProbe; peHost.__terrBase = function (kind, x, z) { return sbTerrBase(kind, x, z, true) - (deckGround(kind) ? L2_Y : 0); };
       peHost.__v3Toggle = function (on, j) { if (on) v3Start(j); else v3Stop(); };
       peHost.__v3 = function (j) { v3Rebuild(j); };
