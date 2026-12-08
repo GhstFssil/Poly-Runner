@@ -2039,7 +2039,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     else if (a === 'addDisc') list.push({ disc: 1, rad: 40, cs: 0, bk: 0, len: 80, ang: 0, r: 640, dy: 0, ov: 1 });
     else if (a === 'attach') { var c0 = list[i]; ['sx', 'sz', 'sy', 'sh', 'b0', 'w0'].forEach(function (q) { delete c0[q]; }); }
     else if (a === 'delPath') {                                    // stamps on that path go with it; stamps on later paths move up one
-      S.objs = S.objs.filter(function (o) { return o.s === undefined || Math.floor((o.s + 0.5) / STRIDE) !== pk; });
+      S.objs.filter(function (o) { return o.s !== undefined && Math.floor((o.s + 0.5) / STRIDE) === pk; }).forEach(function (o) { removeAt(S.objs.indexOf(o)); });   // as one by one: a piece joined to one of them stays where it was, on its own
       S.objs.forEach(function (o) { if (o.s !== undefined && Math.floor((o.s + 0.5) / STRIDE) > pk) o.s -= STRIDE; });
       S.more.splice(pk - 1, 1); setSel(-1); openPaths = { 0: true };
     }
@@ -2047,7 +2047,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     afterEdit(true); renderInsp();
   });
   $('addPath').onclick = function () { snap(); var e = samples[samples.length - 1] || { x: 0, z: 0 }; S.more.push({ x: Math.round(e.x / 10) * 10 + 200, z: Math.round(e.z / 10) * 10, th: 0, y: 0, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }] }); openPaths[S.more.length] = true; afterEdit(true); };
-  $('width').onchange = function () { snap(); S.width = Math.max(2, Math.min(40, +this.value || 9)); afterEdit(false); };
+  $('width').onchange = function () { snap(); S.width = Math.max(2, Math.min(40, +this.value || 9)); this.value = S.width; afterEdit(false); };
   var DEFR = { S: 800000, A: 720000, B: 640000, C: 560000, D: 480000 };
   $('tlim').onchange = function () { snap(); S.timeLimit = Math.max(0, parseFloat(this.value) || 0); afterEdit(false); };
   ['S', 'A', 'B', 'C', 'D'].forEach(function (k) { $('rk' + k).onchange = function () { snap(); S.ranks = S.ranks || {}; ['S', 'A', 'B', 'C', 'D'].forEach(function (q) { S.ranks[q] = S.ranks[q] === undefined ? DEFR[q] : S.ranks[q]; }); S.ranks[k] = Math.max(0, parseFloat(this.value) || 0); afterEdit(false); }; });
@@ -2103,8 +2103,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     r.readAsText(f);
   };
   $('load').onclick = function () {
+    var S0 = S, snapped = false;
     try {
-      var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap();
+      var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap(); snapped = true;
       S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: j.width || 9, pieces: j.pieces, terrain: j.terrain || '', timeLimit: j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).map(function (r) {
         var o = { t: r.type, rot: r.rot || 0, y: r.y || 0 }; if (typeof r.yAbs === 'number') o.ya = r.yAbs; if (r.noAttach) o.noat = true; if (r.s !== undefined) { o.s = r.s; o.u = r.u; } else { o.x = r.x; o.z = r.z; }
         if (r.type === 'toxic') { o.w = r.width || r.size || 12; o.d = r.length || r.size || 12; }
@@ -2148,7 +2149,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
       setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = 'Loaded.';
-    } catch (e) { $('msg').textContent = 'That is not a path file.'; }
+    } catch (e) {                                                // not a layout: the layout as it was comes back (a file can fail after it has replaced it), the box keeps the text to fix, and no empty undo step is left
+      if (snapped) { var h0 = hist.pop(); if (S !== S0) { var txt = $('json').value; S = JSON.parse(h0); setSel(-1); afterEdit(true); renderInsp(); $('json').value = txt; } }
+      $('msg').textContent = 'That is not a path file.';
+    }
   };
   $('reset').onclick = function () { snap(); S = { more: [], width: 9, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }], objs: [] }; setSel(-1); afterEdit(true); renderInsp(); };
 
@@ -2249,11 +2253,12 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function stPick(wx, wz) { var r = 9 / view.zoom, best = null; stHandles().forEach(function (h) { var d = Math.hypot(h.x - wx, h.z - wz); if (d < r && (!best || d < best.d || (h.o && !best.h.o && d < best.d + 0.01))) best = { d: d, h: h }; }); if (best && best.h.k === 'ss') { var e = shapeAt(best.h.o, best.h.o.len); best.h.end = [e.x, e.z, best.h.o.s + best.h.o.len]; } return best ? best.h : null; }
   function stApply(h, w) {
     var R1 = function (v) { return Math.round(v * 10) / 10; }, a, o = h.o;
-    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || Math.abs(a.B) > 2 * Math.PI) return; p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }
+    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return; p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
     if (h.k === 'ps') { var f0 = pcs(h.pk)[0]; if (h.pk === 0 || (f0 && f0.sx !== undefined)) { if (f0) { f0.sx = R1(w[0]); f0.sz = R1(w[1]); } } else { S.more[h.pk - 1].x = R1(w[0]); S.more[h.pk - 1].z = R1(w[1]); } return; }
     var onPath = o.follow !== false && o.after === undefined;
-    if (h.k === 'se') { if (onPath) { o.len = Math.max(1, R1(nearest(w[0], w[1]).s - o.s)); return; } var b = base(o, 0); a = arcTo(b.x, b.z, b.th, w[0], w[1]); if (a.L >= 1) { o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } return; }
-    if (h.k === 'ss') { if (onPath) { var nn = nearest(w[0], w[1]); if (h.end[2] - nn.s >= 1) { o.s = nn.s; o.u = o.t === 'mud' ? 0 : nn.u; o.len = R1(h.end[2] - nn.s); } return; } a = arcTo(w[0], w[1], (o.th || 0) * Math.PI / 180, h.end[0], h.end[1]); if (a.L >= 1) { o.x = R1(w[0]); o.z = R1(w[1]); o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } }
+    if (h.k === 'se') { if (onPath) { o.len = Math.max(1, R1(nearest(w[0], w[1]).s - o.s)); return; } var b = base(o, 0); a = arcTo(b.x, b.z, b.th, w[0], w[1]); if (a.L >= 1 && a.L <= 5000) {   // no longer than the Length box allows
+      o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } return; }
+    if (h.k === 'ss') { if (onPath) { var nn = nearest(w[0], w[1]); if (h.end[2] - nn.s >= 1) { o.s = nn.s; o.u = o.t === 'mud' ? 0 : nn.u; o.len = R1(h.end[2] - nn.s); } return; } a = arcTo(w[0], w[1], (o.th || 0) * Math.PI / 180, h.end[0], h.end[1]); if (a.L >= 1 && a.L <= 5000) { o.x = R1(w[0]); o.z = R1(w[1]); o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } }
   }
   cv.addEventListener('pointerdown', function (e) {
     cv.setPointerCapture(e.pointerId);
@@ -11231,14 +11236,21 @@ requestAnimationFrame(tick);
         for (jk = pS.length - 1; jk >= 0 && Math.hypot(pS[jk].x - jn.P.x, pS[jk].z - jn.P.z) < CAVE_JW + pS[jk].dh; jk--) pS[jk].jn = jn;
         for (jk = 0; jk < S.length && Math.hypot(S[jk].x - jn.Q.x, S[jk].z - jn.Q.z) < CAVE_JW + S[jk].dh; jk++) S[jk].jn = jn;
       }
-      S.forEach(function (f) { if (f.cov) sbAdd(B.caveCov, f.x, f.z, f); else if (f.fy < f.surf - 0.2) sbAdd(B.caveOpen, f.x, f.z, f); });
-      var zin = {}; for (k = 0; k < S.length; k++) if (S[k].cov) { for (var zk = Math.max(0, k - 3); zk <= k; zk++) if (!S[zk].cov || zk === k) zin[zk] = 1; zin[k] = 1; if (k + 1 < S.length && !S[k + 1].cov) for (var zk2 = k + 1; zk2 <= Math.min(S.length - 1, k + 3); zk2++) if (!S[zk2].cov) zin[zk2] = 1; } for (var zz in zin) sbAdd(B.caveZone, S[zz].x, S[zz].z, S[zz]);   // the mouth: where the tunnel goes under the surface
+      S.forEach(function (f) { if (f.cov) sbAddC(B.caveCov, f.x, f.z, f); else if (f.fy < f.surf - 0.2) sbAddC(B.caveOpen, f.x, f.z, f); });
+      var zin = {}; for (k = 0; k < S.length; k++) if (S[k].cov) { for (var zk = Math.max(0, k - 3); zk <= k; zk++) if (!S[zk].cov || zk === k) zin[zk] = 1; zin[k] = 1; if (k + 1 < S.length && !S[k + 1].cov) for (var zk2 = k + 1; zk2 <= Math.min(S.length - 1, k + 3); zk2++) if (!S[zk2].cov) zin[zk2] = 1; } for (var zz in zin) sbAddC(B.caveZone, S[zz].x, S[zz].z, S[zz]);   // the mouth: where the tunnel goes under the surface
       B.caveR = Math.max(B.caveR, hwMax + 6);
       for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 }); k = e1; }
       if (joined && pv0.lastRun) pv0.lastRun.endsCov = false;       // no end wall where another tunnel carries on
     }
     B.caves.forEach(doCave);
     B.noCave = false;
+  }
+  function sbAddC(h, x, z, v) {                                   // sbAdd for the cave hashes, which also keep the range of cells that hold anything (bb: lowest and highest column, then row)
+    sbAdd(h, x, z, v); var i = Math.floor(x / h.c), j = Math.floor(z / h.c), b = h.bb || (h.bb = [i, i, j, j]);
+    if (i < b[0]) b[0] = i; if (i > b[1]) b[1] = i; if (j < b[2]) b[2] = j; if (j > b[3]) b[3] = j;
+  }
+  function sbCaveMiss(h, x, z, rad) {                             // true when every cell sbNear(h, x, z, rad) would look in is outside that range, so it would find nothing (the same cell arithmetic as sbNear)
+    var b = h.bb; return !b || Math.floor((x + rad) / h.c) < b[0] || Math.floor((x - rad) / h.c) > b[1] || Math.floor((z + rad) / h.c) < b[2] || Math.floor((z - rad) / h.c) > b[3];
   }
   function sbCaveQuery(x, z) { return sbCaveQ(SB && SB.caveCov, x, z); }
   var CAVE_JW = 3;                                                 // how far either side of the joint between two tunnels the floor and roof ease from one to the other
@@ -11247,7 +11259,7 @@ requestAnimationFrame(tick);
     return [f.y + rg[0] / f.cp - f.tn * al, f.y + rg[1] / f.cp - f.tn * al];
   }
   function sbCaveQ(hash, x, z, slack) {                          // the tunnel floor and roof under (x, z), where a stretch of tunnel is (hash: the covered samples, or the mouth zone)
-    var B = SB; if (!B || !hash) return null; var ex = x - L3_X, best = null, bd = 1e9; slack = slack || 0;
+    var B = SB; if (!B || !hash) return null; var ex = x - L3_X, best = null, bd = 1e9; slack = slack || 0; if (sbCaveMiss(hash, ex, z, B.caveR)) return null;
     sbNear(hash, ex, z, B.caveR, function (e) {
       var dx = ex - e.x, dz = z - e.z, al = dx * e.Thx + dz * e.Thz; if (Math.abs(al) > e.dh * 0.6 + 0.01) return;
       var lat = dx * e.Lx + dz * e.Lz; if (Math.abs(lat) > e.hw + slack) return;
@@ -11274,7 +11286,7 @@ requestAnimationFrame(tick);
   }
   function sbCaveCarve(ex, z, y) {                               // ground cut down to the tunnel's floor where the tunnel breaks the surface
     var B = SB, out = y;
-    if (B.caveOpen) sbNear(B.caveOpen, ex, z, B.caveR, function (e) {
+    if (B.caveOpen && !sbCaveMiss(B.caveOpen, ex, z, B.caveR)) sbNear(B.caveOpen, ex, z, B.caveR, function (e) {
       var dx = ex - e.x, dz = z - e.z, al = dx * e.Thx + dz * e.Thz; if (Math.abs(al) > e.dh * 0.5 + 0.02) return;
       var lat = Math.abs(dx * e.Lx + dz * e.Lz), k = lat <= e.hw ? 1 : 1 - smooth01((lat - e.hw) / 2.5); if (k <= 0) return;
       var v = y + (e.fy - y) * k; if (v < out) out = v;
@@ -14828,9 +14840,8 @@ var CHANGELOG = [
   }
 
   // Dying sends her back to the last checkpoint she reached (or the chosen start if she has reached none).
-  function outOfHearts(why) {
-    var n = spawn.cp; why = why || 'Out of hearts.';
-    spawnAt(spawn.x, spawn.z, n, n ? why + ' Back to checkpoint ' + n + '!' : why + ' Back to the start!', spawn.yaw);
+  function outOfHearts() {
+    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
   }
 
 
@@ -16098,7 +16109,7 @@ function showScreen(name) {                                // the menu shows one
     timerEl.classList.toggle('low', sec <= 30);
   }
   function resetLevel() {
-    spawnAt(spawn.x, spawn.z, spawn.cp, spawn.cp ? "Time's up. Back to checkpoint " + spawn.cp + "!" : "Time's up. Back to the start!", spawn.yaw);
+    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
   }
   showTime();
 
@@ -16222,7 +16233,7 @@ function showScreen(name) {                                // the menu shows one
       }
     }
     var drowned = breathTick(dt, sub && !invulnMode);         // Dev Mode's Invulnerable: she never runs out of breath
-    if (drowned) { outOfHearts('Out of breath.'); segX0 = pp.x; segZ0 = pp.z; }
+    if (drowned) { outOfHearts(); segX0 = pp.x; segZ0 = pp.z; }
     else if (hp <= 0 || pp.y < bottomY) { outOfHearts(); segX0 = pp.x; segZ0 = pp.z; }   // a respawn is not a run: no Seg pickup along the line back to the spawn
 
     // Her body faces the way she is moving, so it turns exactly as fast as her direction changes.
