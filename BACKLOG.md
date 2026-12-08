@@ -4,7 +4,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Unsorted
 New items go here until they are sorted into a group below.
-- [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Brass's Wall Climb, Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
+- [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
 - [ ] (C261204) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)
 - [ ] (C261204) Flaky on v214 and v214.1 (pass then fail on re-run): `path_editor/view3d_camera_readout` ("it stands where it was carried", -0.9). Not caused by the sweep merge.
 - [ ] (C261204) No test: Plates and targets in the game (pressing, targets solid and breaking to the Barrier at speed, linked doors). The old test failed on v213 too: she never got past the first door to the target; deleted after one fix attempt.
@@ -18,8 +18,6 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (C261204) gameplay-edges: The respawn messages ("Time's up. Back to checkpoint 2!", "Out of breath. Back to the start!") were dropped on purpose: delete every reference to them, including spawnAt's unused message argument; src/core/spawn.js (spawnAt, outOfHearts), src/core/loop.js (resetLevel). answered 2026-12-06
-- [ ] (C261204) path-editor-edges: Cap a path's length at 100000 units, so its tail never shares distances with the next path; path-editor.html STRIDE, sandbox.js pk * 100000. answered 2026-12-06
 
 ### 1. Movement
 - [ ] (R261206) A collision on the lower half of the body that would normally cause damage causes a faceplant instead. The character continues moving over the surface that caused the collision. Only applies to objects connected to a surface that could be faceplanted across. Ricky (2026-12-03): ledge lips, and slopes too steep to run on that curve down into gentler ground (e.g. 80° into 20°).
@@ -42,6 +40,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261206) backlog: test for Wind push and streaks (from C261203); tests/sandbox/wind_push.py
 - [x] (C261207) backlog: the bumpUntil comment says BUMP_COOL seconds (a second by default), not a quarter second (answered C261204 bugs item); comment only, no test
 - [x] (C261207) backlog: build and test scripts find the repo from their own location, package.py zips go beside the repo (answered C261204 perf item); tests/core/repo_paths.py
+- [x] (C261208) backlog: respawn messages, part 1 (core): outOfHearts and resetLevel no longer build the dropped "Time's up" / "Out of breath" text (answered C261204 gameplay-edges item, split 2026-12-08-backlog); tests/core/respawn_quiet.py
+- [x] (C261208) backlog: test for Brass's Wall Climb (from C261203); tests/characters/wall_climb.py
 
 ## Nightly sweep suggestions
 - [ ] (C261205) Physics Curves finding: mud on the path doesn't slow anyone holding W at top speed (Test Track, every character). Intended?
@@ -70,7 +70,6 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261205) tests: Missing test: cave mouth, where a cave meets the terrain the ground over its opening is left out so she can run straight in; src/sandbox/sandbox.js ~1694.
 - [ ] (C261205) tests: Missing test: Height With Others Independent and Additive (Ledge, Hill, Crags) in the game, only Supersede is tested; src/sandbox/sandbox.js (heightMode).
 - [ ] (C261205) tests: Missing test: tile streaming, the ground's 100 x 100 tiles build nearest first around her and drop out of range without gaps or seams where she stands; src/sandbox/sandbox.js ~1703, ~1877.
-- [ ] (C261205) tests: Some sandbox test names use feature words that GLOSSARY.md doesn't list (Cave Shaft, Joined Tunnels, Cone Hole, circular decks, gradual slopes, stamp ends, Sloped Tunnel Floor). Add them as glossary terms, or say which existing term each test should be renamed to? tests/sandbox/.
 - [ ] (R261205) Path Editor: a Rise field for 3D segments that sets Pitch from the height wanted (as Slope Angle and Rise set each other on a height-map segment); segments that do not loop only. Today a 3D segment's Rise is unused: its height comes from Start Pitch, Pitch and Length.
 - [ ] (C261205) Bug, Terminal Velocity on Slopes (built-in dial): it holds gravity's part "both ways", so on a climb gravity stops slowing her once it has taken Terminal Velocity from her, and with W held she can then climb a wall or 3D segment forever. Suggested fix: hold only what gravity adds going down, never what it takes going up. Ricky's call.
 - [ ] (C261205) Bug, a 3D segment under a height-map segment: a normal path segment is part of the height map, solid all the way down, so one above a 3D segment (the flat after a 90° wall) makes a pillar the wall stands inside. Leaving the 3D surface there (stepping off its side, sliding off) puts her in the air below that ground, and the landing step (ground.js, `pp.y = g`) lifts her straight to its top (Ricky's recording: Y 238 to 1983 in one frame). Workaround: give that segment a Slab Thickness (10 is enough). Fix options, Ricky's call: make a segment touching a 3D segment a slab automatically, or have the Path Editor warn.
@@ -81,9 +80,25 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261206) gameplay-edges: On Crags 2 a path not set to win over the rock lets spikes through its deck; a spike at the path's start spawns her on its top (about 160 up) and the fall costs 2 hearts. A Path Editor warning?; src/level2/level2.js crags2H, src/sandbox/sandbox.js level3H (pov).
 - [ ] (C261206) path-editor-edges: Typed values outside an inspector box's range are kept as typed (min/max only limit the arrows): a ledge Length of -50 or a cycle of 0 seconds goes into the layout. Clamp typed values to the box's range? path-editor.html applyOk (~1144)
 - [ ] (C261206) tests: Missing test: Strafe streaks, would check the light lines appear during a sidestep and are gone 0.3 s after; src/characters/strafe-streaks.js
-- [ ] (C261206) tests: Two characters test names aren't GLOSSARY.md terms: tests/characters/hover_pose.py ("Hover pose") and tests/characters/shipped_defaults.py ("Shipped Defaults"). Add them as terms, or pick names you prefer?
 - [ ] (C261206) tests: A Sidestep test is back on Nightly-tests (tests/core/sidestep.py, waits for her heading to settle; 3/3 passes): the 2026-12-04-tests "No test: Sidestep" line can go when it merges.
 - [ ] (C261207) backlog: Bumps on a 3D surface use a fixed second (`now + 1000`), not the Bump dial (BUMP_COOL) that ground bumps use, so the Physics Panel's Bump seconds don't reach them. Use the dial there too? src/physics/surface.js line 64.
 - [ ] (C261207) backlog: Flaky once on 2026-12-07: `core/water_slowdown.py` ("part deep, 50%": 32.1 against 0.48), passed on re-run.
 - [ ] (C261207) bugs: Oceana deck dips: sbDeckLedge says a dip goes no deeper than the deck, but it caps it at the default deck thickness even where the segment sets its own slab thickness, and a trench hill on the deck (sbDeckHill) adds its own 1.8 on top, so together the top can sink 3.6, deeper than a 2-thick deck. Intended, or cap by the segment thickness and the sum?; src/sandbox/sandbox.js sbDeckLedge, sbDeckHill, sbDeckTop.
 - [ ] (C261207) perf: `sandbox/doors.py` was flaky once in a full sandbox run (passed on retry, alone twice, and on v216); a test fix belongs to the tests sweep or a session; tests/sandbox/doors.py
+- [ ] (C261207) gameplay-edges: Pressed against a tunnel's end wall after landing there (a 45-degree cave, depth 60, run in holding W), she doesn't move but her speed and the Speedometer climb to about 65 Zips over 4 s. Intended, or should a blocked run hold her speed down? Seen in the Sandbox cave code's floor (src/level1/level1.js groundH, src/sandbox/sandbox.js sbCaveQ); the speed itself is core movement.
+- [ ] (C261207) gameplay-edges: Test trap: `__fstep` restarts its clock at 1e6 after `__unhold()`, but timers stored on the old clock (Surface Run's `wallCool`) keep their values, so in the next run on the same page Surface Run can't catch her (she runs through loops and walls). Carry the clock on, or reset such timers in `__unhold`? tests/mk_test.py (`__fstep`, `__unhold`); src/physics/surface.js:55.
+- [ ] (C261207) gameplay-edges: Console noise: cave, wall and many stamp meshes print "MeshLambertMaterial: 'flatShading' is not a property of this material" (r128's Lambert has no flat shading; these meshes look flat anyway since each triangle has its own vertices). Drop the option? src/sandbox/sandbox.js 500, 877, 913, 971, 1219 and others.
+- [ ] (C261207) path-editor-edges: A layout file with an entry in `objects` that has no type, or isn't a stamp at all (`{}`, `5`), loads with "Loaded." and saves with empty positions (x and z null). Drop such entries on load? path-editor.html, Load From Box (~1405)
+- [ ] (C261207) path-editor-edges: Delete Path now frees a piece joined to one of its stamps where it stands (as deleting that stamp alone does). Or should joined pieces go with the path? path-editor.html, delPath (~1336)
+- [ ] (C261207) tests: Missing test: minion chase, within 100 units a minion chases her and tops out at 10 Zips, an idle one only turns to face her; src/mobs/mobs.js (updateMobs, chase)
+- [ ] (C261207) tests: Missing test: touch damage, a minion touched from the side without the Barrier costs a heart, then the hit cooldown, its head is harmless; src/mobs/mobs.js (touch rules)
+- [ ] (C261207) tests: Missing test: Power refill, beating a minion adds 5 to the Power Line, a Big Minion 20; src/mobs/mobs.js (killMob)
+- [ ] (C261207) tests: Missing test: Big Minion rest, for 1.5 s after it is damaged it cannot hurt her; src/mobs/mobs.js (BIG_REST)
+- [ ] (C261207) tests: Missing test: Wind on mobs, Wind pushes mobs (idle ones too) but cannot blow one up a wall; src/mobs/mobs.js (mobWind)
+- [ ] (C261207) tests: Missing test: mobs keep apart, two mobs chasing her do not overlap; src/mobs/mobs.js (keep each other apart)
+- [ ] (C261207) tests: Missing test: laser blocked, a wall between a Roost Gazer and her stops its shots; src/mobs/mobs.js (gzSight, laserSolid)
+- [ ] (C261207) tests: Missing test: dead pieces and restart, a beaten mob's pieces vanish after 3 s and mobs come back on restart; src/mobs/mobs.js (killMob, resetMobs)
+- [ ] (C261208) backlog: Respawn messages, part 2 (C261204 gameplay-edges, answered 2026-12-06, split 2026-12-08-backlog): spawnAt's unused message argument (and spawnStart's) can only go with every caller, in core, sandbox and ui ('Back at checkpoint n', 'Back at the start', ''): one change across three areas. OK for the sweep to make it? src/core/spawn.js spawnAt, src/sandbox/sandbox.js spawnStart, src/ui/screens.js, menu.js, menu-wiring.js, path-editor-host.js.
+- [ ] (C261208) backlog: Path length cap at 100000 (C261204 path-editor-edges, answered 2026-12-06): how should it work? The Path Editor refuses (or clamps) an edit that would take a path past it, trims the last segment, or the editor and the game both just end the path there? A path's length comes from many fields (Length, 3D segments, decks, curves); path-editor.html build (STRIDE), src/sandbox/sandbox.js (pk * 100000).
+- [ ] (C261208) bugs: When a mob stands exactly on her, the push-out fallback goes forward across but backward along her heading (-sin, +cos), the mirror of the target sign error fixed tonight. Meant to be straight back? src/mobs/mobs.js pushOutOf
+- [ ] (C261208) bugs: Test hook clash: mk_test.py's __hd(v) (sets her heading) is replaced by the game's own read-only __hd() defined later, so __hd(0) in tests (tests/lib/curves.py) sets nothing. Rename one? tests/mk_test.py, src/sandbox/sandbox.js window.__hd
