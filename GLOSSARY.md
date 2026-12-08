@@ -162,6 +162,7 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | charge bar | the speedometer's bar that shows how long Star Throw has been charged | |
 | speedometer | the HUD readout of speed, in Zips | |
 | hearts | health, shown as hearts; damage can take half a heart | `#hearts`, `#hp` |
+| Breath | under water (fully under, the surface right over her head) five bubbles show below the hearts; one pops every 10 s and with the last she is sent back. Out of the water, or under a roof, they refill. She can't swim, but water doesn't hurt her | `breath`, `BREATH_N`, `BREATH_EVERY`, `drawBreath`, `breathReset`, `#breath` (src/ui/health.js) |
 | respawn | coming back at the last Checkpoint; Plates, targets and minions reset | |
 | Invulnerable | a Dev Mode switch: nothing can hurt her (mobs, falls, collisions, toxic ground), she can't drown, and mobs can't push her | `invulnMode` |
 | Pathfinder | a planned Dev Mode tool that plays a level as fast as her stats allow, to set rank times and find unintended shortcuts; not built yet | `PATHFINDER-PLAN.md` |

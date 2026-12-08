@@ -317,3 +317,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 04:22 | main | path-editor-edges: notes for Ricky from slice 5 (one BACKLOG item); fixes on Nightly-path-editor-edges, report sweep-reports/2026-12-08-path-editor-edges.md
 - 2026-12-08 05:25 | main | tests: nightly 2026-12-08-tests notes for Ricky (6 missing ui tests in BACKLOG); report on Nightly-tests
 - 2026-12-08 06:47 | main | BACKLOG.md: Ricky's answers to the 2026-12-07 backlog questions (3 items to Planned, mud and Hover findings intended, deleted)
+- 2026-12-08 07:02 | main (docs) | GLOSSARY.md: added Breath (underwater bubbles, src/ui/health.js), used in BACKLOG test entries (Ricky, docs benchmark 2026-12-08 item 4)
