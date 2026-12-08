@@ -349,3 +349,5 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 01:14 | Nightly-bugs | bugs: slice 5; fixed a target pushing her forward through it instead of back (sign error in sbTargetHit), test sandbox/target_push_out; report sweep-reports/2026-12-08-bugs.md
 - 2026-12-08 03:32 | Nightly-gameplay-edges | gameplay-edges: slice 5; fixed broken target halves left frozen in the next layout after a reload (sbDispose); report sweep-reports/2026-12-08-gameplay-edges.md
 - 2026-12-08 03:14 | Nightly-perf | perf: slice 5; wind lookups (sbWindAt) about 20% cheaper with identical results (skip far pieces, cache each piece's cos/sin, no closure per call); wide-wind restructure and a wind-bottom question left for Ricky; report sweep-reports/2026-12-08-perf.md
+- 2026-12-08 03:14 | main | perf nightly 2026-12-08: two notes for Ricky in BACKLOG (wide-wind lookups, wind bottom under moving platforms); fix on Nightly-perf
+- 2026-12-08 03:32 | main | gameplay-edges: notes for Ricky (2 BACKLOG items) from Nightly-gameplay-edges 2026-12-08
