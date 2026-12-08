@@ -342,3 +342,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 04:25 | Nightly-path-editor-edges | path-editor-edges: slice 4; fixed a refused Load From Box leaving a broken (even saved) layout, Delete Path orphaning joined pieces, the Width box not showing the clamped width, Stretch making pieces past the Length limits; report sweep-reports/2026-12-07-path-editor-edges.md
 - 2026-12-07 05:32 | Nightly-tests | tests: area mobs; readable check names in roost_gazer, state waits in stomp_and_damage_tiers, 8 missing tests listed; report sweep-reports/2026-12-07-tests.md
 - 2026-12-08 00:21 | Nightly-backlog | backlog: respawn messages cleanup, part 1 (core): outOfHearts and resetLevel no longer build the dropped "Time's up" / "Out of breath" messages; test core/respawn_quiet
+- 2026-12-08 00:33 | Nightly-backlog | backlog: test for Brass's Wall Climb (from C261203 "No tests now"): tests/characters/wall_climb.py
