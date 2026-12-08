@@ -358,3 +358,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 03:14 | main | perf nightly 2026-12-08: two notes for Ricky in BACKLOG (wide-wind lookups, wind bottom under moving platforms); fix on Nightly-perf
 - 2026-12-08 03:32 | main | gameplay-edges: notes for Ricky (2 BACKLOG items) from Nightly-gameplay-edges 2026-12-08
 - 2026-12-08 04:22 | Nightly-path-editor-edges | path-editor-edges: slice 5; fixed Add Layer carrying a file's stamps onto the new layer, blank layer/preset names showing an empty box, Play from the 3D View leaving the camera readout, carry and selection rings in play; report sweep-reports/2026-12-08-path-editor-edges.md
+- 2026-12-08 05:25 | Nightly-tests | tests: area ui; 11 pass before and after (182s -> 130s); camera_follow sped up (one 400-frame step call), half_hearts check names made readable; 6 missing tests listed; report sweep-reports/2026-12-08-tests.md
