@@ -298,8 +298,33 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-06 18:54 | main (docs) | CLAUDE.md trimmed 32 -> 26 rules (Ricky approved, docs benchmark item 1): test layout/names/contract moved to ARCHITECTURE.md Run and test, audit-notes folded into HISTORY rule, nightly rules merged, publish rules merged, decimal bump points to ARCHITECTURE; No test entries use (CYYMMDD)
 - 2026-12-06 20:47 | main (docs) | Added PROJECT-TASKS.md (multi-session tasks: plan in BACKLOG.md, review, chained scheduled phase sessions) and the HANDOFF task lock; CLAUDE.md points to it; sweeps stand down while a task runs
 - 2026-12-06 21:06 | main (docs) | Added the backlog sweep (SWEEP-BACKLOG.md, like BSH's; answers rewrite the entry directly, five questions a night); moved "never change features" from CLAUDE.md/SWEEPS.md into each other sweep's file
+- 2026-12-06 01:04 | Nightly-bugs | bugs: slice 3; nothing found (4 stale comments in level2.js left for Ricky); report sweep-reports/2026-12-06-bugs.md
+- 2026-12-06 01:04 | Nightly-bugs | bugs: slice 3; nothing found (4 stale comments in level2.js left for Ricky); report sweep-reports/2026-12-06-bugs.md
+- 2026-12-06 01:04 | Nightly-bugs | bugs: slice 3; nothing found (4 stale comments in level2.js left for Ricky); report sweep-reports/2026-12-06-bugs.md
+- 2026-12-06 02:27 | Nightly-perf | perf: slice 3; mtSpikes (Oceana Crags rock spikes) skips spikes out of reach, ~45% less time, identical heights; report sweep-reports/2026-12-06-perf.md
+- 2026-12-06 01:04 | Nightly-bugs | bugs: slice 3; nothing found (4 stale comments in level2.js left for Ricky); report sweep-reports/2026-12-06-bugs.md
+- 2026-12-06 01:04 | Nightly-bugs | bugs: slice 3; nothing found (4 stale comments in level2.js left for Ricky); report sweep-reports/2026-12-06-bugs.md
+- 2026-12-06 02:27 | Nightly-perf | perf: slice 3; mtSpikes (Oceana Crags rock spikes) skips spikes out of reach, ~45% less time, identical heights; report sweep-reports/2026-12-06-perf.md
+- 2026-12-06 03:41 | Nightly-gameplay-edges | gameplay-edges: slice 3; fixed a Sandbox load leaving the old Ground Chunks' geometry on the GPU (test sandbox/ground_chunk); report sweep-reports/2026-12-06-gameplay-edges.md
+- 2026-12-06 03:41 | main | gameplay-edges 2026-12-06: three notes for Ricky in BACKLOG (layout mesh leak, poison clock, Crags 2 spawn on a spike); report on Nightly-gameplay-edges
+- 2026-12-06 04:32 | Nightly-path-editor-edges | path-editor-edges: slice 3; type sections no longer set a box on selected stamps that don't have it (a free ledge was moved onto the path, u null); report sweep-reports/2026-12-06-path-editor-edges.md
+- 2026-12-06 05:19 | Nightly-tests | tests: area characters; 10/10 pass, nothing fixed; restored tests/core/sidestep.py with a heading-settle wait (3/3); report sweep-reports/2026-12-06-tests.md
+- 2026-12-06 21:20 | Nightly-backlog | backlog: tests ui/camera_zoom and ui/free_look for Camera Zoom and Free Look (BACKLOG C261203, no tests)
+- 2026-12-06 21:30 | Nightly-backlog | backlog: test sandbox/wind_push for Wind push, Top Speed, streaks and On a Cycle (BACKLOG C261203, no tests)
+- 2026-12-06 21:31 | Nightly-backlog | backlog: items Camera Zoom/Free Look tests and Wind push/streaks test (2 built, tests only); report sweep-reports/2026-12-06-backlog.md
 - 2026-12-06 21:31 | main | backlog sweep 2026-12-06: BACKLOG.md, two C261203 test points parked under Built on Nightly-backlog
 - 2026-12-06 21:49 | main | backlog: Ricky's answers to the 2026-12-06 sweep questions; 4 entries rewritten and moved to top of Planned, checkpoint clock trap deleted (intended)
+- 2026-12-07 00:29 | main | Nightly 2026-12-07-backlog: BACKLOG.md, 2 answered items parked as built on Nightly-backlog, 2 suggestions; report sweep-reports/2026-12-07-backlog.md on Nightly-backlog
+- 2026-12-07 01:05 | main | bugs: nightly 2026-12-07-bugs notes for Ricky (one BACKLOG question); report on Nightly-bugs
+- 2026-12-07 02:31 | main | perf: notes for Ricky from Nightly 2026-12-07-perf (doors test flaky once); report on Nightly-perf
+- 2026-12-07 03:51 | main | gameplay-edges: notes for Ricky from 2026-12-07-gameplay-edges (3 BACKLOG items)
+- 2026-12-07 04:25 | main | path-editor-edges: notes for Ricky from Nightly-path-editor-edges (2 BACKLOG items); report sweep-reports/2026-12-07-path-editor-edges.md on that branch
+- 2026-12-07 00:27 | Nightly-backlog | backlog: the bumpUntil comment said a quarter second; it is BUMP_COOL seconds, a second by default (answered item)
+- 2026-12-07 00:28 | Nightly-backlog | backlog: build and test scripts find the repo from their own location instead of /home/claude/poly-runner (setup.sh, chk.py, mk_test.py, mk_pe_embed.py, mk_electron.py; package.py writes its zips beside the repo); test core/repo_paths (answered item)
+- 2026-12-07 00:29 | Nightly-backlog | backlog: items 2 (bumpUntil comment, repo paths in scripts); report sweep-reports/2026-12-07-backlog.md
+- 2026-12-07 00:27 | Nightly-backlog | backlog: the bumpUntil comment said a quarter second; it is BUMP_COOL seconds, a second by default (answered item)
+- 2026-12-07 00:28 | Nightly-backlog | backlog: build and test scripts find the repo from their own location instead of /home/claude/poly-runner (setup.sh, chk.py, mk_test.py, mk_pe_embed.py, mk_electron.py; package.py writes its zips beside the repo); test core/repo_paths (answered item)
+- 2026-12-07 00:29 | Nightly-backlog | backlog: items 2 (bumpUntil comment, repo paths in scripts); report sweep-reports/2026-12-07-backlog.md
 - 2026-12-07 00:29 | main | Nightly 2026-12-07-backlog: BACKLOG.md, 2 answered items parked as built on Nightly-backlog, 2 suggestions; report sweep-reports/2026-12-07-backlog.md on Nightly-backlog
 - 2026-12-07 01:05 | main | bugs: nightly 2026-12-07-bugs notes for Ricky (one BACKLOG question); report on Nightly-bugs
 - 2026-12-07 02:31 | main | perf: notes for Ricky from Nightly 2026-12-07-perf (doors test flaky once); report on Nightly-perf
@@ -318,3 +343,21 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 05:25 | main | tests: nightly 2026-12-08-tests notes for Ricky (6 missing ui tests in BACKLOG); report on Nightly-tests
 - 2026-12-08 06:47 | main | BACKLOG.md: Ricky's answers to the 2026-12-07 backlog questions (3 items to Planned, mud and Hover findings intended, deleted)
 - 2026-12-08 07:02 | main (docs) | GLOSSARY.md: added Breath (underwater bubbles, src/ui/health.js), used in BACKLOG test entries (Ricky, docs benchmark 2026-12-08 item 4)
+- 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
+- 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
+- 2026-12-07 02:30 | Nightly-perf | perf: slice 4; cave lookups skip empty cells (sbCaveQ ~900 ms -> ~30 ms, terrain chunk builds about 55% less on Sunset Hill, identical output); report sweep-reports/2026-12-07-perf.md
+- 2026-12-07 03:50 | Nightly-gameplay-edges | gameplay-edges: slice 4 (caves, walls and 3D segments); nothing found; report sweep-reports/2026-12-07-gameplay-edges.md
+- 2026-12-07 04:25 | Nightly-path-editor-edges | path-editor-edges: slice 4; fixed a refused Load From Box leaving a broken (even saved) layout, Delete Path orphaning joined pieces, the Width box not showing the clamped width, Stretch making pieces past the Length limits; report sweep-reports/2026-12-07-path-editor-edges.md
+- 2026-12-07 05:32 | Nightly-tests | tests: area mobs; readable check names in roost_gazer, state waits in stomp_and_damage_tiers, 8 missing tests listed; report sweep-reports/2026-12-07-tests.md
+- 2026-12-08 00:21 | Nightly-backlog | backlog: respawn messages cleanup, part 1 (core): outOfHearts and resetLevel no longer build the dropped "Time's up" / "Out of breath" messages; test core/respawn_quiet
+- 2026-12-08 00:33 | Nightly-backlog | backlog: test for Brass's Wall Climb (from C261203 "No tests now"): tests/characters/wall_climb.py
+- 2026-12-08 00:33 | Nightly-backlog | backlog: items: respawn messages part 1 (core) built, Wall Climb test built; respawn part 2 and the path length cap left as questions; report sweep-reports/2026-12-08-backlog.md
+- 2026-12-08 01:14 | Nightly-bugs | bugs: slice 5; fixed a target pushing her forward through it instead of back (sign error in sbTargetHit), test sandbox/target_push_out; report sweep-reports/2026-12-08-bugs.md
+- 2026-12-08 03:32 | Nightly-gameplay-edges | gameplay-edges: slice 5; fixed broken target halves left frozen in the next layout after a reload (sbDispose); report sweep-reports/2026-12-08-gameplay-edges.md
+- 2026-12-08 03:14 | Nightly-perf | perf: slice 5; wind lookups (sbWindAt) about 20% cheaper with identical results (skip far pieces, cache each piece's cos/sin, no closure per call); wide-wind restructure and a wind-bottom question left for Ricky; report sweep-reports/2026-12-08-perf.md
+- 2026-12-08 03:14 | main | perf nightly 2026-12-08: two notes for Ricky in BACKLOG (wide-wind lookups, wind bottom under moving platforms); fix on Nightly-perf
+- 2026-12-08 03:32 | main | gameplay-edges: notes for Ricky (2 BACKLOG items) from Nightly-gameplay-edges 2026-12-08
+- 2026-12-08 04:22 | Nightly-path-editor-edges | path-editor-edges: slice 5; fixed Add Layer carrying a file's stamps onto the new layer, blank layer/preset names showing an empty box, Play from the 3D View leaving the camera readout, carry and selection rings in play; report sweep-reports/2026-12-08-path-editor-edges.md
+- 2026-12-08 05:25 | Nightly-tests | tests: area ui; 11 pass before and after (182s -> 130s); camera_follow sped up (one 400-frame step call), half_hearts check names made readable; 6 missing tests listed; report sweep-reports/2026-12-08-tests.md
+- 2026-12-08 14:22 | v217.1 | Merged the six Nightly-* branches (target push-out, Path Editor fixes, Ground Chunks, faster lookups, tests); label v217.1 with its CHANGELOG entry, before the Tavern server task lock (Ricky)
+- 2026-12-08 15:17 | v217.1 | tests/ui/update_button: the newer version raises the label's decimal (failed on v217.1, whose v<major>.1 equals the page); HANDOFF task lock for Tavern-Manager's Task: Tavern server, Part A (Ricky)

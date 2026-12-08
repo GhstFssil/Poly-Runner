@@ -1,6 +1,7 @@
 # make a test copy of the game with extra hooks (never shipped)
 import sys
-src=sys.argv[1] if len(sys.argv)>1 else '/home/claude/poly-runner/poly-runner.html'
+import os
+src=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'poly-runner.html')
 dst=sys.argv[2] if len(sys.argv)>2 else '/tmp/polyrun-work/t/aud.html'
 s=open(src).read()
 a="  window.__tp = function (x, z) {"
@@ -39,7 +40,7 @@ hooks=r"""
   window.__pushOutOf = function (x, z, d) { pushOutOf(x, z, d); }; window.__bounce = function (i) { var e = MOBS[i]; bounceOffBig(e, e.R + 0.5); };
   window.__ballLean = function () { return [ballGroup.rotation.z, sideLean, ballOn, grounded, wallOn]; };
   window.__setHp = function (v) { hp = v; drawHearts(); };
-  window.__respawn = function () { outOfHearts('test.'); }; window.__resetLevel = function () { resetLevel(); }; window.__spawnCol = function () { return [spawnRed.color.getHex(), spawnT]; }; window.__rp = function () { return [rpHold, rpReady]; };
+  window.__respawn = function () { outOfHearts(); }; window.__resetLevel = function () { resetLevel(); }; window.__spawnCol = function () { return [spawnRed.color.getHex(), spawnT]; }; window.__rp = function () { return [rpHold, rpReady]; };
   window.__solid = function (x, y, z) { return laserSolid(x, y, z, null); };
   window.__state = function () { return { grounded: grounded, vy: vy, speed: speed, heading: heading, yaw: yaw, wallOn: wallOn, fpOn: fpOn, hp: hp, x: player.position.x, y: player.position.y, z: player.position.z, plOn: plOn, slDeg: slDeg, camZoom: camZoom, camPull: camPull, freeLook: freeLook, lookBack: lookBack }; };
 """

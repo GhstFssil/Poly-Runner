@@ -281,7 +281,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v217</div>
+    <div class="ver">v217.1</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -927,6 +927,8 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (!S.layers || !S.layers.length) S.layers = [{ id: 1, name: 'Layer 1', vis: true, lock: false }];
     var m = 0; S.layers.forEach(function (l) { m = Math.max(m, l.id); }); nextLayer = m + 1;
     if (S.activeLayer === undefined || !lyrById(S.activeLayer)) S.activeLayer = S.layers[0].id;
+    var l0 = S.layers[0].id;                                   // a stamp or path a file leaves without a layer (or names one that is gone) is on the first layer: say so, so adding or moving a layer doesn't carry it off
+    (S.objs || []).forEach(function (o) { if (!lyrById(o.layer)) o.layer = l0; }); (S.more || []).forEach(function (m) { if (!lyrById(m.layer)) m.layer = l0; }); if (!lyrById(S.pathLayer)) S.pathLayer = l0;
   }
   // In the desktop app (it gives the page window.polyrunner) the layout and the presets are also copied to ordinary files, so losing the app's own storage cannot lose the work.
   var bkTimer = 0;
@@ -1613,7 +1615,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   }
   function groupChange(t, T) {                                    // a field in a type's section: set it on every selected stamp of that type
     var k = t.dataset.ok; if (!k || t.value === MIXED) return;   // (mixed) picked again: nothing changes. Anything else, an emptied box included, does what it does for one stamp
-    var list = selList().filter(function (q) { return q.t === T; }); if (!list.length) return;
+    var list = selList().filter(function (q) { return q.t === T && k in ctlVals(inspHTML(q, false)); }); if (!list.length) return;   // only the stamps whose own inspector has this box (a free ledge has no Start, a joined one no Rotation)
     snap();
     list.forEach(function (q) {
       if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid && lid !== q.id) { q.links = (q.links || []).concat([lid]); if (!q.modeA) q.modeA = 'open'; } return; }
@@ -2039,7 +2041,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     else if (a === 'addDisc') list.push({ disc: 1, rad: 40, cs: 0, bk: 0, len: 80, ang: 0, r: 640, dy: 0, ov: 1 });
     else if (a === 'attach') { var c0 = list[i]; ['sx', 'sz', 'sy', 'sh', 'b0', 'w0'].forEach(function (q) { delete c0[q]; }); }
     else if (a === 'delPath') {                                    // stamps on that path go with it; stamps on later paths move up one
-      S.objs = S.objs.filter(function (o) { return o.s === undefined || Math.floor((o.s + 0.5) / STRIDE) !== pk; });
+      S.objs.filter(function (o) { return o.s !== undefined && Math.floor((o.s + 0.5) / STRIDE) === pk; }).forEach(function (o) { removeAt(S.objs.indexOf(o)); });   // as one by one: a piece joined to one of them stays where it was, on its own
       S.objs.forEach(function (o) { if (o.s !== undefined && Math.floor((o.s + 0.5) / STRIDE) > pk) o.s -= STRIDE; });
       S.more.splice(pk - 1, 1); setSel(-1); openPaths = { 0: true };
     }
@@ -2047,7 +2049,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     afterEdit(true); renderInsp();
   });
   $('addPath').onclick = function () { snap(); var e = samples[samples.length - 1] || { x: 0, z: 0 }; S.more.push({ x: Math.round(e.x / 10) * 10 + 200, z: Math.round(e.z / 10) * 10, th: 0, y: 0, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }] }); openPaths[S.more.length] = true; afterEdit(true); };
-  $('width').onchange = function () { snap(); S.width = Math.max(2, Math.min(40, +this.value || 9)); afterEdit(false); };
+  $('width').onchange = function () { snap(); S.width = Math.max(2, Math.min(40, +this.value || 9)); this.value = S.width; afterEdit(false); };
   var DEFR = { S: 800000, A: 720000, B: 640000, C: 560000, D: 480000 };
   $('tlim').onchange = function () { snap(); S.timeLimit = Math.max(0, parseFloat(this.value) || 0); afterEdit(false); };
   ['S', 'A', 'B', 'C', 'D'].forEach(function (k) { $('rk' + k).onchange = function () { snap(); S.ranks = S.ranks || {}; ['S', 'A', 'B', 'C', 'D'].forEach(function (q) { S.ranks[q] = S.ranks[q] === undefined ? DEFR[q] : S.ranks[q]; }); S.ranks[k] = Math.max(0, parseFloat(this.value) || 0); afterEdit(false); }; });
@@ -2103,8 +2105,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     r.readAsText(f);
   };
   $('load').onclick = function () {
+    var S0 = S, snapped = false;
     try {
-      var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap();
+      var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap(); snapped = true;
       S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: j.width || 9, pieces: j.pieces, terrain: j.terrain || '', timeLimit: j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).map(function (r) {
         var o = { t: r.type, rot: r.rot || 0, y: r.y || 0 }; if (typeof r.yAbs === 'number') o.ya = r.yAbs; if (r.noAttach) o.noat = true; if (r.s !== undefined) { o.s = r.s; o.u = r.u; } else { o.x = r.x; o.z = r.z; }
         if (r.type === 'toxic') { o.w = r.width || r.size || 12; o.d = r.length || r.size || 12; }
@@ -2148,7 +2151,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
       setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = 'Loaded.';
-    } catch (e) { $('msg').textContent = 'That is not a path file.'; }
+    } catch (e) {                                                // not a layout: the layout as it was comes back (a file can fail after it has replaced it), the box keeps the text to fix, and no empty undo step is left
+      if (snapped) { var h0 = hist.pop(); if (S !== S0) { var txt = $('json').value; S = JSON.parse(h0); setSel(-1); afterEdit(true); renderInsp(); $('json').value = txt; } }
+      $('msg').textContent = 'That is not a path file.';
+    }
   };
   $('reset').onclick = function () { snap(); S = { more: [], width: 9, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }], objs: [] }; setSel(-1); afterEdit(true); renderInsp(); };
 
@@ -2249,11 +2255,12 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function stPick(wx, wz) { var r = 9 / view.zoom, best = null; stHandles().forEach(function (h) { var d = Math.hypot(h.x - wx, h.z - wz); if (d < r && (!best || d < best.d || (h.o && !best.h.o && d < best.d + 0.01))) best = { d: d, h: h }; }); if (best && best.h.k === 'ss') { var e = shapeAt(best.h.o, best.h.o.len); best.h.end = [e.x, e.z, best.h.o.s + best.h.o.len]; } return best ? best.h : null; }
   function stApply(h, w) {
     var R1 = function (v) { return Math.round(v * 10) / 10; }, a, o = h.o;
-    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || Math.abs(a.B) > 2 * Math.PI) return; p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }
+    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return; p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
     if (h.k === 'ps') { var f0 = pcs(h.pk)[0]; if (h.pk === 0 || (f0 && f0.sx !== undefined)) { if (f0) { f0.sx = R1(w[0]); f0.sz = R1(w[1]); } } else { S.more[h.pk - 1].x = R1(w[0]); S.more[h.pk - 1].z = R1(w[1]); } return; }
     var onPath = o.follow !== false && o.after === undefined;
-    if (h.k === 'se') { if (onPath) { o.len = Math.max(1, R1(nearest(w[0], w[1]).s - o.s)); return; } var b = base(o, 0); a = arcTo(b.x, b.z, b.th, w[0], w[1]); if (a.L >= 1) { o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } return; }
-    if (h.k === 'ss') { if (onPath) { var nn = nearest(w[0], w[1]); if (h.end[2] - nn.s >= 1) { o.s = nn.s; o.u = o.t === 'mud' ? 0 : nn.u; o.len = R1(h.end[2] - nn.s); } return; } a = arcTo(w[0], w[1], (o.th || 0) * Math.PI / 180, h.end[0], h.end[1]); if (a.L >= 1) { o.x = R1(w[0]); o.z = R1(w[1]); o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } }
+    if (h.k === 'se') { if (onPath) { o.len = Math.max(1, R1(nearest(w[0], w[1]).s - o.s)); return; } var b = base(o, 0); a = arcTo(b.x, b.z, b.th, w[0], w[1]); if (a.L >= 1 && a.L <= 5000) {   // no longer than the Length box allows
+      o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } return; }
+    if (h.k === 'ss') { if (onPath) { var nn = nearest(w[0], w[1]); if (h.end[2] - nn.s >= 1) { o.s = nn.s; o.u = o.t === 'mud' ? 0 : nn.u; o.len = R1(h.end[2] - nn.s); } return; } a = arcTo(w[0], w[1], (o.th || 0) * Math.PI / 180, h.end[0], h.end[1]); if (a.L >= 1 && a.L <= 5000) { o.x = R1(w[0]); o.z = R1(w[1]); o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } }
   }
   cv.addEventListener('pointerdown', function (e) {
     cv.setPointerCapture(e.pointerId);
@@ -2418,7 +2425,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     else { if (armed === i) { armed = -1; $('tools').querySelector('[data-tool=select]').click(); } else { var a = i; $('tools').querySelector('[data-tool=select]').click(); armed = a; tool = 'preset'; [].forEach.call($('tools').querySelectorAll('button[data-tool]'), function (x) { x.classList.remove('on'); }); cv.style.cursor = 'crosshair'; $('hint').textContent = 'click the map to stamp “' + presets[a].name + '” · Esc to stop'; } }
     renderPresets(); draw();
   });
-  $('presets').addEventListener('change', function (e) { var t = e.target; if (t.dataset.pname === undefined) return; var p = presets[+t.closest('[data-pi]').dataset.pi]; if (p) { p.name = (t.value || '').trim() || 'Preset'; savePresets(); } });
+  $('presets').addEventListener('change', function (e) { var t = e.target; if (t.dataset.pname === undefined) return; var p = presets[+t.closest('[data-pi]').dataset.pi]; if (p) { p.name = (t.value || '').trim() || 'Preset'; t.value = p.name; savePresets(); } });
 
   // ---- layers (editor only: the game never sees them) ----
   function renderLayers() {
@@ -2452,7 +2459,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }
     var keepSel = selList().filter(objPick); setSelList(keepSel); afterEdit(false); renderLayers(); renderInsp();
   });
-  $('layers').addEventListener('change', function (e) { var t = e.target; if (t.dataset.lname === undefined) return; var l = lyrById(+t.closest('[data-lid]').dataset.lid); if (!l) return; snap(); l.name = (t.value || '').trim() || 'Layer'; afterEdit(false); renderPieces(); renderInsp(); });
+  $('layers').addEventListener('change', function (e) { var t = e.target; if (t.dataset.lname === undefined) return; var l = lyrById(+t.closest('[data-lid]').dataset.lid); if (!l) return; snap(); l.name = (t.value || '').trim() || 'Layer'; t.value = l.name; afterEdit(false); renderPieces(); renderInsp(); });
   $('addLayer').onclick = function () { snap(); S.layers.unshift({ id: nextLayer++, name: 'Layer ' + (S.layers.length + 1), vis: true, lock: false }); S.activeLayer = S.layers[0].id; afterEdit(false); renderPieces(); renderLayers(); };
   $('showAllL').onclick = function () { S.layers.forEach(function (l) { l.vis = true; }); afterEdit(false); renderLayers(); };
 
@@ -10109,7 +10116,7 @@ requestAnimationFrame(tick);
   var phase = 0;
   var turnRate = 0;
   var cpTime = [], cpBest = 0;   // this run: the clock reading at each checkpoint (cpTime[1..3]) and the furthest she has got
-  var bumpUntil = 0;           // collisions cost speed at most once every quarter second
+  var bumpUntil = 0;           // collisions cost speed at most once every BUMP_COOL seconds (a second by default)
   var heading = 0;             // the direction she is actually moving, as an angle like yaw (0 = toward -Z)
   var RP_DROP = -0.6;   // Runner's Pose: how far her body drops
   var driftSide = 0, driftBlend = 0, driftHeld = false, driftKick = 0, driftCool = 0;   // Drift: A / D tighten the turn radius by half in that direction (side +1 = left, -1 = right)
@@ -10615,11 +10622,12 @@ requestAnimationFrame(tick);
   function mtSpikes(x, z) {
     var CS = 64, ci = Math.floor(x / CS), cj = Math.floor(z / CS), best = 0;
     for (var di = -2; di <= 2; di++) for (var dj = -2; dj <= 2; dj++) {
-      var a = ci + di, b = cj + dj, r1 = rand01(a, b, 31), r2 = rand01(a, b, 32), r3 = rand01(a, b, 33), r4 = rand01(a, b, 34), r5 = rand01(a, b, 35);
+      var a = ci + di, b = cj + dj, r1 = rand01(a, b, 31), r2 = rand01(a, b, 32), r3 = rand01(a, b, 33);
       var px = (a + 0.15 + 0.7 * r1) * CS, pz = (b + 0.15 + 0.7 * r2) * CS, dxp = x - px, dzp = z - pz;
-      var rad = 28 + 64 * r3, ang = Math.atan2(dzp, dxp), wob = 1 + 0.2 * Math.sin(3 * ang + r1 * 6.28) + 0.1 * Math.sin(5 * ang + r2 * 6.28);
-      var q = 1 - Math.hypot(dxp, dzp) / (rad * wob);
-      if (q > 0) { var v = (25 + 270 * Math.pow(r4, 2.2)) * Math.pow(q, 0.65 + 1.1 * r5); if (v > best) best = v; }
+      var rad = 28 + 64 * r3, dist = Math.hypot(dxp, dzp); if (dist > rad * 1.31) continue;   // the outline's wobble is at most 1.3, so this spike cannot reach here
+      var ang = Math.atan2(dzp, dxp), wob = 1 + 0.2 * Math.sin(3 * ang + r1 * 6.28) + 0.1 * Math.sin(5 * ang + r2 * 6.28);
+      var q = 1 - dist / (rad * wob);
+      if (q > 0) { var v = (25 + 270 * Math.pow(rand01(a, b, 34), 2.2)) * Math.pow(q, 0.65 + 1.1 * rand01(a, b, 35)); if (v > best) best = v; }
     }
     return best;
   }
@@ -11155,7 +11163,7 @@ requestAnimationFrame(tick);
     if (lT.length) { var keepSB = SB; SB = B; try { lT.forEach(function (o) { var q0 = shapeAt(o, 0); if (o.dk) { sbNoBump = true; try { o.hgt = o.T - sbDeckTop(L3_X + q0.x, q0.z, null); } finally { sbNoBump = false; } } else o.hgt = o.T - level3H(L3_X + q0.x, q0.z); }); } finally { SB = keepSB; } }   // a ledge with a true Y: its top is at it where the ledge starts (and keeps the ground's shape along it)
     return B;
   }
-  function sbDispose() { if (SB) { SB.meshes.forEach(function (m) { scene.remove(m); }); } SB = null; }
+  function sbDispose() { if (SB) { SB.meshes.forEach(function (m) { scene.remove(m); }); (SB.tgBits || []).forEach(function (b) { scene.remove(b.m); }); } SB = null; }   // a broken target's halves hang on the scene itself (sbTargetBreak), not on its group
 
   // ---- Caves: a tunnel (or, from 80 degrees up, a shaft) bored into the ground. The ground is a height map and cannot hold a ceiling over a floor, so where the tunnel is under the surface the surface stays as its roof, the tunnel is a separate swept mesh, and Molly is moved onto the tunnel's own floor while she is inside it. Where the tunnel would break the surface the ground is cut down to its floor. ----
   function cavePoly(shape, w, h, roll) {
@@ -11230,14 +11238,21 @@ requestAnimationFrame(tick);
         for (jk = pS.length - 1; jk >= 0 && Math.hypot(pS[jk].x - jn.P.x, pS[jk].z - jn.P.z) < CAVE_JW + pS[jk].dh; jk--) pS[jk].jn = jn;
         for (jk = 0; jk < S.length && Math.hypot(S[jk].x - jn.Q.x, S[jk].z - jn.Q.z) < CAVE_JW + S[jk].dh; jk++) S[jk].jn = jn;
       }
-      S.forEach(function (f) { if (f.cov) sbAdd(B.caveCov, f.x, f.z, f); else if (f.fy < f.surf - 0.2) sbAdd(B.caveOpen, f.x, f.z, f); });
-      var zin = {}; for (k = 0; k < S.length; k++) if (S[k].cov) { for (var zk = Math.max(0, k - 3); zk <= k; zk++) if (!S[zk].cov || zk === k) zin[zk] = 1; zin[k] = 1; if (k + 1 < S.length && !S[k + 1].cov) for (var zk2 = k + 1; zk2 <= Math.min(S.length - 1, k + 3); zk2++) if (!S[zk2].cov) zin[zk2] = 1; } for (var zz in zin) sbAdd(B.caveZone, S[zz].x, S[zz].z, S[zz]);   // the mouth: where the tunnel goes under the surface
+      S.forEach(function (f) { if (f.cov) sbAddC(B.caveCov, f.x, f.z, f); else if (f.fy < f.surf - 0.2) sbAddC(B.caveOpen, f.x, f.z, f); });
+      var zin = {}; for (k = 0; k < S.length; k++) if (S[k].cov) { for (var zk = Math.max(0, k - 3); zk <= k; zk++) if (!S[zk].cov || zk === k) zin[zk] = 1; zin[k] = 1; if (k + 1 < S.length && !S[k + 1].cov) for (var zk2 = k + 1; zk2 <= Math.min(S.length - 1, k + 3); zk2++) if (!S[zk2].cov) zin[zk2] = 1; } for (var zz in zin) sbAddC(B.caveZone, S[zz].x, S[zz].z, S[zz]);   // the mouth: where the tunnel goes under the surface
       B.caveR = Math.max(B.caveR, hwMax + 6);
       for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 }); k = e1; }
       if (joined && pv0.lastRun) pv0.lastRun.endsCov = false;       // no end wall where another tunnel carries on
     }
     B.caves.forEach(doCave);
     B.noCave = false;
+  }
+  function sbAddC(h, x, z, v) {                                   // sbAdd for the cave hashes, which also keep the range of cells that hold anything (bb: lowest and highest column, then row)
+    sbAdd(h, x, z, v); var i = Math.floor(x / h.c), j = Math.floor(z / h.c), b = h.bb || (h.bb = [i, i, j, j]);
+    if (i < b[0]) b[0] = i; if (i > b[1]) b[1] = i; if (j < b[2]) b[2] = j; if (j > b[3]) b[3] = j;
+  }
+  function sbCaveMiss(h, x, z, rad) {                             // true when every cell sbNear(h, x, z, rad) would look in is outside that range, so it would find nothing (the same cell arithmetic as sbNear)
+    var b = h.bb; return !b || Math.floor((x + rad) / h.c) < b[0] || Math.floor((x - rad) / h.c) > b[1] || Math.floor((z + rad) / h.c) < b[2] || Math.floor((z - rad) / h.c) > b[3];
   }
   function sbCaveQuery(x, z) { return sbCaveQ(SB && SB.caveCov, x, z); }
   var CAVE_JW = 3;                                                 // how far either side of the joint between two tunnels the floor and roof ease from one to the other
@@ -11246,7 +11261,7 @@ requestAnimationFrame(tick);
     return [f.y + rg[0] / f.cp - f.tn * al, f.y + rg[1] / f.cp - f.tn * al];
   }
   function sbCaveQ(hash, x, z, slack) {                          // the tunnel floor and roof under (x, z), where a stretch of tunnel is (hash: the covered samples, or the mouth zone)
-    var B = SB; if (!B || !hash) return null; var ex = x - L3_X, best = null, bd = 1e9; slack = slack || 0;
+    var B = SB; if (!B || !hash) return null; var ex = x - L3_X, best = null, bd = 1e9; slack = slack || 0; if (sbCaveMiss(hash, ex, z, B.caveR)) return null;
     sbNear(hash, ex, z, B.caveR, function (e) {
       var dx = ex - e.x, dz = z - e.z, al = dx * e.Thx + dz * e.Thz; if (Math.abs(al) > e.dh * 0.6 + 0.01) return;
       var lat = dx * e.Lx + dz * e.Lz; if (Math.abs(lat) > e.hw + slack) return;
@@ -11273,7 +11288,7 @@ requestAnimationFrame(tick);
   }
   function sbCaveCarve(ex, z, y) {                               // ground cut down to the tunnel's floor where the tunnel breaks the surface
     var B = SB, out = y;
-    if (B.caveOpen) sbNear(B.caveOpen, ex, z, B.caveR, function (e) {
+    if (B.caveOpen && !sbCaveMiss(B.caveOpen, ex, z, B.caveR)) sbNear(B.caveOpen, ex, z, B.caveR, function (e) {
       var dx = ex - e.x, dz = z - e.z, al = dx * e.Thx + dz * e.Thz; if (Math.abs(al) > e.dh * 0.5 + 0.02) return;
       var lat = Math.abs(dx * e.Lx + dz * e.Lz), k = lat <= e.hw ? 1 : 1 - smooth01((lat - e.hw) / 2.5); if (k <= 0) return;
       var v = y + (e.fy - y) * k; if (v < out) out = v;
@@ -11780,14 +11795,24 @@ requestAnimationFrame(tick);
   }
   function sbWindAt(wx, wy, wz) {
     var B = SB; if (!B || !B.windH) return null;
-    var ex = wx - L3_X, best = null;
-    sbNear(B.windH, ex, wz, B.maxW, function (e) {
-      if ((best && e.W.acc <= best.W.acc) || !sbIn(e, ex, wz, 0) || !sbWindOn(e.W.o, B.T || 0)) return;
-      if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
-      if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
-      if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) return;
-      best = e;
-    });
+    var ex = wx - L3_X, best = null, h = B.windH, rad = B.maxW, i0 = Math.floor((ex - rad) / h.c), i1 = Math.floor((ex + rad) / h.c), j0 = Math.floor((wz - rad) / h.c), j1 = Math.floor((wz + rad) / h.c), i, j, q, a, e, r;
+    for (i = i0; i <= i1; i++) for (j = j0; j <= j1; j++) {         // sbNear's cells, in its order, without a closure per call (the streaks ask this for every streak, every frame)
+      a = h.m[(i + 4096) * 8192 + j + 4096]; if (!a) continue;
+      for (q = 0; q < a.length; q++) {
+        e = a[q]; r = e.half + e.hl + 1e-6;                         // a piece's box lies within half + hl of its middle each way: farther off, sbIn is false, so skip it before its cos and sin
+        if (ex - e.x > r || e.x - ex > r || wz - e.z > r || e.z - wz > r) continue;
+        if (best && e.W.acc <= best.W.acc) continue;
+        if (e.sq) {                                                 // sbIn's squared test, with the piece's cos and sin worked out once
+          if (e.c === undefined) { e.c = Math.cos(e.th); e.s = Math.sin(e.th); }
+          var dx = ex - e.x, dz = wz - e.z; if (!(Math.abs(dx * e.c + dz * e.s) <= e.half && Math.abs(dx * e.s - dz * e.c) <= e.hl)) continue;
+        } else if (!sbIn(e, ex, wz, 0)) continue;
+        if (!sbWindOn(e.W.o, B.T || 0)) continue;
+        if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
+        if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
+        if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) continue;
+        best = e;
+      }
+    }
     if (!best) return null;
     var dv = best.W.dv + (best.W.o.tg ? best.gs : 0), c = Math.cos(dv); WIND.dx = best.dx * c; WIND.dz = best.dz * c; WIND.dy = Math.sin(dv); WIND.acc = best.W.acc; WIND.top = best.W.top;   // past +-90 it tips over the top: -135 is -45 blowing the other way
     return WIND;
@@ -11962,7 +11987,7 @@ requestAnimationFrame(tick);
       if (hitS < n) { var f0 = (hitS - 1) / n; pp.x = sx0 + (pp.x - sx0) * f0; pp.z = sz0 + (pp.z - sz0) * f0; }   // she would have gone through it this frame: she stops where she first touched it
       for (k = 0; k < offs.length; k++) { q = sbTargetDist(tg, pp.x, pp.y + offs[k], pp.z); if (q.d < rad && (!best || q.d < best.d)) best = q; }
       if (best && best.d < 1e-6) { var qb = sbTargetDist(tg, sx0, sy0 + offs[0], sz0); best.nx = qb.nx; best.nz = qb.nz; }   // still inside: out the side she came from
-      if (best) { var hx = best.nx, hz = best.nz, hl = Math.hypot(hx, hz); if (hl < 0.2) { hx = sx0 - pp.x; hz = sz0 - pp.z; hl = Math.hypot(hx, hz); if (hl < 1e-6) { hx = Math.sin(heading); hz = -Math.cos(heading); hl = 1; } } pp.x += hx / hl * (rad - best.d + 0.02); pp.z += hz / hl * (rad - best.d + 0.02); }   // solid wood: pushed back out, sideways
+      if (best) { var hx = best.nx, hz = best.nz, hl = Math.hypot(hx, hz); if (hl < 0.2) { hx = sx0 - pp.x; hz = sz0 - pp.z; hl = Math.hypot(hx, hz); if (hl < 1e-6) { hx = Math.sin(heading); hz = Math.cos(heading); hl = 1; } } pp.x += hx / hl * (rad - best.d + 0.02); pp.z += hz / hl * (rad - best.d + 0.02); }   // solid wood: pushed back out, sideways
     }
     B.tgP = [pp.x, pp.y, pp.z];
   }
@@ -12379,7 +12404,7 @@ requestAnimationFrame(tick);
   }
   function startSandbox(j) {
     sbDispose(); SB = sbBuild(j); sbCaveInit(); sbMoverInit(); gcI = 1e9; gcJ = 1e9;
-    for (var key in chunks) { scene.remove(chunks[key]); delete chunks[key]; }       // the ground is rebuilt for the new layout
+    for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }       // the ground is rebuilt for the new layout (its old tiles freed, as updateChunks does)
     level = 3; newRun(); TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; timeLeft = TIME_LIMIT; sbMakeMeshes(); sbRampInit(); sbBoostZones();   /* after the meshes: Oceana's slab of path is marked out while they are made, and a ramp's foot can stand on it */
     spawnStart(''); begin();
   }
@@ -14037,6 +14062,16 @@ requestAnimationFrame(tick);
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v217.1', d: 'Dec 8, 2026', t: 'Nightly fixes: targets, the Path Editor and wind', g: [
+    ['Fixed', [
+      'A target\'s push-out now moves her behind it, not forward through it, and broken target halves are no longer left behind in the next layout.',
+      'Path Editor: a refused Load From Box puts the layout back; Delete Path frees joined pieces; the Width box shows the width actually used; Stretch keeps lengths within the Length limits; layers keep their stamps; Play from the 3D View cleans up after itself.',
+      'Sandbox: loading a level frees the old Ground Chunks.'
+    ]],
+    ['Faster', [
+      'Wind, cave and spike lookups do less work (identical results).'
+    ]]
+  ] },
   { v: 'v217', d: 'Dec 5, 2026', t: 'Copy Settings, and a Barrier bounce that floated away', g: [
     ['New', [
       'Physics Panel: a Copy Settings button copies every dial\'s value as text, the ones you changed listed first, so you can paste them into a bug report.'
@@ -14827,9 +14862,8 @@ var CHANGELOG = [
   }
 
   // Dying sends her back to the last checkpoint she reached (or the chosen start if she has reached none).
-  function outOfHearts(why) {
-    var n = spawn.cp; why = why || 'Out of hearts.';
-    spawnAt(spawn.x, spawn.z, n, n ? why + ' Back to checkpoint ' + n + '!' : why + ' Back to the start!', spawn.yaw);
+  function outOfHearts() {
+    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
   }
 
 
@@ -15639,7 +15673,7 @@ var CHANGELOG = [
       document.body.appendChild(peHost);
       var sr = peHost.attachShadow({ mode: 'open' }); sr.appendChild(document.getElementById('pe-tpl').content.cloneNode(true));
       peHost.__close = function () { v3Stop(); peHost.hidden = true; };
-      peHost.__play = function (j) { if (v3On) { v3On = false; if (peHost.__v3Reset) peHost.__v3Reset(); if (document.pointerLockElement) document.exitPointerLock(); player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix(); v3Layout(false); } peHost.hidden = true; startSandbox(j); };
+      peHost.__play = function (j) { if (v3On) { v3On = false; if (peHost.__v3Reset) peHost.__v3Reset(); if (document.pointerLockElement) document.exitPointerLock(); v3CarryEnd(); V3.keys = {}; V3.marks.forEach(function (m) { m.visible = false; }); v3Where(false); player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix(); v3Layout(false); } peHost.hidden = true; startSandbox(j); };
       peHost.__terrain = terrainProbe; peHost.__terrBase = function (kind, x, z) { return sbTerrBase(kind, x, z, true) - (deckGround(kind) ? L2_Y : 0); };
       peHost.__v3Toggle = function (on, j) { if (on) v3Start(j); else v3Stop(); };
       peHost.__v3 = function (j) { v3Rebuild(j); };
@@ -16097,7 +16131,7 @@ function showScreen(name) {                                // the menu shows one
     timerEl.classList.toggle('low', sec <= 30);
   }
   function resetLevel() {
-    spawnAt(spawn.x, spawn.z, spawn.cp, spawn.cp ? "Time's up. Back to checkpoint " + spawn.cp + "!" : "Time's up. Back to the start!", spawn.yaw);
+    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
   }
   showTime();
 
@@ -16221,7 +16255,7 @@ function showScreen(name) {                                // the menu shows one
       }
     }
     var drowned = breathTick(dt, sub && !invulnMode);         // Dev Mode's Invulnerable: she never runs out of breath
-    if (drowned) { outOfHearts('Out of breath.'); segX0 = pp.x; segZ0 = pp.z; }
+    if (drowned) { outOfHearts(); segX0 = pp.x; segZ0 = pp.z; }
     else if (hp <= 0 || pp.y < bottomY) { outOfHearts(); segX0 = pp.x; segZ0 = pp.z; }   // a respawn is not a run: no Seg pickup along the line back to the spawn
 
     // Her body faces the way she is moving, so it turns exactly as fast as her direction changes.

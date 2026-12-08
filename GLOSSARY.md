@@ -87,6 +87,7 @@ One source of truth for the game's words. Use these terms, spelled this way, in 
 | Friction Fades on Slopes | character stat (v216, toggle, off): her friction on the ground x the cosine of the slope (normal force); Overspeed Drag does not fade | `stat.fadeFric`, `FRIC_FADE`, `fricCos` |
 | Uphill Floor | character stat (v216, default 30 Zips; a built-in dial before): running uphill never drops her below it (if she was at or above it). Also the speed below which the mud ramp drags her back | `stat.minUp`, `MIN_UP` |
 | the Island (Sunset Hill) | the ground inside the ring of Ravines centred at X -4700, Z -4700: those Ravines are about 100 wide on average (others 60), and the ground inside stands 100 higher, its Ravine floors unchanged | `shIsland`, `SH_ISL_*` |
+| Ground Chunk | one square of the ground's mesh: built around her as she moves, freed when she leaves its range and when a layout loads (Sandbox, Path Editor play) | `chunks`, `updateChunks`, `CHUNK` |
 | Treeline | the height on Sunset Hill above which its own trees stop growing | `SH_TREES`, `shTrees` |
 | Toxic Tree | a tree whose trunk touches toxic ground (a toxic terrain patch or a Toxic Patch stamp): black trunk, dark lavender leaves. Trees standing on or cut by a platform (over its whole travel) are left out | `TOX_SET`, `treeTox`, `treeBlocked` |
 | Valley, The Sink | names in the old hand-coded terrain code only: Level 1's original terrain, and the poisoned low ground in Oceana Crags. Not for players | code comments |

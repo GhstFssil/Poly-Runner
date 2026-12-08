@@ -1,5 +1,6 @@
-Next slice: 3
+Next slice: 6
 
 ## Tests added by nights
 - (core) tests/core/sunset_hill_sky.py, the Sunset Hill sky still shows after Fog Distance is turned down mid-game (2026-12-04-bugs)
 - (sandbox) tests/sandbox/tree_trunk_reach.py, a tree standing high above her (its true Y) does not push her away underneath it; a ground tree still does (2026-12-05-bugs)
+- (sandbox) tests/sandbox/target_push_out.py, standing still inside a flat target she is pushed out behind her, not forward through it (2026-12-08-bugs)
