@@ -1,6 +1,6 @@
 # Handoff
-Last updated 2026-12-08 15:19 (v217.1 published: six Nightly-* branches merged; Tavern server Part A lock). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
-Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A1 of A1-A6 | plan: Tavern-Manager BACKLOG.md, Task: Tavern server
+Last updated 2026-12-08 17:47 (v217.1 published: six Nightly-* branches merged; Tavern server Part A lock). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A2 of A1-A6 | plan: Tavern-Manager BACKLOG.md, Task: Tavern server
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.

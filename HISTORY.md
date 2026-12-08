@@ -362,3 +362,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 14:22 | v217.1 | Merged the six Nightly-* branches (target push-out, Path Editor fixes, Ground Chunks, faster lookups, tests); label v217.1 with its CHANGELOG entry, before the Tavern server task lock (Ricky)
 - 2026-12-08 15:17 | v217.1 | tests/ui/update_button: the newer version raises the label's decimal (failed on v217.1, whose v<major>.1 equals the page); HANDOFF task lock for Tavern-Manager's Task: Tavern server, Part A (Ricky)
 - 2026-12-08 15:19 | main (docs) | HANDOFF: Downloads page deploy for v217.1 failed twice on GitHub's side; Ricky to re-run it later
+- 2026-12-08 17:47 | main (docs) | HANDOFF: Tavern server lock moved to phase A2
