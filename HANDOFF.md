@@ -1,13 +1,14 @@
 # Handoff
-Last updated 2026-12-05 21:15 (v217 published: Copy Settings, upward-push fix). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-07 09:13 (docs benchmark answers; v217 is the latest publish). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
-## Done (2026-12-05)
+## Done
 - Physics Engine phases 2 to 7 (v216, published).
 - v217 (published): Physics Panel Copy Settings (`physCopy`, `physSettingsText`, test `ui/copy_settings`); in the air gravity cancels an upward push before Terminal Velocity holds her fall (`physAir`; `core/terminal_velocity` updated). ui 9 pass; core 32 pass, `gravity_ramp` flaky once (ran beside a crashed browser), passes alone twice.
 - BACKLOG: Rise field for 3D segments (Ricky's idea).
+- 2026-12-06/07 docs (Ricky approved, docs benchmark): BACKLOG uses `(XYYMMDD)`; CLAUDE.md trimmed (testing details to ARCHITECTURE.md), PROJECT-TASKS.md and the task lock added, publish wording shared with the other repos; test names need not be GLOSSARY terms.
 
 ## In progress
 - Ricky's bug reports (BACKLOG): Terminal Velocity on Slopes holds a climb's loss too (endless climbs); the "launch" to Y 2000 is a teleport: a height-map segment above a 3D wall makes a solid pillar, and leaving the wall lifts her to its top (workaround: Slab Thickness).
