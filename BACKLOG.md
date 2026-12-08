@@ -107,3 +107,9 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261208) gameplay-edges: Plates are checked only where she is each frame, not along her path: at Barrier speed (60 u/s) she ran over a smallest plate (radius 0.5) without pressing it. Should small plates catch her at speed? src/sandbox/sandbox.js, sbTrigTick
 - [ ] (C261208) gameplay-edges: Wind strength and top speed have no upper limit in a layout: at 1e6 she was flung to Y 78,000+ in two seconds. Cap them, or leave it to the Path Editor? src/sandbox/sandbox.js, sbBuild wind parse (about line 229)
 - [ ] (C261208) path-editor-edges: a new stamp placed while the active layer (the star) is hidden or locked goes onto that layer and vanishes at once (or cannot be selected); so does a paste or preset whose own layer is gone. Show the layer, switch the active layer, or warn? path-editor.html, stampTool (~447) and pasteSnap (~1673)
+- [ ] (C261208) tests: Missing test: hard landing tiers, a 30+ unit fall costs one heart, 60+ two, 90+ all three; src/ui/health.js "Health"
+- [ ] (C261208) tests: Missing test: Breath, fully under water five bubbles show, one pops every 10 s and the last sends her back; src/ui/health.js "Breath"
+- [ ] (C261208) tests: Missing test: Physics Recorder, while on every frame of play is logged and can be exported; src/ui/screens.js "Physics Recorder"
+- [ ] (C261208) tests: Missing test: scoring, 100 points per tenth of a second left, doubled per heart, plus the Segs; src/ui/screens.js "The scoring"
+- [ ] (C261208) tests: Missing test: Dodecadash charge bar, fills over 6 s inside the speedometer ring and shows only while the Barrier is up; src/ui/speedometer.js
+- [ ] (C261208) tests: Missing test: Changes screen, the Changes button opens the version list and Back closes it; src/ui/page-body.html (bClog)
