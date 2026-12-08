@@ -7,15 +7,15 @@ from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
 X=0
 J={'width':9,'pieces':[{'t':'straight','len':400}],'objects':[{'type':'minion','id':1,'x':0,'z':-60,'idle':True},{'type':'bigminion','id':2,'x':40,'z':-60,'idle':True}]}
-pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); pg.wait_for_timeout(2000)
+pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 def start():
-    pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1200)
+    pg.evaluate("j=>__sbStart(j)",J); pg.wait_for_timeout(1200)   # wall time on purpose: a state wait here (both mobs awake) made the 120 ms drop below flaky
     E=[e for e in pg.evaluate("__ens()") if e['act'] and e['sbp']]; return E
 def drop(e,dy,ball,vy0=-6):
     # her feet dy above the top of its head (negative: below the top), falling
-    if ball and not pg.evaluate("__ball()"): pg.evaluate("document.getElementById('dvpower').click()"); pg.keyboard.press('Digit2'); pg.wait_for_timeout(200)
+    if ball and not pg.evaluate("__ball()"): pg.evaluate("document.getElementById('dvpower').click()"); pg.keyboard.press('Digit2'); until(pg, "()=>__ball()", 5000)
     hp0=pg.evaluate("__dbg().hp")
-    pg.evaluate("([x,y,z])=>{__put(x,y,z);__vy(%f)}"%vy0,[e['x'],e['fy']+e['H']+dy,e['z']]); pg.wait_for_timeout(120)
+    pg.evaluate("([x,y,z])=>{__put(x,y,z);__vy(%f)}"%vy0,[e['x'],e['fy']+e['H']+dy,e['z']]); pg.wait_for_timeout(120)   # wall time on purpose: ticks(pg, 0.12) lets her land again and fails the below-the-top case
     vy=pg.evaluate("__vy()"); E2={q['i']:q for q in pg.evaluate("__ens()")}; q=E2[e['i']]
     return {'dead':q['dead'],'hearts':q['hearts'],'herVy':round(vy,1),'herHp':pg.evaluate("__dbg().hp"),'hp0':hp0}
 E=start(); m=[e for e in E if not e['big']][0]; b=[e for e in E if e['big']][0]
