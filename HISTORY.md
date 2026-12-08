@@ -346,3 +346,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 00:21 | Nightly-backlog | backlog: respawn messages cleanup, part 1 (core): outOfHearts and resetLevel no longer build the dropped "Time's up" / "Out of breath" messages; test core/respawn_quiet
 - 2026-12-08 00:33 | Nightly-backlog | backlog: test for Brass's Wall Climb (from C261203 "No tests now"): tests/characters/wall_climb.py
 - 2026-12-08 00:33 | Nightly-backlog | backlog: items: respawn messages part 1 (core) built, Wall Climb test built; respawn part 2 and the path length cap left as questions; report sweep-reports/2026-12-08-backlog.md
+- 2026-12-08 01:14 | Nightly-bugs | bugs: slice 5; fixed a target pushing her forward through it instead of back (sign error in sbTargetHit), test sandbox/target_push_out; report sweep-reports/2026-12-08-bugs.md
