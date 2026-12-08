@@ -1,5 +1,5 @@
 # Poly Runner: working rules
-Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and Claude (tools, mechanics). Don't edit this file without Ricky's approval. Keep it under ~25 lines of rules.
+Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and Claude (tools, mechanics). Don't edit this file without Ricky's approval. Keep it to 25 +/- 3 rules (22 to 28).
 
 ## Session economy
 - Search before reading. Never read a large file whole; read only the relevant range. Don't re-read unchanged files.
@@ -14,10 +14,9 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 ## Docs
 - Read HANDOFF.md first for the current state. Stable facts (files, characters, world, branches, versions, test commands) live in ARCHITECTURE.md, not in conversation. Read only the section you need.
 - GLOSSARY.md is the one list of terms: use its terms and spellings in text, comments, docs and names (test names: encouraged, not required), and add a term in the same change that introduces it. Names it lists as frozen hold saved data: never rename them without a migration.
-- HANDOFF.md (repo root; overwrite each time; Goal, Done, In progress, Decisions, Next steps, Gotchas; under 40 lines): update after each completed step or major decision. If the session gets long, off-topic or cluttered, say so in one line, update HANDOFF.md first, then recommend a fresh session.
+- HANDOFF.md (repo root; overwrite each time; Goal, Done, In progress, Decisions, Next steps, Gotchas; under 40 lines): update after each completed step or major decision. Don't count BACKLOG.md entries in it (they go stale). Its "Last updated" line gives the Chicago date and time; a docs-only session updates it too. If the session gets long, off-topic or cluttered, say so in one line, update HANDOFF.md first, then recommend a fresh session.
 - BACKLOG.md: either of us logs bugs and ideas as `- [ ] (XYYMMDD) text`, X = who (C Claude, R Ricky), e.g. `(C261206)` (the sweeps write `(CYYMMDD) <tag>: text`). Don't act on entries unasked. Delete an entry when it's done.
-- A task too large for one session follows PROJECT-TASKS.md (plan, review with Ricky, scheduled phase sessions).
-- HANDOFF.md states when a task begins and ends; don't start other work while a started task has no end (PROJECT-TASKS.md, task lock).
+- A task too large for one session follows PROJECT-TASKS.md (plan, review with Ricky, scheduled phase sessions); HANDOFF.md states when it begins and ends, and no other work starts while a started task has no end (task lock).
 - HISTORY.md: append-only record of every change since 2026-11-20. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed (and why, briefly)' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks. The nightly sweeps add their own line every night. Older log: `audit-notes.md` (frozen at v184, 2026-11-20; read only its last section); the player-facing log is `var CHANGELOG`, edited in `src/data/changelog.json`.
 
 ## Testing
@@ -34,7 +33,7 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 
 ## Shipping
 - Before starting work, fetch and merge every shared branch into your working branch: `main` and `next`, plus every `Nightly-*` branch. Nightly sweeps take `main` and the other `Nightly-*` branches, never `next` (SWEEPS.md). A docs-only push to `main` starts from `main` alone. On a conflict, stop: interactive, tell Ricky; unattended, write it in the report and leave that merge undone.
-- Interactive work goes on `next` (in a cloud session, the assigned branch, merged into `next`). Publish means merging `next` into `main` as the next version, only when Ricky asks to publish (his request is the go-ahead; otherwise ask first); the release workflow does the rest; never push tags yourself. Only docs-only pushes and the sweeps' appends (SWEEPS.md) reach `main` without asking. Never give Ricky zips or artifacts unless he asks.
+- Interactive work goes on `next` (in a cloud session, the assigned branch, merged into `next`). Publish only when Ricky says so (his request is the go-ahead; otherwise ask first): merge `main` into `next`, bump the label if the push makes a release, then merge `next` into `main` (`--no-ff`, ARCHITECTURE.md, Branches and versions). The release workflow does the rest; never push tags yourself. Only docs-only pushes and the sweeps' appends (SWEEPS.md) reach `main` without asking. Never give Ricky zips or artifacts unless he asks.
 - By default, every push to `main` that makes a release (release.yml's paths: the game, `desktop/`, the release tooling) bumps the `<div class="ver">` label to the next whole number (v184 -> v185) in that same push, with its CHANGELOG entry, unless Ricky says otherwise. The release workflow publishes under the label, so an unchanged label overwrites that release. Nightly-* merges bump one decimal instead (ARCHITECTURE.md, Branches and versions).
 - Docs-only pushes (only `.md` files, `.gitignore`, `.gitattributes`) never change the version unless Ricky explicitly says so. They go straight to `main` by default, then merge `main` into `next`. A session that ends with unpublished work on `next` also pushes its HANDOFF.md and BACKLOG.md changes to `main` this way.
 

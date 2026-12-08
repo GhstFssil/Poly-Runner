@@ -319,3 +319,13 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 00:28 | Nightly-backlog | backlog: build and test scripts find the repo from their own location instead of /home/claude/poly-runner (setup.sh, chk.py, mk_test.py, mk_pe_embed.py, mk_electron.py; package.py writes its zips beside the repo); test core/repo_paths (answered item)
 - 2026-12-07 00:29 | Nightly-backlog | backlog: items 2 (bumpUntil comment, repo paths in scripts); report sweep-reports/2026-12-07-backlog.md
 - 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
+- 2026-12-07 01:05 | main | bugs: nightly 2026-12-07-bugs notes for Ricky (one BACKLOG question); report on Nightly-bugs
+- 2026-12-07 02:31 | main | perf: notes for Ricky from Nightly 2026-12-07-perf (doors test flaky once); report on Nightly-perf
+- 2026-12-07 03:51 | main | gameplay-edges: notes for Ricky from 2026-12-07-gameplay-edges (3 BACKLOG items)
+- 2026-12-07 04:25 | main | path-editor-edges: notes for Ricky from Nightly-path-editor-edges (2 BACKLOG items); report sweep-reports/2026-12-07-path-editor-edges.md on that branch
+- 2026-12-07 05:32 | main | tests: nightly 2026-12-07-tests notes for Ricky (8 missing mobs tests in BACKLOG); report on Nightly-tests
+- 2026-12-07 09:13 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edit of 2026-12-01 11:46 had no line (docs benchmark item 4)
+- 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF brought up to date and no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged; publish wording shaped like the other repos, still --no-ff; two answered GLOSSARY test-name BACKLOG entries removed
+- 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too (Ricky, docs benchmark)
+- 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
+- 2026-12-08 00:33 | main | backlog sweep 2026-12-08: BACKLOG.md: two built items parked under Built on Nightly-backlog, the two answered items moved to suggestions as questions (respawn part 2 crosses areas; path cap has two readings)
