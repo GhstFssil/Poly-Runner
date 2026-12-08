@@ -312,3 +312,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
 - 2026-12-08 00:33 | main | backlog sweep 2026-12-08: BACKLOG.md: two built items parked under Built on Nightly-backlog, the two answered items moved to suggestions as questions (respawn part 2 crosses areas; path cap has two readings)
 - 2026-12-08 01:15 | main | bugs: notes for Ricky from Nightly 2026-12-08-bugs (2 BACKLOG items)
+- 2026-12-08 03:14 | main | perf nightly 2026-12-08: two notes for Ricky in BACKLOG (wide-wind lookups, wind bottom under moving platforms); fix on Nightly-perf
