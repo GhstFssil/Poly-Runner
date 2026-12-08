@@ -896,7 +896,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   }
   function groupChange(t, T) {                                    // a field in a type's section: set it on every selected stamp of that type
     var k = t.dataset.ok; if (!k || t.value === MIXED) return;   // (mixed) picked again: nothing changes. Anything else, an emptied box included, does what it does for one stamp
-    var list = selList().filter(function (q) { return q.t === T; }); if (!list.length) return;
+    var list = selList().filter(function (q) { return q.t === T && k in ctlVals(inspHTML(q, false)); }); if (!list.length) return;   // only the stamps whose own inspector has this box (a free ledge has no Start, a joined one no Rotation)
     snap();
     list.forEach(function (q) {
       if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid && lid !== q.id) { q.links = (q.links || []).concat([lid]); if (!q.modeA) q.modeA = 'open'; } return; }
@@ -1322,7 +1322,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     else if (a === 'addDisc') list.push({ disc: 1, rad: 40, cs: 0, bk: 0, len: 80, ang: 0, r: 640, dy: 0, ov: 1 });
     else if (a === 'attach') { var c0 = list[i]; ['sx', 'sz', 'sy', 'sh', 'b0', 'w0'].forEach(function (q) { delete c0[q]; }); }
     else if (a === 'delPath') {                                    // stamps on that path go with it; stamps on later paths move up one
-      S.objs = S.objs.filter(function (o) { return o.s === undefined || Math.floor((o.s + 0.5) / STRIDE) !== pk; });
+      S.objs.filter(function (o) { return o.s !== undefined && Math.floor((o.s + 0.5) / STRIDE) === pk; }).forEach(function (o) { removeAt(S.objs.indexOf(o)); });   // as one by one: a piece joined to one of them stays where it was, on its own
       S.objs.forEach(function (o) { if (o.s !== undefined && Math.floor((o.s + 0.5) / STRIDE) > pk) o.s -= STRIDE; });
       S.more.splice(pk - 1, 1); setSel(-1); openPaths = { 0: true };
     }
@@ -1330,7 +1330,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     afterEdit(true); renderInsp();
   });
   $('addPath').onclick = function () { snap(); var e = samples[samples.length - 1] || { x: 0, z: 0 }; S.more.push({ x: Math.round(e.x / 10) * 10 + 200, z: Math.round(e.z / 10) * 10, th: 0, y: 0, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }] }); openPaths[S.more.length] = true; afterEdit(true); };
-  $('width').onchange = function () { snap(); S.width = Math.max(2, Math.min(40, +this.value || 9)); afterEdit(false); };
+  $('width').onchange = function () { snap(); S.width = Math.max(2, Math.min(40, +this.value || 9)); this.value = S.width; afterEdit(false); };
   var DEFR = { S: 800000, A: 720000, B: 640000, C: 560000, D: 480000 };
   $('tlim').onchange = function () { snap(); S.timeLimit = Math.max(0, parseFloat(this.value) || 0); afterEdit(false); };
   ['S', 'A', 'B', 'C', 'D'].forEach(function (k) { $('rk' + k).onchange = function () { snap(); S.ranks = S.ranks || {}; ['S', 'A', 'B', 'C', 'D'].forEach(function (q) { S.ranks[q] = S.ranks[q] === undefined ? DEFR[q] : S.ranks[q]; }); S.ranks[k] = Math.max(0, parseFloat(this.value) || 0); afterEdit(false); }; });
@@ -1386,8 +1386,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     r.readAsText(f);
   };
   $('load').onclick = function () {
+    var S0 = S, snapped = false;
     try {
-      var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap();
+      var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap(); snapped = true;
       S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: j.width || 9, pieces: j.pieces, terrain: j.terrain || '', timeLimit: j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).map(function (r) {
         var o = { t: r.type, rot: r.rot || 0, y: r.y || 0 }; if (typeof r.yAbs === 'number') o.ya = r.yAbs; if (r.noAttach) o.noat = true; if (r.s !== undefined) { o.s = r.s; o.u = r.u; } else { o.x = r.x; o.z = r.z; }
         if (r.type === 'toxic') { o.w = r.width || r.size || 12; o.d = r.length || r.size || 12; }
@@ -1431,7 +1432,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
       setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = 'Loaded.';
-    } catch (e) { $('msg').textContent = 'That is not a path file.'; }
+    } catch (e) {                                                // not a layout: the layout as it was comes back (a file can fail after it has replaced it), the box keeps the text to fix, and no empty undo step is left
+      if (snapped) { var h0 = hist.pop(); if (S !== S0) { var txt = $('json').value; S = JSON.parse(h0); setSel(-1); afterEdit(true); renderInsp(); $('json').value = txt; } }
+      $('msg').textContent = 'That is not a path file.';
+    }
   };
   $('reset').onclick = function () { snap(); S = { more: [], width: 9, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }], objs: [] }; setSel(-1); afterEdit(true); renderInsp(); };
 
@@ -1532,11 +1536,12 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function stPick(wx, wz) { var r = 9 / view.zoom, best = null; stHandles().forEach(function (h) { var d = Math.hypot(h.x - wx, h.z - wz); if (d < r && (!best || d < best.d || (h.o && !best.h.o && d < best.d + 0.01))) best = { d: d, h: h }; }); if (best && best.h.k === 'ss') { var e = shapeAt(best.h.o, best.h.o.len); best.h.end = [e.x, e.z, best.h.o.s + best.h.o.len]; } return best ? best.h : null; }
   function stApply(h, w) {
     var R1 = function (v) { return Math.round(v * 10) / 10; }, a, o = h.o;
-    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || Math.abs(a.B) > 2 * Math.PI) return; p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }
+    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return; p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
     if (h.k === 'ps') { var f0 = pcs(h.pk)[0]; if (h.pk === 0 || (f0 && f0.sx !== undefined)) { if (f0) { f0.sx = R1(w[0]); f0.sz = R1(w[1]); } } else { S.more[h.pk - 1].x = R1(w[0]); S.more[h.pk - 1].z = R1(w[1]); } return; }
     var onPath = o.follow !== false && o.after === undefined;
-    if (h.k === 'se') { if (onPath) { o.len = Math.max(1, R1(nearest(w[0], w[1]).s - o.s)); return; } var b = base(o, 0); a = arcTo(b.x, b.z, b.th, w[0], w[1]); if (a.L >= 1) { o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } return; }
-    if (h.k === 'ss') { if (onPath) { var nn = nearest(w[0], w[1]); if (h.end[2] - nn.s >= 1) { o.s = nn.s; o.u = o.t === 'mud' ? 0 : nn.u; o.len = R1(h.end[2] - nn.s); } return; } a = arcTo(w[0], w[1], (o.th || 0) * Math.PI / 180, h.end[0], h.end[1]); if (a.L >= 1) { o.x = R1(w[0]); o.z = R1(w[1]); o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } }
+    if (h.k === 'se') { if (onPath) { o.len = Math.max(1, R1(nearest(w[0], w[1]).s - o.s)); return; } var b = base(o, 0); a = arcTo(b.x, b.z, b.th, w[0], w[1]); if (a.L >= 1 && a.L <= 5000) {   // no longer than the Length box allows
+      o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } return; }
+    if (h.k === 'ss') { if (onPath) { var nn = nearest(w[0], w[1]); if (h.end[2] - nn.s >= 1) { o.s = nn.s; o.u = o.t === 'mud' ? 0 : nn.u; o.len = R1(h.end[2] - nn.s); } return; } a = arcTo(w[0], w[1], (o.th || 0) * Math.PI / 180, h.end[0], h.end[1]); if (a.L >= 1 && a.L <= 5000) { o.x = R1(w[0]); o.z = R1(w[1]); o.len = R1(a.L); o.bend = R1(a.B * 180 / Math.PI); } }
   }
   cv.addEventListener('pointerdown', function (e) {
     cv.setPointerCapture(e.pointerId);

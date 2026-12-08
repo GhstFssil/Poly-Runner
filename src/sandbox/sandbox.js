@@ -435,14 +435,21 @@
         for (jk = pS.length - 1; jk >= 0 && Math.hypot(pS[jk].x - jn.P.x, pS[jk].z - jn.P.z) < CAVE_JW + pS[jk].dh; jk--) pS[jk].jn = jn;
         for (jk = 0; jk < S.length && Math.hypot(S[jk].x - jn.Q.x, S[jk].z - jn.Q.z) < CAVE_JW + S[jk].dh; jk++) S[jk].jn = jn;
       }
-      S.forEach(function (f) { if (f.cov) sbAdd(B.caveCov, f.x, f.z, f); else if (f.fy < f.surf - 0.2) sbAdd(B.caveOpen, f.x, f.z, f); });
-      var zin = {}; for (k = 0; k < S.length; k++) if (S[k].cov) { for (var zk = Math.max(0, k - 3); zk <= k; zk++) if (!S[zk].cov || zk === k) zin[zk] = 1; zin[k] = 1; if (k + 1 < S.length && !S[k + 1].cov) for (var zk2 = k + 1; zk2 <= Math.min(S.length - 1, k + 3); zk2++) if (!S[zk2].cov) zin[zk2] = 1; } for (var zz in zin) sbAdd(B.caveZone, S[zz].x, S[zz].z, S[zz]);   // the mouth: where the tunnel goes under the surface
+      S.forEach(function (f) { if (f.cov) sbAddC(B.caveCov, f.x, f.z, f); else if (f.fy < f.surf - 0.2) sbAddC(B.caveOpen, f.x, f.z, f); });
+      var zin = {}; for (k = 0; k < S.length; k++) if (S[k].cov) { for (var zk = Math.max(0, k - 3); zk <= k; zk++) if (!S[zk].cov || zk === k) zin[zk] = 1; zin[k] = 1; if (k + 1 < S.length && !S[k + 1].cov) for (var zk2 = k + 1; zk2 <= Math.min(S.length - 1, k + 3); zk2++) if (!S[zk2].cov) zin[zk2] = 1; } for (var zz in zin) sbAddC(B.caveZone, S[zz].x, S[zz].z, S[zz]);   // the mouth: where the tunnel goes under the surface
       B.caveR = Math.max(B.caveR, hwMax + 6);
       for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 }); k = e1; }
       if (joined && pv0.lastRun) pv0.lastRun.endsCov = false;       // no end wall where another tunnel carries on
     }
     B.caves.forEach(doCave);
     B.noCave = false;
+  }
+  function sbAddC(h, x, z, v) {                                   // sbAdd for the cave hashes, which also keep the range of cells that hold anything (bb: lowest and highest column, then row)
+    sbAdd(h, x, z, v); var i = Math.floor(x / h.c), j = Math.floor(z / h.c), b = h.bb || (h.bb = [i, i, j, j]);
+    if (i < b[0]) b[0] = i; if (i > b[1]) b[1] = i; if (j < b[2]) b[2] = j; if (j > b[3]) b[3] = j;
+  }
+  function sbCaveMiss(h, x, z, rad) {                             // true when every cell sbNear(h, x, z, rad) would look in is outside that range, so it would find nothing (the same cell arithmetic as sbNear)
+    var b = h.bb; return !b || Math.floor((x + rad) / h.c) < b[0] || Math.floor((x - rad) / h.c) > b[1] || Math.floor((z + rad) / h.c) < b[2] || Math.floor((z - rad) / h.c) > b[3];
   }
   function sbCaveQuery(x, z) { return sbCaveQ(SB && SB.caveCov, x, z); }
   var CAVE_JW = 3;                                                 // how far either side of the joint between two tunnels the floor and roof ease from one to the other
@@ -451,7 +458,7 @@
     return [f.y + rg[0] / f.cp - f.tn * al, f.y + rg[1] / f.cp - f.tn * al];
   }
   function sbCaveQ(hash, x, z, slack) {                          // the tunnel floor and roof under (x, z), where a stretch of tunnel is (hash: the covered samples, or the mouth zone)
-    var B = SB; if (!B || !hash) return null; var ex = x - L3_X, best = null, bd = 1e9; slack = slack || 0;
+    var B = SB; if (!B || !hash) return null; var ex = x - L3_X, best = null, bd = 1e9; slack = slack || 0; if (sbCaveMiss(hash, ex, z, B.caveR)) return null;
     sbNear(hash, ex, z, B.caveR, function (e) {
       var dx = ex - e.x, dz = z - e.z, al = dx * e.Thx + dz * e.Thz; if (Math.abs(al) > e.dh * 0.6 + 0.01) return;
       var lat = dx * e.Lx + dz * e.Lz; if (Math.abs(lat) > e.hw + slack) return;
@@ -478,7 +485,7 @@
   }
   function sbCaveCarve(ex, z, y) {                               // ground cut down to the tunnel's floor where the tunnel breaks the surface
     var B = SB, out = y;
-    if (B.caveOpen) sbNear(B.caveOpen, ex, z, B.caveR, function (e) {
+    if (B.caveOpen && !sbCaveMiss(B.caveOpen, ex, z, B.caveR)) sbNear(B.caveOpen, ex, z, B.caveR, function (e) {
       var dx = ex - e.x, dz = z - e.z, al = dx * e.Thx + dz * e.Thz; if (Math.abs(al) > e.dh * 0.5 + 0.02) return;
       var lat = Math.abs(dx * e.Lx + dz * e.Lz), k = lat <= e.hw ? 1 : 1 - smooth01((lat - e.hw) / 2.5); if (k <= 0) return;
       var v = y + (e.fy - y) * k; if (v < out) out = v;
@@ -1584,7 +1591,7 @@
   }
   function startSandbox(j) {
     sbDispose(); SB = sbBuild(j); sbCaveInit(); sbMoverInit(); gcI = 1e9; gcJ = 1e9;
-    for (var key in chunks) { scene.remove(chunks[key]); delete chunks[key]; }       // the ground is rebuilt for the new layout
+    for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }       // the ground is rebuilt for the new layout (its old tiles freed, as updateChunks does)
     level = 3; newRun(); TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; timeLeft = TIME_LIMIT; sbMakeMeshes(); sbRampInit(); sbBoostZones();   /* after the meshes: Oceana's slab of path is marked out while they are made, and a ramp's foot can stand on it */
     spawnStart(''); begin();
   }
