@@ -310,3 +310,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF brought up to date and no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged; publish wording shaped like the other repos, still --no-ff; two answered GLOSSARY test-name BACKLOG entries removed
 - 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too (Ricky, docs benchmark)
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
+- 2026-12-08 00:33 | main | backlog sweep 2026-12-08: BACKLOG.md: two built items parked under Built on Nightly-backlog, the two answered items moved to suggestions as questions (respawn part 2 crosses areas; path cap has two readings)
