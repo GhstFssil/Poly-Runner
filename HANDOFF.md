@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-08 15:17 (v217.1 published: six Nightly-* branches merged; Tavern server Part A lock). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 15:19 (v217.1 published: six Nightly-* branches merged; Tavern server Part A lock). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A1 of A1-A6 | plan: Tavern-Manager BACKLOG.md, Task: Tavern server
 
 ## Goal
@@ -21,8 +21,9 @@ Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 - (Claude) Engine Calls only assign; the Velocity Parts settle lazily at the next step.
 
 ## Next steps
-1. Ricky: fix Terminal Velocity on Slopes as suggested in BACKLOG?
-2. Ricky: the 3D-wall pillar: auto-slab next to 3D segments, or a Path Editor warning?
+1. Downloads page for v217.1 failed twice on GitHub's side ("No artifacts named github-pages"); the v217.1 release itself is fine. Ricky: Actions > Downloads page > Run workflow later (the page still offers v217).
+2. Ricky: fix Terminal Velocity on Slopes as suggested in BACKLOG?
+3. Ricky: the 3D-wall pillar: auto-slab next to 3D segments, or a Path Editor warning?
 
 ## Gotchas
 - One browser test at a time (about 2.3 GB each). `run_area.py all` takes about 80 min.
