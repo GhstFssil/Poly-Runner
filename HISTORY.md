@@ -330,3 +330,13 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 03:50 | Nightly-gameplay-edges | gameplay-edges: slice 4 (caves, walls and 3D segments); nothing found; report sweep-reports/2026-12-07-gameplay-edges.md
 - 2026-12-07 04:25 | Nightly-path-editor-edges | path-editor-edges: slice 4; fixed a refused Load From Box leaving a broken (even saved) layout, Delete Path orphaning joined pieces, the Width box not showing the clamped width, Stretch making pieces past the Length limits; report sweep-reports/2026-12-07-path-editor-edges.md
 - 2026-12-07 05:32 | Nightly-tests | tests: area mobs; readable check names in roost_gazer, state waits in stomp_and_damage_tiers, 8 missing tests listed; report sweep-reports/2026-12-07-tests.md
+- 2026-12-07 05:32 | main | tests: nightly 2026-12-07-tests notes for Ricky (8 missing mobs tests in BACKLOG); report on Nightly-tests
+- 2026-12-07 09:13 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edit of 2026-12-01 11:46 had no line (docs benchmark item 4)
+- 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF brought up to date and no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged; publish wording shaped like the other repos, still --no-ff; two answered GLOSSARY test-name BACKLOG entries removed
+- 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too (Ricky, docs benchmark)
+- 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
+- 2026-12-08 00:33 | main | backlog sweep 2026-12-08: BACKLOG.md: two built items parked under Built on Nightly-backlog, the two answered items moved to suggestions as questions (respawn part 2 crosses areas; path cap has two readings)
+- 2026-12-08 01:15 | main | bugs: notes for Ricky from Nightly 2026-12-08-bugs (2 BACKLOG items)
+- 2026-12-08 03:14 | main | perf nightly 2026-12-08: two notes for Ricky in BACKLOG (wide-wind lookups, wind bottom under moving platforms); fix on Nightly-perf
+- 2026-12-08 03:32 | main | gameplay-edges: notes for Ricky (2 BACKLOG items) from Nightly-gameplay-edges 2026-12-08
+- 2026-12-08 04:22 | main | path-editor-edges: notes for Ricky from slice 5 (one BACKLOG item); fixes on Nightly-path-editor-edges, report sweep-reports/2026-12-08-path-editor-edges.md
