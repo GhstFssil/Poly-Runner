@@ -45,6 +45,11 @@
       "before": "<script id=\"brass-glb\" type=\"text/plain\">",
       "after": "</script>\n"
     },
+    {
+      "file": "vendor/supabase.js",
+      "before": "<script id=\"supabase-lib\" type=\"text/plain\">",
+      "after": "</script>\n"
+    },
     "core/start.html",
     "physics/dials.js",
     "physics/physics.js",
@@ -102,6 +107,7 @@
     "ui/path-editor-host.js",
     "ui/menu.js",
     "ui/menu-wiring.js",
+    "ui/tavern-account.js",
     "ui/screens.js",
     "core/input.js",
     "core/loop.js",

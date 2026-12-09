@@ -13,6 +13,7 @@
         <button class="go" id="bChars" type="button">Characters</button>
         <button class="go" id="bSettings" type="button">Graphics</button>
         <button class="go" id="bDevT" type="button">Dev Mode</button>
+        <button class="go" id="bAcct" type="button" hidden>Tavern Account</button>
       </div>
     </section>
     <section class="scr" id="scr-devt" aria-label="Dev Mode">
@@ -28,6 +29,21 @@
           <button class="go2" id="dtPhys" type="button">Physics Panel</button>
         </div>
         <button class="go2 back" id="dtBack" type="button">Back</button>
+      </div>
+    </section>
+    <section class="scr" id="scr-acct" aria-label="Tavern Account">
+      <div class="card narrow">
+        <h1>Tavern Account</h1>
+        <p id="acLine" style="text-align:center;margin:0 0 10px">Not signed in.</p>
+        <form id="acForm" class="menu" autocomplete="on">
+          <label class="gfog">Username or Email <input id="acWho" name="who" autocomplete="username" style="width:100%;margin-top:4px"></label>
+          <label class="gfog">Password <input id="acPw" name="pw" type="password" autocomplete="current-password" style="width:100%;margin-top:4px"></label>
+          <div id="acMsg" role="alert" style="text-align:center;min-height:1.2em;font-size:13px"></div>
+          <button class="go2" id="acIn" type="submit">Sign In</button>
+        </form>
+        <button class="go2" id="acOut" type="button" hidden>Sign Out</button>
+        <p style="text-align:center;font-size:12px;opacity:.7;margin:8px 0">The same account as Bloodsoup Hell and Lifebrained. Nothing is saved to it yet.</p>
+        <button class="go2 back" id="acBack" type="button">Back</button>
       </div>
     </section>
     <section class="scr" id="scr-clog" aria-label="Version change log">
@@ -116,6 +132,7 @@
           <button class="go2" id="bCps" type="button">Checkpoints</button>
           <button class="go2" id="bDev" type="button">Dev Mode</button>
           <button class="go2" id="bPE" type="button" hidden>Back to Path Editor</button>
+          <button class="go2" id="bPAcct" type="button" hidden>Tavern Account</button>
           <button class="go2" id="bTitle" type="button">Return To Title</button>
         </div>
       </div>

@@ -3,6 +3,7 @@ Open work only, in focused groups. Ricky decides priority and version numbers (s
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`. The sweeps write `(CYYMMDD) <tag>: ` with the night's date.
 
 ## Unsorted
+- [ ] (C261208) Flaky test: `ui/copy_settings` failed once ("the button: says Copied") then passed alone (Tavern server A5 ui run); not touched by A5.
 New items go here until they are sorted into a group below.
 - [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
 - [ ] (C261204) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)
