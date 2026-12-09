@@ -299,7 +299,7 @@
       document.body.appendChild(peHost);
       var sr = peHost.attachShadow({ mode: 'open' }); sr.appendChild(document.getElementById('pe-tpl').content.cloneNode(true));
       peHost.__close = function () { v3Stop(); peHost.hidden = true; };
-      peHost.__play = function (j) { if (v3On) { v3On = false; if (peHost.__v3Reset) peHost.__v3Reset(); if (document.pointerLockElement) document.exitPointerLock(); player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix(); v3Layout(false); } peHost.hidden = true; startSandbox(j); };
+      peHost.__play = function (j) { if (v3On) { v3On = false; if (peHost.__v3Reset) peHost.__v3Reset(); if (document.pointerLockElement) document.exitPointerLock(); v3CarryEnd(); V3.keys = {}; V3.marks.forEach(function (m) { m.visible = false; }); v3Where(false); player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix(); v3Layout(false); } peHost.hidden = true; startSandbox(j); };
       peHost.__terrain = terrainProbe; peHost.__terrBase = function (kind, x, z) { return sbTerrBase(kind, x, z, true) - (deckGround(kind) ? L2_Y : 0); };
       peHost.__v3Toggle = function (on, j) { if (on) v3Start(j); else v3Stop(); };
       peHost.__v3 = function (j) { v3Rebuild(j); };
