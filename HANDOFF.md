@@ -1,6 +1,6 @@
 # Handoff
-Last updated 2026-12-08 18:09 (Tavern server lock: phase A4 of Part A). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
-Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A4 of A1-A6 | plan: Tavern-Manager BACKLOG.md, Task: Tavern server
+Last updated 2026-12-08 18:26 (Tavern server lock: phase A5 of Part A). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A5 of A1-A6 | plan: Tavern-Manager BACKLOG.md, Task: Tavern server
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
