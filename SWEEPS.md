@@ -9,7 +9,7 @@ Six sweeps each take a small, fixed share of the work every night, unattended, a
 | Gameplay edge cases | `gameplay-edges` | `Nightly-gameplay-edges` | `SWEEP-GAMEPLAY-EDGES.md` | one slice of set `gameplay` (15) |
 | Path Editor edge cases | `path-editor-edges` | `Nightly-path-editor-edges` | `SWEEP-PATH-EDITOR-EDGES.md` | one slice of set `path_editor` (5) |
 | The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | one test area (8) |
-| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to two BACKLOG.md items built |
+| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to four BACKLOG.md items built |
 
 ## Unattended rules
 - Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky (see "For Ricky").

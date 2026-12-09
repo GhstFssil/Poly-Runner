@@ -59,7 +59,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 ## Nightly sweep suggestions
 
 Questions and suggestions the sweep may not act on (possible bugs that might be intended, features, physics, tuning, looks, design) are appended below by the sweeps themselves, one line each, tagged with the night (`(CYYMMDD) <tag>:`); details are in that night's report in `sweep-reports/`. Ricky promotes or deletes them.
-- [ ] (C261204) tests: No test: Sidestep. core/sidestep.py was flaky on v214 and v213 (about 1 run in 3) and was deleted after one fix attempt. Cause: after the spawn her heading is still easing toward the camera yaw, so the start heading it measures against is stale; waiting for heading to match yaw before the first step should fix it. tests/core (deleted on Nightly-tests).
 - [ ] (C261204) tests: Missing test: Dodecadash launch speed, 20 Zips per second held, 120 at most; src/core/loop.js "Dodecadash".
 - [ ] (C261204) tests: Missing test: mud ramp, below 30 Zips she can't grip, turns round and slides back down; src/core/loop.js "The mud ramp".
 - [ ] (C261204) tests: Missing test: Jump height (JUMP_H) and a press just before landing remembered; src/core/loop.js "Jump".
@@ -78,7 +77,6 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261206) gameplay-edges: On Crags 2 a path not set to win over the rock lets spikes through its deck; a spike at the path's start spawns her on its top (about 160 up) and the fall costs 2 hearts. A Path Editor warning?; src/level2/level2.js crags2H, src/sandbox/sandbox.js level3H (pov).
 - [ ] (C261206) path-editor-edges: Typed values outside an inspector box's range are kept as typed (min/max only limit the arrows): a ledge Length of -50 or a cycle of 0 seconds goes into the layout. Clamp typed values to the box's range? path-editor.html applyOk (~1144)
 - [ ] (C261206) tests: Missing test: Strafe streaks, would check the light lines appear during a sidestep and are gone 0.3 s after; src/characters/strafe-streaks.js
-- [ ] (C261206) tests: A Sidestep test is back on Nightly-tests (tests/core/sidestep.py, waits for her heading to settle; 3/3 passes): the 2026-12-04-tests "No test: Sidestep" line can go when it merges.
 - [ ] (C261207) backlog: Bumps on a 3D surface use a fixed second (`now + 1000`), not the Bump dial (BUMP_COOL) that ground bumps use, so the Physics Panel's Bump seconds don't reach them. Use the dial there too? src/physics/surface.js line 64.
 - [ ] (C261207) backlog: Flaky once on 2026-12-07: `core/water_slowdown.py` ("part deep, 50%": 32.1 against 0.48), passed on re-run.
 - [ ] (C261207) bugs: Oceana deck dips: sbDeckLedge says a dip goes no deeper than the deck, but it caps it at the default deck thickness even where the segment sets its own slab thickness, and a trench hill on the deck (sbDeckHill) adds its own 1.8 on top, so together the top can sink 3.6, deeper than a 2-thick deck. Intended, or cap by the segment thickness and the sum?; src/sandbox/sandbox.js sbDeckLedge, sbDeckHill, sbDeckTop.
