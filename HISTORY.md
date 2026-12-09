@@ -382,3 +382,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-09 00:59 | main | backlog: notes for Ricky (2026-12-09-backlog): 4 built items parked under Built on Nightly-backlog, their entries removed, 1 suggestion added
 - 2026-12-09 01:21 | main | bugs: nightly notes for Ricky (1 BACKLOG question); report sweep-reports/2026-12-09-bugs.md on Nightly-bugs
 - 2026-12-09 02:51 | main | perf: nightly 2026-12-09-perf (slice 6) pushed to Nightly-perf; nothing for BACKLOG; report sweep-reports/2026-12-09-perf.md
+- 2026-12-09 03:30 | main | gameplay-edges: 3 questions from slice 6 added to BACKLOG.md (Nightly sweep suggestions); report sweep-reports/2026-12-09-gameplay-edges.md on Nightly-gameplay-edges
