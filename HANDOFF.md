@@ -1,10 +1,11 @@
 # Handoff
-Last updated 2026-12-08 19:41 (Downloads page fixed and published; CLAUDE.md rule: check before promising). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 19:56 (backlog sweep: 4 items a night, 10 questions). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Done
+- Backlog sweep (SWEEP-BACKLOG.md, Ricky asked): builds up to four items a night (was two) and ends with ten questions (was five), to keep up with the backlog.
 - v217.1 (published 2026-12-08): all six `Nightly-*` branches merged (target push-out, Path Editor fixes, Ground Chunks, faster lookups, tests). Full suite: 160 pass, 3 flaky (doors, pyrarmor, barrier_damage_tiers). `ui/update_button` fixed for decimal labels. Sweeps paused by Ricky during the lock.
 - Physics Engine phases 2 to 7 (v216, published).
 - v217 (published): Physics Panel Copy Settings (`physCopy`, `physSettingsText`, test `ui/copy_settings`); in the air gravity cancels an upward push before Terminal Velocity holds her fall (`physAir`; `core/terminal_velocity` updated). ui 9 pass; core 32 pass, `gravity_ramp` flaky once (ran beside a crashed browser), passes alone twice.
