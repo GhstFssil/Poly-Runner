@@ -243,8 +243,8 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   }
   function load() {
     try { var j = JSON.parse(localStorage.getItem(KEY)); if (j && j.pieces) S = j; } catch (e) {}
-    S.more = S.more || []; ensureLayers();
     try { if (!S.objs.length) { var o = JSON.parse(localStorage.getItem('polyrunner-path-editor-v1')); if (o && o.objs && o.objs.length) { S = o; } } } catch (e) {}
+    S.more = S.more || []; ensureLayers();                         // after the oldest save (v1) may have come in: it has no layers or other paths
     S.objs.forEach(function (o) { if (o.t === 'toxic' && o.size !== undefined) { o.w = o.d = o.size; delete o.size; } if (o.rot === undefined) o.rot = 0; });
   }
   function snap() { hist.push(JSON.stringify(S)); if (hist.length > 80) hist.shift(); }
@@ -322,7 +322,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   // ---- 3D segments (phase 6): pitch from Start Pitch to Pitch, yaw by its Curve Angle, bank from Start Bank to End Bank, all evenly; Side Shift and the corkscrew's Radius move the surface off the centre line. The same as the game's sb3dSeg (keep the two alike) ----
   function eulerUp(th, pa, rl) { var b = rl * Math.PI / 180, cp = Math.cos(pa), sp = Math.sin(pa), Fx = Math.sin(th), Fz = -Math.cos(th), cb = Math.cos(b), sb = Math.sin(b); return [-Fx * sp * cb + Math.cos(th) * sb, cp * cb, -Fz * sp * cb + Math.sin(th) * sb]; }
   function seg3d(p, x0, y0, z0, th0, rl0, w0, w1, wstep) {
-    var len = Math.max(1, p.len || 200), n = Math.max(2, Math.round(len / 2)), d = len / n, A = (p.ang || 0) * Math.PI / 180, pt0 = +p.pt0 || 0, pt1 = +p.pitch || 0, rl1 = p.roll || 0, sw = +p.sw || 0, hx = +p.hx || 0;
+    var len = Math.max(1, p.len === undefined ? 200 : +p.len), n = Math.max(2, Math.round(len / 2)), d = len / n, A = (p.ang || 0) * Math.PI / 180, pt0 = +p.pt0 || 0, pt1 = +p.pitch || 0, rl1 = p.roll || 0, sw = +p.sw || 0, hx = +p.hx || 0;
     var bx = x0, by = y0, bz = z0, R0x = Math.cos(th0), R0z = Math.sin(th0), pts = [], i, u, um, thm, pam, th = th0, pa = pt0;
     for (i = 1; i <= n; i++) {
       u = i / n; um = (i - 0.5) / n; thm = th0 + A * um; pam = (pt0 + (pt1 - pt0) * um) * Math.PI / 180;
