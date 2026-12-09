@@ -360,7 +360,7 @@
     if (lT.length) { var keepSB = SB; SB = B; try { lT.forEach(function (o) { var q0 = shapeAt(o, 0); if (o.dk) { sbNoBump = true; try { o.hgt = o.T - sbDeckTop(L3_X + q0.x, q0.z, null); } finally { sbNoBump = false; } } else o.hgt = o.T - level3H(L3_X + q0.x, q0.z); }); } finally { SB = keepSB; } }   // a ledge with a true Y: its top is at it where the ledge starts (and keeps the ground's shape along it)
     return B;
   }
-  function sbDispose() { if (SB) { SB.meshes.forEach(function (m) { scene.remove(m); }); } SB = null; }
+  function sbDispose() { if (SB) { SB.meshes.forEach(function (m) { scene.remove(m); }); (SB.tgBits || []).forEach(function (b) { scene.remove(b.m); }); } SB = null; }   // a broken target's halves hang on the scene itself (sbTargetBreak), not on its group
 
   // ---- Caves: a tunnel (or, from 80 degrees up, a shaft) bored into the ground. The ground is a height map and cannot hold a ceiling over a floor, so where the tunnel is under the surface the surface stays as its roof, the tunnel is a separate swept mesh, and Molly is moved onto the tunnel's own floor while she is inside it. Where the tunnel would break the surface the ground is cut down to its floor. ----
   function cavePoly(shape, w, h, roll) {
