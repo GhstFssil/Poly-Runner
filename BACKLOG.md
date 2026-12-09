@@ -18,10 +18,6 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (C261205) perf: Remember each stamped tree's foot height per layout (as Sunset Hill's trees already are), so a tree rebuild in Grass Canyon no longer re-measures the ground under every tree (a 3 to 4 ms spike down to about 0.3 ms); src/level1/trees.js updateTrees (treeFoot). answered 2026-12-09
-- [ ] (C261205) path-editor-edges: Moving stamps onto a locked or hidden layer (the inspector's Layer box, "Move All to Layer", Layer-Split Overlap) drops them from the selection, as locking or hiding the layer does; path-editor.html, the inspector's change handlers (~1100-1123). answered 2026-12-09
-- [ ] (C261205) path-editor-edges: Layer-Split Overlap skips locked layers when it spreads stamps onto the layers below the pile; path-editor.html splitOverlap (~526). answered 2026-12-09
-- [ ] (C261205) path-editor-edges: A stamp type the editor doesn't know is dropped when a file loads; path-editor.html Load From Box, renderGroup (~824). answered 2026-12-09
 - [ ] (C261205) Terminal Velocity on Slopes (built-in dial): limit gravity's part only while the sum of her velocity and gravity's push points along gravity (downhill); going up it is never held, so gravity always slows a climb. When that sum is 0 it counts as an acceleration reset (the held amount starts over). answered 2026-12-09
 - [ ] (C261205) **Decision** (discuss with Ricky before building): a normal segment above a 3D segment makes a pillar she can be lifted onto (Y 238 to 1983 in one frame). Rather than an auto-slab or a Path Editor warning, consider a bigger project: uniting the 2D (height-map) and 3D surfaces back into one surface type. Workaround meanwhile: a Slab Thickness (10) on that segment; src/physics/ground.js, src/sandbox/sandbox.js. answered 2026-12-09
 - [ ] (C261206) bugs: Fix the words of four Oceana Crags comments to match the code (the numbers stay): the first straight is 70 (not "2,100"), the range carries on 500 west ending at X 0, Z 1000 (not 200), drop or correct the "Tunnel" comment with no tunnel code under it, the Sink is about 350 across (not 750); src/level2/level2.js lines 4, 48, 58, 108. answered 2026-12-09
@@ -55,6 +51,10 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261209) backlog: Grass Canyon mound and ramp comments match their numbers (answered C261205 bugs item); comment only, no test
 - [x] (C261209) backlog: tree feet measured on the plain ground, not on the water or tunnel floor while she skims or is near (answered C261205 perf item); tests/sandbox/tree_foot.py
 - [x] (C261209) backlog: flaky ui/copy_settings fixed (catches the button's words as they change); tests/ui/copy_settings.py
+- [x] (C261209) backlog: stamped trees' feet measured once per layout and remembered (answered C261205 perf item); tests/sandbox/tree_foot_memory.py
+- [x] (C261209) backlog: Path Editor: stamps moved onto a hidden or locked layer leave the selection (answered C261205 path-editor-edges item); tests/path_editor/layer_moves.py
+- [x] (C261209) backlog: Path Editor: Layer-Split Overlap skips locked layers (answered C261205 path-editor-edges item); tests/path_editor/layer_moves.py
+- [x] (C261209) backlog: Path Editor: stamps of an unknown type are left out on load (answered C261205 path-editor-edges item); tests/path_editor/layer_moves.py
 
 ## Nightly sweep suggestions
 
