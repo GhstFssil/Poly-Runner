@@ -115,3 +115,4 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261209) tests: Missing test: Oceana Crags' spikes on the `level2` ground (only the Act 2 ground's are checked); src/level2/level2.js "The Crags".
 - [ ] (C261209) tests: Missing test: Grass Canyon's old terrain, the Valley's cliff walls, the cave, the doorway and the mud ramp heights; src/level1/level1.js sections.
 - [ ] (C261209) tests: Missing test: Level 2's water, below its surface she drowns; src/level1/goal.js "Level 2's water".
+- [ ] (C261209) tests: Missing test: Paste after a reload, Ctrl+V pastes what was copied before the page was reloaded (the copy is kept in browser storage, polyrunner-pe-clip); path-editor.html copySel / pasteClip.
