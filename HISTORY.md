@@ -379,3 +379,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 19:56 | main (docs) | SWEEP-BACKLOG.md: backlog sweep builds up to 4 items a night (was 2) and asks 10 questions (was 5); Ricky asked, the backlog was outgrowing it
 - 2026-12-08 19:59 | main (docs) | SWEEP-BACKLOG.md: "too big for one night" limit doubled (more than two areas or ~400 src lines, was one and ~200); Ricky asked
 - 2026-12-08 19:59 | main (docs) | correction: the previous line's SWEEP-BACKLOG.md edit was missed in that commit; this one applies it (two areas, ~400 src lines)
+- 2026-12-09 00:08 | Nightly-backlog | backlog: Path Editor clamps a file's negative segment lengths to 0.5 on load so the path no longer runs backwards (answered C261204 path-editor-edges item); test path_editor/negative_length.py
