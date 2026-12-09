@@ -375,3 +375,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 19:37 | main (docs) | CLAUDE.md: new rule, check that a tool, schedule or environment feature works before saying it can be done (Ricky approved, after the chained phase sessions failed).
 - 2026-12-08 19:38 | next | pages.yml: upload and deploy split into two jobs (deploy-pages in the upload's job sometimes found no artifact; Downloads page failed twice).
 - 2026-12-08 19:38 | main (docs) | HANDOFF.md, BACKLOG.md: Downloads page cause and fix on next.
+- 2026-12-08 19:41 | main (docs) | Downloads page run passed after the two-job split; BACKLOG entry removed, HANDOFF updated.

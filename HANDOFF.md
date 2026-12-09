@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-08 19:38 (Downloads page fix on `next`, unpublished; CLAUDE.md rule: check before promising). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 19:41 (Downloads page fixed and published; CLAUDE.md rule: check before promising). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
@@ -16,15 +16,15 @@ Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 - Ricky's bug reports (BACKLOG): Terminal Velocity on Slopes holds a climb's loss too (endless climbs); the "launch" to Y 2000 is a teleport: a height-map segment above a 3D wall makes a solid pillar, and leaving the wall lifts her to its top (workaround: Slab Thickness).
 
 ## Decisions
+- (Claude) pages.yml uses separate build and deploy jobs: in one job deploy-pages sometimes found no artifact (fixed 2026-12-08, run passed, site shows v218).
 - (Ricky) A character's move number is a stat; a stamp or sandbox trait is a built-in dial.
 - (Claude) Copy Settings counts a stat as changed against what the character ships with (`SHIPPED`), a built-in dial against its default.
 - (Claude) Engine Calls only assign; the Velocity Parts settle lazily at the next step.
 - (Ricky, 2026-12-08) PROJECT-TASKS.md and the task lock removed in all four repos: scheduled sessions can't get the repos attached, so chained phase sessions don't work.
 
 ## Next steps
-1. Downloads page: fails at deploy-pages (GitHub race: same-job artifact lookup finds 0). Fix on `next`: pages.yml split into build + deploy jobs (not testable here; the push to `main` runs it). Ricky: publish it (no version bump, pages.yml isn't a release path) or wait for the next release.
-2. Ricky: fix Terminal Velocity on Slopes as suggested in BACKLOG?
-3. Ricky: the 3D-wall pillar: auto-slab next to 3D segments, or a Path Editor warning?
+1. Ricky: fix Terminal Velocity on Slopes as suggested in BACKLOG?
+2. Ricky: the 3D-wall pillar: auto-slab next to 3D segments, or a Path Editor warning?
 
 ## Gotchas
 - One browser test at a time (about 2.3 GB each). `run_area.py all` takes about 80 min.
