@@ -337,6 +337,9 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
 - 2026-12-08 00:33 | main | backlog sweep 2026-12-08: BACKLOG.md: two built items parked under Built on Nightly-backlog, the two answered items moved to suggestions as questions (respawn part 2 crosses areas; path cap has two readings)
 - 2026-12-08 01:15 | main | bugs: notes for Ricky from Nightly 2026-12-08-bugs (2 BACKLOG items)
+- 2026-12-08 03:14 | main | perf nightly 2026-12-08: two notes for Ricky in BACKLOG (wide-wind lookups, wind bottom under moving platforms); fix on Nightly-perf
+- 2026-12-08 03:32 | main | gameplay-edges: notes for Ricky (2 BACKLOG items) from Nightly-gameplay-edges 2026-12-08
+- 2026-12-08 04:22 | main | path-editor-edges: notes for Ricky from slice 5 (one BACKLOG item); fixes on Nightly-path-editor-edges, report sweep-reports/2026-12-08-path-editor-edges.md
 - 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
 - 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
 - 2026-12-07 02:30 | Nightly-perf | perf: slice 4; cave lookups skip empty cells (sbCaveQ ~900 ms -> ~30 ms, terrain chunk builds about 55% less on Sunset Hill, identical output); report sweep-reports/2026-12-07-perf.md
@@ -352,3 +355,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 03:14 | main | perf nightly 2026-12-08: two notes for Ricky in BACKLOG (wide-wind lookups, wind bottom under moving platforms); fix on Nightly-perf
 - 2026-12-08 03:32 | main | gameplay-edges: notes for Ricky (2 BACKLOG items) from Nightly-gameplay-edges 2026-12-08
 - 2026-12-08 04:22 | Nightly-path-editor-edges | path-editor-edges: slice 5; fixed Add Layer carrying a file's stamps onto the new layer, blank layer/preset names showing an empty box, Play from the 3D View leaving the camera readout, carry and selection rings in play; report sweep-reports/2026-12-08-path-editor-edges.md
+- 2026-12-08 05:25 | Nightly-tests | tests: area ui; 11 pass before and after (182s -> 130s); camera_follow sped up (one 400-frame step call), half_hearts check names made readable; 6 missing tests listed; report sweep-reports/2026-12-08-tests.md
