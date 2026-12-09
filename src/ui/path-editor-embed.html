@@ -252,6 +252,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (p.t === 'straight') { p.ang = 0; if (!(p.r > 0)) p.r = 640; p.len = Math.max(0, p.len || 0); delete p.t; delete p.dir; }
     else if (p.t === 'arc') { var a = Math.abs(p.ang || 0), r = Math.max(1, p.r || 1); p.len = Math.round(r * a * Math.PI / 180 * 10000) / 10000; p.ang = p.dir === 'R' ? a : -a; p.r = r; delete p.t; delete p.dir; }
     else { if (p.ang === undefined) p.ang = 0; if (!(p.r > 0)) p.r = 640; if (p.len === undefined) p.len = 200; }
+    if (p.len < 0) p.len = 0.5;                                   // a file's negative length would run the path backwards: the inspector's minimum instead
     return p;
   }
   var INFO = [];                                                  // INFO[path][piece]: where that segment starts and ends (position, heading, height, bank, width)
