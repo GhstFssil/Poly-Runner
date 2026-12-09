@@ -373,4 +373,5 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 19:12 | main (docs) | BACKLOG: logged the failing Downloads page workflow (deploy-pages finds no artifact since 2026-12-08)
 - 2026-12-08 19:29 | main (docs) | Removed PROJECT-TASKS.md and every reference (CLAUDE.md task rule, SWEEPS.md task lock, HANDOFF lock line): scheduled sessions cannot get the repos attached, so chained phase sessions do not work (Ricky).
 - 2026-12-08 19:37 | main (docs) | CLAUDE.md: new rule, check that a tool, schedule or environment feature works before saying it can be done (Ricky approved, after the chained phase sessions failed).
+- 2026-12-08 19:38 | next | pages.yml: upload and deploy split into two jobs (deploy-pages in the upload's job sometimes found no artifact; Downloads page failed twice).
 - 2026-12-08 19:38 | main (docs) | HANDOFF.md, BACKLOG.md: Downloads page cause and fix on next.
