@@ -17,13 +17,12 @@ permissions:
 concurrency:
   group: pages
   cancel-in-progress: false
+# Two jobs, as in GitHub's Pages starter: deploy-pages run in the same job as the upload sometimes lists
+# no artifact yet ("No artifacts named github-pages were found", failed 2026-12-08 twice).
 jobs:
-  deploy:
+  build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,5 +51,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4

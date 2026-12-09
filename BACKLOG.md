@@ -4,7 +4,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Unsorted
 New items go here until they are sorted into a group below.
-- [ ] (C261208) "Downloads page" workflow (pages.yml) fails at deploy-pages: "No artifacts named github-pages were found" (runs for 1f5e780 and v218 921ce62; last success 814e8e8, 2026-12-05). Workflow unchanged, so likely the upload-pages-artifact@v3 / deploy-pages@v4 pair; poly-runner.theunassumingtavern.dev still shows the older Downloads page.
+- [ ] (C261208) "Downloads page" workflow (pages.yml) fails at deploy-pages: "No artifacts named github-pages were found" (runs for 1f5e780 and v218 921ce62; last success 814e8e8, 2026-12-05). Workflow unchanged, so likely the upload-pages-artifact@v3 / deploy-pages@v4 pair; poly-runner.theunassumingtavern.dev still shows the older Downloads page. Cause: GitHub race, deploy-pages in the same job as the upload sometimes lists 0 artifacts. Fix on `next` (C261208): pages.yml split into build and deploy jobs; delete this entry once a run passes on `main`.
 - [ ] (C261208) Flaky test: `ui/copy_settings` failed once ("the button: says Copied") then passed alone (Tavern server A5 ui run); not touched by A5.
 - [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
 - [ ] (C261204) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)
