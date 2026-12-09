@@ -388,3 +388,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-09 00:59 | Nightly-backlog | backlog: ui/copy_settings records the button's words as they change instead of reading them after (it says Copied for only 1.5 s), fixing its flake (C261208 item)
 - 2026-12-09 00:59 | Nightly-backlog | backlog: items (4 built: negative segment lengths, two Grass Canyon comments, tree feet on the plain ground, copy_settings flake); report sweep-reports/2026-12-09-backlog.md
 - 2026-12-09 01:20 | Nightly-bugs | bugs: slice 6; fixed a banner goal at a true Y not clearing when she runs through it up there (test sandbox/raised_goal); report sweep-reports/2026-12-09-bugs.md
+- 2026-12-09 02:51 | Nightly-perf | perf: slice 6; tile builds make about a third less garbage per triangle (emit), Comet/Brass pose lookups (__cometQ) about a third faster, identical output; flaky wind_push Cycle check made race-free; report sweep-reports/2026-12-09-perf.md
