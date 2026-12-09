@@ -4,7 +4,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Unsorted
 New items go here until they are sorted into a group below.
-- [ ] (C261208) Flaky test: `ui/copy_settings` failed once ("the button: says Copied") then passed alone (Tavern server A5 ui run); not touched by A5.
 - [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
 - [ ] (C261204) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)
 - [ ] (C261204) Flaky on v214 and v214.1 (pass then fail on re-run): `path_editor/view3d_camera_readout` ("it stands where it was carried", -0.9). Not caused by the sweep merge.
@@ -19,9 +18,6 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (C261204) path-editor-edges: Negative segment lengths in a layout file make the path run backwards: clamp them on load to the inspector's minimum (0.5); path-editor.html upgSeg. answered 2026-12-08
-- [ ] (C261205) bugs: Two comments disagree with the numbers under them (mounds "each 300-unit cell" vs MOUND_CELL 240; the ramp's "45 degrees for 350, eases out over 150" vs RMP_L2 575 and RMP_L3 50): fix the comments to match what the game does, the numbers stay; src/level1/level1.js, MOUND_CELL and RMP_L1. answered 2026-12-08
-- [ ] (C261205) perf: Bug: a tree rebuild while Comet skims at the water's surface stands any tree in water on the water's surface (and, in a cave zone within 8 units of her, on the tunnel floor) until the next rebuild, because the tree's foot is measured with her ground rules. Measure tree feet with the plain ground instead; src/level1/trees.js updateTrees, src/level1/level1.js groundH. answered 2026-12-08
 
 ### 1. Movement
 - [ ] (R261206) A collision on the lower half of the body that would normally cause damage causes a faceplant instead. The character continues moving over the surface that caused the collision. Only applies to objects connected to a surface that could be faceplanted across. Ricky (2026-12-03): ledge lips, and slopes too steep to run on that curve down into gentler ground (e.g. 80° into 20°).
@@ -46,6 +42,10 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261207) backlog: build and test scripts find the repo from their own location, package.py zips go beside the repo (answered C261204 perf item); tests/core/repo_paths.py
 - [x] (C261208) backlog: respawn messages, part 1 (core): outOfHearts and resetLevel no longer build the dropped "Time's up" / "Out of breath" text (answered C261204 gameplay-edges item, split 2026-12-08-backlog); tests/core/respawn_quiet.py
 - [x] (C261208) backlog: test for Brass's Wall Climb (from C261203); tests/characters/wall_climb.py
+- [x] (C261209) backlog: Path Editor clamps a file's negative segment lengths to 0.5 on load (answered C261204 path-editor-edges item); tests/path_editor/negative_length.py
+- [x] (C261209) backlog: Grass Canyon mound and ramp comments match their numbers (answered C261205 bugs item); comment only, no test
+- [x] (C261209) backlog: tree feet measured on the plain ground, not on the water or tunnel floor while she skims or is near (answered C261205 perf item); tests/sandbox/tree_foot.py
+- [x] (C261209) backlog: flaky ui/copy_settings fixed (catches the button's words as they change); tests/ui/copy_settings.py
 
 ## Nightly sweep suggestions
 
@@ -112,3 +112,4 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261208) tests: Missing test: scoring, 100 points per tenth of a second left, doubled per heart, plus the Segs; src/ui/screens.js "The scoring"
 - [ ] (C261208) tests: Missing test: Dodecadash charge bar, fills over 6 s inside the speedometer ring and shows only while the Barrier is up; src/ui/speedometer.js
 - [ ] (C261208) tests: Missing test: Changes screen, the Changes button opens the version list and Back closes it; src/ui/page-body.html (bClog)
+- [ ] (C261209) backlog: Trees now stand on the plain ground, but other objects still take their foot from her ground rules (Water Skim's surface, a tunnel floor near her) when first measured: winds' bottoms, plates, targets, Segs, signs, toxic bubbles. Make every object's foot plain too? src/sandbox/sandbox.js sbFoot (and its callers), src/level1/props.js.
