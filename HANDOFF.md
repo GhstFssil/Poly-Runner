@@ -1,10 +1,11 @@
 # Handoff
-Last updated 2026-12-09 09:43 (docs benchmark answers: HANDOFF, BACKLOG, ARCHITECTURE, SWEEPS table and CLAUDE.md merge step). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-09 11:38 (sweeps write missing tests). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Done
+- Sweeps write missing tests (Ricky asked, 2026-12-09; suggestions were piling up, 32 of 60 were missing tests): the tests sweep writes them for its area, at most 3 tests added/edited/deleted a night (SWEEP-TESTS.md); the backlog sweep may spend 2 of its 4 items on `Missing test:` / `No test:` entries (SWEEP-BACKLOG.md). Watch whether the suggestions count drops.
 - v218 (published 2026-12-08, Tavern server A6): Tavern Account sign-in on the main and pause menus (`src/ui/tavern-account.js`, vendored supabase-js as inert text), pointed at the Tavern project (BSH's Supabase project, publishable key); `tests/ui/tavern_account.py` checks the shipped setting and blank/mocked copies.
 - Backlog sweep (SWEEP-BACKLOG.md, Ricky asked): up to four items a night (was two), ten questions (was five); split only past two areas or ~400 `src/` lines (was one, ~200). An item that grows mid-build runs to the end (Ricky: fine).
 - v217.1 (published 2026-12-08): all six `Nightly-*` branches merged (target push-out, Path Editor fixes, Ground Chunks, faster lookups, tests). Full suite: 160 pass, 3 flaky (doors, pyrarmor, barrier_damage_tiers). `ui/update_button` fixed for decimal labels.
