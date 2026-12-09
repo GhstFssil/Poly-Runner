@@ -163,6 +163,7 @@ Height With Others (Ledge, Hill, Crags): Additive (stacks on what it crosses), I
 | charge bar | the speedometer's bar that shows how long Star Throw has been charged | |
 | speedometer | the HUD readout of speed, in Zips | |
 | hearts | health, shown as hearts; damage can take half a heart | `#hearts`, `#hp` |
+| Breath | under water (fully under, the surface right over her head) five bubbles show below the hearts; one pops every 10 s and with the last she is sent back. Out of the water, or under a roof, they refill. She can't swim, but water doesn't hurt her | `breath`, `BREATH_N`, `BREATH_EVERY`, `drawBreath`, `breathReset`, `#breath` (src/ui/health.js) |
 | respawn | coming back at the last Checkpoint; Plates, targets and minions reset | |
 | Invulnerable | a Dev Mode switch: nothing can hurt her (mobs, falls, collisions, toxic ground), she can't drown, and mobs can't push her | `invulnMode` |
 | Pathfinder | a planned Dev Mode tool that plays a level as fast as her stats allow, to set rank times and find unintended shortcuts; not built yet | `PATHFINDER-PLAN.md` |
@@ -235,6 +236,7 @@ The rows for src, part, build and the game file describe the source split, which
 | publish | merge `next` into `main` as the next version; the release workflow does the rest | CLAUDE.md |
 | Downloads page | the Pages site at poly-runner.theunassumingtavern.dev (the Tavern's Poly Runner door): the newest release's game and desktop zips and `latest.json` describing them, rebuilt after each release | `site/index.html`, `.github/workflows/pages.yml` |
 | Update button | the main menu button just above Changes (`#bUpd`): in the desktop app (1.3+) it reads the Downloads page's `latest.json`, offers a newer version, and on a second click the app (`desktop/update.js`) downloads its game zip, merges its `game/` folder into `~/.config/PolyRunner/game` and reloads; in a browser it opens the Downloads page |
+| Tavern Account | main menu and pause menu button (`#bAcct`, `#bPAcct`) and its screen (`scr-acct`): sign in and out with the account shared by the Tavern's apps (Bloodsoup Hell, Lifebrained, the landing), by username or email; shows the username and Dev. Hidden, and the vendored supabase-js never runs, while `TAVERN_URL`/`TAVERN_KEY` are blank (filled at the Tavern cut-over). Nothing is stored in the account yet | `src/ui/tavern-account.js`, `src/vendor/supabase.js` (`#supabase-lib`), test `ui/tavern_account` |
 | nightly sweep | the six overnight runs (bugs, perf, gameplay edges, Path Editor edges, tests, backlog), each on its own `Nightly-<tag>` branch; they report and don't change design, except the backlog sweep, which builds BACKLOG.md items | `SWEEPS.md`, `SWEEP-*.md` |
 | slice, slice set | the share of the code a nightly sweep takes in one night; a slice set is the code one sweep cycles through (`all`, `gameplay`, `path_editor`) | `tools/reslice.py` |
 | CHANGELOG | the player-facing log, `var CHANGELOG` in the game | |

@@ -337,6 +337,12 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
 - 2026-12-08 00:33 | main | backlog sweep 2026-12-08: BACKLOG.md: two built items parked under Built on Nightly-backlog, the two answered items moved to suggestions as questions (respawn part 2 crosses areas; path cap has two readings)
 - 2026-12-08 01:15 | main | bugs: notes for Ricky from Nightly 2026-12-08-bugs (2 BACKLOG items)
+- 2026-12-08 03:14 | main | perf nightly 2026-12-08: two notes for Ricky in BACKLOG (wide-wind lookups, wind bottom under moving platforms); fix on Nightly-perf
+- 2026-12-08 03:32 | main | gameplay-edges: notes for Ricky (2 BACKLOG items) from Nightly-gameplay-edges 2026-12-08
+- 2026-12-08 04:22 | main | path-editor-edges: notes for Ricky from slice 5 (one BACKLOG item); fixes on Nightly-path-editor-edges, report sweep-reports/2026-12-08-path-editor-edges.md
+- 2026-12-08 05:25 | main | tests: nightly 2026-12-08-tests notes for Ricky (6 missing ui tests in BACKLOG); report on Nightly-tests
+- 2026-12-08 06:47 | main | BACKLOG.md: Ricky's answers to the 2026-12-07 backlog questions (3 items to Planned, mud and Hover findings intended, deleted)
+- 2026-12-08 07:02 | main (docs) | GLOSSARY.md: added Breath (underwater bubbles, src/ui/health.js), used in BACKLOG test entries (Ricky, docs benchmark 2026-12-08 item 4)
 - 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
 - 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
 - 2026-12-07 02:30 | Nightly-perf | perf: slice 4; cave lookups skip empty cells (sbCaveQ ~900 ms -> ~30 ms, terrain chunk builds about 55% less on Sunset Hill, identical output); report sweep-reports/2026-12-07-perf.md
@@ -348,3 +354,31 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 00:33 | Nightly-backlog | backlog: items: respawn messages part 1 (core) built, Wall Climb test built; respawn part 2 and the path length cap left as questions; report sweep-reports/2026-12-08-backlog.md
 - 2026-12-08 01:14 | Nightly-bugs | bugs: slice 5; fixed a target pushing her forward through it instead of back (sign error in sbTargetHit), test sandbox/target_push_out; report sweep-reports/2026-12-08-bugs.md
 - 2026-12-08 03:32 | Nightly-gameplay-edges | gameplay-edges: slice 5; fixed broken target halves left frozen in the next layout after a reload (sbDispose); report sweep-reports/2026-12-08-gameplay-edges.md
+- 2026-12-08 03:14 | Nightly-perf | perf: slice 5; wind lookups (sbWindAt) about 20% cheaper with identical results (skip far pieces, cache each piece's cos/sin, no closure per call); wide-wind restructure and a wind-bottom question left for Ricky; report sweep-reports/2026-12-08-perf.md
+- 2026-12-08 03:14 | main | perf nightly 2026-12-08: two notes for Ricky in BACKLOG (wide-wind lookups, wind bottom under moving platforms); fix on Nightly-perf
+- 2026-12-08 03:32 | main | gameplay-edges: notes for Ricky (2 BACKLOG items) from Nightly-gameplay-edges 2026-12-08
+- 2026-12-08 04:22 | Nightly-path-editor-edges | path-editor-edges: slice 5; fixed Add Layer carrying a file's stamps onto the new layer, blank layer/preset names showing an empty box, Play from the 3D View leaving the camera readout, carry and selection rings in play; report sweep-reports/2026-12-08-path-editor-edges.md
+- 2026-12-08 05:25 | Nightly-tests | tests: area ui; 11 pass before and after (182s -> 130s); camera_follow sped up (one 400-frame step call), half_hearts check names made readable; 6 missing tests listed; report sweep-reports/2026-12-08-tests.md
+- 2026-12-08 14:22 | v217.1 | Merged the six Nightly-* branches (target push-out, Path Editor fixes, Ground Chunks, faster lookups, tests); label v217.1 with its CHANGELOG entry, before the Tavern server task lock (Ricky)
+- 2026-12-08 15:17 | v217.1 | tests/ui/update_button: the newer version raises the label's decimal (failed on v217.1, whose v<major>.1 equals the page); HANDOFF task lock for Tavern-Manager's Task: Tavern server, Part A (Ricky)
+- 2026-12-08 15:19 | main (docs) | HANDOFF: Downloads page deploy for v217.1 failed twice on GitHub's side; Ricky to re-run it later
+- 2026-12-08 17:47 | main (docs) | HANDOFF: Tavern server lock moved to phase A2
+- 2026-12-08 18:04 | main (docs) | Tavern server lock line: phase A3 of A1-A6 (A2 done in Tavern-Manager; nothing changed here)
+- 2026-12-08 18:09 | main (docs) | Tavern server lock line to A4 (A3 done in Tavern-Manager: Lifebrained export/check SQL)
+- 2026-12-08 18:26 | main (docs) | Tavern server: lock line to A5
+- 2026-12-08 18:34 | next | Tavern server A5: Tavern Account sign-in on the main and pause menus (src/ui/tavern-account.js, vendored supabase-js as inert text, hidden while TAVERN_URL/TAVERN_KEY are blank; nothing stored), CHANGELOG under v218, GLOSSARY term, test ui/tavern_account
+- 2026-12-08 18:35 | next | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
+- 2026-12-08 18:35 | main (docs) | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
+- 2026-12-08 19:07 | v218 | Tavern Account pointed at the Tavern project (BSH's Supabase URL + publishable key, Tavern server A6); label v218; tavern_account test checks the shipped setting and uses blank/mocked copies; published
+- 2026-12-08 19:12 | main (docs) | BACKLOG: logged the failing Downloads page workflow (deploy-pages finds no artifact since 2026-12-08)
+- 2026-12-08 19:29 | main (docs) | Removed PROJECT-TASKS.md and every reference (CLAUDE.md task rule, SWEEPS.md task lock, HANDOFF lock line): scheduled sessions cannot get the repos attached, so chained phase sessions do not work (Ricky).
+- 2026-12-08 19:37 | main (docs) | CLAUDE.md: new rule, check that a tool, schedule or environment feature works before saying it can be done (Ricky approved, after the chained phase sessions failed).
+- 2026-12-08 19:38 | next | pages.yml: upload and deploy split into two jobs (deploy-pages in the upload's job sometimes found no artifact; Downloads page failed twice).
+- 2026-12-08 19:38 | main (docs) | HANDOFF.md, BACKLOG.md: Downloads page cause and fix on next.
+- 2026-12-08 19:41 | main (docs) | Downloads page run passed after the two-job split; BACKLOG entry removed, HANDOFF updated.
+- 2026-12-08 19:56 | main (docs) | SWEEP-BACKLOG.md: backlog sweep builds up to 4 items a night (was 2) and asks 10 questions (was 5); Ricky asked, the backlog was outgrowing it
+- 2026-12-08 19:59 | main (docs) | SWEEP-BACKLOG.md: "too big for one night" limit doubled (more than two areas or ~400 src lines, was one and ~200); Ricky asked
+- 2026-12-08 19:59 | main (docs) | correction: the previous line's SWEEP-BACKLOG.md edit was missed in that commit; this one applies it (two areas, ~400 src lines)
+- 2026-12-09 00:59 | main | backlog: notes for Ricky (2026-12-09-backlog): 4 built items parked under Built on Nightly-backlog, their entries removed, 1 suggestion added
+- 2026-12-09 01:21 | main | bugs: nightly notes for Ricky (1 BACKLOG question); report sweep-reports/2026-12-09-bugs.md on Nightly-bugs
+- 2026-12-09 02:51 | main | perf: nightly 2026-12-09-perf (slice 6) pushed to Nightly-perf; nothing for BACKLOG; report sweep-reports/2026-12-09-perf.md

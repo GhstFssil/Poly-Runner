@@ -17,7 +17,7 @@ Six sweeps each take a small, fixed share of the work every night, unattended, a
 - Git identity: `git config user.email noreply@anthropic.com` and `git config user.name "Poly Runner nightly sweep"`. Never use or write Ricky's email. Commit messages end with the attribution lines this session was given; if none were given, `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - What a sweep may change is in its own file. Never: reformat or refactor beyond the fix or item; bump the version label or add a CHANGELOG entry (both come when Ricky merges); touch `audit-notes.md` (frozen); send a zip or publish anything; force-push, rebase or rewrite the sweep's branch (Ricky merges from it).
 - On `main` a sweep only appends to `.md` docs (never rewrites them, never sweep reports or state files; the backlog sweep also edits BACKLOG.md as its file says), then merges `main` into `next` ("For Ricky"). Everything else goes on its own branch.
-- Task lock: if HANDOFF.md on `main` shows a started task with no end (PROJECT-TASKS.md), change nothing, say so in the report, and stop. Never build from a `## Task:` section of BACKLOG.md.
+- Never build from a `## Task:` section of BACKLOG.md.
 
 ## Names
 - Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-05-bugs`. A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261205) bugs: `.
@@ -78,9 +78,6 @@ If nothing needs appending, skip the BACKLOG part but still push the HISTORY lin
 - A branch collects nights. Interactive sessions merge every `Nightly-*` branch into their working branch at the start (and so into `next`, shipping with the next whole version); Ricky may also merge them straight to `main` (one decimal). The sweep carries on on the same branch, taking in `main` and the other `Nightly-*` branches at the start of each night.
 - What a branch holds that `next` doesn't (new since the last interactive session): `git log --oneline origin/next..origin/Nightly-<tag>`; its unmerged reports: `git diff --name-only --diff-filter=A origin/next...origin/Nightly-<tag> -- sweep-reports/`.
 - The version: one decimal per merge to `main` (ARCHITECTURE.md, Branches and versions).
-
-## Known leftovers (not bugs to chase)
-Ponytail blend at max opens a slit at the hair tie; Contour shift at max falls back to the old arm joint with a few holes; a soft fold at the top of the trailing thigh in deep strides.
 
 ## The scheduled tasks
 One Claude Code scheduled task per sweep, staggered so their pushes to `main` rarely meet (America/Chicago): backlog 0:31, bugs 1:13, perf 2:07, gameplay edges 2:49, Path Editor edges 3:31, tests 4:17. Each task's prompt is the one below, with the sweep's name and file filled in:
