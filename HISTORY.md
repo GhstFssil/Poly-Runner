@@ -418,3 +418,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-09 12:04 | Nightly-backlog | backlog: Path Editor: Layer-Split Overlap skips locked layers when it spreads a pile onto the layers below (answered C261205 path-editor-edges item); test path_editor/layer_moves
 - 2026-12-09 12:04 | Nightly-backlog | backlog: Path Editor: stamps of a type the editor doesn't know are left out when a file loads, and the message says how many (answered C261205 path-editor-edges item); test path_editor/layer_moves
 - 2026-12-09 12:05 | Nightly-backlog | backlog: second run (by hand), items: tree foot memory, Path Editor layer moves, split skips locked layers, unknown stamp types; report sweep-reports/2026-12-09-backlog.md
+- 2026-12-09 14:20 | Nightly-tests | tests: area path_editor (second run tonight, started by hand); 41/41 passed, added presets.py and duplicate.py; report sweep-reports/2026-12-09-tests.md
