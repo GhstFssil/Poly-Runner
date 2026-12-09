@@ -1744,10 +1744,8 @@
       if (!sub && !face && SB && ((SB.caveZone && sbCaveQ(SB.caveZone, x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, 4.5)) || (SB.shafts.length && sbShaftIn(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, 4.5)))) { emitSub(a, b, c, ha, hb, hc); return; }
       if ((t + 1) * 9 > pos.length) { var np = new Float32Array(pos.length * 2), nc = new Float32Array(pos.length * 2); np.set(pos); nc.set(col); pos = np; col = nc; }
       if (!face && caveHole(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, Math.min(ha, hb, hc), Math.max(ha, hb, hc))) return;
-      var o = t * 9, idx = [a, b, c], hh3 = [ha, hb, hc];
-      for (var q = 0; q < 3; q++) {
-        pos[o + q * 3] = vx[idx[q]]; pos[o + q * 3 + 1] = hh3[q]; pos[o + q * 3 + 2] = vz[idx[q]];
-      }
+      var o = t * 9;
+      pos[o] = vx[a]; pos[o + 1] = ha; pos[o + 2] = vz[a]; pos[o + 3] = vx[b]; pos[o + 4] = hb; pos[o + 5] = vz[b]; pos[o + 6] = vx[c]; pos[o + 7] = hc; pos[o + 8] = vz[c];
       var cx = (pos[o] + pos[o + 3] + pos[o + 6]) / 3 + x0, cy = (pos[o + 1] + pos[o + 4] + pos[o + 7]) / 3;
       var cz = (pos[o + 2] + pos[o + 5] + pos[o + 8]) / 3 + z0;
       var tq = tOv >= 0 ? tOv : t, jit = rand01(tq, 17 + ci + cj * 977, 5);
