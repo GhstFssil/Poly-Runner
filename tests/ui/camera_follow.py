@@ -29,7 +29,7 @@ b = to_top()
 chk('Pitch and Roll Follow at 0: the camera stays level with the world', b and b[1][1] > 0.999, b)
 pg.evaluate("()=>__physDials.reset()")
 kk = dict(NK); kk['w'] = True
-for i in range(400): pg.evaluate("a=>__fstep(a[0],1000/60,a[1])", [1, kk]); kk = None
+pg.evaluate("a=>__fstep(a[0],1000/60,a[1])", [400, kk])   # 400 frames run on, W held (frames are held, so one call is the same run as 400 one-frame calls)
 u = pg.evaluate("__camUp()")
 chk('off the surface the camera eases back upright', not pg.evaluate("__sr().on") and u[1] > 0.999, u)
 chk_errors(g)

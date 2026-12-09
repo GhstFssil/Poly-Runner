@@ -360,7 +360,7 @@
     if (lT.length) { var keepSB = SB; SB = B; try { lT.forEach(function (o) { var q0 = shapeAt(o, 0); if (o.dk) { sbNoBump = true; try { o.hgt = o.T - sbDeckTop(L3_X + q0.x, q0.z, null); } finally { sbNoBump = false; } } else o.hgt = o.T - level3H(L3_X + q0.x, q0.z); }); } finally { SB = keepSB; } }   // a ledge with a true Y: its top is at it where the ledge starts (and keeps the ground's shape along it)
     return B;
   }
-  function sbDispose() { if (SB) { SB.meshes.forEach(function (m) { scene.remove(m); }); } SB = null; }
+  function sbDispose() { if (SB) { SB.meshes.forEach(function (m) { scene.remove(m); }); (SB.tgBits || []).forEach(function (b) { scene.remove(b.m); }); } SB = null; }   // a broken target's halves hang on the scene itself (sbTargetBreak), not on its group
 
   // ---- Caves: a tunnel (or, from 80 degrees up, a shaft) bored into the ground. The ground is a height map and cannot hold a ceiling over a floor, so where the tunnel is under the surface the surface stays as its roof, the tunnel is a separate swept mesh, and Molly is moved onto the tunnel's own floor while she is inside it. Where the tunnel would break the surface the ground is cut down to its floor. ----
   function cavePoly(shape, w, h, roll) {
@@ -992,14 +992,24 @@
   }
   function sbWindAt(wx, wy, wz) {
     var B = SB; if (!B || !B.windH) return null;
-    var ex = wx - L3_X, best = null;
-    sbNear(B.windH, ex, wz, B.maxW, function (e) {
-      if ((best && e.W.acc <= best.W.acc) || !sbIn(e, ex, wz, 0) || !sbWindOn(e.W.o, B.T || 0)) return;
-      if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
-      if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
-      if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) return;
-      best = e;
-    });
+    var ex = wx - L3_X, best = null, h = B.windH, rad = B.maxW, i0 = Math.floor((ex - rad) / h.c), i1 = Math.floor((ex + rad) / h.c), j0 = Math.floor((wz - rad) / h.c), j1 = Math.floor((wz + rad) / h.c), i, j, q, a, e, r;
+    for (i = i0; i <= i1; i++) for (j = j0; j <= j1; j++) {         // sbNear's cells, in its order, without a closure per call (the streaks ask this for every streak, every frame)
+      a = h.m[(i + 4096) * 8192 + j + 4096]; if (!a) continue;
+      for (q = 0; q < a.length; q++) {
+        e = a[q]; r = e.half + e.hl + 1e-6;                         // a piece's box lies within half + hl of its middle each way: farther off, sbIn is false, so skip it before its cos and sin
+        if (ex - e.x > r || e.x - ex > r || wz - e.z > r || e.z - wz > r) continue;
+        if (best && e.W.acc <= best.W.acc) continue;
+        if (e.sq) {                                                 // sbIn's squared test, with the piece's cos and sin worked out once
+          if (e.c === undefined) { e.c = Math.cos(e.th); e.s = Math.sin(e.th); }
+          var dx = ex - e.x, dz = wz - e.z; if (!(Math.abs(dx * e.c + dz * e.s) <= e.half && Math.abs(dx * e.s - dz * e.c) <= e.hl)) continue;
+        } else if (!sbIn(e, ex, wz, 0)) continue;
+        if (!sbWindOn(e.W.o, B.T || 0)) continue;
+        if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
+        if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
+        if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) continue;
+        best = e;
+      }
+    }
     if (!best) return null;
     var dv = best.W.dv + (best.W.o.tg ? best.gs : 0), c = Math.cos(dv); WIND.dx = best.dx * c; WIND.dz = best.dz * c; WIND.dy = Math.sin(dv); WIND.acc = best.W.acc; WIND.top = best.W.top;   // past +-90 it tips over the top: -135 is -45 blowing the other way
     return WIND;

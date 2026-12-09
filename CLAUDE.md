@@ -9,6 +9,7 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - After two failed attempts at the same fix, stop, summarize what was tried, recommend reverting or starting fresh.
 - Replies short: outcome first, no recaps, don't paste back code visible in the file.
 - Ambiguous requirements: ask one focused question (only if the choice is costly to redo and unclear). Unattended: write the question in the report and leave that thing alone.
+- Before saying you can do something (a tool, schedule, permission or environment feature), check that it actually works here; if you can't check, say so.
 - When a task is done, say so and suggest continuing here or starting fresh.
 
 ## Docs
@@ -16,7 +17,6 @@ Single-file three.js r128 platformer starring Molly, built by Ricky (levels) and
 - GLOSSARY.md is the one list of terms: use its terms and spellings in text, comments, docs and names (test names: encouraged, not required), and add a term in the same change that introduces it. Names it lists as frozen hold saved data: never rename them without a migration.
 - HANDOFF.md (repo root; overwrite each time; Goal, Done, In progress, Decisions, Next steps, Gotchas; under 40 lines): update after each completed step or major decision. Don't count BACKLOG.md entries in it (they go stale). Its "Last updated" line gives the Chicago date and time; a docs-only session updates it too. If the session gets long, off-topic or cluttered, say so in one line, update HANDOFF.md first, then recommend a fresh session.
 - BACKLOG.md: either of us logs bugs and ideas as `- [ ] (XYYMMDD) text`, X = who (C Claude, R Ricky), e.g. `(C261206)` (the sweeps write `(CYYMMDD) <tag>: text`). Don't act on entries unasked. Delete an entry when it's done.
-- A task too large for one session follows PROJECT-TASKS.md (plan, review with Ricky, scheduled phase sessions); HANDOFF.md states when it begins and ends, and no other work starts while a started task has no end (task lock).
 - HISTORY.md: append-only record of every change since 2026-11-20. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed (and why, briefly)' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks. The nightly sweeps add their own line every night. Older log: `audit-notes.md` (frozen at v184, 2026-11-20; read only its last section); the player-facing log is `var CHANGELOG`, edited in `src/data/changelog.json`.
 
 ## Testing
