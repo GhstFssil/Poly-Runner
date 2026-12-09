@@ -1,6 +1,5 @@
 # Handoff
-Last updated 2026-12-08 19:07 (v218 published: Tavern Account live with the Tavern project; Tavern server lock still phase A6 of Part A). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
-Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A6 of A1-A6 | plan: Tavern-Manager BACKLOG.md, Task: Tavern server
+Last updated 2026-12-08 19:29 (PROJECT-TASKS.md and the task lock removed; v218 published, Tavern server at A6). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
@@ -20,6 +19,7 @@ Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 - (Ricky) A character's move number is a stat; a stamp or sandbox trait is a built-in dial.
 - (Claude) Copy Settings counts a stat as changed against what the character ships with (`SHIPPED`), a built-in dial against its default.
 - (Claude) Engine Calls only assign; the Velocity Parts settle lazily at the next step.
+- (Ricky, 2026-12-08) PROJECT-TASKS.md and the task lock removed in all four repos: scheduled sessions can't get the repos attached, so chained phase sessions don't work.
 
 ## Next steps
 1. Downloads page for v217.1 failed twice on GitHub's side ("No artifacts named github-pages"); the v217.1 release itself is fine. Ricky: Actions > Downloads page > Run workflow later (the page still offers v217).
