@@ -379,3 +379,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 19:56 | main (docs) | SWEEP-BACKLOG.md: backlog sweep builds up to 4 items a night (was 2) and asks 10 questions (was 5); Ricky asked, the backlog was outgrowing it
 - 2026-12-08 19:59 | main (docs) | SWEEP-BACKLOG.md: "too big for one night" limit doubled (more than two areas or ~400 src lines, was one and ~200); Ricky asked
 - 2026-12-08 19:59 | main (docs) | correction: the previous line's SWEEP-BACKLOG.md edit was missed in that commit; this one applies it (two areas, ~400 src lines)
+- 2026-12-09 00:59 | main | backlog: notes for Ricky (2026-12-09-backlog): 4 built items parked under Built on Nightly-backlog, their entries removed, 1 suggestion added
