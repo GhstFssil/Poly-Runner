@@ -79,9 +79,6 @@ If nothing needs appending, skip the BACKLOG part but still push the HISTORY lin
 - What a branch holds that `next` doesn't (new since the last interactive session): `git log --oneline origin/next..origin/Nightly-<tag>`; its unmerged reports: `git diff --name-only --diff-filter=A origin/next...origin/Nightly-<tag> -- sweep-reports/`.
 - The version: one decimal per merge to `main` (ARCHITECTURE.md, Branches and versions).
 
-## Known leftovers (not bugs to chase)
-Ponytail blend at max opens a slit at the hair tie; Contour shift at max falls back to the old arm joint with a few holes; a soft fold at the top of the trailing thigh in deep strides.
-
 ## The scheduled tasks
 One Claude Code scheduled task per sweep, staggered so their pushes to `main` rarely meet (America/Chicago): backlog 0:31, bugs 1:13, perf 2:07, gameplay edges 2:49, Path Editor edges 3:31, tests 4:17. Each task's prompt is the one below, with the sweep's name and file filled in:
 ```
