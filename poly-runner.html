@@ -10261,14 +10261,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (sl) { var q = l2PointAt(L2_S); lnGX = sl * q[2]; lnGZ = sl * q[3]; } else { lnGX = 0; lnGZ = 0; }
     return true;
   }
+  var gPlain = false;                                          // set while measuring an object's foot (treeFoot): the plain ground, none of her own ground rules (Water Skim, the tunnel floor near her)
   function groundH(x, z) {
     var h = groundH0(x, z);
     if (level === 3 && SB) {
       if (SB.movers.length) { var mt = sbMoverTop(x, z, sbMovPy(x, z)); if (mt > h) h = mt; }
       if (SB.slabH) { var sst = sbSlabTop(x, z, sbMovPy(x, z)); if (sst > h) h = sst; }   // a floating slab of path
       if (deckGround(SB.terrain)) { var dkt = sbDeckTop(x, z, sbMovPy(x, z)); if (dkt > h) h = dkt; }   // Oceana: the path's own deck, unless the ground stands higher than it here
-      if (skimOn) { var swt = sbWaterTop(x, z); if (swt > h && player.position.y >= swt - 0.3) h = swt; }   // Comet's Water Skim: the water's surface is her ground (not if she is already under it)
-      if (SB.caveZone && player.position.x - x < 8 && x - player.position.x < 8 && player.position.z - z < 8 && z - player.position.z < 8) {   // inside a tunnel (or its mouth) her ground is the tunnel's floor
+      if (skimOn && !gPlain) { var swt = sbWaterTop(x, z); if (swt > h && player.position.y >= swt - 0.3) h = swt; }   // Comet's Water Skim: the water's surface is her ground (not if she is already under it)
+      if (SB.caveZone && !gPlain && player.position.x - x < 8 && x - player.position.x < 8 && player.position.z - z < 8 && z - player.position.z < 8) {   // inside a tunnel (or its mouth) her ground is the tunnel's floor
         var cq = sbCaveQ(SB.caveZone, x, z), py = player.position.y; if (cq && py < cq.rf + 0.2 && py >= cq.fl - 4) return cq.fl;
       }
       if (SB.shafts.length) { var shf = sbShaftIn(x, z, 0); if (shf) return shf.floor; }   // inside a shaft's outline the ground is its floor, and the wall is exactly the outline
@@ -12782,6 +12783,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return false;
   }
+  function treeFoot(x, z) { gPlain = true; var h = sbFoot(x, z); gPlain = false; return h; }   // a tree's foot: the plain ground, whatever she is doing (skimming, in a tunnel)
   var stInfo = [], stSB = null;                              // per stamped tree, for this layout: 0 not worked out yet, 1 a tree, 2 a Toxic Tree, -1 left out
   // Rebuilt whenever she has moved 60 units since the last time, covering everything the fog lets her see plus a margin.
   function updateTrees(px, pz) {
@@ -12793,10 +12795,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (SB) SB.trees.forEach(function (t, ti) {
         var wx = L3_X + t[0], wz = t[1];
         if (Math.abs(wx - px) > VIEW_AHEAD + 120 || Math.abs(wz - pz) > VIEW_AHEAD + 120) return;
-        var sh = ti % SHADES, sc = 0.9 + 0.5 * rand01(ti, 7, 31), gy = sbFoot(wx, wz), dm = t[3], tkx = 1, tky = 1, ckx = 1, cky = 1;
+        var sh = ti % SHADES, sc = 0.9 + 0.5 * rand01(ti, 7, 31), gy = treeFoot(wx, wz), dm = t[3], tkx = 1, tky = 1, ckx = 1, cky = 1;
         if (cn[sh] >= MAX_TREES) return;
         if (dm) { sc = 1; tkx = dm.tW / 1.6; tky = dm.tH / 15.5; ckx = dm.cW / 7.4; cky = dm.cH / 14.9; }       // a tree with sizes of its own: trunk and crown set separately (the crown rides on the trunk's top)
-        if (t[4] !== undefined) gy = t[5] ? gy + t[4] - sbFoot(L3_X + t[5][0], t[5][1]) : t[4]; else gy += t[2] || 0;   // a true Y: at it (a forest's trees: its Y is at the forest's centre, and they keep the ground's shape)
+        if (t[4] !== undefined) gy = t[5] ? gy + t[4] - treeFoot(L3_X + t[5][0], t[5][1]) : t[4]; else gy += t[2] || 0;   // a true Y: at it (a forest's trees: its Y is at the forest's centre, and they keep the ground's shape)
         var info = stInfo[ti];
         if (!info) { info = stInfo[ti] = treeBlocked(t[0], wz, gy, gy + sc * (7.5 * tky + 14.9 * cky), 3.7 * sc * ckx) ? -1 : treeTox(t[0], wz, gy, 0.8 * sc * tkx + 0.2) ? 2 : 1; }
         if (info < 0) return;
@@ -12822,11 +12824,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (hb > line || (hb > line - 150 && rand01(i, j, 76) < (hb - line + 150) / 150)) return 0;   // the last 150 units below the treeline thin out
     if (shRavine(x, z) > 0 || SB.lakes.some(function (k) { return Math.hypot(x - k.x, z - k.z) < k.r + 3; })) return 0;
     worldH0(L3_X + x, z); if (l3Ed < 6) return 0;                  // clear of every path by 6 units
-    var gy = sbFoot(L3_X + x, z), sc = 0.9 + 0.5 * rand01(i, j, 78);
+    var gy = treeFoot(L3_X + x, z), sc = 0.9 + 0.5 * rand01(i, j, 78);
     if (treeBlocked(x, z, gy, gy + sc * 22.4, 3.7 * sc)) return 0;     // nothing under or through a platform
     return [x, z, gy, treeTox(x, z, gy, 0.8 * sc + 0.2) ? TOX_SET : Math.floor(rand01(i, j, 77) * SHADES), sc, rand01(i, j, 79) * 6.2832];
   }
-  window.__treeDbg = function (px, pz) { builtAtZ = 1e9; var t0 = performance.now(); updateTrees(px, pz); return [treeX.length, performance.now() - t0, treeSets.map(function (m) { return m[0].count; }), treeX.slice(), treeZ.slice()]; };   // (tests: rebuild the trees around a point; how many are built, how long it took, how many in each set (the last is Toxic Trees), where they are)
+  window.__treeDbg = function (px, pz) { builtAtZ = 1e9; var t0 = performance.now(); updateTrees(px, pz); return [treeX.length, performance.now() - t0, treeSets.map(function (m) { return m[0].count; }), treeX.slice(), treeZ.slice(), treeBot.slice()]; };   // (tests: rebuild the trees around a point; how many are built, how long it took, how many in each set (the last is Toxic Trees), where they are)
   function shTrees(px, pz, cn) {
     if (shtSB !== SB || shtCache.size > 80000) { shtSB = SB; shtCache.clear(); }
     var R = VIEW_AHEAD + 120, i0 = Math.floor((px - L3_X - R) / SHT_C), i1 = Math.floor((px - L3_X + R) / SHT_C), j0 = Math.floor((pz - R) / SHT_C), j1 = Math.floor((pz + R) / SHT_C);
