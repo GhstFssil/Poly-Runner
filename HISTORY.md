@@ -385,3 +385,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-09 03:30 | main | gameplay-edges: 3 questions from slice 6 added to BACKLOG.md (Nightly sweep suggestions); report sweep-reports/2026-12-09-gameplay-edges.md on Nightly-gameplay-edges
 - 2026-12-09 04:21 | main | path-editor-edges: Nightly-path-editor-edges slice 1 done (two fixes, nothing for Ricky); report sweep-reports/2026-12-09-path-editor-edges.md on that branch
 - 2026-12-09 05:07 | main | tests: nightly 2026-12-09-tests notes for Ricky (5 missing tests in the levels area); report sweep-reports/2026-12-09-tests.md on Nightly-tests
+- 2026-12-09 09:12 | main | backlog: Ricky's answers to 10 sweep questions (2026-12-09): 8 rewritten as Planned items, 1 as a Decision to discuss (uniting 2D and 3D surfaces), 1 deleted (Layer-Split speed: leave it)
