@@ -1,21 +1,28 @@
-# Tavern Account: hidden and the library never runs while TAVERN_URL/TAVERN_KEY are blank; once set (a test copy), the main and pause menus show
+# Tavern Account: the shipped game holds the Tavern project (publishable key only); hidden and the library never runs while TAVERN_URL/TAVERN_KEY are blank; once set, the main and pause menus show
 # Tavern Account, sign-in by username (login_email) or email against a mocked Tavern project shows the username and Dev, survives a reload, and signs out
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 import json
 from rig import *
 
-# shipped: TAVERN_URL and TAVERN_KEY are blank
-g=Rig(w=900,h=600,draw=False); pg=g.pg
+import re
+src=open(OUT+'t/'+HTML, encoding='utf-8').read()
+cfg=re.compile(r"var TAVERN_URL = '[^']*', TAVERN_KEY = '[^']*';")
+m=cfg.findall(src)
+chk('the game has one Tavern project setting', len(m)==1)
+# shipped: the Tavern project, with its publishable key only (never a secret key)
+chk('shipped: Tavern project set, https, publishable key', bool(re.fullmatch(r"var TAVERN_URL = 'https://[a-z0-9]+\.supabase\.co', TAVERN_KEY = 'sb_publishable_[A-Za-z0-9_-]+';", m[0] if m else '')))
+put=lambda name, line: open(OUT+'t/'+name+HTML,'w',encoding='utf-8').write(cfg.sub(line, src))
+
+# a test copy with the setting blank
+put('tavern_blank_', "var TAVERN_URL = '', TAVERN_KEY = '';")
+g=Rig(w=900,h=600,draw=False,html='tavern_blank_'+HTML); pg=g.pg
 chk('blank: Tavern Account hidden on the main and pause menus', pg.evaluate("document.getElementById('bAcct').hidden&&document.getElementById('bPAcct').hidden"))
 chk('blank: the vendored library never ran', pg.evaluate("typeof window.supabase==='undefined'&&!!document.getElementById('supabase-lib')"))
 chk_errors(g); g.close()
 
-# a test copy with the Tavern project set
-src=open(OUT+'t/'+HTML, encoding='utf-8').read()
-cfg="var TAVERN_URL = '', TAVERN_KEY = '';"
-chk('the game has one Tavern project setting', src.count(cfg)==1)
-open(OUT+'t/tavern_'+HTML,'w',encoding='utf-8').write(src.replace(cfg, "var TAVERN_URL = 'https://mock.supabase.co', TAVERN_KEY = 'sb_publishable_test';"))
+# a test copy with a mocked Tavern project
+put('tavern_', "var TAVERN_URL = 'https://mock.supabase.co', TAVERN_KEY = 'sb_publishable_test';")
 g=Rig(w=900,h=600,draw=False,html='tavern_'+HTML); pg=g.pg
 USER={'id':'00000000-0000-0000-0000-00000000000a','aud':'authenticated','role':'authenticated','email':'dev@x.test','user_metadata':{},'app_metadata':{},'created_at':'2026-01-01T00:00:00Z'}
 H={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}

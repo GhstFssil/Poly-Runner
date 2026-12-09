@@ -369,3 +369,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 18:34 | next | Tavern server A5: Tavern Account sign-in on the main and pause menus (src/ui/tavern-account.js, vendored supabase-js as inert text, hidden while TAVERN_URL/TAVERN_KEY are blank; nothing stored), CHANGELOG under v218, GLOSSARY term, test ui/tavern_account
 - 2026-12-08 18:35 | next | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
 - 2026-12-08 18:35 | main (docs) | Tavern server: lock line to A6 (chain stopped, waiting on Ricky)
+- 2026-12-08 19:07 | v218 | Tavern Account pointed at the Tavern project (BSH's Supabase URL + publishable key, Tavern server A6); label v218; tavern_account test checks the shipped setting and uses blank/mocked copies; published

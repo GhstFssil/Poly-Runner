@@ -1,6 +1,6 @@
   // ---- Tavern Account: sign in/out with the one account shared by the Tavern's apps (Bloodsoup Hell, Lifebrained, the landing). Sign-in stays local to this game; nothing is stored in the account yet ----
   // The Tavern project: its URL and PUBLISHABLE key only (never the secret key). While either is '', the Tavern Account button stays hidden and the library never runs.
-  var TAVERN_URL = '', TAVERN_KEY = '';
+  var TAVERN_URL = 'https://gncvcjotrtwegrxtsttu.supabase.co', TAVERN_KEY = 'sb_publishable_JxtoBDCEOfYSvXPBTphyvw_sYFiLMUY';
   var tavern = { sb: null, user: null, busy: false, back: 'main' };
   (function () {
     var bM = document.getElementById('bAcct'), bP = document.getElementById('bPAcct');
