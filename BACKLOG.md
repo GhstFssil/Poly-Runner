@@ -4,7 +4,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Unsorted
 New items go here until they are sorted into a group below.
-- [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Brass's Wall Climb, Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
+- [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
 - [ ] (C261204) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)
 - [ ] (C261204) Flaky on v214 and v214.1 (pass then fail on re-run): `path_editor/view3d_camera_readout` ("it stands where it was carried", -0.9). Not caused by the sweep merge.
 - [ ] (C261204) No test: Plates and targets in the game (pressing, targets solid and breaking to the Barrier at speed, linked doors). The old test failed on v213 too: she never got past the first door to the target; deleted after one fix attempt.
@@ -18,8 +18,6 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (C261204) gameplay-edges: The respawn messages ("Time's up. Back to checkpoint 2!", "Out of breath. Back to the start!") were dropped on purpose: delete every reference to them, including spawnAt's unused message argument; src/core/spawn.js (spawnAt, outOfHearts), src/core/loop.js (resetLevel). answered 2026-12-06
-- [ ] (C261204) path-editor-edges: Cap a path's length at 100000 units, so its tail never shares distances with the next path; path-editor.html STRIDE, sandbox.js pk * 100000. answered 2026-12-06
 
 ### 1. Movement
 - [ ] (R261206) A collision on the lower half of the body that would normally cause damage causes a faceplant instead. The character continues moving over the surface that caused the collision. Only applies to objects connected to a surface that could be faceplanted across. Ricky (2026-12-03): ledge lips, and slopes too steep to run on that curve down into gentler ground (e.g. 80° into 20°).
@@ -42,6 +40,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261206) backlog: test for Wind push and streaks (from C261203); tests/sandbox/wind_push.py
 - [x] (C261207) backlog: the bumpUntil comment says BUMP_COOL seconds (a second by default), not a quarter second (answered C261204 bugs item); comment only, no test
 - [x] (C261207) backlog: build and test scripts find the repo from their own location, package.py zips go beside the repo (answered C261204 perf item); tests/core/repo_paths.py
+- [x] (C261208) backlog: respawn messages, part 1 (core): outOfHearts and resetLevel no longer build the dropped "Time's up" / "Out of breath" text (answered C261204 gameplay-edges item, split 2026-12-08-backlog); tests/core/respawn_quiet.py
+- [x] (C261208) backlog: test for Brass's Wall Climb (from C261203); tests/characters/wall_climb.py
 
 ## Nightly sweep suggestions
 - [ ] (C261205) Physics Curves finding: mud on the path doesn't slow anyone holding W at top speed (Test Track, every character). Intended?
@@ -98,3 +98,5 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261207) tests: Missing test: mobs keep apart, two mobs chasing her do not overlap; src/mobs/mobs.js (keep each other apart)
 - [ ] (C261207) tests: Missing test: laser blocked, a wall between a Roost Gazer and her stops its shots; src/mobs/mobs.js (gzSight, laserSolid)
 - [ ] (C261207) tests: Missing test: dead pieces and restart, a beaten mob's pieces vanish after 3 s and mobs come back on restart; src/mobs/mobs.js (killMob, resetMobs)
+- [ ] (C261208) backlog: Respawn messages, part 2 (C261204 gameplay-edges, answered 2026-12-06, split 2026-12-08-backlog): spawnAt's unused message argument (and spawnStart's) can only go with every caller, in core, sandbox and ui ('Back at checkpoint n', 'Back at the start', ''): one change across three areas. OK for the sweep to make it? src/core/spawn.js spawnAt, src/sandbox/sandbox.js spawnStart, src/ui/screens.js, menu.js, menu-wiring.js, path-editor-host.js.
+- [ ] (C261208) backlog: Path length cap at 100000 (C261204 path-editor-edges, answered 2026-12-06): how should it work? The Path Editor refuses (or clamps) an edit that would take a path past it, trims the last segment, or the editor and the game both just end the path there? A path's length comes from many fields (Length, 3D segments, decks, curves); path-editor.html build (STRIDE), src/sandbox/sandbox.js (pk * 100000).

@@ -335,6 +335,7 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-07 09:13 | main (docs) | Docs benchmark answers (Ricky): HANDOFF brought up to date and no longer counts BACKLOG entries (CLAUDE.md rule); the two PROJECT-TASKS bullets merged; publish wording shaped like the other repos, still --no-ff; two answered GLOSSARY test-name BACKLOG entries removed
 - 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too (Ricky, docs benchmark)
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
+- 2026-12-08 00:33 | main | backlog sweep 2026-12-08: BACKLOG.md: two built items parked under Built on Nightly-backlog, the two answered items moved to suggestions as questions (respawn part 2 crosses areas; path cap has two readings)
 - 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
 - 2026-12-07 01:05 | Nightly-bugs | bugs: slice 4 (sandbox caves, level3H, decks); nothing found; report sweep-reports/2026-12-07-bugs.md
 - 2026-12-07 02:30 | Nightly-perf | perf: slice 4; cave lookups skip empty cells (sbCaveQ ~900 ms -> ~30 ms, terrain chunk builds about 55% less on Sunset Hill, identical output); report sweep-reports/2026-12-07-perf.md
@@ -344,3 +345,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 00:21 | Nightly-backlog | backlog: respawn messages cleanup, part 1 (core): outOfHearts and resetLevel no longer build the dropped "Time's up" / "Out of breath" messages; test core/respawn_quiet
 - 2026-12-08 00:33 | Nightly-backlog | backlog: test for Brass's Wall Climb (from C261203 "No tests now"): tests/characters/wall_climb.py
 - 2026-12-08 00:33 | Nightly-backlog | backlog: items: respawn messages part 1 (core) built, Wall Climb test built; respawn part 2 and the path length cap left as questions; report sweep-reports/2026-12-08-backlog.md
+- 2026-12-08 01:14 | Nightly-bugs | bugs: slice 5; fixed a target pushing her forward through it instead of back (sign error in sbTargetHit), test sandbox/target_push_out; report sweep-reports/2026-12-08-bugs.md
