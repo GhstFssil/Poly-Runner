@@ -377,3 +377,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 19:38 | main (docs) | HANDOFF.md, BACKLOG.md: Downloads page cause and fix on next.
 - 2026-12-08 19:41 | main (docs) | Downloads page run passed after the two-job split; BACKLOG entry removed, HANDOFF updated.
 - 2026-12-08 19:56 | main (docs) | SWEEP-BACKLOG.md: backlog sweep builds up to 4 items a night (was 2) and asks 10 questions (was 5); Ricky asked, the backlog was outgrowing it
+- 2026-12-08 19:59 | main (docs) | SWEEP-BACKLOG.md: "too big for one night" limit doubled (more than two areas or ~400 src lines, was one and ~200); Ricky asked
