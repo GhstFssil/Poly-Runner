@@ -384,3 +384,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-09 02:51 | main | perf: nightly 2026-12-09-perf (slice 6) pushed to Nightly-perf; nothing for BACKLOG; report sweep-reports/2026-12-09-perf.md
 - 2026-12-09 03:30 | main | gameplay-edges: 3 questions from slice 6 added to BACKLOG.md (Nightly sweep suggestions); report sweep-reports/2026-12-09-gameplay-edges.md on Nightly-gameplay-edges
 - 2026-12-09 04:21 | main | path-editor-edges: Nightly-path-editor-edges slice 1 done (two fixes, nothing for Ricky); report sweep-reports/2026-12-09-path-editor-edges.md on that branch
+- 2026-12-09 05:07 | main | tests: nightly 2026-12-09-tests notes for Ricky (5 missing tests in the levels area); report sweep-reports/2026-12-09-tests.md on Nightly-tests
