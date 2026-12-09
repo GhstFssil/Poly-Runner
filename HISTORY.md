@@ -380,3 +380,8 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 19:59 | main (docs) | SWEEP-BACKLOG.md: "too big for one night" limit doubled (more than two areas or ~400 src lines, was one and ~200); Ricky asked
 - 2026-12-08 19:59 | main (docs) | correction: the previous line's SWEEP-BACKLOG.md edit was missed in that commit; this one applies it (two areas, ~400 src lines)
 - 2026-12-09 00:59 | main | backlog: notes for Ricky (2026-12-09-backlog): 4 built items parked under Built on Nightly-backlog, their entries removed, 1 suggestion added
+- 2026-12-09 00:08 | Nightly-backlog | backlog: Path Editor clamps a file's negative segment lengths to 0.5 on load so the path no longer runs backwards (answered C261204 path-editor-edges item); test path_editor/negative_length.py
+- 2026-12-09 00:38 | Nightly-backlog | backlog: two Grass Canyon comments now match their numbers (mound cell 240; ramp holds 45 degrees for 575, eases out over 50), numbers unchanged (answered C261205 bugs item); comment only, no test
+- 2026-12-09 00:48 | Nightly-backlog | backlog: trees measure their foot on the plain ground, so a tree rebuild while Comet skims (or near her in a cave zone) no longer stands trees on the water or the tunnel floor (answered C261205 perf item); __treeDbg also returns trunk feet; test sandbox/tree_foot.py
+- 2026-12-09 00:59 | Nightly-backlog | backlog: ui/copy_settings records the button's words as they change instead of reading them after (it says Copied for only 1.5 s), fixing its flake (C261208 item)
+- 2026-12-09 00:59 | Nightly-backlog | backlog: items (4 built: negative segment lengths, two Grass Canyon comments, tree feet on the plain ground, copy_settings flake); report sweep-reports/2026-12-09-backlog.md
