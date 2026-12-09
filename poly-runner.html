@@ -12782,21 +12782,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return false;
   }
   function treeFoot(x, z) { gPlain = true; var h = sbFoot(x, z); gPlain = false; return h; }   // a tree's foot: the plain ground, whatever she is doing (skimming, in a tunnel)
-  var stInfo = [], stSB = null;                              // per stamped tree, for this layout: 0 not worked out yet, 1 a tree, 2 a Toxic Tree, -1 left out
+  var stInfo = [], stFoot = [], stSB = null, ftN = 0;                 // per stamped tree, for this layout: 0 not worked out yet, 1 a tree, 2 a Toxic Tree, -1 left out; and its foot height, measured once (as Sunset Hill's trees are)
   // Rebuilt whenever she has moved 60 units since the last time, covering everything the fog lets her see plus a margin.
   function updateTrees(px, pz) {
     if (Math.abs(pz - builtAtZ) < 60 && Math.abs(px - builtAtX) < 60) return;
     builtAtZ = pz; builtAtX = px;
     {                                                         // exactly the trees the layout stamped
       var cn = [0, 0, 0, 0]; treeX.length = 0; treeZ.length = 0; treeR.length = 0; treeTop.length = 0; treeBot.length = 0;
-      if (SB && stSB !== SB) { stSB = SB; stInfo = []; }
+      if (SB && stSB !== SB) { stSB = SB; stInfo = []; stFoot = []; }
       if (SB) SB.trees.forEach(function (t, ti) {
         var wx = L3_X + t[0], wz = t[1];
         if (Math.abs(wx - px) > VIEW_AHEAD + 120 || Math.abs(wz - pz) > VIEW_AHEAD + 120) return;
-        var sh = ti % SHADES, sc = 0.9 + 0.5 * rand01(ti, 7, 31), gy = treeFoot(wx, wz), dm = t[3], tkx = 1, tky = 1, ckx = 1, cky = 1;
+        var sh = ti % SHADES, sc = 0.9 + 0.5 * rand01(ti, 7, 31), gy = stFoot[ti], dm = t[3], tkx = 1, tky = 1, ckx = 1, cky = 1;
         if (cn[sh] >= MAX_TREES) return;
         if (dm) { sc = 1; tkx = dm.tW / 1.6; tky = dm.tH / 15.5; ckx = dm.cW / 7.4; cky = dm.cH / 14.9; }       // a tree with sizes of its own: trunk and crown set separately (the crown rides on the trunk's top)
-        if (t[4] !== undefined) gy = t[5] ? gy + t[4] - treeFoot(L3_X + t[5][0], t[5][1]) : t[4]; else gy += t[2] || 0;   // a true Y: at it (a forest's trees: its Y is at the forest's centre, and they keep the ground's shape)
+        if (gy === undefined) { ftN++; gy = treeFoot(wx, wz); if (t[4] !== undefined) gy = t[5] ? gy + t[4] - treeFoot(L3_X + t[5][0], t[5][1]) : t[4]; else gy += t[2] || 0; stFoot[ti] = gy; }   // a true Y: at it (a forest's trees: its Y is at the forest's centre, and they keep the ground's shape)
         var info = stInfo[ti];
         if (!info) { info = stInfo[ti] = treeBlocked(t[0], wz, gy, gy + sc * (7.5 * tky + 14.9 * cky), 3.7 * sc * ckx) ? -1 : treeTox(t[0], wz, gy, 0.8 * sc * tkx + 0.2) ? 2 : 1; }
         if (info < 0) return;
@@ -12826,7 +12826,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (treeBlocked(x, z, gy, gy + sc * 22.4, 3.7 * sc)) return 0;     // nothing under or through a platform
     return [x, z, gy, treeTox(x, z, gy, 0.8 * sc + 0.2) ? TOX_SET : Math.floor(rand01(i, j, 77) * SHADES), sc, rand01(i, j, 79) * 6.2832];
   }
-  window.__treeDbg = function (px, pz) { builtAtZ = 1e9; var t0 = performance.now(); updateTrees(px, pz); return [treeX.length, performance.now() - t0, treeSets.map(function (m) { return m[0].count; }), treeX.slice(), treeZ.slice(), treeBot.slice()]; };   // (tests: rebuild the trees around a point; how many are built, how long it took, how many in each set (the last is Toxic Trees), where they are)
+  window.__treeDbg = function (px, pz) { builtAtZ = 1e9; ftN = 0; var t0 = performance.now(); updateTrees(px, pz); return [treeX.length, performance.now() - t0, treeSets.map(function (m) { return m[0].count; }), treeX.slice(), treeZ.slice(), treeBot.slice(), ftN]; };   // (tests: rebuild the trees around a point; how many are built, how long it took, how many in each set (the last is Toxic Trees), where they are, how many stamped trees' feet it measured)
   function shTrees(px, pz, cn) {
     if (shtSB !== SB || shtCache.size > 80000) { shtSB = SB; shtCache.clear(); }
     var R = VIEW_AHEAD + 120, i0 = Math.floor((px - L3_X - R) / SHT_C), i1 = Math.floor((px - L3_X + R) / SHT_C), j0 = Math.floor((pz - R) / SHT_C), j1 = Math.floor((pz + R) / SHT_C);
