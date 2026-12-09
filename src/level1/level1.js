@@ -109,14 +109,15 @@
     if (sl) { var q = l2PointAt(L2_S); lnGX = sl * q[2]; lnGZ = sl * q[3]; } else { lnGX = 0; lnGZ = 0; }
     return true;
   }
+  var gPlain = false;                                          // set while measuring an object's foot (treeFoot): the plain ground, none of her own ground rules (Water Skim, the tunnel floor near her)
   function groundH(x, z) {
     var h = groundH0(x, z);
     if (level === 3 && SB) {
       if (SB.movers.length) { var mt = sbMoverTop(x, z, sbMovPy(x, z)); if (mt > h) h = mt; }
       if (SB.slabH) { var sst = sbSlabTop(x, z, sbMovPy(x, z)); if (sst > h) h = sst; }   // a floating slab of path
       if (deckGround(SB.terrain)) { var dkt = sbDeckTop(x, z, sbMovPy(x, z)); if (dkt > h) h = dkt; }   // Oceana: the path's own deck, unless the ground stands higher than it here
-      if (skimOn) { var swt = sbWaterTop(x, z); if (swt > h && player.position.y >= swt - 0.3) h = swt; }   // Comet's Water Skim: the water's surface is her ground (not if she is already under it)
-      if (SB.caveZone && player.position.x - x < 8 && x - player.position.x < 8 && player.position.z - z < 8 && z - player.position.z < 8) {   // inside a tunnel (or its mouth) her ground is the tunnel's floor
+      if (skimOn && !gPlain) { var swt = sbWaterTop(x, z); if (swt > h && player.position.y >= swt - 0.3) h = swt; }   // Comet's Water Skim: the water's surface is her ground (not if she is already under it)
+      if (SB.caveZone && !gPlain && player.position.x - x < 8 && x - player.position.x < 8 && player.position.z - z < 8 && z - player.position.z < 8) {   // inside a tunnel (or its mouth) her ground is the tunnel's floor
         var cq = sbCaveQ(SB.caveZone, x, z), py = player.position.y; if (cq && py < cq.rf + 0.2 && py >= cq.fl - 4) return cq.fl;
       }
       if (SB.shafts.length) { var shf = sbShaftIn(x, z, 0); if (shf) return shf.floor; }   // inside a shaft's outline the ground is its floor, and the wall is exactly the outline
@@ -192,7 +193,7 @@
     wR = ((w1 + w2) * WALL_HEIGHT + w3 * (WALL_HEIGHT - ringF)) / sw + WALL_RAISE * (w1 / sw) * (x < 0 ? 1 - smooth01((dm - 45) / 50) : 1) * (z >= -6700 ? 1 : z <= -6800 ? 0 : 1 - smooth01((-6700 - z) / 100));   // the valley's two walls stand 100 higher, back to where the plateau begins   // along the arc the rim stays level while the floor rises to meet it; the apron has no walls
   }
   // Mounds on the plateau: round, shallow domes, as tall at every side of the base and highest in the middle. They are 7 to 25 units
-  // tall and as wide as it takes to keep every slope under what she can climb (the wider the taller). Each 300-unit cell holds at
+  // tall and as wide as it takes to keep every slope under what she can climb (the wider the taller). Each 240-unit cell holds at
   // most one, wholly inside the cell, so they never overlap. They keep clear of the canyons, the apron, the arc, the cliffs and
   // the second checkpoint.
   var MOUND_CELL = 240, moundCache = new Map();
@@ -258,7 +259,7 @@
            domeAt(moundBAt(Math.floor(x / MOUND_CELL_B), Math.floor(z / MOUND_CELL_B)), x, z);
   }
   // The ramp is straight, 125 wide like the plateau's end, along -X. Its slope eases up from level to 45 degrees over 50 units, holds
-  // 45 degrees for 350, and eases back to level over 150 more, onto a flat square platform 200 on a side.
+  // 45 degrees for 575, and eases back to level over 50 more, onto a flat square platform 200 on a side.
   var RMP_L1 = 50, RMP_L2 = 575, RMP_L3 = 50, RMP_END = RMP_L1 + RMP_L2 + RMP_L3, RMP_PLAT = 200, RMP_W = 125, RMP_ZC = -7512.5, RMP_A = Math.PI / 4;
   var RMP_Y1 = RMP_L1 / RMP_A * -Math.log(Math.cos(RMP_A)), RMP_Y2 = RMP_Y1 + RMP_L2, RMP_H = RMP_Y2 + RMP_L3 / RMP_A * -Math.log(Math.cos(RMP_A));
   function rampRise(s) {                                  // height above the plateau at distance s along the ramp
