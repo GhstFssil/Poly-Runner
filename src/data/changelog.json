@@ -1,5 +1,18 @@
 [
   {
+    "v": "v218",
+    "d": "Dec 9, 2026",
+    "t": "Tavern Account",
+    "g": [
+      [
+        "New",
+        [
+          "Tavern Account on the main menu and the pause menu: sign in and out with the account you use for Bloodsoup Hell and Lifebrained. It appears once the Tavern's account server is switched on; nothing is saved to the account yet."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v217.1",
     "d": "Dec 8, 2026",
     "t": "Nightly fixes: targets, the Path Editor and wind",

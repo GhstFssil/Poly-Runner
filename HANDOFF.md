@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-08 18:35 (Tavern server lock: phase A6 of Part A, waiting on Ricky; A5 work unpublished on next). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 19:07 (v218 published: Tavern Account live with the Tavern project; Tavern server lock still phase A6 of Part A). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A6 of A1-A6 | plan: Tavern-Manager BACKLOG.md, Task: Tavern server
 
 ## Goal
@@ -13,7 +13,7 @@ Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 - 2026-12-06/07 docs (Ricky approved, docs benchmark): BACKLOG uses `(XYYMMDD)`; CLAUDE.md trimmed (testing details to ARCHITECTURE.md), PROJECT-TASKS.md and the task lock added, publish wording shared with the other repos; test names need not be GLOSSARY terms.
 
 ## In progress
-- Tavern server A5 (unpublished, on `next`): Tavern Account sign-in on the main and pause menus (`src/ui/tavern-account.js`, vendored supabase-js as inert text), hidden while `TAVERN_URL`/`TAVERN_KEY` are blank (filled at A6). CHANGELOG entry under v218, label unchanged.
+- v218 published 2026-12-08 (Tavern server A6): Tavern Account sign-in on the main and pause menus (`src/ui/tavern-account.js`, vendored supabase-js as inert text), pointed at the Tavern project (BSH's Supabase project, publishable key); `tests/ui/tavern_account.py` checks the shipped setting and blank/mocked copies.
 - Ricky's bug reports (BACKLOG): Terminal Velocity on Slopes holds a climb's loss too (endless climbs); the "launch" to Y 2000 is a teleport: a height-map segment above a 3D wall makes a solid pillar, and leaving the wall lifts her to its top (workaround: Slab Thickness).
 
 ## Decisions
