@@ -363,3 +363,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 15:17 | v217.1 | tests/ui/update_button: the newer version raises the label's decimal (failed on v217.1, whose v<major>.1 equals the page); HANDOFF task lock for Tavern-Manager's Task: Tavern server, Part A (Ricky)
 - 2026-12-08 15:19 | main (docs) | HANDOFF: Downloads page deploy for v217.1 failed twice on GitHub's side; Ricky to re-run it later
 - 2026-12-08 17:47 | main (docs) | HANDOFF: Tavern server lock moved to phase A2
+- 2026-12-08 18:04 | main (docs) | Tavern server lock line: phase A3 of A1-A6 (A2 done in Tavern-Manager; nothing changed here)
