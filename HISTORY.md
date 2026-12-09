@@ -372,3 +372,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-08 19:07 | v218 | Tavern Account pointed at the Tavern project (BSH's Supabase URL + publishable key, Tavern server A6); label v218; tavern_account test checks the shipped setting and uses blank/mocked copies; published
 - 2026-12-08 19:12 | main (docs) | BACKLOG: logged the failing Downloads page workflow (deploy-pages finds no artifact since 2026-12-08)
 - 2026-12-08 19:29 | main (docs) | Removed PROJECT-TASKS.md and every reference (CLAUDE.md task rule, SWEEPS.md task lock, HANDOFF lock line): scheduled sessions cannot get the repos attached, so chained phase sessions do not work (Ricky).
+- 2026-12-08 19:37 | main (docs) | CLAUDE.md: new rule, check that a tool, schedule or environment feature works before saying it can be done (Ricky approved, after the chained phase sessions failed).

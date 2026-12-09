@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-08 19:29 (PROJECT-TASKS.md and the task lock removed; v218 published, Tavern server at A6). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 19:37 (CLAUDE.md: check before saying a thing can be done; PROJECT-TASKS.md and the task lock removed; v218 published, Tavern server at A6). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
