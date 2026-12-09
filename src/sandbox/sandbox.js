@@ -1514,7 +1514,7 @@
     if (B.prevOK) {
       for (i = 0; i < B.goals.length; i++) {
         var g = B.goals[i], hit = sbCross(B, g, ex, ez, pp.y); if (!hit) continue;
-        var gy = groundH(L3_X + g.x, g.z) + g.y, ok;
+        var gy = g.T !== undefined ? g.T : groundH(L3_X + g.x, g.z) + g.y, ok;   // a true Y: the goal stands at that height, where it is drawn
         if (g.style === 'ring') ok = Math.hypot(hit.lat, hit.yy + 1.8 - g.cy) < g.R + 1.2; else ok = Math.abs(hit.lat) < g.w / 2 && hit.yy < gy + 14;
         if (ok) { levelClear(g.kind === 'bonus' ? 'Bonus Goal Reached!' : 'Level Cleared!'); break; }
       }
