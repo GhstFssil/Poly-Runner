@@ -4,6 +4,7 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Unsorted
 New items go here until they are sorted into a group below.
+- [ ] (C261208) Flaky test: `ui/copy_settings` failed once ("the button: says Copied") then passed alone (Tavern server A5 ui run); not touched by A5.
 - [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
 - [ ] (C261204) No test: See-Through (the old script only took a screenshot; deleted in the test reorganisation)
 - [ ] (C261204) Flaky on v214 and v214.1 (pass then fail on re-run): `path_editor/view3d_camera_readout` ("it stands where it was carried", -0.9). Not caused by the sweep merge.
@@ -18,6 +19,9 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
+- [ ] (C261204) path-editor-edges: Negative segment lengths in a layout file make the path run backwards: clamp them on load to the inspector's minimum (0.5); path-editor.html upgSeg. answered 2026-12-08
+- [ ] (C261205) bugs: Two comments disagree with the numbers under them (mounds "each 300-unit cell" vs MOUND_CELL 240; the ramp's "45 degrees for 350, eases out over 150" vs RMP_L2 575 and RMP_L3 50): fix the comments to match what the game does, the numbers stay; src/level1/level1.js, MOUND_CELL and RMP_L1. answered 2026-12-08
+- [ ] (C261205) perf: Bug: a tree rebuild while Comet skims at the water's surface stands any tree in water on the water's surface (and, in a cave zone within 8 units of her, on the tunnel floor) until the next rebuild, because the tree's foot is measured with her ground rules. Measure tree feet with the plain ground instead; src/level1/trees.js updateTrees, src/level1/level1.js groundH. answered 2026-12-08
 
 ### 1. Movement
 - [ ] (R261206) A collision on the lower half of the body that would normally cause damage causes a faceplant instead. The character continues moving over the surface that caused the collision. Only applies to objects connected to a surface that could be faceplanted across. Ricky (2026-12-03): ledge lips, and slopes too steep to run on that curve down into gentler ground (e.g. 80° into 20°).
@@ -44,11 +48,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261208) backlog: test for Brass's Wall Climb (from C261203); tests/characters/wall_climb.py
 
 ## Nightly sweep suggestions
-- [ ] (C261205) Physics Curves finding: mud on the path doesn't slow anyone holding W at top speed (Test Track, every character). Intended?
-- [ ] (C261205) Physics Curves finding: Comet's Hover is held to 80 Zips going downhill and coasts to 0 on every ramp; coasting into a tailwind she stops in it. Intended?
 
 Questions and suggestions the sweep may not act on (possible bugs that might be intended, features, physics, tuning, looks, design) are appended below by the sweeps themselves, one line each, tagged with the night (`(CYYMMDD) <tag>:`); details are in that night's report in `sweep-reports/`. Ricky promotes or deletes them.
-- [ ] (C261204) path-editor-edges: Negative segment lengths in a layout file are kept, so the path runs backwards (the inspector's minimum is 0.5). Clamp on load? path-editor.html upgSeg
 - [ ] (C261204) tests: No test: Sidestep. core/sidestep.py was flaky on v214 and v213 (about 1 run in 3) and was deleted after one fix attempt. Cause: after the spawn her heading is still easing toward the camera yaw, so the start heading it measures against is stale; waiting for heading to match yaw before the first step should fix it. tests/core (deleted on Nightly-tests).
 - [ ] (C261204) tests: Missing test: Dodecadash launch speed, 20 Zips per second held, 120 at most; src/core/loop.js "Dodecadash".
 - [ ] (C261204) tests: Missing test: mud ramp, below 30 Zips she can't grip, turns round and slides back down; src/core/loop.js "The mud ramp".
@@ -58,9 +59,7 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261204) tests: Missing test: Pitch, her frame tilts nose up rising and nose down falling; src/core/loop.js "Pitch".
 - [ ] (C261204) tests: Missing test: Drift crouch shows while drifting; src/core/loop.js "Drift".
 - [ ] (C261204) tests: Missing test: spawn effect, about a second, red glow for Molly and blue for Comet; src/core/spawn.js.
-- [ ] (C261205) bugs: Two comments disagree with the numbers under them: mounds say "each 300-unit cell" but MOUND_CELL is 240; the ramp says it holds 45 degrees for 350 and eases out over 150, but RMP_L2 is 575 and RMP_L3 50. Which is meant? src/level1/level1.js, MOUND_CELL and RMP_L1.
 - [ ] (C261205) perf: Idea: in stamped-tree layouts (Grass Canyon) every tree rebuild, each 60 units she moves, re-measures the ground under every nearby tree: a 3 to 4 ms spike in one frame. Remembering each tree's foot height per layout, as Sunset Hill's own trees already do, would cut it to about 0.3 ms; it needs the question below settled first; src/level1/trees.js updateTrees (sbFoot).
-- [ ] (C261205) perf: Bug or intended? A tree rebuild while Comet skims at the water's surface stands any tree that is in water on the water's surface (and, inside a cave zone within 8 units of her, on the tunnel floor) until the next rebuild, because the tree's foot is measured with her ground rules; src/level1/trees.js updateTrees, src/level1/level1.js groundH.
 - [ ] (C261205) path-editor-edges: Moving stamps onto a locked or hidden layer (the inspector's Layer box, "Move All to Layer", Layer-Split Overlap) leaves them selected, so Delete or a drag still acts on them; locking or hiding the layer from the layers panel drops them from the selection. Should the move drop them too? path-editor.html, the inspector's change handlers (~1100-1123)
 - [ ] (C261205) path-editor-edges: Layer-Split Overlap moves stamps onto the layers below the pile even when one is locked (they become unselectable); it un-hides a hidden layer but doesn't skip or unlock a locked one. Skip locked layers? path-editor.html splitOverlap (~526)
 - [ ] (C261205) path-editor-edges: A file with a stamp type the editor doesn't know keeps it through a save, but selecting it with others throws an error and leaves the inspector empty. Drop unknown types on load, or show the raw name? path-editor.html renderGroup (~824), also ~852 and ~938
@@ -107,3 +106,9 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261208) gameplay-edges: Plates are checked only where she is each frame, not along her path: at Barrier speed (60 u/s) she ran over a smallest plate (radius 0.5) without pressing it. Should small plates catch her at speed? src/sandbox/sandbox.js, sbTrigTick
 - [ ] (C261208) gameplay-edges: Wind strength and top speed have no upper limit in a layout: at 1e6 she was flung to Y 78,000+ in two seconds. Cap them, or leave it to the Path Editor? src/sandbox/sandbox.js, sbBuild wind parse (about line 229)
 - [ ] (C261208) path-editor-edges: a new stamp placed while the active layer (the star) is hidden or locked goes onto that layer and vanishes at once (or cannot be selected); so does a paste or preset whose own layer is gone. Show the layer, switch the active layer, or warn? path-editor.html, stampTool (~447) and pasteSnap (~1673)
+- [ ] (C261208) tests: Missing test: hard landing tiers, a 30+ unit fall costs one heart, 60+ two, 90+ all three; src/ui/health.js "Health"
+- [ ] (C261208) tests: Missing test: Breath, fully under water five bubbles show, one pops every 10 s and the last sends her back; src/ui/health.js "Breath"
+- [ ] (C261208) tests: Missing test: Physics Recorder, while on every frame of play is logged and can be exported; src/ui/screens.js "Physics Recorder"
+- [ ] (C261208) tests: Missing test: scoring, 100 points per tenth of a second left, doubled per heart, plus the Segs; src/ui/screens.js "The scoring"
+- [ ] (C261208) tests: Missing test: Dodecadash charge bar, fills over 6 s inside the speedometer ring and shows only while the Barrier is up; src/ui/speedometer.js
+- [ ] (C261208) tests: Missing test: Changes screen, the Changes button opens the version list and Back closes it; src/ui/page-body.html (bClog)

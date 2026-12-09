@@ -1,22 +1,27 @@
 # Handoff
-Last updated 2026-12-07 09:13 (docs benchmark answers; v217 is the latest publish). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 19:59 (backlog sweep: 4 items, 10 questions, split limit doubled). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Done
+- Backlog sweep (SWEEP-BACKLOG.md, Ricky asked): up to four items a night (was two), ten questions (was five); split only past two areas or ~400 `src/` lines (was one, ~200). An item that grows mid-build runs to the end (Ricky: fine).
+- v217.1 (published 2026-12-08): all six `Nightly-*` branches merged (target push-out, Path Editor fixes, Ground Chunks, faster lookups, tests). Full suite: 160 pass, 3 flaky (doors, pyrarmor, barrier_damage_tiers). `ui/update_button` fixed for decimal labels. Sweeps paused by Ricky during the lock.
 - Physics Engine phases 2 to 7 (v216, published).
 - v217 (published): Physics Panel Copy Settings (`physCopy`, `physSettingsText`, test `ui/copy_settings`); in the air gravity cancels an upward push before Terminal Velocity holds her fall (`physAir`; `core/terminal_velocity` updated). ui 9 pass; core 32 pass, `gravity_ramp` flaky once (ran beside a crashed browser), passes alone twice.
 - BACKLOG: Rise field for 3D segments (Ricky's idea).
 - 2026-12-06/07 docs (Ricky approved, docs benchmark): BACKLOG uses `(XYYMMDD)`; CLAUDE.md trimmed (testing details to ARCHITECTURE.md), PROJECT-TASKS.md and the task lock added, publish wording shared with the other repos; test names need not be GLOSSARY terms.
 
 ## In progress
+- v218 published 2026-12-08 (Tavern server A6): Tavern Account sign-in on the main and pause menus (`src/ui/tavern-account.js`, vendored supabase-js as inert text), pointed at the Tavern project (BSH's Supabase project, publishable key); `tests/ui/tavern_account.py` checks the shipped setting and blank/mocked copies.
 - Ricky's bug reports (BACKLOG): Terminal Velocity on Slopes holds a climb's loss too (endless climbs); the "launch" to Y 2000 is a teleport: a height-map segment above a 3D wall makes a solid pillar, and leaving the wall lifts her to its top (workaround: Slab Thickness).
 
 ## Decisions
+- (Claude) pages.yml uses separate build and deploy jobs: in one job deploy-pages sometimes found no artifact (fixed 2026-12-08, run passed, site shows v218).
 - (Ricky) A character's move number is a stat; a stamp or sandbox trait is a built-in dial.
 - (Claude) Copy Settings counts a stat as changed against what the character ships with (`SHIPPED`), a built-in dial against its default.
 - (Claude) Engine Calls only assign; the Velocity Parts settle lazily at the next step.
+- (Ricky, 2026-12-08) PROJECT-TASKS.md and the task lock removed in all four repos: scheduled sessions can't get the repos attached, so chained phase sessions don't work.
 
 ## Next steps
 1. Ricky: fix Terminal Velocity on Slopes as suggested in BACKLOG?
