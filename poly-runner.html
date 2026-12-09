@@ -10344,7 +10344,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     wR = ((w1 + w2) * WALL_HEIGHT + w3 * (WALL_HEIGHT - ringF)) / sw + WALL_RAISE * (w1 / sw) * (x < 0 ? 1 - smooth01((dm - 45) / 50) : 1) * (z >= -6700 ? 1 : z <= -6800 ? 0 : 1 - smooth01((-6700 - z) / 100));   // the valley's two walls stand 100 higher, back to where the plateau begins   // along the arc the rim stays level while the floor rises to meet it; the apron has no walls
   }
   // Mounds on the plateau: round, shallow domes, as tall at every side of the base and highest in the middle. They are 7 to 25 units
-  // tall and as wide as it takes to keep every slope under what she can climb (the wider the taller). Each 300-unit cell holds at
+  // tall and as wide as it takes to keep every slope under what she can climb (the wider the taller). Each 240-unit cell holds at
   // most one, wholly inside the cell, so they never overlap. They keep clear of the canyons, the apron, the arc, the cliffs and
   // the second checkpoint.
   var MOUND_CELL = 240, moundCache = new Map();
@@ -10410,7 +10410,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
            domeAt(moundBAt(Math.floor(x / MOUND_CELL_B), Math.floor(z / MOUND_CELL_B)), x, z);
   }
   // The ramp is straight, 125 wide like the plateau's end, along -X. Its slope eases up from level to 45 degrees over 50 units, holds
-  // 45 degrees for 350, and eases back to level over 150 more, onto a flat square platform 200 on a side.
+  // 45 degrees for 575, and eases back to level over 50 more, onto a flat square platform 200 on a side.
   var RMP_L1 = 50, RMP_L2 = 575, RMP_L3 = 50, RMP_END = RMP_L1 + RMP_L2 + RMP_L3, RMP_PLAT = 200, RMP_W = 125, RMP_ZC = -7512.5, RMP_A = Math.PI / 4;
   var RMP_Y1 = RMP_L1 / RMP_A * -Math.log(Math.cos(RMP_A)), RMP_Y2 = RMP_Y1 + RMP_L2, RMP_H = RMP_Y2 + RMP_L3 / RMP_A * -Math.log(Math.cos(RMP_A));
   function rampRise(s) {                                  // height above the plateau at distance s along the ramp
