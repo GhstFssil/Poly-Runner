@@ -11336,7 +11336,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return out;
   }
   function sbCaveMeshes() {
-    var B = SB, mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), col = new THREE.Color(), tc = 0;
+    var B = SB, mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), col = new THREE.Color(), tc = 0;
     function rock(P, C, a, b, c, k) { var j = rand01(tc, 3, 61), j2 = rand01(tc, 9, 62); tc++; col.setHSL(0.08 + (j - 0.5) * 0.015, 0.14 + (j - 0.5) * 0.05, (0.44 + (j - 0.5) * 0.08 + (j2 - 0.5) * 0.03) * k); [a, b, c].forEach(function (v) { P.push(v[0], v[1], v[2]); C.push(col.r, col.g, col.b); }); }
     function make(P, C) { if (!P.length) return; var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3)); g.computeVertexNormals(); var m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; scene.add(m); B.meshes.push(m); }
     var P = [], C = [];
@@ -11713,7 +11713,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // ---- Walls and 3D segments: a path banked past 80 degrees, or a 3D segment, is not part of the height map: she runs on it with Surface Run (physics/surface.js) ----
   function sbWallMeshes() {
     var B = SB; if (!B.wallH) return;
-    var sm = B.samples, P = [], C = [], col = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), i, tc = 0, TH = 1.5;
+    var sm = B.samples, P = [], C = [], col = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), i, tc = 0, TH = 1.5;
     function quad(a, b, c, d, h, sat, l) { var j = rand01(tc++, 5, 73); col.setHSL(h + (j - 0.5) * 0.01, sat, l + (j - 0.5) * 0.03); [a, b, c, a, c, d].forEach(function (v) { P.push(v[0], v[1], v[2]); C.push(col.r, col.g, col.b); }); }
     function E(sp) { var hw = (sp.w || B.width) / 2, x = L3_X + sp.x, y = sp.y, z = sp.z, ax = sp.aX * hw, ay = sp.aY * hw, az = sp.aZ * hw, nx = sp.uX * TH, ny = sp.uY * TH, nz = sp.uZ * TH;   // its edges from the Path Frame: across both ways, and its back the slab's thickness under the face
       return { L: [x - ax, y - ay, z - az], R: [x + ax, y + ay, z + az], Lb: [x - ax - nx, y - ay - ny, z - az - nz], Rb: [x + ax - nx, y + ay - ny, z + az - nz] }; }
@@ -11749,7 +11749,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function sbSlabMeshes() {                                      // each floating stretch of path: a top, an underside, two sides and a cap at each end, as one slab of stone
     var B = SB; if (!B.slabH) return;
-    var sm = B.samples, P = [], C = [], col = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), i, tc = 0;
+    var sm = B.samples, P = [], C = [], col = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), i, tc = 0;
     function quad(a, b, c, d, h, sat, l) { var j = rand01(tc++, 5, 71); col.setHSL(h + (j - 0.5) * 0.01, sat, l + (j - 0.5) * 0.03); [a, b, c, a, c, d].forEach(function (v) { P.push(v[0], v[1], v[2]); C.push(col.r, col.g, col.b); }); }
     function E(sp, t) { var hw = (sp.w || B.width) / 2, rl = (sp.roll || 0) * Math.PI / 180, dx = Math.cos(sp.th) * hw * Math.cos(rl), dz = Math.sin(sp.th) * hw * Math.cos(rl), dy = hw * Math.sin(rl);
       return { L: [L3_X + sp.x - dx, sp.y + dy, sp.z - dz], R: [L3_X + sp.x + dx, sp.y - dy, sp.z + dz], Ld: [L3_X + sp.x - dx, sp.y + dy - t, sp.z - dz], Rd: [L3_X + sp.x + dx, sp.y - dy - t, sp.z + dz] }; }
@@ -11807,7 +11807,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     if (!P.length) return;
     var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3)); g.computeVertexNormals();
-    var m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); B.meshes.push(m);
+    var m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); B.meshes.push(m);
   }
   function sbBoostZones() {                                      // the last stretch of each sandbox ramp, where a jump is a Style Boost (after SB is set, so a ramp on a floating slab is drawn on the slab and not on the ground far below it)
     if (!SB) return; var bz = []; SB.ramps.forEach(function (rp) { var fx = Math.sin(rp.th), fz = -Math.cos(rp.th); if (rp.boost > 0) bz.push([L3_X + rp.x, rp.z, fx, fz, -fz, fx, rp.hl - Math.max(1, rp.boost), rp.hl, rp.hw]); });
@@ -12065,20 +12065,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var sbGoalMat = {}, sbGoalPrev = null;
   function sbMakeMeshes() {
     var B = SB; if (!B) return;
-    var white = new THREE.MeshLambertMaterial({ color: 0xf2efe8, flatShading: true }), stone = new THREE.MeshLambertMaterial({ color: 0x7a756b, flatShading: true });
+    var white = new THREE.MeshLambertMaterial({ color: 0xf2efe8 }), stone = new THREE.MeshLambertMaterial({ color: 0x7a756b });
     B.goals.forEach(function (g) {
       var wx = L3_X + g.x, gy = g.T !== undefined ? g.T : sbFoot(wx, g.z) + g.y, grp = new THREE.Group(), col = g.kind === 'bonus' ? 0x8a4fd1 : 0x2f9e55;
       var mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
       if (g.style === 'ring') { var R = g.w / 2, tor = new THREE.Mesh(new THREE.TorusGeometry(R, 0.8, 8, 40), mat); tor.position.y = R + 1.5; grp.add(tor); g.cy = gy + R + 1.5; g.R = R; }
       else {
-        var pm = new THREE.MeshLambertMaterial({ color: 0xdddddd, flatShading: true }), pl = new THREE.BoxGeometry(0.7, 14, 0.7);
+        var pm = new THREE.MeshLambertMaterial({ color: 0xdddddd }), pl = new THREE.BoxGeometry(0.7, 14, 0.7);
         [-1, 1].forEach(function (sg) { var p = new THREE.Mesh(pl, pm); p.position.set(sg * g.w / 2, 7, 0); grp.add(p); });
         var cl = new THREE.Mesh(new THREE.PlaneGeometry(g.w, 4), mat); cl.position.y = 12; grp.add(cl);
       }
       grp.position.set(wx, gy, g.z); grp.rotation.y = -g.th; scene.add(grp); B.meshes.push(grp);
     });
     B.cps.forEach(function (g) {                                 // checkpoint gates: two stone posts and a red-and-white bar, gold once reached
-      var wx = L3_X + g.x, gy = g.T !== undefined ? g.T : sbFoot(wx, g.z) + g.y, grp = new THREE.Group(); g.mat = new THREE.MeshLambertMaterial({ color: 0xc9222a, flatShading: true });
+      var wx = L3_X + g.x, gy = g.T !== undefined ? g.T : sbFoot(wx, g.z) + g.y, grp = new THREE.Group(); g.mat = new THREE.MeshLambertMaterial({ color: 0xc9222a });
       [-1, 1].forEach(function (sg) { var post = new THREE.Mesh(new THREE.BoxGeometry(1.8, 12, 1.8), stone); post.position.set(sg * g.hw, 6, 0); grp.add(post); });
       var nb = Math.max(2, Math.round(g.hw)), bw = 2 * g.hw / nb;
       for (var row = 0; row < 2; row++) for (var i = 0; i < nb; i++) { var blk = new THREE.Mesh(new THREE.BoxGeometry(bw, 1.5, 0.7), (i + row) % 2 ? white : g.mat); blk.position.set(-g.hw + bw * (i + 0.5), 11.2 - row * 1.5, 0); grp.add(blk); }
@@ -12091,7 +12091,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     B.movers.forEach(function (m) {                              // platforms: a floating slab of stone with a top, sides and underside, its own thickness, and a gap below it
       if (m.door) {                                              // a door is a plain slab whose corners are placed again whenever it moves (sbDoorPose)
         var dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(36 * 3), 3));
-        var dgrp = new THREE.Group(), dmesh = new THREE.Mesh(dg, new THREE.MeshLambertMaterial({ color: 0x7c8493, flatShading: true, side: THREE.DoubleSide })); dmesh.castShadow = true; dmesh.receiveShadow = true; dmesh.frustumCulled = false; dgrp.add(dmesh);
+        var dgrp = new THREE.Group(), dmesh = new THREE.Mesh(dg, new THREE.MeshLambertMaterial({ color: 0x7c8493, side: THREE.DoubleSide })); dmesh.castShadow = true; dmesh.receiveShadow = true; dmesh.frustumCulled = false; dgrp.add(dmesh);
         m.grp = dgrp; m.geo = dg; scene.add(dgrp); B.meshes.push(dgrp); sbDoorPose(m, true); return;
       }
       var P = [], C = [], col = new THREE.Color(), tc = 0, topY = m.base + m.hgt, botY = topY - m.thick, n = m.pts.length, i, toxTop = !!(m.o && m.o.tox);
@@ -12105,7 +12105,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       [[m.pts[0], 0], [m.pts[n - 1], 1]].forEach(function (e) { var q = e[0]; tri(V(q, -1, topY), V(q, 1, topY), V(q, 1, botY), 0.7); tri(V(q, -1, topY), V(q, 1, botY), V(q, -1, botY), 0.7); });
       var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3)); g.computeVertexNormals();
-      var grp = new THREE.Group(), mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; grp.add(mesh);
+      var grp = new THREE.Group(), mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; grp.add(mesh);
       m.grp = grp; scene.add(grp); B.meshes.push(grp);
     });
     B.lakes.forEach(function (l) {
@@ -12217,7 +12217,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
         if (Pp.length) {
           var g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Pp), 3)); g2.setAttribute('color', new THREE.BufferAttribute(new Float32Array(Cc), 3)); g2.computeVertexNormals();
-          var m2 = new THREE.Mesh(g2, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })); m2.receiveShadow = true; m2.castShadow = true; m2.frustumCulled = false; scene.add(m2); B.meshes.push(m2); B.deckMesh = m2;
+          var m2 = new THREE.Mesh(g2, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m2.receiveShadow = true; m2.castShadow = true; m2.frustumCulled = false; scene.add(m2); B.meshes.push(m2); B.deckMesh = m2;
         }
       })();
     }
@@ -14984,8 +14984,8 @@ var CHANGELOG = [
   window.__makeMinion = function (c, g) {                        // a minion's blocks, built into group g (feet at 0, facing -Z, at size 1: the caller scales it): returns its parts for posing. The Rig Editor's preview uses this too
     if (c.gz) return window.__makeGazer(c, g);
     var col = function (h) { return new THREE.Color(/^#[0-9a-f]{6}$/i.test(h) ? h : '#808080'); };
-    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead), flatShading: true }), mBody = new THREE.MeshLambertMaterial({ color: col(c.cBody), flatShading: true }),
-        mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb), flatShading: true }), mEye = new THREE.MeshBasicMaterial({ color: col(c.cEye) });
+    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead) }), mBody = new THREE.MeshLambertMaterial({ color: col(c.cBody) }),
+        mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb) }), mEye = new THREE.MeshBasicMaterial({ color: col(c.cEye) });
     function limb(w, l, d, mat, x, y) { var p = new THREE.Group(); p.position.set(x, y, 0); var m = new THREE.Mesh(new THREE.BoxGeometry(w, l, d), mat); m.position.y = -l / 2; p.add(m); p.userData.rest = p.position.clone(); p.userData.off = l; return p; }
     var hy = c.legL + c.torsoH + c.headH / 2, head = new THREE.Mesh(new THREE.BoxGeometry(c.headW, c.headH, c.headD), mHead), torso = new THREE.Mesh(new THREE.BoxGeometry(c.torsoW, c.torsoH, c.torsoD), mBody);
     head.position.y = hy; torso.position.y = c.legL + c.torsoH / 2; head.userData.rest = head.position.clone(); head.userData.off = c.headH / 2; torso.userData.rest = torso.position.clone(); torso.userData.off = c.torsoH / 2;
@@ -14998,8 +14998,8 @@ var CHANGELOG = [
   };
   window.__makeGazer = function (c, g) {                         // a Roost Gazer: a minion's head with tiny legs, two wings and one big eye (feet at 0, face toward -Z, at size 1)
     var col = function (h) { return new THREE.Color(/^#[0-9a-f]{6}$/i.test(h) ? h : '#808080'); };
-    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead), flatShading: true }), mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb), flatShading: true }),
-        mWing = new THREE.MeshLambertMaterial({ color: col(c.cWing), flatShading: true, side: THREE.DoubleSide }), mWhite = new THREE.MeshBasicMaterial({ color: 0xf3efe6 }),
+    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead) }), mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb) }),
+        mWing = new THREE.MeshLambertMaterial({ color: col(c.cWing), side: THREE.DoubleSide }), mWhite = new THREE.MeshBasicMaterial({ color: 0xf3efe6 }),
         mIris = new THREE.MeshBasicMaterial({ color: col(c.cEye) }), mPupil = new THREE.MeshBasicMaterial({ color: 0x101010 });
     function limb(w, l, d, mat, x, y) { var q = new THREE.Group(); q.position.set(x, y, 0); var m = new THREE.Mesh(new THREE.BoxGeometry(w, l, d), mat); m.position.y = -l / 2; q.add(m); q.userData.rest = q.position.clone(); q.userData.off = l; return q; }
     var hy = c.legL + c.headH / 2, head = new THREE.Mesh(new THREE.BoxGeometry(c.headW, c.headH, c.headD), mHead);
