@@ -15,8 +15,8 @@
   window.__makeMinion = function (c, g) {                        // a minion's blocks, built into group g (feet at 0, facing -Z, at size 1: the caller scales it): returns its parts for posing. The Rig Editor's preview uses this too
     if (c.gz) return window.__makeGazer(c, g);
     var col = function (h) { return new THREE.Color(/^#[0-9a-f]{6}$/i.test(h) ? h : '#808080'); };
-    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead), flatShading: true }), mBody = new THREE.MeshLambertMaterial({ color: col(c.cBody), flatShading: true }),
-        mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb), flatShading: true }), mEye = new THREE.MeshBasicMaterial({ color: col(c.cEye) });
+    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead) }), mBody = new THREE.MeshLambertMaterial({ color: col(c.cBody) }),
+        mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb) }), mEye = new THREE.MeshBasicMaterial({ color: col(c.cEye) });
     function limb(w, l, d, mat, x, y) { var p = new THREE.Group(); p.position.set(x, y, 0); var m = new THREE.Mesh(new THREE.BoxGeometry(w, l, d), mat); m.position.y = -l / 2; p.add(m); p.userData.rest = p.position.clone(); p.userData.off = l; return p; }
     var hy = c.legL + c.torsoH + c.headH / 2, head = new THREE.Mesh(new THREE.BoxGeometry(c.headW, c.headH, c.headD), mHead), torso = new THREE.Mesh(new THREE.BoxGeometry(c.torsoW, c.torsoH, c.torsoD), mBody);
     head.position.y = hy; torso.position.y = c.legL + c.torsoH / 2; head.userData.rest = head.position.clone(); head.userData.off = c.headH / 2; torso.userData.rest = torso.position.clone(); torso.userData.off = c.torsoH / 2;
@@ -29,8 +29,8 @@
   };
   window.__makeGazer = function (c, g) {                         // a Roost Gazer: a minion's head with tiny legs, two wings and one big eye (feet at 0, face toward -Z, at size 1)
     var col = function (h) { return new THREE.Color(/^#[0-9a-f]{6}$/i.test(h) ? h : '#808080'); };
-    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead), flatShading: true }), mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb), flatShading: true }),
-        mWing = new THREE.MeshLambertMaterial({ color: col(c.cWing), flatShading: true, side: THREE.DoubleSide }), mWhite = new THREE.MeshBasicMaterial({ color: 0xf3efe6 }),
+    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead) }), mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb) }),
+        mWing = new THREE.MeshLambertMaterial({ color: col(c.cWing), side: THREE.DoubleSide }), mWhite = new THREE.MeshBasicMaterial({ color: 0xf3efe6 }),
         mIris = new THREE.MeshBasicMaterial({ color: col(c.cEye) }), mPupil = new THREE.MeshBasicMaterial({ color: 0x101010 });
     function limb(w, l, d, mat, x, y) { var q = new THREE.Group(); q.position.set(x, y, 0); var m = new THREE.Mesh(new THREE.BoxGeometry(w, l, d), mat); m.position.y = -l / 2; q.add(m); q.userData.rest = q.position.clone(); q.userData.off = l; return q; }
     var hy = c.legL + c.headH / 2, head = new THREE.Mesh(new THREE.BoxGeometry(c.headW, c.headH, c.headD), mHead);

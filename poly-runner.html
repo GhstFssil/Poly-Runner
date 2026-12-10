@@ -935,6 +935,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function lyrOf(o) { return lyrById(o.layer) || S.layers[0]; }
   function objVis(o) { return MAPMODE || lyrOf(o).vis !== false; }
   function objPick(o) { var l = lyrOf(o); return l.vis !== false && !l.lock; }
+  function dropUnpickable() { setSelList(selList().filter(objPick)); }   // stamps moved onto a hidden or locked layer leave the selection, as hiding or locking the layer does
   function lyrRank(o) { var l = lyrOf(o); return S.layers.indexOf(l); }   // the layer list runs front to back: the top row is drawn on top
   function drawOrder(list) { return list.map(function (o, i) { return [o, i]; }).sort(function (a, b) { return (lyrRank(b[0]) - lyrRank(a[0])) || (a[1] - b[1]); }).map(function (q) { return q[0]; }); }   // back layers first, the front layer last; within a layer, in the order they were made
   function ghostObj(o) { return !MAPMODE && lyrOf(o).vis === false; }   // a hidden layer's stamps: drawn as faint shadows, never picked
@@ -966,8 +967,8 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   }
   function load() {
     try { var j = JSON.parse(localStorage.getItem(KEY)); if (j && j.pieces) S = j; } catch (e) {}
-    S.more = S.more || []; ensureLayers();
     try { if (!S.objs.length) { var o = JSON.parse(localStorage.getItem('polyrunner-path-editor-v1')); if (o && o.objs && o.objs.length) { S = o; } } } catch (e) {}
+    S.more = S.more || []; ensureLayers();                         // after the oldest save (v1) may have come in: it has no layers or other paths
     S.objs.forEach(function (o) { if (o.t === 'toxic' && o.size !== undefined) { o.w = o.d = o.size; delete o.size; } if (o.rot === undefined) o.rot = 0; });
   }
   function snap() { hist.push(JSON.stringify(S)); if (hist.length > 80) hist.shift(); }
@@ -1045,7 +1046,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   // ---- 3D segments (phase 6): pitch from Start Pitch to Pitch, yaw by its Curve Angle, bank from Start Bank to End Bank, all evenly; Side Shift and the corkscrew's Radius move the surface off the centre line. The same as the game's sb3dSeg (keep the two alike) ----
   function eulerUp(th, pa, rl) { var b = rl * Math.PI / 180, cp = Math.cos(pa), sp = Math.sin(pa), Fx = Math.sin(th), Fz = -Math.cos(th), cb = Math.cos(b), sb = Math.sin(b); return [-Fx * sp * cb + Math.cos(th) * sb, cp * cb, -Fz * sp * cb + Math.sin(th) * sb]; }
   function seg3d(p, x0, y0, z0, th0, rl0, w0, w1, wstep) {
-    var len = Math.max(1, p.len || 200), n = Math.max(2, Math.round(len / 2)), d = len / n, A = (p.ang || 0) * Math.PI / 180, pt0 = +p.pt0 || 0, pt1 = +p.pitch || 0, rl1 = p.roll || 0, sw = +p.sw || 0, hx = +p.hx || 0;
+    var len = Math.max(1, p.len === undefined ? 200 : +p.len), n = Math.max(2, Math.round(len / 2)), d = len / n, A = (p.ang || 0) * Math.PI / 180, pt0 = +p.pt0 || 0, pt1 = +p.pitch || 0, rl1 = p.roll || 0, sw = +p.sw || 0, hx = +p.hx || 0;
     var bx = x0, by = y0, bz = z0, R0x = Math.cos(th0), R0z = Math.sin(th0), pts = [], i, u, um, thm, pam, th = th0, pa = pt0;
     for (i = 1; i <= n; i++) {
       u = i / n; um = (i - 0.5) / n; thm = th0 + A * um; pam = (pt0 + (pt1 - pt0) * um) * Math.PI / 180;
@@ -1291,11 +1292,11 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       var base = S.layers.indexOf(lyrOf(sl[pile[0]])), col = {};
       pile.forEach(function (q) {
         var used = {}; adj[q].forEach(function (r) { if (col[r] !== undefined) used[col[r]] = 1; }); var c = 0; while (used[c]) c++; col[q] = c;
-        while (base + c >= S.layers.length) { S.layers.push({ id: nextLayer++, name: 'Layer ' + (S.layers.length + 1), vis: true, lock: false }); made++; }
-        var tl = S.layers[base + c]; if (tl.vis === false) tl.vis = true; if (lyrOf(sl[q]).id !== tl.id) { sl[q].layer = tl.id; moved++; }
+        var tl = null, li = base, cc = -1;                           // the pile's c-th layer from its first one down, skipping locked layers (new ones are made past the last)
+        while (!tl) { if (li >= S.layers.length) { S.layers.push({ id: nextLayer++, name: 'Layer ' + (S.layers.length + 1), vis: true, lock: false }); made++; } if ((li === base || !S.layers[li].lock) && ++cc === c) tl = S.layers[li]; li++; } if (tl.vis === false) tl.vis = true; if (lyrOf(sl[q]).id !== tl.id) { sl[q].layer = tl.id; moved++; }
       });
     }
-    afterEdit(false); renderLayers(); renderInsp();
+    dropUnpickable(); afterEdit(false); renderLayers(); renderInsp();
     $('msg').textContent = piles ? 'Split ' + piles + ' overlapping pile' + (piles > 1 ? 's' : '') + ': moved ' + moved + ' stamp' + (moved === 1 ? '' : 's') + (made ? ', made ' + made + ' new layer' + (made > 1 ? 's' : '') : '') + '.' : 'None of the selected stamps overlap.';
   }
   function marqueeList(m) {
@@ -1833,6 +1834,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (!ghost) h += '<div class="stats">' + (o.t === 'segchain' ? (chainPts(o).length + ' segs' + (o.follow === false ? ', on its own curve' : ', following the path')) : o.s !== undefined ? 'attached to the path: ' + Math.round(o.s) + ' along, ' + Math.round(o.u * 10) / 10 + ' across' : 'free on the map') + '</div>';
     return h;
   }
+  function boxNum(t) {                                           // a typed number, held to its box's min and max (a box without them takes any number)
+    var v = parseFloat(t.value) || 0, lo = parseFloat(t.min), hi = parseFloat(t.max);
+    if (isFinite(lo) && v < lo) v = lo; if (isFinite(hi) && v > hi) v = hi; return v;
+  }
   function applyOk(o, k, t, ghost) {                             // set one inspector field (key k, control t) on one stamp
     if (k === 'X' || k === 'Z') { var p = pos(o), x = k === 'X' ? parseFloat(t.value) || 0 : p.x, z = k === 'Z' ? parseFloat(t.value) || 0 : p.z; place2(o, x, z); }
     else if (k === 'after') {
@@ -1867,7 +1872,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     else if (k === 'whl' || k === 'post') { o[k] = t.value === '1'; DEF[o.t][k] = o[k]; }
     else if (k === 'look') { o.look = t.value; DEF[o.t].look = t.value; }
     else if (k === 'ya') { if (t.value === '' || !isFinite(parseFloat(t.value))) delete o.ya; else { o.ya = parseFloat(t.value); delete o.y; } }   // a typed Y fixes it at that height; an empty box puts it back on the ground
-    else { o[k] = parseFloat(t.value) || 0; if (DEF[o.t] && DEF[o.t][k] !== undefined && !isOneCrag(o)) DEF[o.t][k] = o[k]; }   // what you set is what the next one starts with
+    else { o[k] = boxNum(t); if (DEF[o.t] && DEF[o.t][k] !== undefined && !isOneCrag(o)) DEF[o.t][k] = o[k]; }   // what you set is what the next one starts with
     if (o.t === 'platform' && o.group) {
       if (k === 'group') { var mate = S.objs.filter(function (q) { return q !== o && q.t === 'platform' && q.group === o.group; })[0]; if (mate) { o.period = mate.period; o.dist = mate.dist; o.move = mate.move; } }
       else if (k === 'period' || k === 'dist' || k === 'move') S.objs.forEach(function (q) { if (q.t === 'platform' && q.group === o.group) q[k] = o[k]; });
@@ -1889,14 +1894,15 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       else if (k === 'follow') { N.follow = t.value === '1'; o.follow = N.follow; }
       renderInsp(); draw(); return;
     }
-    if (ghost && k === 'turn') { var N2 = NEXT[o.t] || (NEXT[o.t] = {}); o.turn = N2.turn = parseFloat(t.value) || 0; renderInsp(); draw(); return; }
+    if (ghost && k === 'turn') { var N2 = NEXT[o.t] || (NEXT[o.t] = {}); o.turn = N2.turn = boxNum(t); renderInsp(); draw(); return; }
     if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid) { o.links = (o.links || []).concat([lid]); if (!o.modeA) o.modeA = 'open'; } if (ghost) { if (!o.links) return; DEF[o.t] = DEF[o.t] || {}; DEF[o.t].links = o.links.slice(); DEF[o.t].modeA = o.modeA; renderInsp(); draw(); return; } afterEdit(false); renderInsp(); return; }
     applyOk(o, k, t, ghost);
+    if (k === 'layer' && !ghost) dropUnpickable();
     if (ghost) { var dd = DEF[o.t] || (DEF[o.t] = {}); for (var gk in o) if (!/^(t|x|z|s|u|id|layer|follow|th|seed|after|turn)$/.test(gk)) dd[gk] = o[gk]; if (o.ya === undefined) delete dd.ya; renderInsp(); draw(); return; }   // what is set here is what the next stamp starts with
     afterEdit(false); renderInsp();
   });
   $('insp').addEventListener('click', function (e) { var b = e.target.closest('button[data-gact]'); if (!b) return; var a = b.dataset.gact; if (a === 'copy') copySel(); else if (a === 'dup') dupSel(); else if (a === 'del') deleteSel(); else if (a === 'split') splitOverlap(); });
-  $('insp').addEventListener('change', function (e) { var t = e.target; if (t.dataset.gk !== 'layer' || t.value === '') return; var sl = selList(); if (sl.length < 2) return; snap(); sl.forEach(function (q) { q.layer = +t.value; }); afterEdit(false); renderInsp(); });
+  $('insp').addEventListener('change', function (e) { var t = e.target; if (t.dataset.gk !== 'layer' || t.value === '') return; var sl = selList(); if (sl.length < 2) return; snap(); sl.forEach(function (q) { q.layer = +t.value; }); dropUnpickable(); afterEdit(false); renderInsp(); });
   $('insp').addEventListener('input', function (e) { var gs = e.target.closest('[data-gt]'); if (gs && e.target.tagName === 'TEXTAREA') { selList().forEach(function (q) { if (q.t === gs.dataset.gt) { q.text = e.target.value; DEF[q.t].text = q.text; } }); afterEdit(false); return; }
     if (e.target.tagName === 'TEXTAREA') { var o = S.objs[sel]; if (o) { o.text = e.target.value; DEF[o.t].text = o.text; afterEdit(false); } } });
   $('insp').addEventListener('click', function (e) {
@@ -2123,10 +2129,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     r.readAsText(f);
   };
   $('load').onclick = function () {
-    var S0 = S, snapped = false;
+    var S0 = S, snapped = false, unk = 0;                        // unk: stamps of a type the editor doesn't know, left out
     try {
       var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap(); snapped = true;
-      S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: j.width || 9, pieces: j.pieces, terrain: j.terrain || '', timeLimit: j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).map(function (r) {
+      S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: j.width || 9, pieces: j.pieces, terrain: j.terrain || '', timeLimit: j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).filter(function (r) { if (r && Object.prototype.hasOwnProperty.call(NAMES, r.type)) return true; unk++; return false; }).map(function (r) {
         var o = { t: r.type, rot: r.rot || 0, y: r.y || 0 }; if (typeof r.yAbs === 'number') o.ya = r.yAbs; if (r.noAttach) o.noat = true; if (r.s !== undefined) { o.s = r.s; o.u = r.u; } else { o.x = r.x; o.z = r.z; }
         if (r.type === 'toxic') { o.w = r.width || r.size || 12; o.d = r.length || r.size || 12; }
         if (r.type === 'door') {
@@ -2168,7 +2174,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < 100) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
-      setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = 'Loaded.';
+      setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.';
     } catch (e) {                                                // not a layout: the layout as it was comes back (a file can fail after it has replaced it), the box keeps the text to fix, and no empty undo step is left
       if (snapped) { var h0 = hist.pop(); if (S !== S0) { var txt = $('json').value; S = JSON.parse(h0); setSel(-1); afterEdit(true); renderInsp(); $('json').value = txt; } }
       $('msg').textContent = 'That is not a path file.';
@@ -11330,7 +11336,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return out;
   }
   function sbCaveMeshes() {
-    var B = SB, mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), col = new THREE.Color(), tc = 0;
+    var B = SB, mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), col = new THREE.Color(), tc = 0;
     function rock(P, C, a, b, c, k) { var j = rand01(tc, 3, 61), j2 = rand01(tc, 9, 62); tc++; col.setHSL(0.08 + (j - 0.5) * 0.015, 0.14 + (j - 0.5) * 0.05, (0.44 + (j - 0.5) * 0.08 + (j2 - 0.5) * 0.03) * k); [a, b, c].forEach(function (v) { P.push(v[0], v[1], v[2]); C.push(col.r, col.g, col.b); }); }
     function make(P, C) { if (!P.length) return; var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3)); g.computeVertexNormals(); var m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; scene.add(m); B.meshes.push(m); }
     var P = [], C = [];
@@ -11707,7 +11713,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // ---- Walls and 3D segments: a path banked past 80 degrees, or a 3D segment, is not part of the height map: she runs on it with Surface Run (physics/surface.js) ----
   function sbWallMeshes() {
     var B = SB; if (!B.wallH) return;
-    var sm = B.samples, P = [], C = [], col = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), i, tc = 0, TH = 1.5;
+    var sm = B.samples, P = [], C = [], col = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), i, tc = 0, TH = 1.5;
     function quad(a, b, c, d, h, sat, l) { var j = rand01(tc++, 5, 73); col.setHSL(h + (j - 0.5) * 0.01, sat, l + (j - 0.5) * 0.03); [a, b, c, a, c, d].forEach(function (v) { P.push(v[0], v[1], v[2]); C.push(col.r, col.g, col.b); }); }
     function E(sp) { var hw = (sp.w || B.width) / 2, x = L3_X + sp.x, y = sp.y, z = sp.z, ax = sp.aX * hw, ay = sp.aY * hw, az = sp.aZ * hw, nx = sp.uX * TH, ny = sp.uY * TH, nz = sp.uZ * TH;   // its edges from the Path Frame: across both ways, and its back the slab's thickness under the face
       return { L: [x - ax, y - ay, z - az], R: [x + ax, y + ay, z + az], Lb: [x - ax - nx, y - ay - ny, z - az - nz], Rb: [x + ax - nx, y + ay - ny, z + az - nz] }; }
@@ -11743,7 +11749,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function sbSlabMeshes() {                                      // each floating stretch of path: a top, an underside, two sides and a cap at each end, as one slab of stone
     var B = SB; if (!B.slabH) return;
-    var sm = B.samples, P = [], C = [], col = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), i, tc = 0;
+    var sm = B.samples, P = [], C = [], col = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), i, tc = 0;
     function quad(a, b, c, d, h, sat, l) { var j = rand01(tc++, 5, 71); col.setHSL(h + (j - 0.5) * 0.01, sat, l + (j - 0.5) * 0.03); [a, b, c, a, c, d].forEach(function (v) { P.push(v[0], v[1], v[2]); C.push(col.r, col.g, col.b); }); }
     function E(sp, t) { var hw = (sp.w || B.width) / 2, rl = (sp.roll || 0) * Math.PI / 180, dx = Math.cos(sp.th) * hw * Math.cos(rl), dz = Math.sin(sp.th) * hw * Math.cos(rl), dy = hw * Math.sin(rl);
       return { L: [L3_X + sp.x - dx, sp.y + dy, sp.z - dz], R: [L3_X + sp.x + dx, sp.y - dy, sp.z + dz], Ld: [L3_X + sp.x - dx, sp.y + dy - t, sp.z - dz], Rd: [L3_X + sp.x + dx, sp.y - dy - t, sp.z + dz] }; }
@@ -11801,7 +11807,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     if (!P.length) return;
     var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3)); g.computeVertexNormals();
-    var m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); B.meshes.push(m);
+    var m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); B.meshes.push(m);
   }
   function sbBoostZones() {                                      // the last stretch of each sandbox ramp, where a jump is a Style Boost (after SB is set, so a ramp on a floating slab is drawn on the slab and not on the ground far below it)
     if (!SB) return; var bz = []; SB.ramps.forEach(function (rp) { var fx = Math.sin(rp.th), fz = -Math.cos(rp.th); if (rp.boost > 0) bz.push([L3_X + rp.x, rp.z, fx, fz, -fz, fx, rp.hl - Math.max(1, rp.boost), rp.hl, rp.hw]); });
@@ -12059,20 +12065,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var sbGoalMat = {}, sbGoalPrev = null;
   function sbMakeMeshes() {
     var B = SB; if (!B) return;
-    var white = new THREE.MeshLambertMaterial({ color: 0xf2efe8, flatShading: true }), stone = new THREE.MeshLambertMaterial({ color: 0x7a756b, flatShading: true });
+    var white = new THREE.MeshLambertMaterial({ color: 0xf2efe8 }), stone = new THREE.MeshLambertMaterial({ color: 0x7a756b });
     B.goals.forEach(function (g) {
       var wx = L3_X + g.x, gy = g.T !== undefined ? g.T : sbFoot(wx, g.z) + g.y, grp = new THREE.Group(), col = g.kind === 'bonus' ? 0x8a4fd1 : 0x2f9e55;
       var mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
       if (g.style === 'ring') { var R = g.w / 2, tor = new THREE.Mesh(new THREE.TorusGeometry(R, 0.8, 8, 40), mat); tor.position.y = R + 1.5; grp.add(tor); g.cy = gy + R + 1.5; g.R = R; }
       else {
-        var pm = new THREE.MeshLambertMaterial({ color: 0xdddddd, flatShading: true }), pl = new THREE.BoxGeometry(0.7, 14, 0.7);
+        var pm = new THREE.MeshLambertMaterial({ color: 0xdddddd }), pl = new THREE.BoxGeometry(0.7, 14, 0.7);
         [-1, 1].forEach(function (sg) { var p = new THREE.Mesh(pl, pm); p.position.set(sg * g.w / 2, 7, 0); grp.add(p); });
         var cl = new THREE.Mesh(new THREE.PlaneGeometry(g.w, 4), mat); cl.position.y = 12; grp.add(cl);
       }
       grp.position.set(wx, gy, g.z); grp.rotation.y = -g.th; scene.add(grp); B.meshes.push(grp);
     });
     B.cps.forEach(function (g) {                                 // checkpoint gates: two stone posts and a red-and-white bar, gold once reached
-      var wx = L3_X + g.x, gy = g.T !== undefined ? g.T : sbFoot(wx, g.z) + g.y, grp = new THREE.Group(); g.mat = new THREE.MeshLambertMaterial({ color: 0xc9222a, flatShading: true });
+      var wx = L3_X + g.x, gy = g.T !== undefined ? g.T : sbFoot(wx, g.z) + g.y, grp = new THREE.Group(); g.mat = new THREE.MeshLambertMaterial({ color: 0xc9222a });
       [-1, 1].forEach(function (sg) { var post = new THREE.Mesh(new THREE.BoxGeometry(1.8, 12, 1.8), stone); post.position.set(sg * g.hw, 6, 0); grp.add(post); });
       var nb = Math.max(2, Math.round(g.hw)), bw = 2 * g.hw / nb;
       for (var row = 0; row < 2; row++) for (var i = 0; i < nb; i++) { var blk = new THREE.Mesh(new THREE.BoxGeometry(bw, 1.5, 0.7), (i + row) % 2 ? white : g.mat); blk.position.set(-g.hw + bw * (i + 0.5), 11.2 - row * 1.5, 0); grp.add(blk); }
@@ -12085,7 +12091,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     B.movers.forEach(function (m) {                              // platforms: a floating slab of stone with a top, sides and underside, its own thickness, and a gap below it
       if (m.door) {                                              // a door is a plain slab whose corners are placed again whenever it moves (sbDoorPose)
         var dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(36 * 3), 3));
-        var dgrp = new THREE.Group(), dmesh = new THREE.Mesh(dg, new THREE.MeshLambertMaterial({ color: 0x7c8493, flatShading: true, side: THREE.DoubleSide })); dmesh.castShadow = true; dmesh.receiveShadow = true; dmesh.frustumCulled = false; dgrp.add(dmesh);
+        var dgrp = new THREE.Group(), dmesh = new THREE.Mesh(dg, new THREE.MeshLambertMaterial({ color: 0x7c8493, side: THREE.DoubleSide })); dmesh.castShadow = true; dmesh.receiveShadow = true; dmesh.frustumCulled = false; dgrp.add(dmesh);
         m.grp = dgrp; m.geo = dg; scene.add(dgrp); B.meshes.push(dgrp); sbDoorPose(m, true); return;
       }
       var P = [], C = [], col = new THREE.Color(), tc = 0, topY = m.base + m.hgt, botY = topY - m.thick, n = m.pts.length, i, toxTop = !!(m.o && m.o.tox);
@@ -12099,7 +12105,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       [[m.pts[0], 0], [m.pts[n - 1], 1]].forEach(function (e) { var q = e[0]; tri(V(q, -1, topY), V(q, 1, topY), V(q, 1, botY), 0.7); tri(V(q, -1, topY), V(q, 1, botY), V(q, -1, botY), 0.7); });
       var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3)); g.computeVertexNormals();
-      var grp = new THREE.Group(), mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; grp.add(mesh);
+      var grp = new THREE.Group(), mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; grp.add(mesh);
       m.grp = grp; scene.add(grp); B.meshes.push(grp);
     });
     B.lakes.forEach(function (l) {
@@ -12211,7 +12217,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
         if (Pp.length) {
           var g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Pp), 3)); g2.setAttribute('color', new THREE.BufferAttribute(new Float32Array(Cc), 3)); g2.computeVertexNormals();
-          var m2 = new THREE.Mesh(g2, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })); m2.receiveShadow = true; m2.castShadow = true; m2.frustumCulled = false; scene.add(m2); B.meshes.push(m2); B.deckMesh = m2;
+          var m2 = new THREE.Mesh(g2, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m2.receiveShadow = true; m2.castShadow = true; m2.frustumCulled = false; scene.add(m2); B.meshes.push(m2); B.deckMesh = m2;
         }
       })();
     }
@@ -12252,6 +12258,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function sbTick(dt, now) {
     var B = SB; if (!B || !playing) return;
+    toxClock += dt * 1000;                                       // the toxic clock: game time, by frames
     if (B.windH) sbWindFx(dt);
     var pp = player.position, ex = pp.x - L3_X, ez = pp.z, i, c, sn, onTox = false;
     if (B.sea4) B.sea4.position.x = Math.round(pp.x / 500) * 500;   // Oceana Crags Act 2's sea goes east and west with her (in steps, so it never seems to slide)
@@ -12316,12 +12323,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       gcI = 1e9; gcJ = 1e9;
     }
     sbTrigTick(dt, now); ex = pp.x - L3_X; ez = pp.z;
-    if (hp > 0 && !ballOn && !hovOn && now >= toxUntil && !onTox && B.toxLedge) {   // the top of a toxic ledge
+    if (hp > 0 && !ballOn && !hovOn && toxClock >= toxUntil && !onTox && B.toxLedge) {   // the top of a toxic ledge
       var tlh = sbLedge(pp.x, pp.z);
       if (ledTox && Math.abs(tlh) > 0.4) { var tgl = groundH(pp.x, pp.z); if (pp.y < tgl + 2.2 && pp.y > tgl - 3) onTox = true; }
     }
-    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && now >= toxUntil) { toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
-    if (hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && now >= toxUntil) {
+    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) { toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
+    if (hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) {
       var tcd = sbToxAt(B, ex, ez) || [];
       for (i = 0; i < tcd.length; i++) {
         var t = tcd[i]; if (Math.abs(t.x - ex) > t.rr || Math.abs(t.z - ez) > t.rr) continue;
@@ -12329,13 +12336,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var tsf = Math.max(l3Top(pp.x, pp.z), sbSlabTop(pp.x, pp.z, pp.y));      // the surface the patch lies on (not a cave floor or a slab beneath it)
         var tsy = t.T !== undefined ? t.T : tsf + t.y;
         if (Math.abs(lx) <= t.hw && Math.abs(lz) <= t.hd && pp.y < tsy + 2.2 && pp.y > tsy - 3) {
-          toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); break;
+          toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); break;
         }
       }
     }
-    if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && now >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
+    if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
       var tgy = level3H(pp.x, pp.z);
-      if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
+      if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
     }
     for (i = 0; i < B.tips.length; i++) {
       var tp = B.tips[i]; if (B.tipDone[i]) continue; var inside;
@@ -12397,7 +12404,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
   }
   window.__tp = function (x, z) { player.position.set(x, groundH(x, z), z); fallTop = player.position.y; };
-  window.__dbg = function () { return { SB: SB, level: level, x: player.position.x, y: player.position.y, z: player.position.z, hp: hp, segs: segCount, segTotal: segTotal, playing: playing, cleared: cleared, hintTxt: hintFull, toxUntil: toxUntil, ballOn: ballOn, now: performance.now(), ground: groundH(player.position.x, player.position.z), en: MOBS.filter(function (e) { return e.sbp && e.act; }).length }; };
+  window.__dbg = function () { return { SB: SB, level: level, x: player.position.x, y: player.position.y, z: player.position.z, hp: hp, segs: segCount, segTotal: segTotal, playing: playing, cleared: cleared, hintTxt: hintFull, toxUntil: toxUntil, toxClock: toxClock, ballOn: ballOn, now: performance.now(), ground: groundH(player.position.x, player.position.z), en: MOBS.filter(function (e) { return e.sbp && e.act; }).length }; };
   window.__en = function () { return MOBS; };
   window.__enUpd = function (dt) { updateMobs(dt, performance.now()); };
   window.__mobs = function () { return MOBS; };
@@ -12782,21 +12789,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return false;
   }
   function treeFoot(x, z) { gPlain = true; var h = sbFoot(x, z); gPlain = false; return h; }   // a tree's foot: the plain ground, whatever she is doing (skimming, in a tunnel)
-  var stInfo = [], stSB = null;                              // per stamped tree, for this layout: 0 not worked out yet, 1 a tree, 2 a Toxic Tree, -1 left out
+  var stInfo = [], stFoot = [], stSB = null, ftN = 0;                 // per stamped tree, for this layout: 0 not worked out yet, 1 a tree, 2 a Toxic Tree, -1 left out; and its foot height, measured once (as Sunset Hill's trees are)
   // Rebuilt whenever she has moved 60 units since the last time, covering everything the fog lets her see plus a margin.
   function updateTrees(px, pz) {
     if (Math.abs(pz - builtAtZ) < 60 && Math.abs(px - builtAtX) < 60) return;
     builtAtZ = pz; builtAtX = px;
     {                                                         // exactly the trees the layout stamped
       var cn = [0, 0, 0, 0]; treeX.length = 0; treeZ.length = 0; treeR.length = 0; treeTop.length = 0; treeBot.length = 0;
-      if (SB && stSB !== SB) { stSB = SB; stInfo = []; }
+      if (SB && stSB !== SB) { stSB = SB; stInfo = []; stFoot = []; }
       if (SB) SB.trees.forEach(function (t, ti) {
         var wx = L3_X + t[0], wz = t[1];
         if (Math.abs(wx - px) > VIEW_AHEAD + 120 || Math.abs(wz - pz) > VIEW_AHEAD + 120) return;
-        var sh = ti % SHADES, sc = 0.9 + 0.5 * rand01(ti, 7, 31), gy = treeFoot(wx, wz), dm = t[3], tkx = 1, tky = 1, ckx = 1, cky = 1;
+        var sh = ti % SHADES, sc = 0.9 + 0.5 * rand01(ti, 7, 31), gy = stFoot[ti], dm = t[3], tkx = 1, tky = 1, ckx = 1, cky = 1;
         if (cn[sh] >= MAX_TREES) return;
         if (dm) { sc = 1; tkx = dm.tW / 1.6; tky = dm.tH / 15.5; ckx = dm.cW / 7.4; cky = dm.cH / 14.9; }       // a tree with sizes of its own: trunk and crown set separately (the crown rides on the trunk's top)
-        if (t[4] !== undefined) gy = t[5] ? gy + t[4] - treeFoot(L3_X + t[5][0], t[5][1]) : t[4]; else gy += t[2] || 0;   // a true Y: at it (a forest's trees: its Y is at the forest's centre, and they keep the ground's shape)
+        if (gy === undefined) { ftN++; gy = treeFoot(wx, wz); if (t[4] !== undefined) gy = t[5] ? gy + t[4] - treeFoot(L3_X + t[5][0], t[5][1]) : t[4]; else gy += t[2] || 0; stFoot[ti] = gy; }   // a true Y: at it (a forest's trees: its Y is at the forest's centre, and they keep the ground's shape)
         var info = stInfo[ti];
         if (!info) { info = stInfo[ti] = treeBlocked(t[0], wz, gy, gy + sc * (7.5 * tky + 14.9 * cky), 3.7 * sc * ckx) ? -1 : treeTox(t[0], wz, gy, 0.8 * sc * tkx + 0.2) ? 2 : 1; }
         if (info < 0) return;
@@ -12826,7 +12833,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (treeBlocked(x, z, gy, gy + sc * 22.4, 3.7 * sc)) return 0;     // nothing under or through a platform
     return [x, z, gy, treeTox(x, z, gy, 0.8 * sc + 0.2) ? TOX_SET : Math.floor(rand01(i, j, 77) * SHADES), sc, rand01(i, j, 79) * 6.2832];
   }
-  window.__treeDbg = function (px, pz) { builtAtZ = 1e9; var t0 = performance.now(); updateTrees(px, pz); return [treeX.length, performance.now() - t0, treeSets.map(function (m) { return m[0].count; }), treeX.slice(), treeZ.slice(), treeBot.slice()]; };   // (tests: rebuild the trees around a point; how many are built, how long it took, how many in each set (the last is Toxic Trees), where they are)
+  window.__treeDbg = function (px, pz) { builtAtZ = 1e9; ftN = 0; var t0 = performance.now(); updateTrees(px, pz); return [treeX.length, performance.now() - t0, treeSets.map(function (m) { return m[0].count; }), treeX.slice(), treeZ.slice(), treeBot.slice(), ftN]; };   // (tests: rebuild the trees around a point; how many are built, how long it took, how many in each set (the last is Toxic Trees), where they are, how many stamped trees' feet it measured)
   function shTrees(px, pz, cn) {
     if (shtSB !== SB || shtCache.size > 80000) { shtSB = SB; shtCache.clear(); }
     var R = VIEW_AHEAD + 120, i0 = Math.floor((px - L3_X - R) / SHT_C), i1 = Math.floor((px - L3_X + R) / SHT_C), j0 = Math.floor((pz - R) / SHT_C), j1 = Math.floor((pz + R) / SHT_C);
@@ -13093,7 +13100,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return [post, board];
   }
   // ---- Toxic patches: square bubbles rise off the Sandbox's toxic ground, and touching it costs a heart ----
-  var TOX_H = 8, toxUntil = 0;
+  var TOX_H = 8, toxUntil = 0, toxClock = 0;   // toxClock: game milliseconds played in the Sandbox (capped frame dt), so toxic ground takes a heart per second of game time, not of the wall clock
   function l2PointAt(sg) {                                  // [x, z, heading x, heading z] on the runway's centre line, a distance sg along it
     for (var i = L2_PIECES.length - 1; i >= 0; i--) {
       var p = L2_PIECES[i]; if (sg < p.s0 && i > 0) continue;
@@ -14977,8 +14984,8 @@ var CHANGELOG = [
   window.__makeMinion = function (c, g) {                        // a minion's blocks, built into group g (feet at 0, facing -Z, at size 1: the caller scales it): returns its parts for posing. The Rig Editor's preview uses this too
     if (c.gz) return window.__makeGazer(c, g);
     var col = function (h) { return new THREE.Color(/^#[0-9a-f]{6}$/i.test(h) ? h : '#808080'); };
-    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead), flatShading: true }), mBody = new THREE.MeshLambertMaterial({ color: col(c.cBody), flatShading: true }),
-        mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb), flatShading: true }), mEye = new THREE.MeshBasicMaterial({ color: col(c.cEye) });
+    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead) }), mBody = new THREE.MeshLambertMaterial({ color: col(c.cBody) }),
+        mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb) }), mEye = new THREE.MeshBasicMaterial({ color: col(c.cEye) });
     function limb(w, l, d, mat, x, y) { var p = new THREE.Group(); p.position.set(x, y, 0); var m = new THREE.Mesh(new THREE.BoxGeometry(w, l, d), mat); m.position.y = -l / 2; p.add(m); p.userData.rest = p.position.clone(); p.userData.off = l; return p; }
     var hy = c.legL + c.torsoH + c.headH / 2, head = new THREE.Mesh(new THREE.BoxGeometry(c.headW, c.headH, c.headD), mHead), torso = new THREE.Mesh(new THREE.BoxGeometry(c.torsoW, c.torsoH, c.torsoD), mBody);
     head.position.y = hy; torso.position.y = c.legL + c.torsoH / 2; head.userData.rest = head.position.clone(); head.userData.off = c.headH / 2; torso.userData.rest = torso.position.clone(); torso.userData.off = c.torsoH / 2;
@@ -14991,8 +14998,8 @@ var CHANGELOG = [
   };
   window.__makeGazer = function (c, g) {                         // a Roost Gazer: a minion's head with tiny legs, two wings and one big eye (feet at 0, face toward -Z, at size 1)
     var col = function (h) { return new THREE.Color(/^#[0-9a-f]{6}$/i.test(h) ? h : '#808080'); };
-    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead), flatShading: true }), mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb), flatShading: true }),
-        mWing = new THREE.MeshLambertMaterial({ color: col(c.cWing), flatShading: true, side: THREE.DoubleSide }), mWhite = new THREE.MeshBasicMaterial({ color: 0xf3efe6 }),
+    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead) }), mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb) }),
+        mWing = new THREE.MeshLambertMaterial({ color: col(c.cWing), side: THREE.DoubleSide }), mWhite = new THREE.MeshBasicMaterial({ color: 0xf3efe6 }),
         mIris = new THREE.MeshBasicMaterial({ color: col(c.cEye) }), mPupil = new THREE.MeshBasicMaterial({ color: 0x101010 });
     function limb(w, l, d, mat, x, y) { var q = new THREE.Group(); q.position.set(x, y, 0); var m = new THREE.Mesh(new THREE.BoxGeometry(w, l, d), mat); m.position.y = -l / 2; q.add(m); q.userData.rest = q.position.clone(); q.userData.off = l; return q; }
     var hy = c.legL + c.headH / 2, head = new THREE.Mesh(new THREE.BoxGeometry(c.headW, c.headH, c.headD), mHead);

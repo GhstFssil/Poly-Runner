@@ -14,7 +14,7 @@ info=pg.evaluate("""(function(){var SB=__dbg().SB,B=SB.B||SB;var o={};for(var k 
 print('built',info)
 chk('it is the official layout on the sandbox engine', info['official'], info)
 chk_errors(g); g.close()
-# Levels map and editor import both load the official layout
+# Level 2's Map, opened from the Levels screen, draws
 g=Rig(w=480,h=320,draw=False); pg=g.pg
 pg.evaluate("(ids)=>ids.forEach(function(i){var e=document.getElementById(i);if(e)e.click()})",['bTitle','bLevels','bMapL2'])
 until(pg, "()=>{var c=document.getElementById('lvmapc'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=0;i<d.length;i+=4)if(d[i]!==0x2a||d[i+1]!==0x24||d[i+2]!==0x19)n++;return n>10000}", 60000)   # the map is drawn after a short timeout
