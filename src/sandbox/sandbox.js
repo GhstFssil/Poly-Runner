@@ -1419,6 +1419,7 @@
   }
   function sbTick(dt, now) {
     var B = SB; if (!B || !playing) return;
+    toxClock += dt * 1000;                                       // the toxic clock: game time, by frames
     if (B.windH) sbWindFx(dt);
     var pp = player.position, ex = pp.x - L3_X, ez = pp.z, i, c, sn, onTox = false;
     if (B.sea4) B.sea4.position.x = Math.round(pp.x / 500) * 500;   // Oceana Crags Act 2's sea goes east and west with her (in steps, so it never seems to slide)
@@ -1483,12 +1484,12 @@
       gcI = 1e9; gcJ = 1e9;
     }
     sbTrigTick(dt, now); ex = pp.x - L3_X; ez = pp.z;
-    if (hp > 0 && !ballOn && !hovOn && now >= toxUntil && !onTox && B.toxLedge) {   // the top of a toxic ledge
+    if (hp > 0 && !ballOn && !hovOn && toxClock >= toxUntil && !onTox && B.toxLedge) {   // the top of a toxic ledge
       var tlh = sbLedge(pp.x, pp.z);
       if (ledTox && Math.abs(tlh) > 0.4) { var tgl = groundH(pp.x, pp.z); if (pp.y < tgl + 2.2 && pp.y > tgl - 3) onTox = true; }
     }
-    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && now >= toxUntil) { toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
-    if (hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && now >= toxUntil) {
+    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) { toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
+    if (hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) {
       var tcd = sbToxAt(B, ex, ez) || [];
       for (i = 0; i < tcd.length; i++) {
         var t = tcd[i]; if (Math.abs(t.x - ex) > t.rr || Math.abs(t.z - ez) > t.rr) continue;
@@ -1496,13 +1497,13 @@
         var tsf = Math.max(l3Top(pp.x, pp.z), sbSlabTop(pp.x, pp.z, pp.y));      // the surface the patch lies on (not a cave floor or a slab beneath it)
         var tsy = t.T !== undefined ? t.T : tsf + t.y;
         if (Math.abs(lx) <= t.hw && Math.abs(lz) <= t.hd && pp.y < tsy + 2.2 && pp.y > tsy - 3) {
-          toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); break;
+          toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); break;
         }
       }
     }
-    if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && now >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
+    if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
       var tgy = level3H(pp.x, pp.z);
-      if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = now + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
+      if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
     }
     for (i = 0; i < B.tips.length; i++) {
       var tp = B.tips[i]; if (B.tipDone[i]) continue; var inside;
@@ -1564,7 +1565,7 @@
     }
   }
   window.__tp = function (x, z) { player.position.set(x, groundH(x, z), z); fallTop = player.position.y; };
-  window.__dbg = function () { return { SB: SB, level: level, x: player.position.x, y: player.position.y, z: player.position.z, hp: hp, segs: segCount, segTotal: segTotal, playing: playing, cleared: cleared, hintTxt: hintFull, toxUntil: toxUntil, ballOn: ballOn, now: performance.now(), ground: groundH(player.position.x, player.position.z), en: MOBS.filter(function (e) { return e.sbp && e.act; }).length }; };
+  window.__dbg = function () { return { SB: SB, level: level, x: player.position.x, y: player.position.y, z: player.position.z, hp: hp, segs: segCount, segTotal: segTotal, playing: playing, cleared: cleared, hintTxt: hintFull, toxUntil: toxUntil, toxClock: toxClock, ballOn: ballOn, now: performance.now(), ground: groundH(player.position.x, player.position.z), en: MOBS.filter(function (e) { return e.sbp && e.act; }).length }; };
   window.__en = function () { return MOBS; };
   window.__enUpd = function (dt) { updateMobs(dt, performance.now()); };
   window.__mobs = function () { return MOBS; };
