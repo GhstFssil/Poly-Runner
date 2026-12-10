@@ -13290,7 +13290,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     function g(k, d) { return typeof c[k] === 'number' && isFinite(c[k]) ? c[k] : d; }
     var top = Math.max(1, g('stat.top', dialDef('stat.top'))), aT = Math.max(0.5, g('stat.accelT', dialDef('stat.accelT')));
     return { G: Math.max(1, g('stat.grav', dialDef('stat.grav'))), top: top, aT: aT, acc: top / aT, br: Math.max(0, g('stat.brake', dialDef('stat.brake'))), fr: Math.max(0, g('stat.fric', dialDef('stat.fric'))), grip: Math.max(0.5, g('stat.gripZ', dialDef('stat.gripZ'))), wg: Math.max(0, g('stat.wallGrip', dialDef('stat.wallGrip'))), fw: g('stat.fadeWall', dialDef('stat.fadeWall')) ? 1 : 0, fs: g('stat.fadeSlope', dialDef('stat.fadeSlope')) ? 1 : 0,
-      flo: MIN_UP / TILE, scrub: SCRUB, maxTurn: MAX_TURN, air: AIR_GRIP, dash: DASH_MAX, climb: Math.atan(CLIMB_SLOPE) * 57.29578, launch: LAUNCH_ANGLE * 57.29578 };
+      flo: Math.max(0, g('stat.minUp', dialDef('stat.minUp'))), scrub: SCRUB, maxTurn: MAX_TURN, air: AIR_GRIP, dash: Math.max(0, g('stat.dashMax', dialDef('stat.dashMax'))), climb: Math.atan(CLIMB_SLOPE) * 57.29578, launch: LAUNCH_ANGLE * 57.29578 };
   }
   function msF(v, d) { if (!isFinite(v)) return '—'; var p = Math.pow(10, d === undefined ? 1 : d), r = Math.round(v * p) / p; return (r < 0 ? '−' : '') + Math.abs(r); }
   function msS(v) { var r = Math.round(v * 10) / 10; return !isFinite(v) ? '—' : r > 0 ? '+' + r : r < 0 ? '−' + Math.abs(r) : '0'; }   // a signed rate
