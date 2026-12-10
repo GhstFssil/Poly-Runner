@@ -398,3 +398,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-10 03:10 | main | gameplay-edges: nightly notes for Ricky (1 BACKLOG suggestion); report sweep-reports/2026-12-10-gameplay-edges.md on Nightly-gameplay-edges
 - 2026-12-10 04:21 | main | path-editor-edges: notes for Ricky from Nightly 2026-12-10-path-editor-edges (3 BACKLOG items)
 - 2026-12-10 05:32 | main | tests sweep notes: Title Case question for Ricky in BACKLOG.md, See-Through No test entry removed (tested on Nightly-tests); report sweep-reports/2026-12-10-tests.md
+- 2026-12-10 09:23 | main | backlog: Ricky's answers to the 2026-12-10 questions: nine suggestions turned into Planned items (answered 2026-12-10), wind strength cap dropped (leave it)
