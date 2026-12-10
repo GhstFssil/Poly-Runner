@@ -34,7 +34,8 @@ chk('far from every wind: no streaks', ok, pg.evaluate("__windFx()"))
 # On a Cycle (1 s on, 2 s off), at -200, out of streak reach of the steady wind: resting, no push and no streaks; then it blows again
 C = [X - 200, 0]; ON = "a=>!!__wind(a[0],__gH(a[0],a[1])+1,a[1])"
 put(*C); ok = until(pg, "a=>!__wind(a[0],__gH(a[0],a[1])+1,a[1])", 5000, C)
-put(*C); r = pg.evaluate("a=>new Promise(function(res){var n=0,mx=0,fx=-1;(function f(){if(!__wind(a[0],__gH(a[0],a[1])+1,a[1])){mx=Math.max(mx,__state().speed);if(n++>=20)fx=__windFx();}if(n>=20&&fx>=0)return res([mx,fx,n]);requestAnimationFrame(f)})()})", C)
+# (all in the page: if it starts blowing again before 20 resting frames, wait for its next rest, put her back and count afresh)
+r = pg.evaluate("a=>new Promise(function(res){var n=0,mx=0,fx=-1,fresh=true;(function f(){if(!__wind(a[0],__gH(a[0],a[1])+1,a[1])){if(fresh){__put(a[0],__gH(a[0],a[1]),a[1]);__st({speed:0,vy:0});fresh=false;}else{mx=Math.max(mx,__state().speed);if(n++>=20)fx=__windFx();}}else{n=0;mx=0;fx=-1;fresh=true;}if(n>=20&&fx>=0)return res([mx,fx,n]);requestAnimationFrame(f)})()})", C)
 chk('On a Cycle, resting: no push (%.2f Zips at most) and no streaks (%s)' % (r[0] / 2, r[1]), ok and r[0] < 0.2 and r[1] == 0, r)
 ok = until(pg, ON, 5000, C)
 chk('  then it blows again, and pushes her', ok and until(pg, "()=>__state().speed>2", 3000))
