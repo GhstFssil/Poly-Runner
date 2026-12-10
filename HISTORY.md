@@ -423,3 +423,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-09 14:20 | main | tests: notes for Ricky from Nightly-tests 2026-12-09 second run (path_editor): one missing-test entry in BACKLOG.md; report sweep-reports/2026-12-09-tests.md
 - 2026-12-09 14:20 | Nightly-tests | tests: area path_editor (second run tonight, started by hand); 41/41 passed, added presets.py and duplicate.py; report sweep-reports/2026-12-09-tests.md
 - 2026-12-10 00:20 | Nightly-backlog | backlog: toxic ground (patches, toxic ledges and platforms, the Sink) takes its heart a second on game time (capped frames), not the wall clock (answered C261206 gameplay-edges item); test sandbox/poison_clock
+- 2026-12-10 00:26 | Nightly-backlog | backlog: Path Editor inspector holds a typed number to its box's min and max (placed stamps and the next stamp) (answered C261206 path-editor-edges item); test path_editor/inspector_clamp
