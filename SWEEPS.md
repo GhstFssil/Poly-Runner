@@ -8,15 +8,15 @@ Six sweeps each take a small, fixed share of the work every night, unattended, a
 | Performance | `perf` | `Nightly-perf` | `SWEEP-PERF.md` | one slice of set `all` (20) |
 | Gameplay edge cases | `gameplay-edges` | `Nightly-gameplay-edges` | `SWEEP-GAMEPLAY-EDGES.md` | one slice of set `gameplay` (15) |
 | Path Editor edge cases | `path-editor-edges` | `Nightly-path-editor-edges` | `SWEEP-PATH-EDITOR-EDGES.md` | one slice of set `path_editor` (5) |
-| The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | one test area (8) |
-| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to two BACKLOG.md items built |
+| The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | one test area (8), at most 3 tests changed |
+| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to four BACKLOG.md items built |
 
 ## Unattended rules
 - Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky (see "For Ricky").
 - CLAUDE.md applies (it loads when the repo is registered; don't read it again), except: the session-start summary, naming files before a big read, proposing a plan and waiting for a go-ahead, and the closing reply style.
 - Git identity: `git config user.email noreply@anthropic.com` and `git config user.name "Poly Runner nightly sweep"`. Never use or write Ricky's email. Commit messages end with the attribution lines this session was given; if none were given, `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - What a sweep may change is in its own file. Never: reformat or refactor beyond the fix or item; bump the version label or add a CHANGELOG entry (both come when Ricky merges); touch `audit-notes.md` (frozen); send a zip or publish anything; force-push, rebase or rewrite the sweep's branch (Ricky merges from it).
-- On `main` a sweep only appends to `.md` docs (never rewrites them, never sweep reports or state files; the backlog sweep also edits BACKLOG.md as its file says), then merges `main` into `next` ("For Ricky"). Everything else goes on its own branch.
+- On `main` a sweep only appends to `.md` docs (never rewrites them, never sweep reports or state files; the backlog sweep also edits BACKLOG.md as its file says, and the tests sweep deletes the `Missing test:` / `No test:` entries it wrote tests for), then merges `main` into `next` ("For Ricky"). Everything else goes on its own branch.
 - Never build from a `## Task:` section of BACKLOG.md.
 
 ## Names

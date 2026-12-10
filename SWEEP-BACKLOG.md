@@ -6,7 +6,9 @@ Tag `backlog`, branch `Nightly-backlog`, share: up to four BACKLOG.md items buil
 `sweep-reports/STATE-backlog.md` holds only "Tests added by nights" (nothing to start with).
 
 ## The work
-Read BACKLOG.md as it is on `main` (after step 1 the branch has the same copy). Go through the items in this order: entries marked `answered` (see "Ricky's answers"), then "## Unsorted", then "## Planned", each top to bottom. Skip "## Backburner" (parked by Ricky), items marked **Decision** that have no answer, any `## Task:` section, the "Built on Nightly-backlog" section, and the rest of "## Nightly sweep suggestions". An entry that lists several separate points counts as one item per point.
+Read BACKLOG.md as it is on `main` (after step 1 the branch has the same copy). Go through the items in this order: entries marked `answered` (see "Ricky's answers"), then "## Unsorted", then "## Planned", each top to bottom. Skip "## Backburner" (parked by Ricky), items marked **Decision** that have no answer, any `## Task:` section, the "Built on Nightly-backlog" section, and the rest of "## Nightly sweep suggestions" except its `Missing test:` and `No test:` entries (below). An entry that lists several separate points counts as one item per point.
+
+**Missing tests.** Up to two of the night's four items may be `Missing test:` or `No test:` entries from "## Nightly sweep suggestions", oldest first, taken after the answered entries and before "## Unsorted". Write only the test (step 4, without the `src/` part); it must pass 3 runs out of 3 on the current game. A test that fails because the game doesn't do what the entry describes is a possible bug: don't commit it, and replace the entry with one question in "## Nightly sweep suggestions". One that can't be made to pass reliably goes back unchanged, with a note in the report.
 
 For each item, in order:
 1. **Already done** (the game already does it): remove it from BACKLOG.md and say what you checked in the report.
