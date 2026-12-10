@@ -18,10 +18,6 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (C261206) gameplay-edges: Poison's "a heart a second" (toxic patches, toxic ledges, the Sink) counts game time by frames (the capped frame dt), not the wall clock, so below 20 frames a second it no longer takes hearts faster than game time passes; src/sandbox/sandbox.js toxUntil lines, src/core/loop.js frame (dt). answered 2026-12-09
-- [ ] (C261206) path-editor-edges: Clamp typed values in the inspector to each box's min/max (a ledge Length of -50 or a 0-second cycle no longer goes into the layout); path-editor.html applyOk (~1144). answered 2026-12-09
-- [ ] (C261207) gameplay-edges: Pressed against a tunnel's end wall (e.g. a 45-degree cave, depth 60, run in holding W), her speed and the Speedometer must not climb while she can't move (today about 65 Zips over 4 s): a blocked run holds her speed down; src/level1/level1.js groundH, src/sandbox/sandbox.js sbCaveQ, core movement. answered 2026-12-09
-- [ ] (C261207) gameplay-edges: Drop the flatShading option from MeshLambertMaterial (cave, wall and stamp meshes) to end the console warnings; the meshes already look flat; src/sandbox/sandbox.js 500, 877, 913, 971, 1219 and others. answered 2026-12-09
 - [ ] (C261208) backlog: Respawn messages, part 2 (C261204 gameplay-edges, split 2026-12-08-backlog): remove spawnAt's unused message argument (and spawnStart's) and every caller's message ('Back at checkpoint n', 'Back at the start', ''), across core, sandbox and ui in one change (Ricky OK'd the three areas); src/core/spawn.js spawnAt, src/sandbox/sandbox.js spawnStart, src/ui/screens.js, menu.js, menu-wiring.js, path-editor-host.js. answered 2026-12-09
 - [ ] (C261205) Terminal Velocity on Slopes (built-in dial): limit gravity's part only while the sum of her velocity and gravity's push points along gravity (downhill); going up it is never held, so gravity always slows a climb. When that sum is 0 it counts as an acceleration reset (the held amount starts over). answered 2026-12-09
 - [ ] (C261205) **Decision** (discuss with Ricky before building): a normal segment above a 3D segment makes a pillar she can be lifted onto (Y 238 to 1983 in one frame). Rather than an auto-slab or a Path Editor warning, consider a bigger project: uniting the 2D (height-map) and 3D surfaces back into one surface type. Workaround meanwhile: a Slab Thickness (10) on that segment; src/physics/ground.js, src/sandbox/sandbox.js. answered 2026-12-09
@@ -60,6 +56,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261209) backlog: Path Editor: stamps moved onto a hidden or locked layer leave the selection (answered C261205 path-editor-edges item); tests/path_editor/layer_moves.py
 - [x] (C261209) backlog: Path Editor: Layer-Split Overlap skips locked layers (answered C261205 path-editor-edges item); tests/path_editor/layer_moves.py
 - [x] (C261209) backlog: Path Editor: stamps of an unknown type are left out on load (answered C261205 path-editor-edges item); tests/path_editor/layer_moves.py
+- [x] (C261210) backlog: toxic ground takes its heart a second on game time, not the wall clock (answered C261206 gameplay-edges item); tests/sandbox/poison_clock.py
+- [x] (C261210) backlog: Path Editor inspector holds typed numbers to each box's min and max (answered C261206 path-editor-edges item); tests/path_editor/inspector_clamp.py
+- [x] (C261210) backlog: flatShading dropped from the Lambert materials (Sandbox meshes and mobs), ending the console warnings (answered C261207 gameplay-edges item); tests/sandbox/lambert_warnings.py
 
 ## Nightly sweep suggestions
 
@@ -116,3 +115,4 @@ Questions and suggestions the sweep may not act on (possible bugs that might be 
 - [ ] (C261209) tests: Missing test: Grass Canyon's old terrain, the Valley's cliff walls, the cave, the doorway and the mud ramp heights; src/level1/level1.js sections.
 - [ ] (C261209) tests: Missing test: Level 2's water, below its surface she drowns; src/level1/goal.js "Level 2's water".
 - [ ] (C261209) tests: Missing test: Paste after a reload, Ctrl+V pastes what was copied before the page was reloaded (the copy is kept in browser storage, polyrunner-pe-clip); path-editor.html copySel / pasteClip.
+- [ ] (C261210) backlog: Blocked run (C261207 gameplay-edges, answered 2026-12-09) not reproduced as written: in a 45-degree cave, depth 60, holding W, she stops at the end wall and her speed saw-tooths between about 4 and 10 Zips (each second's bump zeroes it, then she speeds up again), not 65. Should it read 0 the whole time she is held there, and was the 65 Zips seen with another character or setup? src/physics/ground.js physMove (bumps, BUMP_COOL), src/sandbox/sandbox.js cave walls (~1530).
