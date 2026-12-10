@@ -1,4 +1,4 @@
-# Sunset Hill Island: (centre -4700, -4700): the ring's ravines are about 100 wide on average, the island stands 100 higher, the floors and the ground outside stay put
+# Sunset Hill Island (centre X -4700, Z -4700): the ring's ravines are about 100 wide on average, the island stands 100 higher, the floors and the ground outside stay put
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 import sys,math
@@ -10,8 +10,7 @@ r=pg.evaluate("""()=>{var C=[-4700,-4700],ws=[],floors=[],out=[],inner=[];
  for(var a=0;a<72;a++){var th=a*Math.PI/36,dx=Math.cos(th),dz=Math.sin(th),r0=-1,r1=-1,fd=-1,dm=0;
   for(var r=50;r<760;r+=1){var x=C[0]+dx*r,z=C[1]+dz*r,d=__shDbg(x,z);if(d[1]>0){if(r0<0)r0=r;r1=r;if(d[1]>dm){dm=d[1];fd=r;}}else if(r0>=0)break;}
   if(r0<0)continue;
-  // the ravine's true width: along the ray, times how squarely the ray crosses it (the level line's direction from the field's gradient)
-  var xm=C[0]+dx*(r0+r1)/2,zm=C[1]+dz*(r0+r1)/2,e=3,gx=__shDbg(xm+e,zm)[1]-__shDbg(xm-e,zm)[1],gz=__shDbg(xm,zm+e)[1]-__shDbg(xm,zm-e)[1];
+  // the ravine's width as measured along the ray (not corrected for the angle the ray crosses it at)
   ws.push(r1-r0+1);
   var xf=C[0]+dx*fd,zf=C[1]+dz*fd,df=__shDbg(xf,zf);floors.push(df[2]);
   var xo=C[0]+dx*(r1+5),zo=C[1]+dz*(r1+5);out.push(__shDbg(xo,zo)[2]);

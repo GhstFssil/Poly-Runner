@@ -7,3 +7,8 @@
 - (characters) tests/characters/wall_climb.py, Wall Climb: no grab without Pyrarmor; in it W + Space grabs a wall, W climbs at 20 Zips, she pulls up onto a top she can stand on, Space jumps her off away from it, S climbs down and lets go on the ground (2026-12-08-backlog)
 - (path_editor) tests/path_editor/negative_length.py, Negative length: a file's negative segment lengths load as 0.5 (other lengths, 0 included, kept), on the first and a second path (2026-12-09-backlog)
 - (sandbox) tests/sandbox/tree_foot.py, Tree foot: a lake tree rebuilt while Comet skims over the lake still stands on the bed, not on the water (2026-12-09-backlog)
+- (sandbox) tests/sandbox/tree_foot_memory.py, Tree foot memory: each stamped tree's foot measured once per layout, reused on later rebuilds, measured again for a new layout (2026-12-09-backlog)
+- (path_editor) tests/path_editor/layer_moves.py, Layer moves: moved onto a hidden or locked layer (Layer box, Move All to Layer) stamps leave the selection; Layer-Split Overlap skips a locked layer; unknown stamp types left out on load (2026-12-09-backlog)
+- (sandbox) tests/sandbox/poison_clock.py, Poison clock: a Toxic Patch takes 2 hearts in 1.5 game seconds at 50 and at 5 frames a second (game time, not the wall clock) (2026-12-10-backlog)
+- (path_editor) tests/path_editor/inspector_clamp.py, Inspector clamp: typed numbers held to the box's min and max, for the next stamp (Platform Thickness 0 -> 0.5, kept when placed) and a placed Ledge (Length -50 -> 1, 1e6 -> 5000, 30 kept) (2026-12-10-backlog)
+- (sandbox) tests/sandbox/lambert_warnings.py, Lambert warnings: a layout with walls, a deck, a cave, ledges, a platform, a door, a plate, a target, a goal, a sign and mobs logs no flatShading warning (2026-12-10-backlog)
