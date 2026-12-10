@@ -1100,6 +1100,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (!ghost) h += '<div class="stats">' + (o.t === 'segchain' ? (chainPts(o).length + ' segs' + (o.follow === false ? ', on its own curve' : ', following the path')) : o.s !== undefined ? 'attached to the path: ' + Math.round(o.s) + ' along, ' + Math.round(o.u * 10) / 10 + ' across' : 'free on the map') + '</div>';
     return h;
   }
+  function boxNum(t) {                                           // a typed number, held to its box's min and max (a box without them takes any number)
+    var v = parseFloat(t.value) || 0, lo = parseFloat(t.min), hi = parseFloat(t.max);
+    if (isFinite(lo) && v < lo) v = lo; if (isFinite(hi) && v > hi) v = hi; return v;
+  }
   function applyOk(o, k, t, ghost) {                             // set one inspector field (key k, control t) on one stamp
     if (k === 'X' || k === 'Z') { var p = pos(o), x = k === 'X' ? parseFloat(t.value) || 0 : p.x, z = k === 'Z' ? parseFloat(t.value) || 0 : p.z; place2(o, x, z); }
     else if (k === 'after') {
@@ -1134,7 +1138,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     else if (k === 'whl' || k === 'post') { o[k] = t.value === '1'; DEF[o.t][k] = o[k]; }
     else if (k === 'look') { o.look = t.value; DEF[o.t].look = t.value; }
     else if (k === 'ya') { if (t.value === '' || !isFinite(parseFloat(t.value))) delete o.ya; else { o.ya = parseFloat(t.value); delete o.y; } }   // a typed Y fixes it at that height; an empty box puts it back on the ground
-    else { o[k] = parseFloat(t.value) || 0; if (DEF[o.t] && DEF[o.t][k] !== undefined && !isOneCrag(o)) DEF[o.t][k] = o[k]; }   // what you set is what the next one starts with
+    else { o[k] = boxNum(t); if (DEF[o.t] && DEF[o.t][k] !== undefined && !isOneCrag(o)) DEF[o.t][k] = o[k]; }   // what you set is what the next one starts with
     if (o.t === 'platform' && o.group) {
       if (k === 'group') { var mate = S.objs.filter(function (q) { return q !== o && q.t === 'platform' && q.group === o.group; })[0]; if (mate) { o.period = mate.period; o.dist = mate.dist; o.move = mate.move; } }
       else if (k === 'period' || k === 'dist' || k === 'move') S.objs.forEach(function (q) { if (q.t === 'platform' && q.group === o.group) q[k] = o[k]; });
@@ -1156,7 +1160,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       else if (k === 'follow') { N.follow = t.value === '1'; o.follow = N.follow; }
       renderInsp(); draw(); return;
     }
-    if (ghost && k === 'turn') { var N2 = NEXT[o.t] || (NEXT[o.t] = {}); o.turn = N2.turn = parseFloat(t.value) || 0; renderInsp(); draw(); return; }
+    if (ghost && k === 'turn') { var N2 = NEXT[o.t] || (NEXT[o.t] = {}); o.turn = N2.turn = boxNum(t); renderInsp(); draw(); return; }
     if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid) { o.links = (o.links || []).concat([lid]); if (!o.modeA) o.modeA = 'open'; } if (ghost) { if (!o.links) return; DEF[o.t] = DEF[o.t] || {}; DEF[o.t].links = o.links.slice(); DEF[o.t].modeA = o.modeA; renderInsp(); draw(); return; } afterEdit(false); renderInsp(); return; }
     applyOk(o, k, t, ghost);
     if (k === 'layer' && !ghost) dropUnpickable();

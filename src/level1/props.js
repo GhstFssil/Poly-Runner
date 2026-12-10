@@ -32,7 +32,7 @@
     return [post, board];
   }
   // ---- Toxic patches: square bubbles rise off the Sandbox's toxic ground, and touching it costs a heart ----
-  var TOX_H = 8, toxUntil = 0;
+  var TOX_H = 8, toxUntil = 0, toxClock = 0;   // toxClock: game milliseconds played in the Sandbox (capped frame dt), so toxic ground takes a heart per second of game time, not of the wall clock
   function l2PointAt(sg) {                                  // [x, z, heading x, heading z] on the runway's centre line, a distance sg along it
     for (var i = L2_PIECES.length - 1; i >= 0; i--) {
       var p = L2_PIECES[i]; if (sg < p.s0 && i > 0) continue;
