@@ -62,9 +62,10 @@ assert s.count(a5)==1
 s=s.replace(a5,"window.__weldlog.push([ch.key,la.map(function(l){return l.pts.length+(l.open?'o':'')}),lb.map(function(l){return l.pts.length+(l.open?'o':'')})]);"+a5)
 # Fixed-step play (core/physics_same.py): __fstep(n, ms, keys) holds the browser's own frames and runs n frames of exactly ms each,
 # on a clock of its own (starts at 1e6), so the same inputs give the same run on any build. __unhold() gives the frames back.
+# A later __fstep run carries that clock on (never back to an earlier time), so timers set on it (Surface Run's wallCool) stay valid.
 a7="  function frame(now) {\n    requestAnimationFrame(frame);\n"
 assert s.count(a7)==1
-s=s.replace(a7,"""  window.__fstep = function (n, ms, k) { if (!window.__held) { window.__held = true; window.__fnow = 1e6; last = 1e6; }
+s=s.replace(a7,"""  window.__fstep = function (n, ms, k) { if (!window.__held) { window.__held = true; window.__fnow = Math.max(1e6, window.__fnow || 0, performance.now()); last = window.__fnow; }
     if (k) for (var q in k) { if (q === 'jump') { if (k[q]) { jumpBuf = 0.15; spaceDown = true; } else spaceDown = false; } else keys[q] = k[q]; }
     for (var i = 0; i < n; i++) { window.__fnow += ms; frame(window.__fnow, true); } };
   window.__unhold = function () { window.__held = false; last = performance.now(); };
