@@ -13810,7 +13810,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           }
         }
         if (!hit && level === 3 && SB && SB.targets) for (j = 0; j < SB.targets.length && !hit; j++) { var tg = SB.targets[j]; if (!tg.on && tg.mv && sbTargetDist(tg, x, y, z).d < st.r) hit = starHitTarget(tg, st.dmg, now); }
-        if (!hit && y < groundH(x, z)) hit = true;              // into the ground
+        if (!hit && laserSolid(x, y, z, null)) hit = true;      // into the ground (or anything else with collision: in a Sandbox tunnel its floor and roof, not the hill above it)
         if (hit) g.position.set(x, y, z);
       }
       if (hit) { st.hitAt = now; continue; }
@@ -13890,7 +13890,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (!on || !playing) { aimEl.style.display = 'none'; return; }
     var pr = starParams(starLvl), d = starAimDir(), pp = player.position, x = pp.x, y = pp.y + PLAYER_H * 0.62, z = pp.z, k, n = Math.ceil(pr.range);
-    for (k = 1; k <= n; k++) { var f = Math.min(k, pr.range); var nx = pp.x + d.x * f, ny = pp.y + PLAYER_H * 0.62 + d.y * f, nz = pp.z + d.z * f; x = nx; y = ny; z = nz; if (ny < groundH(nx, nz)) break; }
+    for (k = 1; k <= n; k++) { var f = Math.min(k, pr.range); var nx = pp.x + d.x * f, ny = pp.y + PLAYER_H * 0.62 + d.y * f, nz = pp.z + d.z * f; x = nx; y = ny; z = nz; if (laserSolid(nx, ny, nz, null)) break; }
     var v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) { aimEl.style.display = 'none'; return; }
     var r = canvas.getBoundingClientRect(), sz = 26 + 10 * starLvl, cs = cometC('cStar');
     aimEl.style.display = ''; aimEl.style.left = (r.left + (v.x + 1) / 2 * r.width) + 'px'; aimEl.style.top = (r.top + (1 - v.y) / 2 * r.height) + 'px';
