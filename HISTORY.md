@@ -432,3 +432,10 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-10 01:36 | Nightly-bugs | bugs: slice 7; fixed the Rig Editor's Movement Details ignoring its Dodecadash top speed and Uphill Floor sliders (test characters/move_tables.py); report sweep-reports/2026-12-10-bugs.md
 - 2026-12-10 02:17 | Nightly-perf | perf: slice 7 (character stats tail, Molly's model, molly-update, molly-moves, lock-heading); nothing found; report sweep-reports/2026-12-10-perf.md
 - 2026-12-10 03:09 | Nightly-gameplay-edges | gameplay-edges: slice 7; nothing found to fix (Strafe/Sidestep at trees, ledges, platform edges; Comet throw/Hover/Fly edges); report sweep-reports/2026-12-10-gameplay-edges.md
+- 2026-12-10 03:10 | main | gameplay-edges: nightly notes for Ricky (1 BACKLOG suggestion); report sweep-reports/2026-12-10-gameplay-edges.md on Nightly-gameplay-edges
+- 2026-12-10 04:21 | main | path-editor-edges: notes for Ricky from Nightly 2026-12-10-path-editor-edges (3 BACKLOG items)
+- 2026-12-10 05:32 | main | tests sweep notes: Title Case question for Ricky in BACKLOG.md, See-Through No test entry removed (tested on Nightly-tests); report sweep-reports/2026-12-10-tests.md
+- 2026-12-10 09:23 | main | backlog: Ricky's answers to the 2026-12-10 questions: nine suggestions turned into Planned items (answered 2026-12-10), wind strength cap dropped (leave it)
+- 2026-12-11 01:24 | main | Nightly 2026-12-11-backlog: BACKLOG.md, 4 built items parked, 1 done item removed, 2 questions for Ricky; report sweep-reports/2026-12-11-backlog.md on Nightly-backlog
+- 2026-12-11 01:26 | main | bugs: notes for Ricky from Nightly 2026-12-11-bugs (one BACKLOG item: should Comet's star pass through doors and walls)
+- 2026-12-11 02:12 | main | perf sweep 2026-12-11: slice 8, nothing found; report on Nightly-perf
