@@ -15158,7 +15158,7 @@ var CHANGELOG = [
   var BIG_REST = 1500;      // ms after a Big Minion has been damaged before it can hurt her again
   function pushOutOf(ex, ez, dist) {                      // puts her dist from (ex, ez), flat, away from it. On a wall the part of the move across the wall's face is dropped (it would carry her up or down the wall)
     var pp = player.position, bx = pp.x - ex, bz = pp.z - ez, bd = Math.hypot(bx, bz);
-    if (bd < 0.001) { bx = -Math.sin(heading); bz = Math.cos(heading); bd = 1; }
+    if (bd < 0.001) { bx = Math.sin(heading); bz = Math.cos(heading); bd = 1; }   // standing exactly on her: straight back along her heading (she faces -sin, -cos)
     var mx = ex + bx / bd * dist - pp.x, mz = ez + bz / bd * dist - pp.z;
     if (wallOn && level === 3 && SB) { var w = srFind(pp.x - L3_X, pp.z, pp.y); if (w) { var sa = mx * w.lx + mz * w.lz; mx -= sa * w.lx; mz -= sa * w.lz; } }
     pp.x += mx; pp.z += mz;
