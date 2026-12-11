@@ -403,3 +403,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 01:26 | main | bugs: notes for Ricky from Nightly 2026-12-11-bugs (one BACKLOG item: should Comet's star pass through doors and walls)
 - 2026-12-11 02:12 | main | perf sweep 2026-12-11: slice 8, nothing found; report on Nightly-perf
 - 2026-12-11 03:29 | main | gameplay-edges: notes for Ricky from sweep-reports/2026-12-11-gameplay-edges.md (Barrier collision width question in BACKLOG.md)
+- 2026-12-11 08:20 | main | Nightly 2026-12-11-backlog: Ricky's answers: 7 suggestions rewritten as answered items at the top of Planned (object feet, raised goals, cave mouth slits, blocked run, Barrier glow, Movement Details, joined-chain limit); 3 deleted (opening drop, saved stat caps, held key after Faceplant)
