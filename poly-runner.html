@@ -11135,8 +11135,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       else if (o.t === 'wind') {                                   // Wind: a box along the strip, from the ground (or its true Y, see sbWindLift) up to its height, that pushes whoever is inside (see sbWindAt). Filed as short boxes 1 unit apart, like a squared ledge
         if (!B.windH) B.windH = sbHash(12);
-        var Wd = { o: o, half: o.w / 2, dv: o.dv * Math.PI / 180, acc: o.acc * TILE, top: o.top * TILE }; B.winds.push(Wd); B.maxW = Math.max(B.maxW || 0, o.w / 2 + 2);
-        n = Math.max(1, Math.ceil(o.len)); for (k = 0; k <= n; k++) { q = shapeAt(o, Math.min(o.len, k)); var wh = o.wdir === 'fixed' ? o.dh * Math.PI / 180 : q.th + o.dh * Math.PI / 180; var wp = { x: q.x, z: q.z, th: q.th, half: Wd.half, hl: k === 0 || k === n ? 0.5 : 0.55, sq: true, W: Wd, dx: Math.sin(wh), dz: -Math.cos(wh), gy: undefined, gs: undefined }; sbAdd(B.windH, q.x, q.z, wp); B.windP.push(wp); }   // windP: every piece, for the streaks
+        var Wd = { o: o, half: o.w / 2, dv: o.dv * Math.PI / 180, acc: o.acc * TILE, top: o.top * TILE }, wide = o.w > WIND_WIDE; B.winds.push(Wd); if (!wide) B.maxW = Math.max(B.maxW || 0, o.w / 2 + 2);   // a wide wind is filed apart (sbWindWide), so a lookup no longer pays for the widest wind in the layout
+        n = Math.max(1, Math.ceil(o.len)); for (k = 0; k <= n; k++) { q = shapeAt(o, Math.min(o.len, k)); var wh = o.wdir === 'fixed' ? o.dh * Math.PI / 180 : q.th + o.dh * Math.PI / 180; var wp = { x: q.x, z: q.z, th: q.th, half: Wd.half, hl: k === 0 || k === n ? 0.5 : 0.55, sq: true, W: Wd, dx: Math.sin(wh), dz: -Math.cos(wh), gy: undefined, gs: undefined }; if (wide) (B.windWL || (B.windWL = [])).push(wp); else sbAdd(B.windH, q.x, q.z, wp); B.windP.push(wp); }   // windP: every piece, for the streaks
       }
       else if (o.t === 'ramp') B.ramps.push({ T: T, y: o.y, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hl: o.len / 2, tn: Math.tan(o.ang * Math.PI / 180), boost: o.boost, rr: Math.hypot(o.w, o.len) / 2 + 1 });
       else if (o.t === 'hill' && o.sup) B.sups.push({ k: 'hill', x: p.x, z: p.z, R: o.r, h: o.h, rock: o.rock, T: T });   // a superseding hill: kept apart, see sbSupApply
@@ -11837,9 +11837,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (W.lift === undefined) { var o = W.o; W.lift = o.T !== undefined && o.ax !== undefined ? o.T - sbFoot(o.ax + L3_X, o.az) : 0; }
     return W.lift;
   }
+  var WIND_WIDE = 60;                                             // winds wider than this go in a coarser grid of their own
+  function sbWindWide(B) {                                        // the wide winds' grid, made the first time it is asked: each piece filed in every cell its box reaches, so a lookup reads one cell
+    var h = sbHash(64); B.windW = h;
+    B.windWL.forEach(function (e) {
+      var r = e.half + e.hl + 1e-6, i0 = Math.floor((e.x - r) / h.c), i1 = Math.floor((e.x + r) / h.c), j0 = Math.floor((e.z - r) / h.c), j1 = Math.floor((e.z + r) / h.c), i, j, k;
+      for (i = i0; i <= i1; i++) for (j = j0; j <= j1; j++) { k = (i + 4096) * 8192 + j + 4096; (h.m[k] || (h.m[k] = [])).push(e); }
+    });
+  }
   function sbWindAt(wx, wy, wz) {
     var B = SB; if (!B || !B.windH) return null;
-    var ex = wx - L3_X, best = null, h = B.windH, rad = B.maxW, i0 = Math.floor((ex - rad) / h.c), i1 = Math.floor((ex + rad) / h.c), j0 = Math.floor((wz - rad) / h.c), j1 = Math.floor((wz + rad) / h.c), i, j, q, a, e, r;
+    var ex = wx - L3_X, best = sbWindIn(B, B.windH, B.maxW || 0, ex, wy, wz, null);
+    if (B.windWL) { if (!B.windW) sbWindWide(B); best = sbWindIn(B, B.windW, 0, ex, wy, wz, best); }
+    if (!best) return null;
+    var dv = best.W.dv + (best.W.o.tg ? best.gs : 0), c = Math.cos(dv); WIND.dx = best.dx * c; WIND.dz = best.dz * c; WIND.dy = Math.sin(dv); WIND.acc = best.W.acc; WIND.top = best.W.top;   // past +-90 it tips over the top: -135 is -45 blowing the other way
+    return WIND;
+  }
+  function sbWindIn(B, h, rad, ex, wy, wz, best) {                // the strongest wind piece holding this point among grid h's cells within rad (best: the one to beat so far)
+    var i0 = Math.floor((ex - rad) / h.c), i1 = Math.floor((ex + rad) / h.c), j0 = Math.floor((wz - rad) / h.c), j1 = Math.floor((wz + rad) / h.c), i, j, q, a, e, r;
     for (i = i0; i <= i1; i++) for (j = j0; j <= j1; j++) {         // sbNear's cells, in its order, without a closure per call (the streaks ask this for every streak, every frame)
       a = h.m[(i + 4096) * 8192 + j + 4096]; if (!a) continue;
       for (q = 0; q < a.length; q++) {
@@ -11857,9 +11872,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         best = e;
       }
     }
-    if (!best) return null;
-    var dv = best.W.dv + (best.W.o.tg ? best.gs : 0), c = Math.cos(dv); WIND.dx = best.dx * c; WIND.dz = best.dz * c; WIND.dy = Math.sin(dv); WIND.acc = best.W.acc; WIND.top = best.W.top;   // past +-90 it tips over the top: -135 is -45 blowing the other way
-    return WIND;
+    return best;
   }
   function sbWindDv(w, vx, vy, vz, dt) {                         // how much speed the wind adds along its direction this frame: its push, but never past its top speed (along the wind)
     var along = vx * w.dx + vy * w.dy + vz * w.dz; return along >= w.top ? 0 : Math.min(w.acc * dt, w.top - along);
