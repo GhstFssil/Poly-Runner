@@ -255,6 +255,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var STRIDE = 100000, PSTART = [], PEND = [];                // every path has its own chain; a distance along path n counts from n * 100000
   function allPaths() { return [{ x: 0, z: 0, th: 0, y: 0, pieces: S.pieces }].concat((S.more || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: (m.th || 0) * Math.PI / 180, y: m.y || 0, pieces: m.pieces }; })); }
   function pcs(k) { return k === 0 ? S.pieces : S.more[k - 1].pieces; }
+  function pathLen(k) { return pcs(k).reduce(function (a, p) { p = upg(p); return a + (p.p3 ? Math.max(1, +p.len || 0) : +p.len || 0); }, 0); }   // how long path k is (the cap: STRIDE)
   function smoothS(t) { return t * t * (3 - 2 * t); }
   function upg(p) {
     if (p.disc) { p.rad = Math.max(2, p.rad > 0 ? p.rad : 40); p.len = 2 * p.rad; p.ang = 0; if (!(p.r > 0)) p.r = 640; p.dy = 0; return p; }   // a circular deck: its radius stands in for a length (in and out through the centre)
@@ -1322,8 +1323,15 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (v > mx) v = mx; else if (v < mn && !(v === 0 && (k0 === 'w0' || k0 === 'fl'))) v = mn;
       if (String(v) !== t.value) t.value = v;
     }
-    var wasHand = hasHand(upg(pc));
+    var wasHand = hasHand(upg(pc)), keep = JSON.stringify(pc), L0 = pathLen(pk);
     if (!segEdit(pk, pi, t.dataset.k, v, t.value)) { hist.pop(); renderPieces(); return; }
+    if (t.tagName !== 'SELECT' && pathLen(pk) > STRIDE && pathLen(pk) > L0) {   // past the path length cap (distances along path n count from n * 100000): the edit is held to the most that still fits
+      var lst = pcs(pk), v0 = segVals(upg(JSON.parse(keep)), pk, pi)[t.dataset.k], lo = +v0, hi = v, fits = function (q) { lst[pi] = JSON.parse(keep); return segEdit(pk, pi, t.dataset.k, q, String(q)) && pathLen(pk) <= Math.max(STRIDE, L0); };
+      if (isNaN(lo) || !fits(lo)) { lst[pi] = JSON.parse(keep); hist.pop(); renderPieces(); $('msg').textContent = 'A path can be at most ' + STRIDE + ' long.'; return; }
+      for (var bi = 0; bi < 50; bi++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+      var lr2 = Math.round(lo * 100) / 100; if (!fits(lr2)) { lr2 = lo; fits(lo); }
+      pc = lst[pi]; t.value = lr2; $('msg').textContent = 'A path can be at most ' + STRIDE + ' long: held at ' + lr2 + '.';
+    }
     afterEdit(false);
     if (t.dataset.k === 'gf' || t.dataset.k === 'sm' || t.dataset.k === 'p3' || (pc.p3 && t.dataset.k !== 'tx') || wasHand !== hasHand(pc)) { renderPieces(); return; }
     var vals = segVals(upg(pc), pk, pi);                          // the other fields show what now follows
@@ -1410,7 +1418,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     try {
       var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap(); snapped = true;
       S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: j.width || 9, pieces: j.pieces, terrain: j.terrain || '', timeLimit: j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).filter(function (r) { if (r && Object.prototype.hasOwnProperty.call(NAMES, r.type)) return true; unk++; return false; }).map(function (r) {
-        var o = { t: r.type, rot: r.rot || 0, y: r.y || 0 }; if (typeof r.yAbs === 'number') o.ya = r.yAbs; if (r.noAttach) o.noat = true; if (r.s !== undefined) { o.s = r.s; o.u = r.u; } else { o.x = r.x; o.z = r.z; }
+        var o = { t: r.type, rot: r.rot || 0, y: r.y || 0 }; if (typeof r.yAbs === 'number') o.ya = r.yAbs; if (r.noAttach) o.noat = true; if (r.s !== undefined) { o.s = r.s; o.u = r.u || 0; } else { o.x = r.x || 0; o.z = r.z || 0; }   // a file missing Across, X or Z: 0, as a reopened save reads it (not NaN)
         if (r.type === 'toxic') { o.w = r.width || r.size || 12; o.d = r.length || r.size || 12; }
         if (r.type === 'door') {
           var dr = function (q, d) { return { mode: q.mode || 'cycle', open: q.open === undefined ? d.open : q.open, shut: q.closed === undefined ? d.shut : q.closed, phase: q.phase === undefined ? d.phase : q.phase, speed: q.speed === undefined ? d.speed : q.speed, slide: q.slide === 'edge' ? 'edge' : q.sink === false ? 'none' : q.sink === undefined && !q.slide ? d.slide : 'down', sTx: q.shutTiltX === undefined ? d.sTx : q.shutTiltX, sTz: q.shutTiltZ === undefined ? d.sTz : q.shutTiltZ, oTx: q.openTiltX === undefined ? d.oTx : q.openTiltX, oTz: q.openTiltZ === undefined ? d.oTz : q.openTiltZ }; };
