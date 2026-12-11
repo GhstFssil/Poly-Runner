@@ -426,3 +426,10 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-10 00:26 | Nightly-backlog | backlog: Path Editor inspector holds a typed number to its box's min and max (placed stamps and the next stamp) (answered C261206 path-editor-edges item); test path_editor/inspector_clamp
 - 2026-12-10 00:38 | Nightly-backlog | backlog: flatShading dropped from every MeshLambertMaterial (Sandbox ground, walls, decks, caves, stamps; mobs too, same warning) to end the console warnings (answered C261207 gameplay-edges item); test sandbox/lambert_warnings
 - 2026-12-10 00:39 | Nightly-backlog | backlog: items: toxic ground on game time, Path Editor inspector clamp, flatShading dropped from Lambert materials; blocked tunnel run not reproduced as described (question for Ricky); report sweep-reports/2026-12-10-backlog.md
+- 2026-12-10 00:39 | main | backlog: notes for Ricky (2026-12-10-backlog): three answered items parked as built on Nightly-backlog, blocked-run item turned into a question; report sweep-reports/2026-12-10-backlog.md on Nightly-backlog
+- 2026-12-10 01:36 | main | bugs: nightly 2026-12-10-bugs notes for Ricky (3 BACKLOG items); fix and report on Nightly-bugs
+- 2026-12-10 02:17 | Nightly-perf | perf: slice 7; nothing found; report sweep-reports/2026-12-10-perf.md on Nightly-perf
+- 2026-12-10 03:10 | main | gameplay-edges: nightly notes for Ricky (1 BACKLOG suggestion); report sweep-reports/2026-12-10-gameplay-edges.md on Nightly-gameplay-edges
+- 2026-12-10 04:21 | main | path-editor-edges: notes for Ricky from Nightly 2026-12-10-path-editor-edges (3 BACKLOG items)
+- 2026-12-10 05:32 | main | tests sweep notes: Title Case question for Ricky in BACKLOG.md, See-Through No test entry removed (tested on Nightly-tests); report sweep-reports/2026-12-10-tests.md
+- 2026-12-10 09:23 | main | backlog: Ricky's answers to the 2026-12-10 questions: nine suggestions turned into Planned items (answered 2026-12-10), wind strength cap dropped (leave it)
