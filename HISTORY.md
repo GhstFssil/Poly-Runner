@@ -402,3 +402,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 01:24 | main | Nightly 2026-12-11-backlog: BACKLOG.md, 4 built items parked, 1 done item removed, 2 questions for Ricky; report sweep-reports/2026-12-11-backlog.md on Nightly-backlog
 - 2026-12-11 01:26 | main | bugs: notes for Ricky from Nightly 2026-12-11-bugs (one BACKLOG item: should Comet's star pass through doors and walls)
 - 2026-12-11 02:12 | main | perf sweep 2026-12-11: slice 8, nothing found; report on Nightly-perf
+- 2026-12-11 03:29 | main | gameplay-edges: notes for Ricky from sweep-reports/2026-12-11-gameplay-edges.md (Barrier collision width question in BACKLOG.md)
