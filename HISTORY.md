@@ -424,14 +424,16 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-10 00:39 | main | backlog: notes for Ricky (2026-12-10-backlog): three answered items parked as built on Nightly-backlog, blocked-run item turned into a question; report sweep-reports/2026-12-10-backlog.md on Nightly-backlog
 - 2026-12-10 01:36 | main | bugs: nightly 2026-12-10-bugs notes for Ricky (3 BACKLOG items); fix and report on Nightly-bugs
 - 2026-12-10 02:17 | Nightly-perf | perf: slice 7; nothing found; report sweep-reports/2026-12-10-perf.md on Nightly-perf
+- 2026-12-10 03:10 | main | gameplay-edges: nightly notes for Ricky (1 BACKLOG suggestion); report sweep-reports/2026-12-10-gameplay-edges.md on Nightly-gameplay-edges
+- 2026-12-10 04:21 | main | path-editor-edges: notes for Ricky from Nightly 2026-12-10-path-editor-edges (3 BACKLOG items)
 - 2026-12-09 14:20 | Nightly-tests | tests: area path_editor (second run tonight, started by hand); 41/41 passed, added presets.py and duplicate.py; report sweep-reports/2026-12-09-tests.md
 - 2026-12-10 00:20 | Nightly-backlog | backlog: toxic ground (patches, toxic ledges and platforms, the Sink) takes its heart a second on game time (capped frames), not the wall clock (answered C261206 gameplay-edges item); test sandbox/poison_clock
 - 2026-12-10 00:26 | Nightly-backlog | backlog: Path Editor inspector holds a typed number to its box's min and max (placed stamps and the next stamp) (answered C261206 path-editor-edges item); test path_editor/inspector_clamp
 - 2026-12-10 00:38 | Nightly-backlog | backlog: flatShading dropped from every MeshLambertMaterial (Sandbox ground, walls, decks, caves, stamps; mobs too, same warning) to end the console warnings (answered C261207 gameplay-edges item); test sandbox/lambert_warnings
 - 2026-12-10 00:39 | Nightly-backlog | backlog: items: toxic ground on game time, Path Editor inspector clamp, flatShading dropped from Lambert materials; blocked tunnel run not reproduced as described (question for Ricky); report sweep-reports/2026-12-10-backlog.md
-- 2026-12-10 01:36 | Nightly-bugs | bugs: slice 7; fixed the Rig Editor's Movement Details ignoring its Dodecadash top speed and Uphill Floor sliders (test characters/move_tables.py); report sweep-reports/2026-12-10-bugs.md
-- 2026-12-10 02:17 | Nightly-perf | perf: slice 7 (character stats tail, Molly's model, molly-update, molly-moves, lock-heading); nothing found; report sweep-reports/2026-12-10-perf.md
-- 2026-12-10 03:09 | Nightly-gameplay-edges | gameplay-edges: slice 7; nothing found to fix (Strafe/Sidestep at trees, ledges, platform edges; Comet throw/Hover/Fly edges); report sweep-reports/2026-12-10-gameplay-edges.md
+- 2026-12-10 00:39 | main | backlog: notes for Ricky (2026-12-10-backlog): three answered items parked as built on Nightly-backlog, blocked-run item turned into a question; report sweep-reports/2026-12-10-backlog.md on Nightly-backlog
+- 2026-12-10 01:36 | main | bugs: nightly 2026-12-10-bugs notes for Ricky (3 BACKLOG items); fix and report on Nightly-bugs
+- 2026-12-10 02:17 | Nightly-perf | perf: slice 7; nothing found; report sweep-reports/2026-12-10-perf.md on Nightly-perf
 - 2026-12-10 03:10 | main | gameplay-edges: nightly notes for Ricky (1 BACKLOG suggestion); report sweep-reports/2026-12-10-gameplay-edges.md on Nightly-gameplay-edges
 - 2026-12-10 04:21 | main | path-editor-edges: notes for Ricky from Nightly 2026-12-10-path-editor-edges (3 BACKLOG items)
 - 2026-12-10 05:32 | main | tests sweep notes: Title Case question for Ricky in BACKLOG.md, See-Through No test entry removed (tested on Nightly-tests); report sweep-reports/2026-12-10-tests.md
@@ -439,3 +441,14 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 01:24 | main | Nightly 2026-12-11-backlog: BACKLOG.md, 4 built items parked, 1 done item removed, 2 questions for Ricky; report sweep-reports/2026-12-11-backlog.md on Nightly-backlog
 - 2026-12-11 01:26 | main | bugs: notes for Ricky from Nightly 2026-12-11-bugs (one BACKLOG item: should Comet's star pass through doors and walls)
 - 2026-12-11 02:12 | main | perf sweep 2026-12-11: slice 8, nothing found; report on Nightly-perf
+- 2026-12-10 01:36 | Nightly-bugs | bugs: slice 7; fixed the Rig Editor's Movement Details ignoring its Dodecadash top speed and Uphill Floor sliders (test characters/move_tables.py); report sweep-reports/2026-12-10-bugs.md
+- 2026-12-10 01:36 | Nightly-bugs | bugs: slice 7; fixed the Rig Editor's Movement Details ignoring its Dodecadash top speed and Uphill Floor sliders (test characters/move_tables.py); report sweep-reports/2026-12-10-bugs.md
+- 2026-12-10 02:17 | Nightly-perf | perf: slice 7 (character stats tail, Molly's model, molly-update, molly-moves, lock-heading); nothing found; report sweep-reports/2026-12-10-perf.md
+- 2026-12-10 03:09 | Nightly-gameplay-edges | gameplay-edges: slice 7; nothing found to fix (Strafe/Sidestep at trees, ledges, platform edges; Comet throw/Hover/Fly edges); report sweep-reports/2026-12-10-gameplay-edges.md
+- 2026-12-10 04:21 | Nightly-path-editor-edges | path-editor-edges: slice 2; a layout file's stamp with no Across, X or Z now opens at 0 instead of NaN (was invisible, saved null); test path_editor/missing_position; report sweep-reports/2026-12-10-path-editor-edges.md
+- 2026-12-10 05:32 | Nightly-tests | tests: area rig_editor; fixed flaky save_to_game_broken.py (waits for the broken stored model to be turned away), added see_through.py and comet_upgrade.py; report sweep-reports/2026-12-10-tests.md
+- 2026-12-11 00:45 | Nightly-backlog | backlog: test hook __fstep carries its clock on after __unhold() instead of restarting at 1e6, so Surface Run catches her in a second run (answered C261207 gameplay-edges item); tests/sandbox/fstep_clock.py
+- 2026-12-11 00:48 | Nightly-backlog | backlog: a mob standing exactly on her pushes her straight back along her heading (was forward across, backward along) (answered C261208 bugs item); tests/mobs/push_out.py
+- 2026-12-11 00:53 | Nightly-backlog | backlog: Path Editor holds a typed segment edit (Length, Curve, Circular Deck Radius, 3D segment fields, end point) to the most that keeps its path at 100000 long or less, with a note (answered C261208 backlog item); tests/path_editor/path_cap.py
+- 2026-12-11 01:23 | Nightly-backlog | backlog: winds wider than 60 filed in a 64-unit grid of their own (each piece in every cell its box reaches), so a wind lookup no longer pays for the widest wind: Sunset Hill about 45 to 1.5-3.4 microseconds a lookup (answered C261208 perf item); tests/sandbox/wide_wind.py
+- 2026-12-11 01:23 | Nightly-backlog | backlog: items __fstep clock, mob push-out, path cap, wide-wind grid built; PE load of non-stamps already done; heading setter rename tried and undone (stored core runs depend on the old no-op); report sweep-reports/2026-12-11-backlog.md
