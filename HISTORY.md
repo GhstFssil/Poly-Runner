@@ -405,3 +405,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 03:29 | main | gameplay-edges: notes for Ricky from sweep-reports/2026-12-11-gameplay-edges.md (Barrier collision width question in BACKLOG.md)
 - 2026-12-11 08:20 | main | Nightly 2026-12-11-backlog: Ricky's answers: 7 suggestions rewritten as answered items at the top of Planned (object feet, raised goals, cave mouth slits, blocked run, Barrier glow, Movement Details, joined-chain limit); 3 deleted (opening drop, saved stat caps, held key after Faceplant)
 - 2026-12-11 18:10 | main | Docs: hosting, releases and sweeps described as the home server (repo /srv/git, Caddy, Cloudflare Tunnel, release hook, nightly run), not GitHub/Pages (Ricky, Tavern server B3 part 6)
+- 2026-12-11 18:17 | main | Docs: links point to Tavern-Manager's SERVER.md (the server guide is retired); release hook wording, not workflow
