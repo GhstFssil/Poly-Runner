@@ -7,6 +7,14 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
+- [ ] (C261212) bugs: Toxic ground's heart loss is clamped at 0 like the other damage paths, so at half a heart her health never reads -0.5 before she is sent back; src/sandbox/sandbox.js toxic ground (~1504, 1513, 1519). answered 2026-12-12
+- [ ] (C261212) bugs: Efficiency: run_area.py shows the failing test's own file and line, not only Playwright's last line; tests/run_area.py failure summary. answered 2026-12-12
+- [ ] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick. answered 2026-12-12
+- [ ] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing; tests/lib, SWEEP-PERF.md The work. answered 2026-12-12
+- [ ] (C261212) gameplay-edges: Escape acts as each screen's Back button on the Characters, Changelog, Dev Tools, Saves, Physics and Pick a Character screens; src/core/input.js (Escape line), src/ui/menu-wiring.js. answered 2026-12-12
+- [ ] (C261212) gameplay-edges: The Health card's hearts wrap to a second row after 4, so 6 or more hearts in a narrow window stay on screen; src/ui/page-head.html (#hp). answered 2026-12-12
+- [ ] (C261212) path-editor-edges: A placed stamp's X and Z boxes are held to -99999 to 99999 like every other box; path-editor.html, applyOk (~1139). answered 2026-12-12
+- [ ] (C261212) path-editor-edges: Efficiency: SWEEPS.md's Testing rules write the run as `--only name,name` (comma-separated); SWEEPS.md, Testing rules. answered 2026-12-12
 - [ ] (C261208) bugs: Heading hook, part 2 (split 2026-12-11-backlog): the sandbox and ui tests set her heading with `__setHd` in place of `__hd(v)` (which never set it: tests/sandbox/wall_path_surface_run.py, fstep_clock.py, ui/camera_follow.py); a test that then fails because it relied on the unset heading is set up to test what it says, as the core tests were; tests/sandbox, tests/ui.
 - [ ] (C261208) bugs: Heading hook, part 3 (split 2026-12-11-backlog): the same for the characters and rig_editor tests (star_throw, pyrarmor, star_tunnel, wall_climb, punch, comet, drift_preview, brass_page); tests/characters, tests/rig_editor.
 - [ ] (R261206) backlog: Faceplant instead of damage: a collision below half her Collision Box Height that would cost a heart today (50 Zips straight into it, outside the Barrier) faceplants her instead, and she carries on over the surface; on ledge lips and too-steep slopes curving into gentler ground (e.g. 80° into 20°); src/physics/ground.js physMove bumps, phys.bumpHurt. answered 2026-12-11
@@ -69,22 +77,22 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261211) backlog: Save to Game works from Barrier mode; tests/rig_editor/save_to_game.py
 - [x] (C261211) backlog: Gravity Ramp is a built-in dial (saved values dropped); Mud Grip Speed built-in dial split from Uphill Floor; tests/core/gravity_ramp_dial.py, tests/core/mud_grip.py
 - [x] (C261211) backlog: Stats tab grouped under headings; tests/rig_editor/stat_groups.py
+- [x] (C261211) backlog: SWEEPS.md: test runs write their output to a log file, never piped into tail; SWEEPS.md, Testing rules (docs only)
+- [x] (C261211) backlog: shared Phys set-up (tests/lib/phys.py) for 12 core physics tests; tests/core/physics_same.py and 11 others
+- [x] (C261212) bugs: a minion touch whose damage rounds to nothing (Pyrarmor, Damage 0) does nothing: no hurt flash, no hit cooldown; tests/mobs/zero_touch.py
+- [x] (C261212) bugs: health.js top comment without the hard-landing numbers (a stat that can change); comment only
 
 ## Nightly Sweep Questions
-- [ ] (C261211) backlog: Efficiency: area runs write their output to a log file (`python3 -u tests/run_area.py <area> > /tmp/<area>.log`), never through a pipe into `tail` and never under a time limit shorter than the area (a rig_editor run was cut off at 50 minutes with nothing to show); Q: make it?; Rec: yes (85%); SWEEPS.md, Testing rules
-- [ ] (C261211) backlog: Efficiency: one shared `place()` / `run()` in tests/lib for the core physics tests (12 files carry the same few lines, so a hook change like `__setHd` touches all of them); Q: make it?; Rec: yes (70%); tests/lib, tests/core
+- [ ] (C261212) backlog: Efficiency: a `hurt_flashes(pg)` helper in tests/lib (counts the hurt flashes; tests/mobs/pyrarmor_laser.py and zero_touch.py each carry the same MutationObserver line); Q: make it?; Rec: yes (60%); tests/lib/check.py; asked 2026-12-12
 
 ## Nightly sweep suggestions
 
 Missing tests the sweeps found are appended below by the sweeps themselves, one line each, tagged with the night (`(CYYMMDD) <tag>:`); details are in that night's report in `sweep-reports/`. Their questions go in "Nightly Sweep Questions" above (answered on the Tavern landing's Nightly Sweep Questions page). Ricky promotes or deletes them.
-- [ ] (C261204) tests: Missing test: Dodecadash launch speed, 20 Zips per second held, 120 at most; src/core/loop.js "Dodecadash".
 - [ ] (C261204) tests: Missing test: mud ramp, below 30 Zips she can't grip, turns round and slides back down; src/core/loop.js "The mud ramp".
-- [ ] (C261204) tests: Missing test: Jump height (JUMP_H) and a press just before landing remembered; src/core/loop.js "Jump".
 - [ ] (C261204) tests: Missing test: glance-off collisions, a wall hit slides her along it instead of stopping her; src/core/loop.js (~line 223).
 - [ ] (C261204) tests: Missing test: slopes push her along the fall line; src/core/loop.js "Slopes".
 - [ ] (C261204) tests: Missing test: Pitch, her frame tilts nose up rising and nose down falling; src/core/loop.js "Pitch".
 - [ ] (C261204) tests: Missing test: Drift crouch shows while drifting; src/core/loop.js "Drift".
-- [ ] (C261204) tests: Missing test: spawn effect, about a second, red glow for Molly and blue for Comet; src/core/spawn.js.
 - [ ] (C261205) No test: View 3D picking (tests/path_editor/view3d_picking.py deleted by the path-editor-edges sweep: Shift+click add / remove in the 3D View failed 2 of 4 runs after one fix attempt; may be a real intermittent fault)
 - [ ] (C261205) tests: Missing test: Walls, a path banked past 80 degrees is a tilted plane she runs on as on flat ground (and can leave); src/sandbox/sandbox.js "Walls" (~815).
 - [ ] (C261205) tests: Missing test: cave mouth, where a cave meets the terrain the ground over its opening is left out so she can run straight in; src/sandbox/sandbox.js ~1694.
@@ -99,7 +107,7 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261207) tests: Missing test: mobs keep apart, two mobs chasing her do not overlap; src/mobs/mobs.js (keep each other apart)
 - [ ] (C261207) tests: Missing test: laser blocked, a wall between a Roost Gazer and her stops its shots; src/mobs/mobs.js (gzSight, laserSolid)
 - [ ] (C261207) tests: Missing test: dead pieces and restart, a beaten mob's pieces vanish after 3 s and mobs come back on restart; src/mobs/mobs.js (killMob, resetMobs)
-- [ ] (C261208) tests: Missing test: hard landing tiers, a 30+ unit fall costs one heart, 60+ two, 90+ all three; src/ui/health.js "Health"
+- [ ] (C261208) tests: Missing test: hard landing tiers, a fall past each landing height costs one more heart (the heights are a stat: read them from landFall, don't fix them in the test); src/ui/health.js landFall
 - [ ] (C261208) tests: Missing test: Breath, fully under water five bubbles show, one pops every 10 s and the last sends her back; src/ui/health.js "Breath"
 - [ ] (C261208) tests: Missing test: Physics Recorder, while on every frame of play is logged and can be exported; src/ui/screens.js "Physics Recorder"
 - [ ] (C261208) tests: Missing test: scoring, 100 points per tenth of a second left, doubled per heart, plus the Segs; src/ui/screens.js "The scoring"
