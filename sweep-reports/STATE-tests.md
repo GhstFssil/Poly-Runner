@@ -1,4 +1,4 @@
-Next area: sandbox
+Next part: sandbox 2/3
 
 ## Tests added by nights
 - (core) tests/core/sidestep.py, left / right button walks her sideways at the Sidestep speed, Step clips show, the run wins over them; now waits for her heading to settle after the spawn (2026-12-06-tests)
@@ -9,6 +9,10 @@ Next area: sandbox
 - (core) tests/core/dodecadash.py, in the Barrier S held then let go launches her at 20 Zips per second held, held to 120, under 0.25 s nothing (2026-12-12-tests)
 - (core) tests/core/jump_buffer.py, Space pressed 0.1 s before landing jumps on landing, 0.4 s before is forgotten (2026-12-12-tests)
 - (core) tests/core/spawn_effect.py, a respawn starts the spawn effect, red for Molly, blue for Comet, over by 1.2 s (2026-12-12-tests)
+- (sandbox) tests/sandbox/height_modes.py, an Additive hill stacks on the hill it crosses (heights add), an Independent one shows the taller of the two; Additive Crags stand on a hill, Independent ones lower than it leave it unchanged (2026-12-12-run2-tests)
+- (sandbox) tests/sandbox/cave_mouth.py, where a cave goes into a hill no Ground Chunk triangles are left across its opening (28 without the cave), and she runs 30 into the tunnel under its roof (2026-12-12-run2-tests)
+- (sandbox) tests/sandbox/chunk_streaming.py, moved far off, Ground Chunks build one a frame, hers first then nearest first; those round the start drop out; two chunks across a hill share their edge heights (2026-12-12-run2-tests)
 
 ## Time and efficiency by nights
 - 2026-12-12-tests: 32 min, efficiency 80
+- 2026-12-12-run2-tests: 15 min, efficiency 74
