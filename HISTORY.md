@@ -472,3 +472,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 22:04 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
 - 2026-12-11 22:12 | main | SWEEP-BACKLOG.md: the backlog sweep now turns every Nightly sweep suggestion that is not a Missing test/No test entry into a Nightly Sweep Question (Ricky asked; they were skipped before)
 - 2026-12-11 22:18 | main | BACKLOG.md: 15 items moved to Nightly Sweep Questions as questions with Recs (4 suggestions, 10 Unsorted, the faceplant item from Planned), asked like a backlog sweep night, nothing built or checked (Ricky asked)
+- 2026-12-11 22:24 | main | BACKLOG.md: Ricky answered tonight's 15 questions: 8 to the top of Planned (answered 2026-12-11), 5 dropped (Rise field left to One Surface phase 5, four flaky-test entries), 2 reworded with more detail and left open (the seven deleted tests, the stomp test's check)
