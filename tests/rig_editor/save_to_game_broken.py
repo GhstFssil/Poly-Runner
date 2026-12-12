@@ -24,6 +24,7 @@ g.close()
 
 bad={'Foot.len':0,'sides':1e7,'m.slide.3.t':0.05,'cSuit':'xyz','barrier.radius':0,'m.drift.rate':-9,'stat.hearts':500,'barrier.cBody':'nope'}
 g=Rig(draw=False, storage={'runnerRig2':json.dumps(bad),'mollyGlb':bad64})
+until(g.pg, "()=>__molly().stored===0", 15000)   # the stored model is tried first and turned away a moment later (molly.js: mollyLoad's fallback)
 m=molly(g)
 chk('a browser holding the broken model starts with the built-in Molly', whole(m, m0['verts']) and m['stored']==0, m)
 chk('the game\'s hearts are held at 12', g.ev("document.getElementById('hearts').children.length")==12)

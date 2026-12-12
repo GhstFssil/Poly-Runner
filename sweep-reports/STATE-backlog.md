@@ -12,3 +12,7 @@
 - (sandbox) tests/sandbox/poison_clock.py, Poison clock: a Toxic Patch takes 2 hearts in 1.5 game seconds at 50 and at 5 frames a second (game time, not the wall clock) (2026-12-10-backlog)
 - (path_editor) tests/path_editor/inspector_clamp.py, Inspector clamp: typed numbers held to the box's min and max, for the next stamp (Platform Thickness 0 -> 0.5, kept when placed) and a placed Ledge (Length -50 -> 1, 1e6 -> 5000, 30 kept) (2026-12-10-backlog)
 - (sandbox) tests/sandbox/lambert_warnings.py, Lambert warnings: a layout with walls, a deck, a cave, ledges, a platform, a door, a plate, a target, a goal, a sign and mobs logs no flatShading warning (2026-12-10-backlog)
+- (sandbox) tests/sandbox/fstep_clock.py, Fixed-step clock: after __unhold() a second __fstep run carries the clock on, so Surface Run catches her again (2026-12-11-backlog)
+- (mobs) tests/mobs/push_out.py, Push out: a mob exactly on her pushes her straight back along her heading, at three headings (2026-12-11-backlog)
+- (path_editor) tests/path_editor/path_cap.py, Path cap: a typed Length, Circular Deck Radius or Loop Radius that takes a path past 100000 is held to the most that fits, on a second path too; fitting and shortening edits kept (2026-12-11-backlog)
+- (sandbox) tests/sandbox/wide_wind.py, Wide wind: a 600-wide and a 40-wide wind both blow where they lie, the stronger wins where they cross, nothing past the edges; a narrow-wind lookup under 20 microseconds (2026-12-11-backlog)
