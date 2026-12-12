@@ -9352,7 +9352,11 @@ function renderAnim(){
   }
 }
 var STAT_ROWS=window.__physDials.rows.filter(function(r){return !r.set;}).map(function(r){return r.u==='tog'?[r.k,r.l,'tog']:[r.k,r.l,r.u,r.lo,r.hi,r.st];});   /* the Stats tab's rows: the game's Dial Table (src/physics/dials.js) */
-function renderStats(){var h=$('#statRows');if(!h)return;h.innerHTML='';addRows(h,STAT_ROWS,{anim:1,stat:1});var sc=document.createElement('div');sc.id='statLive';sc.style.cssText='margin-top:10px;max-width:460px';h.appendChild(sc);statCardRefresh();}   /* the Stats menu at the top of the panel */
+function statGroups(){   /* the Stats tab's rows under their headings (the Dial Table's groups); a stat in no group goes under Other */
+  var G=window.__physDials.groups||[],by={},seen={},out=[];STAT_ROWS.forEach(function(r){by[r[0]]=r;});
+  G.forEach(function(g){var rows=g[1].filter(function(k){return by[k]&&!seen[k];}).map(function(k){seen[k]=1;return by[k];});if(rows.length)out.push([g[0],rows]);});
+  var rest=STAT_ROWS.filter(function(r){return !seen[r[0]];});if(rest.length)out.push(['Other',rest]);return out;}
+function renderStats(){var h=$('#statRows');if(!h)return;h.innerHTML='';statGroups().forEach(function(g){var hd=document.createElement('h3');hd.className='statHd';hd.textContent=g[0];h.appendChild(hd);addRows(h,g[1],{anim:1,stat:1});});var sc=document.createElement('div');sc.id='statLive';sc.style.cssText='margin-top:10px;max-width:460px';h.appendChild(sc);statCardRefresh();}   /* the Stats menu at the top of the panel */
 try{renderStats();}catch(e){}
 var COMET_HOV=[['comet.hov.cost','Power to Switch It on','n',0,50,1],['comet.hov.drain','Power a Second While on','n',0,20,.1],['comet.hov.height','Floats Above the Ground by','units',0,3,.05],
  ['comet.hov.top','Top Speed','Zips',10,200,1],['comet.hov.accelT','Time From 0 to Top Speed','s',.5,20,.1],['comet.hov.brake','Braking Strength (x coasting)','x',0,8,.1],['comet.hov.fric','Friction (coasting)','Zips/s²',0,40,.1],['comet.hov.gripZ','Sideways Grip (turning)','Zips/s²',1,80,.5],['comet.hov.jumpH','Jump Height','units',0,30,.1],
@@ -9648,6 +9652,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     DIALS.push({ k: 'cam.' + ax + 'Speed', l: 'Camera Follow, ' + N + ': starts following from this speed', u: 'Zips', lo: 0, hi: 160, st: 1, d: D[2], ch: 'all', v: function () { return CAM_F[ax].spd; }, set: function (x) { CAM_F[ax].spd = x; } });
     DIALS.push({ k: 'cam.' + ax + 'Angle', l: 'Camera Follow, ' + N + ': starts following once the surface is this far ' + (ax === 'yaw' ? 'from level' : ax === 'pitch' ? 'pitched' : 'banked'), u: '°', lo: 0, hi: 180, st: 1, d: D[3], ch: 'all', v: function () { return CAM_F[ax].ang; }, set: function (x) { CAM_F[ax].ang = x; } });
   });
+  var STAT_GROUPS = [                                            // the Stats tab's headings, in order, and the stats under each (names, keys and values as in DIALS)
+    ['Running', ['stat.top', 'stat.accelT', 'stat.driveFade', 'stat.brake', 'stat.fric', 'stat.overDrag', 'stat.sidestep', 'stat.water']],
+    ['Grip and Turning', ['stat.gripZ', 'stat.driftGrip', 'stat.wallGrip', 'stat.fadeWall']],
+    ['Slopes', ['stat.fadeSlope', 'stat.fadeFric', 'stat.minUp']],
+    ['Gravity and Air', ['stat.jumpH', 'stat.grav', 'stat.fall']],
+    ['Body', ['stat.hearts', 'stat.colH', 'stat.colW', 'stat.fpDecel', 'stat.fpForce']],
+    ["Molly's Moves", ['stat.strafe', 'stat.rpTime', 'stat.rpSpeed', 'stat.bounceKeep', 'stat.slamAcc', 'stat.slamMax', 'stat.dashRate', 'stat.dashMax', 'stat.fpMin']],
+    ["Comet's Moves", ['stat.hovFp', 'stat.skim', 'stat.starForce']],
+    ['Lock Heading (Molly and Comet)', ['stat.lhCool', 'stat.lhTripDeg', 'stat.lhTripZips']]
+  ];
   function dialRow(k) { for (var i = 0; i < DIALS.length; i++) if (DIALS[i].k === k) return DIALS[i]; return null; }
   function dialDef(k) { var r = dialRow(k); return r ? r.d : undefined; }
   function statDialDefs() { var o = {}; DIALS.forEach(function (r) { if (!r.set) o[r.k] = r.d; }); return o; }   // the stat dials' defaults, for RIGCFG
@@ -9674,7 +9688,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       radius: speed * speed / GRIP, vy: vy / TILE, lim: PHYS.lim || '', grounded: !!grounded,
       vDrive: VP.drive / TILE, vGrav: VP.grav / TILE, vPush: VP.push / TILE, vyGrav: VP.gy / TILE, vyPush: VP.py / TILE, rampG: 1 + GRAMP * VP.tg, rampA: 1 + GRAMP * VP.ta, stick: wallOn ? PHYS.stick : null };   // Velocity Parts (Zips)
   }
-  window.__physDials = { rows: DIALS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode
+  window.__physDials = { rows: DIALS, groups: STAT_GROUPS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode
   // ---- Physics Engine (PHYSICS.md): how she moves. The constants and the variables the character stats set, the slope under her,
   // and the rules loop.js calls each step: physSlope, physSpeed, physFallLine, physSteer, physAir. Phase 2 moved these here unchanged.
   var RUN_SPEED = 160;     // top speed in world units per second (80 Zips)

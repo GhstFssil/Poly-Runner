@@ -68,6 +68,16 @@
     DIALS.push({ k: 'cam.' + ax + 'Speed', l: 'Camera Follow, ' + N + ': starts following from this speed', u: 'Zips', lo: 0, hi: 160, st: 1, d: D[2], ch: 'all', v: function () { return CAM_F[ax].spd; }, set: function (x) { CAM_F[ax].spd = x; } });
     DIALS.push({ k: 'cam.' + ax + 'Angle', l: 'Camera Follow, ' + N + ': starts following once the surface is this far ' + (ax === 'yaw' ? 'from level' : ax === 'pitch' ? 'pitched' : 'banked'), u: '°', lo: 0, hi: 180, st: 1, d: D[3], ch: 'all', v: function () { return CAM_F[ax].ang; }, set: function (x) { CAM_F[ax].ang = x; } });
   });
+  var STAT_GROUPS = [                                            // the Stats tab's headings, in order, and the stats under each (names, keys and values as in DIALS)
+    ['Running', ['stat.top', 'stat.accelT', 'stat.driveFade', 'stat.brake', 'stat.fric', 'stat.overDrag', 'stat.sidestep', 'stat.water']],
+    ['Grip and Turning', ['stat.gripZ', 'stat.driftGrip', 'stat.wallGrip', 'stat.fadeWall']],
+    ['Slopes', ['stat.fadeSlope', 'stat.fadeFric', 'stat.minUp']],
+    ['Gravity and Air', ['stat.jumpH', 'stat.grav', 'stat.fall']],
+    ['Body', ['stat.hearts', 'stat.colH', 'stat.colW', 'stat.fpDecel', 'stat.fpForce']],
+    ["Molly's Moves", ['stat.strafe', 'stat.rpTime', 'stat.rpSpeed', 'stat.bounceKeep', 'stat.slamAcc', 'stat.slamMax', 'stat.dashRate', 'stat.dashMax', 'stat.fpMin']],
+    ["Comet's Moves", ['stat.hovFp', 'stat.skim', 'stat.starForce']],
+    ['Lock Heading (Molly and Comet)', ['stat.lhCool', 'stat.lhTripDeg', 'stat.lhTripZips']]
+  ];
   function dialRow(k) { for (var i = 0; i < DIALS.length; i++) if (DIALS[i].k === k) return DIALS[i]; return null; }
   function dialDef(k) { var r = dialRow(k); return r ? r.d : undefined; }
   function statDialDefs() { var o = {}; DIALS.forEach(function (r) { if (!r.set) o[r.k] = r.d; }); return o; }   // the stat dials' defaults, for RIGCFG
@@ -94,4 +104,4 @@
       radius: speed * speed / GRIP, vy: vy / TILE, lim: PHYS.lim || '', grounded: !!grounded,
       vDrive: VP.drive / TILE, vGrav: VP.grav / TILE, vPush: VP.push / TILE, vyGrav: VP.gy / TILE, vyPush: VP.py / TILE, rampG: 1 + GRAMP * VP.tg, rampA: 1 + GRAMP * VP.ta, stick: wallOn ? PHYS.stick : null };   // Velocity Parts (Zips)
   }
-  window.__physDials = { rows: DIALS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode
+  window.__physDials = { rows: DIALS, groups: STAT_GROUPS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode

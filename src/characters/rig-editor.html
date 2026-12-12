@@ -1859,7 +1859,11 @@ function renderAnim(){
   }
 }
 var STAT_ROWS=window.__physDials.rows.filter(function(r){return !r.set;}).map(function(r){return r.u==='tog'?[r.k,r.l,'tog']:[r.k,r.l,r.u,r.lo,r.hi,r.st];});   /* the Stats tab's rows: the game's Dial Table (src/physics/dials.js) */
-function renderStats(){var h=$('#statRows');if(!h)return;h.innerHTML='';addRows(h,STAT_ROWS,{anim:1,stat:1});var sc=document.createElement('div');sc.id='statLive';sc.style.cssText='margin-top:10px;max-width:460px';h.appendChild(sc);statCardRefresh();}   /* the Stats menu at the top of the panel */
+function statGroups(){   /* the Stats tab's rows under their headings (the Dial Table's groups); a stat in no group goes under Other */
+  var G=window.__physDials.groups||[],by={},seen={},out=[];STAT_ROWS.forEach(function(r){by[r[0]]=r;});
+  G.forEach(function(g){var rows=g[1].filter(function(k){return by[k]&&!seen[k];}).map(function(k){seen[k]=1;return by[k];});if(rows.length)out.push([g[0],rows]);});
+  var rest=STAT_ROWS.filter(function(r){return !seen[r[0]];});if(rest.length)out.push(['Other',rest]);return out;}
+function renderStats(){var h=$('#statRows');if(!h)return;h.innerHTML='';statGroups().forEach(function(g){var hd=document.createElement('h3');hd.className='statHd';hd.textContent=g[0];h.appendChild(hd);addRows(h,g[1],{anim:1,stat:1});});var sc=document.createElement('div');sc.id='statLive';sc.style.cssText='margin-top:10px;max-width:460px';h.appendChild(sc);statCardRefresh();}   /* the Stats menu at the top of the panel */
 try{renderStats();}catch(e){}
 var COMET_HOV=[['comet.hov.cost','Power to Switch It on','n',0,50,1],['comet.hov.drain','Power a Second While on','n',0,20,.1],['comet.hov.height','Floats Above the Ground by','units',0,3,.05],
  ['comet.hov.top','Top Speed','Zips',10,200,1],['comet.hov.accelT','Time From 0 to Top Speed','s',.5,20,.1],['comet.hov.brake','Braking Strength (x coasting)','x',0,8,.1],['comet.hov.fric','Friction (coasting)','Zips/s²',0,40,.1],['comet.hov.gripZ','Sideways Grip (turning)','Zips/s²',1,80,.5],['comet.hov.jumpH','Jump Height','units',0,30,.1],
