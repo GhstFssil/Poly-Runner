@@ -7,6 +7,7 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
+- [ ] (C261204) backlog: `mobs/stomp_and_damage_tiers.py`, "Barrier, minion, feet 0.45 below the top of its head: no stomp": the check becomes "the minion lives, keeps its heart, and she never rises faster than the stomp bounce", read after a wait for game state (her back on the ground), and the test's plain sleeps go; tests/mobs/stomp_and_damage_tiers.py line 25, src/mobs/mobs.js ~275-286. answered 2026-12-11
 - [ ] (C261204) backlog: Test plates and targets in the game (pressing, targets solid and breaking to the Barrier at speed, linked doors) on a small layout of the test's own (a plate, a target and a linked door in a line), not on a level; tests/sandbox, src/sandbox/sandbox.js sbTrigTick. answered 2026-12-11
 - [ ] (C261204) backlog: Path Editor: give the Shape box (`follow`) a fixed slot, row 6 column 1, the same in the next-stamp panel and in a placed stamp's inspector; path-editor.html SLOT (~948) and `late` (~974). answered 2026-12-11
 - [ ] (C261204) backlog: Test the inspector layout (labels of one or two words, every box in its fixed slot, the same slot in the next-stamp panel and when placed, no sideways overflow, a typed value lands on the stamp), the same night as the Shape box slot above; tests/path_editor, path-editor.html (~947). answered 2026-12-11
@@ -60,7 +61,6 @@ Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets 
 ## Backburner
 Parked by Ricky. Not part of backlog reviews: skip this section and never bring these up unless Ricky does first.
 - [ ] (R261129) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
-- [ ] (R261130) Test suite clean-up: run every test, find the flaky and stale ones, and fix or remove each.
 
 ## Built on Nightly-backlog (not yet published)
 
@@ -79,8 +79,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-11): no (stars keep stopping at doors, platform sides and tilted walls).
 - [ ] (C261211) gameplay-edges: The Barrier's collision width is a fixed 1.6, while its look follows the Rig Editor's Barrier radius (1.76 by default). Should its collision follow the radius you set? src/characters/character-stats.js applyStats (the Barrier line) and src/characters/molly.js BALL_R
   - A (Ricky, 2026-12-11): yes, collision follows the radius set in the Rig Editor.
-- [ ] (C261203) backlog: The seven tests deleted on 2026-12-03 (Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, the Path Editor's next-stamp panel and layers, stamp Ends, steep-ground comparisons) sit as one Unsorted entry, which the backlog sweep reads as seven items to build, up to four a night, with no rule for a test that fails. As seven `No test:` lines under "Nightly sweep suggestions" they get the missing-test rules: at most two a night, oldest first, 3 passes out of 3, a failure becomes a question, and the tests sweep also writes them on its night for each area. Move them there? Rec: yes (85%); BACKLOG.md, Unsorted; asked 2026-12-11
-- [ ] (C261204) backlog: `mobs/stomp_and_damage_tiers.py`, "Barrier, minion, feet 0.45 below the top of its head: no stomp" passes when the minion lives, keeps its heart, and her vertical speed is below 0. That last check is the trouble: the Barrier hitting the side of the head pushes her up (about 6 to 8), the push fades through 0 just when the test reads it (0.12 s after the drop), so it passes or fails by timing, and the test still uses plain sleeps. A stomp always sets her vertical speed to at least the minion's stomp bounce (mobs.js line 281). Change the check to "the minion lives, keeps its heart, and she never rises faster than the stomp bounce", read after a wait for game state (her back on the ground)? Rec: yes (70%); tests/mobs/stomp_and_damage_tiers.py line 25, src/mobs/mobs.js ~275-286; asked 2026-12-11
 
 ## Nightly sweep suggestions
 
