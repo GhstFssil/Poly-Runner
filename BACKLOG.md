@@ -87,6 +87,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261212) bugs: With half a heart left at the Level Cleared count the score is multiplied by 2^2.5 = 5.66 (each half heart worth √2); keep that, count only whole hearts (×4), or halfway (×6)?; Rec: keep ×5.66 (60%); runScore, src/ui/screens.js
 - [ ] (C261212) bugs: The pause menu's Checkpoints screen lists every checkpoint in the layout (its comment says only those reached this run), and one not yet reached starts with a full clock; list only reached ones there?; Rec: yes on the pause menu, keep all in Dev Mode (55%); showScreen('cps') and cpFill, src/ui/menu-wiring.js; spawnAt, src/core/spawn.js
 - [ ] (C261212) bugs: Efficiency: tools/reslice.py counts <style> blocks and plain markup at a fraction of their size, so a code slice holds more code (slice 10 was a third CSS and markup); Q: make it?; Rec: yes (65%); tools/reslice.py
+- [ ] (C261212) perf: The Tavern Account sets up its sign-in library at start-up, about 28 ms before the first frame, even for players who never sign in; start it just after the first frame instead (the Tavern Account button appears a moment later)? Rec: yes, from requestIdleCallback after the first frame (60%); src/ui/tavern-account.js, the IIFE at the top
+- [ ] (C261212) perf: Efficiency: judge whether a speed-up is worth keeping from an A/B of the real function in the before and after builds, never from a copy of the code timed on its own; Q: make it?; Rec: yes (75%); SWEEP-PERF.md The work
 
 ## Nightly sweep suggestions
 
