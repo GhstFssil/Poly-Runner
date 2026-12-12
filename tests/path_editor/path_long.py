@@ -1,4 +1,4 @@
-# Path: a path over 100000 units long, or a file whose segments add up to a negative length, loads, draws and round-trips without errors
+# Path: a file with a path over 100000 units long (stopped at 100000, with a note), or whose segments add up to a negative length, loads, draws and round-trips without errors
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 from build import *
@@ -14,7 +14,7 @@ with sync_playwright() as p:
     for name, J in (('a 120000-long path', LONG), ('negative segment lengths', NEG), ('a 120000-long path with a second path', TWO)):
         pg.evaluate("j=>{document.getElementById('json').value=j;document.getElementById('load').click()}", json.dumps(J)); frames(pg)
         msg = pg.evaluate("document.getElementById('msg').textContent")
-        chk(name + ': loads (no "not a path file")', msg == 'Loaded.', msg)
+        chk(name + ': loads (no "not a path file")' + (', the long path stopped at 100000' if J is not NEG else ''), msg == ('Loaded.' if J is NEG else 'Loaded. A path was longer than 100000: stopped at that length.'), msg)
         out1 = pg.evaluate("document.getElementById('json').value")
         pg.evaluate("()=>document.getElementById('load').click()"); frames(pg)
         chk(name + ': the export loads back identical', pg.evaluate("document.getElementById('json').value") == out1)
