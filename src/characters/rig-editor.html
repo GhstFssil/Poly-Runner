@@ -1950,6 +1950,7 @@ $('#exportGlb').addEventListener('click',function(){
   if(!skMesh){btn.disabled=false;status('These settings cannot be built, so there is nothing to save.',12000);return;}
   rigRoot.userData={slideHold:P['m.slide.3.t'],fallHold:P['m.fall.6.t'],scale:P.scale,driftRun:1};   /* where the slide and the face-plant are held travels inside the model, so the game holds each clip at the place this build gave it. So does her Overall scale: the game stands every model 3.6 units tall, times this */
   var hid=[wireMesh,hlMesh,ptObj].map(function(m){var v=m.visible;m.visible=false;return [m,v];});
+  var rootVis=rigRoot.visible;rigRoot.visible=true;   /* the Barrier preview hides her; the export keeps only what is shown, so she is shown while it runs */
   skMesh.material=mat;skMesh.geometry.clearGroups();if(faceMesh)faceMesh.material.opacity=1;   /* See-through is the editor's own: the saved model is always solid, one material */
   var cur=NAMES.map(function(n){return [bones[n].position.clone(),bones[n].quaternion.clone()];});
   NAMES.forEach(function(n){bones[n].quaternion.copy(rest[n]);});bones.Hips.position.set(hipsBase[0],hipsBase[1],hipsBase[2]);
@@ -1957,7 +1958,7 @@ $('#exportGlb').addEventListener('click',function(){
     clipFrom('Jump',function(p){return poseFor('jump',p);},modeDur('jump'),40),clipFrom('Slide',function(p){return poseFor('slide',p);},modeDur('slide'),40),clipFrom('Faceplant',function(p){return poseFor('fall',p);},modeDur('fall'),56),clipFrom('Drift_L',function(p){return poseDrift(p,false);},modeDur('drift'),16),clipFrom('Drift_R',function(p){return poseDrift(p,true);},modeDur('drift'),16),clipFrom('Step_L',function(p){return poseStep(p,false);},modeDur('step'),16),clipFrom('Step_R',function(p){return poseStep(p,true);},modeDur('step'),16),clipFrom('RunnersPose',function(p){return poseFor('set',p);},modeDur('set'),24)];
   rigRoot.updateMatrixWorld(true);
   var restore=function(){NAMES.forEach(function(n,i){bones[n].position.copy(cur[i][0]);bones[n].quaternion.copy(cur[i][1]);});
-    hid.forEach(function(h){h[0].visible=h[1];});skMesh.material=[mat,seeMat];seeApply();btn.disabled=false;};
+    hid.forEach(function(h){h[0].visible=h[1];});rigRoot.visible=rootVis;skMesh.material=[mat,seeMat];seeApply();btn.disabled=false;};
   try{
     new THREE.GLTFExporter().parse(rigRoot,function(buf){
       restore();
