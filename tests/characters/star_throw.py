@@ -13,7 +13,7 @@ pg.keyboard.down('KeyE')
 ok=until(pg, "()=>{var c=__comet();return c.thr===1&&c.held&&c.aim}", 3000); c=C()
 chk('charging: wind-up phase, star in hand, aim marker shown', ok, (c['thr'],c['held'],c['aim'],c['lvl']))
 until(pg, "()=>__comet().lvl>=1", 3000)   # charged enough to throw
-pg.keyboard.up('KeyE')
+pg.keyboard.up('KeyE'); frames(pg, 1)   # the release is drawn (the aim marker hides on the game's next frame)
 pg.evaluate("()=>{window.__tl=[];(function f(){var c=__comet();__tl.push([c.thr,c.held,c.stars.length,c.aim]);if(__tl.length<120)requestAnimationFrame(f)})()}")   # every frame after she lets go
 until(pg, "()=>__tl.length>=120", 30000); tl=[tuple(t) for t in pg.evaluate("__tl")]
 ph=[t for i,t in enumerate(tl) if i==0 or t!=tl[i-1]]; chk('letting go: once the star flies it is out of her hand, the aim marker hides, phases run to 0', all(not t[1] for t in tl if t[2]>0) and any(t[2]>0 for t in tl) and all(not t[3] for t in tl) and ph[-1][0]==0 and not ph[-1][1], ph)
