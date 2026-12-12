@@ -7,14 +7,8 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (C261204) backlog: `mobs/stomp_and_damage_tiers.py`, "Barrier, minion, feet 0.45 below the top of its head: no stomp": the check becomes "the minion lives, keeps its heart, and she never rises faster than the stomp bounce", read after a wait for game state (her back on the ground), and the test's plain sleeps go; tests/mobs/stomp_and_damage_tiers.py line 25, src/mobs/mobs.js ~275-286. answered 2026-12-11
-- [ ] (C261204) backlog: Test plates and targets in the game (pressing, targets solid and breaking to the Barrier at speed, linked doors) on a small layout of the test's own (a plate, a target and a linked door in a line), not on a level; tests/sandbox, src/sandbox/sandbox.js sbTrigTick. answered 2026-12-11
-- [ ] (C261204) backlog: Path Editor: give the Shape box (`follow`) a fixed slot, row 6 column 1, the same in the next-stamp panel and in a placed stamp's inspector; path-editor.html SLOT (~948) and `late` (~974). answered 2026-12-11
-- [ ] (C261204) backlog: Test the inspector layout (labels of one or two words, every box in its fixed slot, the same slot in the next-stamp panel and when placed, no sideways overflow, a typed value lands on the stamp), the same night as the Shape box slot above; tests/path_editor, path-editor.html (~947). answered 2026-12-11
-- [ ] (C261204) backlog: Rig Editor: Save to Game works from Barrier mode too (today: "This build could not be loaded into the game", GLTFLoader loadNode TypeError); fix the load error, then drop the skip in tests/rig_editor/save_to_game.py. answered 2026-12-11
-- [ ] (R261205) backlog: Gravity Ramp becomes a built-in dial (Dev Mode, one value for every character) in place of the character stat `stat.gramp`, starting at 0; Gravity Ramp saved on a character is dropped; src/physics/dials.js line 16, src/characters/character-stats.js line 142. answered 2026-12-11
-- [ ] (R261205) backlog: Split Uphill Floor: a new built-in dial, Mud Grip Speed (default 30 Zips: slower than this on the mud ramp she cannot grip); Uphill Floor stays a character stat for running uphill only; src/physics/dials.js line 25, src/core/loop.js line 84, src/physics/physics.js MIN_UP. answered 2026-12-11
-- [ ] (R261205) backlog: Organize the character stats: group the stat list under headings (Running, Grip and Turning, Slopes, Gravity and Air, Body, then each character's own moves), names and values unchanged; src/physics/dials.js, the Rig Editor's stat list. answered 2026-12-11
+- [ ] (C261208) bugs: Heading hook, part 2 (split 2026-12-11-backlog): the sandbox and ui tests set her heading with `__setHd` in place of `__hd(v)` (which never set it: tests/sandbox/wall_path_surface_run.py, fstep_clock.py, ui/camera_follow.py); a test that then fails because it relied on the unset heading is set up to test what it says, as the core tests were; tests/sandbox, tests/ui.
+- [ ] (C261208) bugs: Heading hook, part 3 (split 2026-12-11-backlog): the same for the characters and rig_editor tests (star_throw, pyrarmor, star_tunnel, wall_climb, punch, comet, drift_preview, brass_page); tests/characters, tests/rig_editor.
 - [ ] (R261206) backlog: Faceplant instead of damage: a collision below half her Collision Box Height that would cost a heart today (50 Zips straight into it, outside the Barrier) faceplants her instead, and she carries on over the surface; on ledge lips and too-steep slopes curving into gentler ground (e.g. 80° into 20°); src/physics/ground.js physMove bumps, phys.bumpHurt. answered 2026-12-11
 - [ ] (C261209) backlog: Every object's foot is measured on the plain ground, as trees' are: winds' bottoms, plates, targets, Segs, signs and toxic bubbles no longer take it from her ground rules (Water Skim's surface, a tunnel floor near her); src/sandbox/sandbox.js sbFoot (and its callers), src/level1/props.js. answered 2026-12-11
 - [ ] (C261209) bugs: A raised goal or checkpoint (set at a true Y) only counts when she goes through it: the check gets a bottom limit as well as its top one, so running under it no longer counts; src/sandbox/sandbox.js, sbTick, the goal and checkpoint loops. answered 2026-12-11
@@ -63,22 +57,22 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
+- [x] (C261211) backlog: a joined Seg Chain shorter than its Spacing keeps one seg (at its end); tests/path_editor/short_chain.py
+- [x] (C261211) backlog: Layer-Split Overlap sped up (11.7 s -> 32 ms on two 5000-long strips, same piles); tests/path_editor/split_speed.py
+- [x] (C261211) backlog: Rig Editor labels in Title Case (Points Tool, Hair Locks, Draw Tool, Cycle, See-Through, the animation title, Barrier Slam); tests/rig_editor/labels.py
+- [x] (C261211) backlog: working heading hook `__setHd` for the core tests and curves; physics_same and physics_curves re-recorded; tests/core/physics_same.py, tests/core/physics_curves.py
+- [x] (C261211) backlog: path cap on load, + Segment and Stretch too; tests/path_editor/path_cap.py
+- [x] (C261211) backlog: Barrier collision width follows its Radius (1.76 as shipped); tests/characters/barrier_width.py
+- [x] (C261211) backlog: stomp test waits for game state, the no-stomp check after she lands; tests/mobs/stomp_and_damage_tiers.py
+- [x] (C261211) backlog: plates and targets tested on a small layout of the test's own; tests/sandbox/plates_targets.py
+- [x] (C261211) backlog: Shape box in a fixed slot (row 6, column 1), inspector layout test; tests/path_editor/inspector_layout.py
+- [x] (C261211) backlog: Save to Game works from Barrier mode; tests/rig_editor/save_to_game.py
+- [x] (C261211) backlog: Gravity Ramp is a built-in dial (saved values dropped); Mud Grip Speed built-in dial split from Uphill Floor; tests/core/gravity_ramp_dial.py, tests/core/mud_grip.py
+- [x] (C261211) backlog: Stats tab grouped under headings; tests/rig_editor/stat_groups.py
 
 ## Nightly Sweep Questions
-- [ ] (C261210) path-editor-edges: A joined Seg Chain whose Chain Length is shorter than its Spacing has no segs at all (the first is skipped because the joint sits there): invisible on the map, can't be clicked or box-selected, the game builds nothing. Keep at least one seg, or draw an empty chain as an outline? path-editor.html `chainPts` ~499; src/sandbox/sandbox.js ~276
-  - A (Ricky, 2026-12-11): keep at least one seg.
-- [ ] (C261210) path-editor-edges: Layer-Split Overlap froze the editor about 14 s on just 8 selected stamps when two were 5000-long strips (each strip's outline is rebuilt for every point tested). Speed it up, or fine as a rare action? path-editor.html `footIn` / `footPts` / `overlaps` ~544-557
-  - A (Ricky, 2026-12-11): speed it up, if nothing else changes.
-- [ ] (C261210) tests: Rig Editor labels and Title Case: the headings "Points tool", "Hair locks", "Draw tool", the "cycle" label and the "See-through" button (the hyphen rule would make it "See-Through") are not in Title Case; are the stat labels with a sentence after a colon ("Lock Heading: seconds before it can turn her again") meant as sentences? A labels test waits on this; src/characters/rig-editor-panel.html and the stat lists in src/characters/rig-editor.html
-  - A (Ricky, 2026-12-11): yes.
-- [ ] (C261211) backlog: Test heading hook: tests set Molly's starting heading through a test-only hook, `__hd(v)`, which never worked (the game overwrites her heading every frame), so `core/physics_same.py`, `core/physics_curves.py` and `core/friction_fades_on_slopes.py` recorded their reference runs without her turned the way they meant. A working hook, `__setHd`, makes those three fail against their old recordings; Q: re-record those three with the working hook (their stored numbers change, but they then test what they say), or leave them and use the working hook only in new tests?; Rec: re-record them (80%); tests/mk_test.py, tests/core, tests/lib/curves.py; reworded 2026-12-11 after Ricky asked "what setters?"
-  - A (Ricky, 2026-12-11): re-record them
-- [ ] (C261211) backlog: Path length cap: typing a segment length can no longer take a path past 100000 units, but three things still can: dragging a segment's end far across the map (needs a very long drag zoomed far out), Add Next Piece again and again (only after a few hundred pieces), and loading a saved or hand-edited path that is already longer (the likeliest, e.g. a file from before the cap); Q: check only on loading (warn, and stop the path at the cap) and leave dragging and adding alone?; Rec: yes, on load only (75%); path-editor.html, the 'pe' drag (~1560), Add Next Piece, Load From Box; reworded 2026-12-11 after Ricky asked "when would that ever come up?"
-  - A (Ricky, 2026-12-11): Cap in all instances.
-- [ ] (C261211) bugs: A Comet star now stops at closed doors, moving platforms' sides and tilted walls (it uses the same collision test as the Gazer lasers since tonight's tunnel fix; before, it flew through them). Should stars pass through those? src/characters/comet.js, cometStars
-  - A (Ricky, 2026-12-11): no (stars keep stopping at doors, platform sides and tilted walls).
-- [ ] (C261211) gameplay-edges: The Barrier's collision width is a fixed 1.6, while its look follows the Rig Editor's Barrier radius (1.76 by default). Should its collision follow the radius you set? src/characters/character-stats.js applyStats (the Barrier line) and src/characters/molly.js BALL_R
-  - A (Ricky, 2026-12-11): yes, collision follows the radius set in the Rig Editor.
+- [ ] (C261211) backlog: Efficiency: area runs write their output to a log file (`python3 -u tests/run_area.py <area> > /tmp/<area>.log`), never through a pipe into `tail` and never under a time limit shorter than the area (a rig_editor run was cut off at 50 minutes with nothing to show); Q: make it?; Rec: yes (85%); SWEEPS.md, Testing rules
+- [ ] (C261211) backlog: Efficiency: one shared `place()` / `run()` in tests/lib for the core physics tests (12 files carry the same few lines, so a hook change like `__setHd` touches all of them); Q: make it?; Rec: yes (70%); tests/lib, tests/core
 
 ## Nightly sweep suggestions
 
