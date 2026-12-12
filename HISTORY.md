@@ -515,3 +515,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-12 13:26 | Nightly-backlog | backlog (2026-12-12 run 2): a minion touch whose damage rounds to nothing (Pyrarmor, Damage 0) no longer flashes her hurt or starts the hit cooldown (Ricky's answer); tests/mobs/zero_touch.py
 - 2026-12-12 13:26 | Nightly-backlog | backlog (2026-12-12 run 2): health.js top comment no longer gives hard-landing heights (Ricky: a stat that can change); comment only
 - 2026-12-12 13:26 | Nightly-backlog | backlog (2026-12-12 run 2): SWEEPS.md Testing rules: test runs write to a log file, never piped into tail, no area run under a shorter time limit (Ricky's yes to the Efficiency question)
+- 2026-12-12 13:32 | Nightly-backlog | backlog (2026-12-12 run 2): tests/lib/phys.py Phys: one shared set-up, place, put and run for 12 core physics tests, so a movement-hook change touches one file (Ricky's yes to the Efficiency question); the 12 pass

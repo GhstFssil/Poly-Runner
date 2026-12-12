@@ -2,16 +2,12 @@
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 from rig import *
+from phys import *
 g = Rig(w=480, h=320, draw=False); pg = g.pg
 LEVEL = {'version': 2, 'width': 9, 'terrain': 'grass', 'pieces': [{'len': 3000}], 'objects': [{'type': 'start', 'id': 1, 's': 10, 'u': 0}]}
-pg.evaluate("j=>__sbStart(j)", LEVEL); ticks(pg, 1.2)
-pg.evaluate("document.getElementById('dvinvBtn').click()")
-st = pg.evaluate("__state()"); P0 = [st['x'], st['z']]; H0 = st['heading']
-NOKEYS = {'w': False, 's': False, 'a': False, 'd': False, 'jump': False}
+T = Phys(pg, LEVEL); P0, H0 = T.P0, T.H0
 def dash(frames):   # stand still in the Barrier, hold S for frames/60 s (fixed 1/60 s steps), let go; her speed in Zips one frame after
-    pg.evaluate("a=>{__st({speed:0});__vy(0);__fstep(1,1000/60,a)}", NOKEYS)
-    y = pg.evaluate("a=>__gH(a[0],a[1])", P0)
-    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__setHd(a[3]);__yaw(a[3]);__st({speed:0,ballOn:true,segs:100});__vy(0)}", [P0[0], y, P0[1], H0])
+    T.still(); T.put(P0[0], T.ground(*P0), P0[1], ball=True, air=True)
     k = dict(NOKEYS); k['s'] = True
     pg.evaluate("a=>__fstep(a[0],1000/60,a[1])", [frames, k])
     held = pg.evaluate("__physDials.live().speed")
