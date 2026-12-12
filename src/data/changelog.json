@@ -1,5 +1,29 @@
 [
   {
+    "v": "v218.1",
+    "d": "Dec 11, 2026",
+    "t": "Nightly fixes: Comet's star, the Barrier, the Path Editor and wind",
+    "g": [
+      [
+        "Fixed",
+        [
+          "Comet's star now flies down Sandbox tunnels, and the Barrier's collision width follows her stats.",
+          "A raised goal or checkpoint counts at its true height; toxic ground counts game time, not the clock on the wall; a mob that can't push her out sideways pushes her straight back.",
+          "Trees stand on the plain ground, not on the water or a tunnel floor she is skimming nearby.",
+          "Rig Editor: Movement Details follow the Dodecadash and Uphill Floor sliders.",
+          "Path Editor: typed values stay within each box's limits and path lengths stop at 100000; layout files with missing positions, negative lengths, 3D pieces of Length 0 or the old v1 format load properly; moving stamps between layers skips hidden, locked and unknown ones.",
+          "No more console warnings from the flat-shaded materials."
+        ]
+      ],
+      [
+        "Faster",
+        [
+          "Wide winds get a lookup grid of their own, each stamped tree's foot is measured once per layout, and tiles and poses build with less work."
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v218",
     "d": "Dec 9, 2026",
     "t": "Tavern Account",

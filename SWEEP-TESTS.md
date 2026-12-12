@@ -18,5 +18,12 @@ Never change features, physics, tuning numbers, level content, looks or design: 
 
 After any change, run the whole area again, and each test you changed 3 times: commit only when all pass.
 
+## Economy
+Read the area for economy as much as for failures: each test's run time, and the tokens a night spends reading it, are a cost. Economy changes come after the slow ones in the nightly cap.
+- **Combine**: two tests that check the same code and usually run together (the same area, the same setup) become one when that saves time (one boot, page load or build instead of two) and keeps every check, with the same values and thresholds. Record before and after times (3 runs each). A combine counts as one test changed.
+- **Stale**: a test, fixture or helper nothing runs or names (grep the tests, the runner, the docs and the state files) is deleted (one test changed); one you are not sure of goes in the report.
+- **Wording**: a check message, comment or first line that would say the same in fewer, plainer words gets them. Never change what a check checks.
+- **Docs**: two docs that point back and forth for the same thing, or a doc line that would be simpler with the same result, are not edited here (docs other than the tests' own README belong to `main`): write each as a question for Ricky with a Rec (combine into which file, or the simpler text).
+
 ## The message
-Name the sweep "the test suite", and give the area, the pass / flaky / failing counts before and after, and the total time before and after.
+Name the sweep "the test suite", and give the area, the pass / flaky / failing counts before and after, and the total time before and after (and what economy saved).

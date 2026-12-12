@@ -281,7 +281,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v218</div>
+    <div class="ver">v218.1</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -11135,8 +11135,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       else if (o.t === 'wind') {                                   // Wind: a box along the strip, from the ground (or its true Y, see sbWindLift) up to its height, that pushes whoever is inside (see sbWindAt). Filed as short boxes 1 unit apart, like a squared ledge
         if (!B.windH) B.windH = sbHash(12);
-        var Wd = { o: o, half: o.w / 2, dv: o.dv * Math.PI / 180, acc: o.acc * TILE, top: o.top * TILE }; B.winds.push(Wd); B.maxW = Math.max(B.maxW || 0, o.w / 2 + 2);
-        n = Math.max(1, Math.ceil(o.len)); for (k = 0; k <= n; k++) { q = shapeAt(o, Math.min(o.len, k)); var wh = o.wdir === 'fixed' ? o.dh * Math.PI / 180 : q.th + o.dh * Math.PI / 180; var wp = { x: q.x, z: q.z, th: q.th, half: Wd.half, hl: k === 0 || k === n ? 0.5 : 0.55, sq: true, W: Wd, dx: Math.sin(wh), dz: -Math.cos(wh), gy: undefined, gs: undefined }; sbAdd(B.windH, q.x, q.z, wp); B.windP.push(wp); }   // windP: every piece, for the streaks
+        var Wd = { o: o, half: o.w / 2, dv: o.dv * Math.PI / 180, acc: o.acc * TILE, top: o.top * TILE }, wide = o.w > WIND_WIDE; B.winds.push(Wd); if (!wide) B.maxW = Math.max(B.maxW || 0, o.w / 2 + 2);   // a wide wind is filed apart (sbWindWide), so a lookup no longer pays for the widest wind in the layout
+        n = Math.max(1, Math.ceil(o.len)); for (k = 0; k <= n; k++) { q = shapeAt(o, Math.min(o.len, k)); var wh = o.wdir === 'fixed' ? o.dh * Math.PI / 180 : q.th + o.dh * Math.PI / 180; var wp = { x: q.x, z: q.z, th: q.th, half: Wd.half, hl: k === 0 || k === n ? 0.5 : 0.55, sq: true, W: Wd, dx: Math.sin(wh), dz: -Math.cos(wh), gy: undefined, gs: undefined }; if (wide) (B.windWL || (B.windWL = [])).push(wp); else sbAdd(B.windH, q.x, q.z, wp); B.windP.push(wp); }   // windP: every piece, for the streaks
       }
       else if (o.t === 'ramp') B.ramps.push({ T: T, y: o.y, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hl: o.len / 2, tn: Math.tan(o.ang * Math.PI / 180), boost: o.boost, rr: Math.hypot(o.w, o.len) / 2 + 1 });
       else if (o.t === 'hill' && o.sup) B.sups.push({ k: 'hill', x: p.x, z: p.z, R: o.r, h: o.h, rock: o.rock, T: T });   // a superseding hill: kept apart, see sbSupApply
@@ -11837,9 +11837,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (W.lift === undefined) { var o = W.o; W.lift = o.T !== undefined && o.ax !== undefined ? o.T - sbFoot(o.ax + L3_X, o.az) : 0; }
     return W.lift;
   }
+  var WIND_WIDE = 60;                                             // winds wider than this go in a coarser grid of their own
+  function sbWindWide(B) {                                        // the wide winds' grid, made the first time it is asked: each piece filed in every cell its box reaches, so a lookup reads one cell
+    var h = sbHash(64); B.windW = h;
+    B.windWL.forEach(function (e) {
+      var r = e.half + e.hl + 1e-6, i0 = Math.floor((e.x - r) / h.c), i1 = Math.floor((e.x + r) / h.c), j0 = Math.floor((e.z - r) / h.c), j1 = Math.floor((e.z + r) / h.c), i, j, k;
+      for (i = i0; i <= i1; i++) for (j = j0; j <= j1; j++) { k = (i + 4096) * 8192 + j + 4096; (h.m[k] || (h.m[k] = [])).push(e); }
+    });
+  }
   function sbWindAt(wx, wy, wz) {
     var B = SB; if (!B || !B.windH) return null;
-    var ex = wx - L3_X, best = null, h = B.windH, rad = B.maxW, i0 = Math.floor((ex - rad) / h.c), i1 = Math.floor((ex + rad) / h.c), j0 = Math.floor((wz - rad) / h.c), j1 = Math.floor((wz + rad) / h.c), i, j, q, a, e, r;
+    var ex = wx - L3_X, best = sbWindIn(B, B.windH, B.maxW || 0, ex, wy, wz, null);
+    if (B.windWL) { if (!B.windW) sbWindWide(B); best = sbWindIn(B, B.windW, 0, ex, wy, wz, best); }
+    if (!best) return null;
+    var dv = best.W.dv + (best.W.o.tg ? best.gs : 0), c = Math.cos(dv); WIND.dx = best.dx * c; WIND.dz = best.dz * c; WIND.dy = Math.sin(dv); WIND.acc = best.W.acc; WIND.top = best.W.top;   // past +-90 it tips over the top: -135 is -45 blowing the other way
+    return WIND;
+  }
+  function sbWindIn(B, h, rad, ex, wy, wz, best) {                // the strongest wind piece holding this point among grid h's cells within rad (best: the one to beat so far)
+    var i0 = Math.floor((ex - rad) / h.c), i1 = Math.floor((ex + rad) / h.c), j0 = Math.floor((wz - rad) / h.c), j1 = Math.floor((wz + rad) / h.c), i, j, q, a, e, r;
     for (i = i0; i <= i1; i++) for (j = j0; j <= j1; j++) {         // sbNear's cells, in its order, without a closure per call (the streaks ask this for every streak, every frame)
       a = h.m[(i + 4096) * 8192 + j + 4096]; if (!a) continue;
       for (q = 0; q < a.length; q++) {
@@ -11857,9 +11872,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         best = e;
       }
     }
-    if (!best) return null;
-    var dv = best.W.dv + (best.W.o.tg ? best.gs : 0), c = Math.cos(dv); WIND.dx = best.dx * c; WIND.dz = best.dz * c; WIND.dy = Math.sin(dv); WIND.acc = best.W.acc; WIND.top = best.W.top;   // past +-90 it tips over the top: -135 is -45 blowing the other way
-    return WIND;
+    return best;
   }
   function sbWindDv(w, vx, vy, vz, dt) {                         // how much speed the wind adds along its direction this frame: its push, but never past its top speed (along the wind)
     var along = vx * w.dx + vy * w.dy + vz * w.dz; return along >= w.top ? 0 : Math.min(w.acc * dt, w.top - along);
@@ -13034,6 +13047,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       GRIP = Math.max(0.5, C['comet.hov.gripZ']) * TILE; JUMP_H = Math.max(0, C['comet.hov.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); FRIC = Math.max(0, C['comet.hov.fric']) * TILE;
     }
     if (typeof pyrOn !== 'undefined' && pyrOn) RUN_SPEED = Math.max(1, C['brass.pyr.top']) * TILE;   // Brass's Pyrarmor: a lower top speed, the same acceleration
+    if (typeof ballOn !== 'undefined' && ballOn) PLAYER_RADIUS = 1.6;   // Molly's Barrier: its own collision width (comet.js setBall)
     if (typeof heartsEl !== 'undefined' && heartsEl) { if (hp > MAXHP) hp = MAXHP; drawHearts(); }
   }
   window.__statCardHTML = function (c, compact) {                // one card for the Characters page, the pause menu and the Rig Editor (inline styles, so it looks the same in all three)
@@ -13904,7 +13918,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (!on && !quiet && playing && Math.abs(speed) >= FP_MIN * TILE) { fpOn = true; fpSpeed = Math.abs(speed); fpHead = heading; shake(0.5); }   // out of the Barrier at speed: she falls on her face
     ballOn = on; ballGroup.visible = on; body.visible = !on;
-    PLAYER_RADIUS = on ? 1.6 : 0.5;
+    applyStats();                                                // her collision width: 1.6 in the Barrier, her stats' width out of it (character-stats.js)
     hpEl.classList.toggle('barrier', on);
     hpEl.querySelector('.hlabel').textContent = on ? 'BARRIER' : 'HEALTH';
     
@@ -14108,6 +14122,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v218.1', d: 'Dec 11, 2026', t: 'Nightly fixes: Comet\'s star, the Barrier, the Path Editor and wind', g: [
+    ['Fixed', [
+      'Comet\'s star now flies down Sandbox tunnels, and the Barrier\'s collision width follows her stats.',
+      'A raised goal or checkpoint counts at its true height; toxic ground counts game time, not the clock on the wall; a mob that can\'t push her out sideways pushes her straight back.',
+      'Trees stand on the plain ground, not on the water or a tunnel floor she is skimming nearby.',
+      'Rig Editor: Movement Details follow the Dodecadash and Uphill Floor sliders.',
+      'Path Editor: typed values stay within each box\'s limits and path lengths stop at 100000; layout files with missing positions, negative lengths, 3D pieces of Length 0 or the old v1 format load properly; moving stamps between layers skips hidden, locked and unknown ones.',
+      'No more console warnings from the flat-shaded materials.'
+    ]],
+    ['Faster', [
+      'Wide winds get a lookup grid of their own, each stamped tree\'s foot is measured once per layout, and tiles and poses build with less work.'
+    ]]
+  ] },
   { v: 'v218', d: 'Dec 9, 2026', t: 'Tavern Account', g: [
     ['New', [
       'Tavern Account on the main menu and the pause menu: sign in and out with the account you use for Bloodsoup Hell and Lifebrained. It appears once the Tavern\'s account server is switched on; nothing is saved to the account yet.'
