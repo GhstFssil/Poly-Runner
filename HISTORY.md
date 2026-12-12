@@ -481,3 +481,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-12 02:55 | Nightly-perf | perf: slice 9; speedometer skips rewriting an unchanged dial (14-22 to 2-4.5 µs a frame); Dash Line found costing 4.4 ms a frame while charging (to Ricky); report sweep-reports/2026-12-12-perf.md; 46 min, efficiency 62
 - 2026-12-12 03:10 | Nightly-gameplay-edges | gameplay-edges: slice 9 (UI: hearts, breath, speedometer, Dash Line, menus); nothing found; report sweep-reports/2026-12-12-gameplay-edges.md; 13 min, efficiency 70
 - 2026-12-12 07:40 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 10 answers (Gh_stF_ssil)
+- 2026-12-12 08:13 | main (docs) | SWEEPS: test budget in Testing rules (only tests covering the change, one run per change, no checks of failures outside it, timeout 240, no whole-suite run before the push); Ricky, after the 2026-12-12 night ran out of usage
