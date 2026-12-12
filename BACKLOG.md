@@ -73,6 +73,10 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 ## Nightly Sweep Questions
 - [ ] (C261211) backlog: Efficiency: area runs write their output to a log file (`python3 -u tests/run_area.py <area> > /tmp/<area>.log`), never through a pipe into `tail` and never under a time limit shorter than the area (a rig_editor run was cut off at 50 minutes with nothing to show); Q: make it?; Rec: yes (85%); SWEEPS.md, Testing rules
 - [ ] (C261211) backlog: Efficiency: one shared `place()` / `run()` in tests/lib for the core physics tests (12 files carry the same few lines, so a hook change like `__setHd` touches all of them); Q: make it?; Rec: yes (70%); tests/lib, tests/core
+- [ ] (C261212) bugs: A minion's touch still flashes her hurt and starts the hit cooldown when the damage rounds to nothing (Pyrarmor Damage Taken under 50%, or a minion's Damage 0 in the Rig Editor); lasers and falls now skip it; Rec: skip the hurt when the damage rounds to 0 (80%); src/mobs/mobs.js updateMobs touch rules (~295)
+- [ ] (C261212) bugs: health.js's top comment says hard landings cost a heart at 30+ units, two at 60+, three at 90+, but the code uses 45, 90, 135 (the C261208 Missing test entry copied 30/60/90); Rec: the code is right, fix the comment and that entry to 45/90/135 (85%); src/ui/health.js line 1, landFall
+- [ ] (C261212) bugs: Toxic ground takes a whole heart with no floor, so at half a heart her health reads -0.5 for a frame before she is sent back; Rec: clamp at 0 like the other damage paths (75%); src/sandbox/sandbox.js toxic ground (~1504, 1513, 1519)
+- [ ] (C261212) bugs: Efficiency: run_area.py shows the failing test's own file and line, not only Playwright's last line (a stale test now needs a separate run to find where it stops); Q: make it?; Rec: yes (80%); tests/run_area.py failure summary
 
 ## Nightly sweep suggestions
 
