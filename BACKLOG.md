@@ -93,18 +93,16 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-12): let the hearts wrap to a second row after 4
 - [ ] (C261212) path-editor-edges: A placed stamp's X and Z boxes take any typed number (1e9 puts it a billion units out), though they say -99999 to 99999 and every other box is held to its range; Rec: hold X and Z to ±99999 like the rest (70%); path-editor.html, applyOk (~1139)
 - [ ] (C261212) path-editor-edges: Efficiency: SWEEPS.md's Testing rules write the run as `--only name,name` (comma-separated; space-separated names fail and cost a command); Q: make it?; Rec: yes (80%); SWEEPS.md, Testing rules
+- [ ] (C261212) tests: Efficiency: after a tests night that only adds new test files (no existing test or helper changed), skip the second whole-area run; the 3 runs of each new test prove them (saved ~15 min tonight); Q: make it?; Rec: yes (75%); SWEEP-TESTS.md, The work ("After any change")
 
 ## Nightly sweep suggestions
 
 Missing tests the sweeps found are appended below by the sweeps themselves, one line each, tagged with the night (`(CYYMMDD) <tag>:`); details are in that night's report in `sweep-reports/`. Their questions go in "Nightly Sweep Questions" above (answered on the Tavern landing's Nightly Sweep Questions page). Ricky promotes or deletes them.
-- [ ] (C261204) tests: Missing test: Dodecadash launch speed, 20 Zips per second held, 120 at most; src/core/loop.js "Dodecadash".
 - [ ] (C261204) tests: Missing test: mud ramp, below 30 Zips she can't grip, turns round and slides back down; src/core/loop.js "The mud ramp".
-- [ ] (C261204) tests: Missing test: Jump height (JUMP_H) and a press just before landing remembered; src/core/loop.js "Jump".
 - [ ] (C261204) tests: Missing test: glance-off collisions, a wall hit slides her along it instead of stopping her; src/core/loop.js (~line 223).
 - [ ] (C261204) tests: Missing test: slopes push her along the fall line; src/core/loop.js "Slopes".
 - [ ] (C261204) tests: Missing test: Pitch, her frame tilts nose up rising and nose down falling; src/core/loop.js "Pitch".
 - [ ] (C261204) tests: Missing test: Drift crouch shows while drifting; src/core/loop.js "Drift".
-- [ ] (C261204) tests: Missing test: spawn effect, about a second, red glow for Molly and blue for Comet; src/core/spawn.js.
 - [ ] (C261205) No test: View 3D picking (tests/path_editor/view3d_picking.py deleted by the path-editor-edges sweep: Shift+click add / remove in the 3D View failed 2 of 4 runs after one fix attempt; may be a real intermittent fault)
 - [ ] (C261205) tests: Missing test: Walls, a path banked past 80 degrees is a tilted plane she runs on as on flat ground (and can leave); src/sandbox/sandbox.js "Walls" (~815).
 - [ ] (C261205) tests: Missing test: cave mouth, where a cave meets the terrain the ground over its opening is left out so she can run straight in; src/sandbox/sandbox.js ~1694.
