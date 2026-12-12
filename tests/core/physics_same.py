@@ -17,7 +17,7 @@ C = [X + 200, -200]
 NOKEYS = {'w': False, 's': False, 'a': False, 'd': False, 'jump': False}
 def place(x, z, dy=0, speed=0, h=H0, yaw=None, ball=False, air=False):
     y = pg.evaluate("a=>__gH(a[0],a[1])", [x, z]) + dy
-    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__hd(a[3]);__yaw(a[4]);__st({speed:a[5],ballOn:a[6],segs:100});if(a[7])__vy(0);}", [x, y, z, h, h if yaw is None else yaw, speed, ball, air])
+    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__setHd(a[3]);__yaw(a[4]);__st({speed:a[5],ballOn:a[6],segs:100});if(a[7])__vy(0);}", [x, y, z, h, h if yaw is None else yaw, speed, ball, air])
 def run(n, keys=None):
     out = []
     k = dict(NOKEYS); k.update(keys or {})

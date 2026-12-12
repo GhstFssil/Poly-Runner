@@ -13,7 +13,7 @@ NOKEYS = {'w': False, 's': False, 'a': False, 'd': False, 'jump': False}
 def place(x, z, dy=0, speed=0, h=H0, air=False):
     pg.evaluate("a=>{__st({speed:0});__vy(0);__fstep(1,1000/60,a)}", NOKEYS)   # stand still one frame first, so the parts start from nothing
     y = pg.evaluate("a=>__gH(a[0],a[1])", [x, z]) + dy
-    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__hd(a[3]);__yaw(a[3]);__st({speed:a[4],ballOn:false,segs:100});if(a[5])__vy(0);}", [x, y, z, h, speed, air])
+    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__setHd(a[3]);__yaw(a[3]);__st({speed:a[4],ballOn:false,segs:100});if(a[5])__vy(0);}", [x, y, z, h, speed, air])
 def run(n, **k):
     kk = dict(NOKEYS); kk.update(k); bad = 0; L = None
     for i in range(0, n, 5):

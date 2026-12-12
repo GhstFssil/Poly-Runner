@@ -80,8 +80,8 @@
     }
     var glow = rpReady && rpFlash < RP_FLASH_T ? 0.55 * Math.max(0, Math.sin(rpFlash / RP_FLASH_T * Math.PI * 4)) : 0;   // two soft pulses
     if (glow !== rpGlowNow) { rpGlowNow = glow; setGlow(glow); }
-    // The mud ramp: slower than 30 Zips on it and she cannot grip. She is dragged to a stop, turned round and slid back down.
-    var mudStall = playing && grounded && !hovOn && slA > 0 && slDeg > 8 && speed < MIN_UP - 0.5 && sl < 0.5 && mudAt(player.position.x, player.position.z);
+    // The mud ramp: slower than Mud Grip Speed (30 Zips) on it and she cannot grip. She is dragged to a stop, turned round and slid back down.
+    var mudStall = playing && grounded && !hovOn && slA > 0 && slDeg > 8 && speed < MUD_GRIP - 0.5 && sl < 0.5 && mudAt(player.position.x, player.position.z);
     if (mudStall) sliding = true;
     mudWas = mudStall;
     var chg = starCharging && playing;                       // Comet charging a Star Throw: she does not drive, and her grip rises to at least the slope's pull, so she keeps her momentum but a slope cannot start her or speed her up
