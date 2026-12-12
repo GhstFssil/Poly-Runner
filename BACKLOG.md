@@ -89,6 +89,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261212) bugs: Efficiency: tools/reslice.py counts <style> blocks and plain markup at a fraction of their size, so a code slice holds more code (slice 10 was a third CSS and markup); Q: make it?; Rec: yes (65%); tools/reslice.py
 - [ ] (C261212) perf: The Tavern Account sets up its sign-in library at start-up, about 28 ms before the first frame, even for players who never sign in; start it just after the first frame instead (the Tavern Account button appears a moment later)? Rec: yes, from requestIdleCallback after the first frame (60%); src/ui/tavern-account.js, the IIFE at the top
 - [ ] (C261212) perf: Efficiency: judge whether a speed-up is worth keeping from an A/B of the real function in the before and after builds, never from a copy of the code timed on its own; Q: make it?; Rec: yes (75%); SWEEP-PERF.md The work
+- [ ] (C261212) gameplay-edges: The Physics Recorder's Export button reads "(0 frames)" the whole time it records and only shows the count once it is turned off; Rec: refresh the count about once a second while recording (55%); src/ui/screens.js, physRecTick and setPhysRec
+- [ ] (C261212) gameplay-edges: Efficiency: every test command runs with the tool's own timeout raised to 250 seconds, so it stays in the foreground and needs no background wait loop; Q: make it?; Rec: yes (75%); SWEEPS.md, Testing rules
 
 ## Nightly sweep suggestions
 
