@@ -15336,9 +15336,8 @@ var CHANGELOG = [
       var cd2 = Math.hypot(pp.x - e.x, pp.z - e.z);
       if (!invulnMode && cd2 < rs && vOver) {
         pushOutOf(e.x, e.z, rs);
-        if (!ballOn && !e.gz && now > enHurtUntil && hp > 0 && pp.y < e.fy + e.H - e.c.headH * e.sc && now >= (e.restUntil || 0)) {   // its head is harmless to touch, and a Big Minion that has just been damaged gets BIG_REST before it can hit her
+        if (!ballOn && !e.gz && now > enHurtUntil && hp > 0 && pp.y < e.fy + e.H - e.c.headH * e.sc && now >= (e.restUntil || 0) && pyrDmg(e.dmg) > 0) {   // its head is harmless to touch, a Big Minion that has just been damaged gets BIG_REST before it can hit her, and a touch whose damage rounds to nothing (Pyrarmor, Damage 0) does nothing (no hurt flash, no hit cooldown)
           enHurtUntil = now + e.c.cool * 1000; hp = Math.max(0, hp - pyrDmg(e.dmg)); drawHearts(); flashHurt();
-          
         }
       }
       // pose
