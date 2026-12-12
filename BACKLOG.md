@@ -51,27 +51,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261130) Test suite clean-up: run every test, find the flaky and stale ones, and fix or remove each.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261206) backlog: tests for Camera Zoom and Free Look (from C261203); tests/ui/camera_zoom.py, tests/ui/free_look.py
-- [x] (C261206) backlog: test for Wind push and streaks (from C261203); tests/sandbox/wind_push.py
-- [x] (C261207) backlog: the bumpUntil comment says BUMP_COOL seconds (a second by default), not a quarter second (answered C261204 bugs item); comment only, no test
-- [x] (C261207) backlog: build and test scripts find the repo from their own location, package.py zips go beside the repo (answered C261204 perf item); tests/core/repo_paths.py
-- [x] (C261208) backlog: respawn messages, part 1 (core): outOfHearts and resetLevel no longer build the dropped "Time's up" / "Out of breath" text (answered C261204 gameplay-edges item, split 2026-12-08-backlog); tests/core/respawn_quiet.py
-- [x] (C261208) backlog: test for Brass's Wall Climb (from C261203); tests/characters/wall_climb.py
-- [x] (C261209) backlog: Path Editor clamps a file's negative segment lengths to 0.5 on load (answered C261204 path-editor-edges item); tests/path_editor/negative_length.py
-- [x] (C261209) backlog: Grass Canyon mound and ramp comments match their numbers (answered C261205 bugs item); comment only, no test
-- [x] (C261209) backlog: tree feet measured on the plain ground, not on the water or tunnel floor while she skims or is near (answered C261205 perf item); tests/sandbox/tree_foot.py
-- [x] (C261209) backlog: flaky ui/copy_settings fixed (catches the button's words as they change); tests/ui/copy_settings.py
-- [x] (C261209) backlog: stamped trees' feet measured once per layout and remembered (answered C261205 perf item); tests/sandbox/tree_foot_memory.py
-- [x] (C261209) backlog: Path Editor: stamps moved onto a hidden or locked layer leave the selection (answered C261205 path-editor-edges item); tests/path_editor/layer_moves.py
-- [x] (C261209) backlog: Path Editor: Layer-Split Overlap skips locked layers (answered C261205 path-editor-edges item); tests/path_editor/layer_moves.py
-- [x] (C261209) backlog: Path Editor: stamps of an unknown type are left out on load (answered C261205 path-editor-edges item); tests/path_editor/layer_moves.py
-- [x] (C261210) backlog: toxic ground takes its heart a second on game time, not the wall clock (answered C261206 gameplay-edges item); tests/sandbox/poison_clock.py
-- [x] (C261210) backlog: Path Editor inspector holds typed numbers to each box's min and max (answered C261206 path-editor-edges item); tests/path_editor/inspector_clamp.py
-- [x] (C261210) backlog: flatShading dropped from the Lambert materials (Sandbox meshes and mobs), ending the console warnings (answered C261207 gameplay-edges item); tests/sandbox/lambert_warnings.py
-- [x] (C261211) backlog: test hook __fstep carries its clock on after __unhold() (answered C261207 gameplay-edges item); tests/sandbox/fstep_clock.py
-- [x] (C261211) backlog: a mob standing exactly on her pushes her straight back along her heading (answered C261208 bugs item); tests/mobs/push_out.py
-- [x] (C261211) backlog: Path Editor holds a typed segment edit to the 100000 path length cap (answered C261208 backlog item); tests/path_editor/path_cap.py
-- [x] (C261211) backlog: winds wider than 60 filed in a grid of their own, wind lookups on Sunset Hill about 45 to 1.5-3.4 microseconds (answered C261208 perf item); tests/sandbox/wide_wind.py
 
 ## Nightly sweep suggestions
 
