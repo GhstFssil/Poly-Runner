@@ -60,7 +60,6 @@ Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets 
 ## Backburner
 Parked by Ricky. Not part of backlog reviews: skip this section and never bring these up unless Ricky does first.
 - [ ] (R261129) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
-- [ ] (R261130) Test suite clean-up: run every test, find the flaky and stale ones, and fix or remove each.
 
 ## Built on Nightly-backlog (not yet published)
 
