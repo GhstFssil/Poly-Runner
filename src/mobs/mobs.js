@@ -15,8 +15,8 @@
   window.__makeMinion = function (c, g) {                        // a minion's blocks, built into group g (feet at 0, facing -Z, at size 1: the caller scales it): returns its parts for posing. The Rig Editor's preview uses this too
     if (c.gz) return window.__makeGazer(c, g);
     var col = function (h) { return new THREE.Color(/^#[0-9a-f]{6}$/i.test(h) ? h : '#808080'); };
-    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead), flatShading: true }), mBody = new THREE.MeshLambertMaterial({ color: col(c.cBody), flatShading: true }),
-        mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb), flatShading: true }), mEye = new THREE.MeshBasicMaterial({ color: col(c.cEye) });
+    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead) }), mBody = new THREE.MeshLambertMaterial({ color: col(c.cBody) }),
+        mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb) }), mEye = new THREE.MeshBasicMaterial({ color: col(c.cEye) });
     function limb(w, l, d, mat, x, y) { var p = new THREE.Group(); p.position.set(x, y, 0); var m = new THREE.Mesh(new THREE.BoxGeometry(w, l, d), mat); m.position.y = -l / 2; p.add(m); p.userData.rest = p.position.clone(); p.userData.off = l; return p; }
     var hy = c.legL + c.torsoH + c.headH / 2, head = new THREE.Mesh(new THREE.BoxGeometry(c.headW, c.headH, c.headD), mHead), torso = new THREE.Mesh(new THREE.BoxGeometry(c.torsoW, c.torsoH, c.torsoD), mBody);
     head.position.y = hy; torso.position.y = c.legL + c.torsoH / 2; head.userData.rest = head.position.clone(); head.userData.off = c.headH / 2; torso.userData.rest = torso.position.clone(); torso.userData.off = c.torsoH / 2;
@@ -29,8 +29,8 @@
   };
   window.__makeGazer = function (c, g) {                         // a Roost Gazer: a minion's head with tiny legs, two wings and one big eye (feet at 0, face toward -Z, at size 1)
     var col = function (h) { return new THREE.Color(/^#[0-9a-f]{6}$/i.test(h) ? h : '#808080'); };
-    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead), flatShading: true }), mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb), flatShading: true }),
-        mWing = new THREE.MeshLambertMaterial({ color: col(c.cWing), flatShading: true, side: THREE.DoubleSide }), mWhite = new THREE.MeshBasicMaterial({ color: 0xf3efe6 }),
+    var mHead = new THREE.MeshLambertMaterial({ color: col(c.cHead) }), mLimb = new THREE.MeshLambertMaterial({ color: col(c.cLimb) }),
+        mWing = new THREE.MeshLambertMaterial({ color: col(c.cWing), side: THREE.DoubleSide }), mWhite = new THREE.MeshBasicMaterial({ color: 0xf3efe6 }),
         mIris = new THREE.MeshBasicMaterial({ color: col(c.cEye) }), mPupil = new THREE.MeshBasicMaterial({ color: 0x101010 });
     function limb(w, l, d, mat, x, y) { var q = new THREE.Group(); q.position.set(x, y, 0); var m = new THREE.Mesh(new THREE.BoxGeometry(w, l, d), mat); m.position.y = -l / 2; q.add(m); q.userData.rest = q.position.clone(); q.userData.off = l; return q; }
     var hy = c.legL + c.headH / 2, head = new THREE.Mesh(new THREE.BoxGeometry(c.headW, c.headH, c.headD), mHead);
@@ -189,7 +189,7 @@
   var BIG_REST = 1500;      // ms after a Big Minion has been damaged before it can hurt her again
   function pushOutOf(ex, ez, dist) {                      // puts her dist from (ex, ez), flat, away from it. On a wall the part of the move across the wall's face is dropped (it would carry her up or down the wall)
     var pp = player.position, bx = pp.x - ex, bz = pp.z - ez, bd = Math.hypot(bx, bz);
-    if (bd < 0.001) { bx = -Math.sin(heading); bz = Math.cos(heading); bd = 1; }
+    if (bd < 0.001) { bx = Math.sin(heading); bz = Math.cos(heading); bd = 1; }   // standing exactly on her: straight back along her heading (she faces -sin, -cos)
     var mx = ex + bx / bd * dist - pp.x, mz = ez + bz / bd * dist - pp.z;
     if (wallOn && level === 3 && SB) { var w = srFind(pp.x - L3_X, pp.z, pp.y); if (w) { var sa = mx * w.lx + mz * w.lz; mx -= sa * w.lx; mz -= sa * w.lz; } }
     pp.x += mx; pp.z += mz;

@@ -1,6 +1,9 @@
-Next slice: 6
+Next slice: 9
 
 ## Tests added by nights
 - (core) tests/core/sunset_hill_sky.py, the Sunset Hill sky still shows after Fog Distance is turned down mid-game (2026-12-04-bugs)
 - (sandbox) tests/sandbox/tree_trunk_reach.py, a tree standing high above her (its true Y) does not push her away underneath it; a ground tree still does (2026-12-05-bugs)
 - (sandbox) tests/sandbox/target_push_out.py, standing still inside a flat target she is pushed out behind her, not forward through it (2026-12-08-bugs)
+- (sandbox) tests/sandbox/raised_goal.py, a banner goal set at a true Y high above the ground clears the level when she runs through it up there; a ground goal still clears on the ground (2026-12-09-bugs)
+- (characters) tests/characters/move_tables.py, the Rig Editor's Movement Details follow its Dodecadash top speed and Uphill Floor sliders (2026-12-10-bugs)
+- (characters) tests/characters/star_tunnel.py, a Comet star thrown down a Sandbox tunnel flies on along it (not stopped by the hill above); aimed into the tunnel floor it stops (2026-12-11-bugs)
