@@ -24,3 +24,7 @@
 - (core) tests/core/gravity_ramp_dial.py, Gravity Ramp dial: a built-in dial at 0, one value for every character, a saved stat value dropped, Reset (2026-12-11-backlog-2)
 - (core) tests/core/mud_grip.py, Mud grip: Mud Grip Speed (built-in dial, 30) brakes her on the mud below it, 10 lets her grip, Uphill Floor 0 changes nothing (2026-12-11-backlog-2)
 - (rig_editor) tests/rig_editor/stat_groups.py, Stat groups: the Stats tab's eight headings in order, every stat once with its name and value unchanged (2026-12-11-backlog-2)
+- (mobs) tests/mobs/zero_touch.py, Zero touch: a minion at Damage 0 touching her does nothing (hearts kept, no hurt flash); at Damage 1 the same touch costs a heart with a flash (2026-12-12-run2-backlog)
+
+## Time and efficiency by nights
+- 2026-12-12-run2-backlog: 10 min, efficiency 82
