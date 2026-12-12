@@ -79,6 +79,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261212) bugs: Efficiency: run_area.py shows the failing test's own file and line, not only Playwright's last line (a stale test now needs a separate run to find where it stops); Q: make it?; Rec: yes (80%); tests/run_area.py failure summary
 - [ ] (C261212) perf: The Dash Line costs about 4.4 ms a frame while a Dodecadash charges (250 ground lookups a frame); lay it again only when she has moved or turned (or a moving platform is in the Sandbox), else keep last frame's dots? Gain about 4 ms a frame charging in place, risk a one-frame lag on ground that changes another way; Rec: yes (70%); src/ui/dash-line.js dashLineTick
 - [ ] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing (tonight needed three hand-made copies, the game's functions are out of reach from the page); Q: make it?; Rec: yes (70%); tests/lib, SWEEP-PERF.md The work
+- [ ] (C261212) gameplay-edges: Escape does nothing on the Characters, Changelog, Dev Tools, Saves, Physics and Pick a Character screens, though it goes back on the other menu screens; Rec: make Escape act as each screen's Back button (80%); src/core/input.js (Escape line), src/ui/menu-wiring.js
+- [ ] (C261212) gameplay-edges: With 6 or more hearts in a narrow window (under about 530 px wide) the Health card runs off the right edge (screenshot sweep-reports/2026-12-12-gameplay-edges/hud_8hearts_480px.png on Nightly-gameplay-edges); Rec: let the hearts wrap to a second row after 5 (55%); src/ui/page-head.html (#hp)
 
 ## Nightly sweep suggestions
 
