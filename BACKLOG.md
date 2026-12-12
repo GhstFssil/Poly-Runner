@@ -91,6 +91,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261212) perf: Efficiency: judge whether a speed-up is worth keeping from an A/B of the real function in the before and after builds, never from a copy of the code timed on its own; Q: make it?; Rec: yes (75%); SWEEP-PERF.md The work
 - [ ] (C261212) gameplay-edges: The Physics Recorder's Export button reads "(0 frames)" the whole time it records and only shows the count once it is turned off; Rec: refresh the count about once a second while recording (55%); src/ui/screens.js, physRecTick and setPhysRec
 - [ ] (C261212) gameplay-edges: Efficiency: every test command runs with the tool's own timeout raised to 250 seconds, so it stays in the foreground and needs no background wait loop; Q: make it?; Rec: yes (75%); SWEEPS.md, Testing rules
+- [ ] (C261212) path-editor-edges: A layout file's Width is taken as written by Load From Box and the game (500 gives a 500-wide path, "abc" a broken one), and a stamp's X given as text is saved back as null; Rec: hold Width to 2-40 on load and read a number given as text as 0, as the boxes do (55%); path-editor.html $('load').onclick ~1442, src/sandbox/sandbox.js ~135
+- [ ] (C261212) path-editor-edges: Efficiency: run a newly written test alone (python3 tests/<area>/<name>.py) until it works before putting it in a run_area.py command, which re-runs a failure twice; Q: make it?; Rec: yes (75%); SWEEPS.md, Testing rules
 
 ## Nightly sweep suggestions
 
