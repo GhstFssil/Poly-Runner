@@ -488,3 +488,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-12 09:18 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 3 answers (Gh_stF_ssil)
 - 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
 - 2026-12-12 13:32 | Nightly-backlog | backlog: items (2026-12-12 run 2); built 4 of Ricky's answers: SWEEPS.md test output to a log file, tests/lib/phys.py shared set-up for 12 core tests, a minion touch that does no damage does nothing, health.js comment without numbers; report sweep-reports/2026-12-12-run2-backlog.md; 10 min, efficiency 82
+- 2026-12-12 13:38 | Nightly-bugs | bugs: slice 10 (2026-12-12 run 2); Level Cleared count with half a heart left drew a whole heart and a 16-digit multiplier, now a half heart and x5.66; report sweep-reports/2026-12-12-run2-bugs.md; 6 min, efficiency 85
