@@ -4,20 +4,17 @@
 import sys, os, json; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 from rig import *
+from phys import *
 FIX = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'fixtures', 'physics_same.json')
 REC = '--record' in sys.argv
 g = Rig(w=480, h=320, draw=False); pg = g.pg
 LEVEL = {'version': 2, 'width': 9, 'terrain': 'grass', 'pieces': [{'len': 800}], 'objects': [{'type': 'start', 'id': 1, 's': 10, 'u': 0},
          {'type': 'hill', 'id': 2, 'x': 200, 'z': -200, 'radius': 60, 'height': 25}]}
-pg.evaluate("j=>__sbStart(j)", LEVEL); ticks(pg, 1.2)
-pg.evaluate("document.getElementById('dvinvBtn').click()")   # Invulnerable: nothing in the cases should cost hearts
-pg.evaluate("""()=>{var a=12345;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}""")   # the same random numbers on every run
-X = pg.evaluate("__L3X()"); st = pg.evaluate("__state()"); P0 = [st['x'], st['z']]; H0 = st['heading']
+PH = Phys(pg, LEVEL, before="""()=>{var a=12345;Math.random=function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}""")   # Invulnerable: nothing in the cases should cost hearts; the same random numbers on every run
+X, P0, H0 = PH.X, PH.P0, PH.H0
 C = [X + 200, -200]
-NOKEYS = {'w': False, 's': False, 'a': False, 'd': False, 'jump': False}
 def place(x, z, dy=0, speed=0, h=H0, yaw=None, ball=False, air=False):
-    y = pg.evaluate("a=>__gH(a[0],a[1])", [x, z]) + dy
-    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__setHd(a[3]);__yaw(a[4]);__st({speed:a[5],ballOn:a[6],segs:100});if(a[7])__vy(0);}", [x, y, z, h, h if yaw is None else yaw, speed, ball, air])
+    PH.put(x, PH.ground(x, z) + dy, z, h, speed, ball, air, yaw)
 def run(n, keys=None):
     out = []
     k = dict(NOKEYS); k.update(keys or {})
