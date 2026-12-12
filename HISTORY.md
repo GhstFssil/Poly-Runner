@@ -494,3 +494,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-12 01:29 | Nightly-backlog | backlog: ui/physics_readout.py counts 30 built-in dials and 38 stat dials (Gravity Ramp moved to the built-in dials, Mud Grip Speed added)
 - 2026-12-12 02:46 | Nightly-backlog | backlog: path_editor/path_long.py expects a 120000-long path to load stopped at 100000 (the load cap); report sweep-reports/2026-12-11-backlog-2.md; 88 min, efficiency 50
 - 2026-12-12 02:46 | Nightly-backlog | backlog: correction to the line above: the night took 254 min (the start file was overwritten by the scheduled backlog sweep), efficiency 50
+- 2026-12-12 02:07 | Nightly-bugs | bugs: slice 9; fixed: Pyrarmor showed a hurt flash for Gazer lasers it reduced to nothing (mobs.js gzBolts), test mobs/pyrarmor_laser; report sweep-reports/2026-12-12-bugs.md; 37 min, efficiency 78

@@ -1,4 +1,4 @@
-Next slice: 9
+Next slice: 10
 
 ## Tests added by nights
 - (core) tests/core/sunset_hill_sky.py, the Sunset Hill sky still shows after Fog Distance is turned down mid-game (2026-12-04-bugs)
@@ -7,3 +7,7 @@ Next slice: 9
 - (sandbox) tests/sandbox/raised_goal.py, a banner goal set at a true Y high above the ground clears the level when she runs through it up there; a ground goal still clears on the ground (2026-12-09-bugs)
 - (characters) tests/characters/move_tables.py, the Rig Editor's Movement Details follow its Dodecadash top speed and Uphill Floor sliders (2026-12-10-bugs)
 - (characters) tests/characters/star_tunnel.py, a Comet star thrown down a Sandbox tunnel flies on along it (not stopped by the hill above); aimed into the tunnel floor it stops (2026-12-11-bugs)
+- (mobs) tests/mobs/pyrarmor_laser.py, in Pyrarmor a Roost Gazer's half-heart laser does nothing and shows no hurt flash; out of it the same spot costs half a heart (2026-12-12-bugs)
+
+## Time and efficiency by nights
+- 2026-12-12-bugs: 37 min, efficiency 78
