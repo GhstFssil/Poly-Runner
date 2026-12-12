@@ -1,4 +1,4 @@
-# Save to Game: saving works from the run, rest and jump preview modes (and in wireframe) and updates Molly in the game, the slide's hold time reaches the game, and a big build is kept
+# Save to Game: saving works from the run, rest, jump (in wireframe) and Barrier preview modes and updates Molly in the game, the slide's hold time reaches the game, and a big build is kept
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 from rig import *
@@ -13,15 +13,13 @@ def ok(m, verts): return m['on'] and m['nan']==0 and m['verts']==verts and m['st
 g=Rig(); g.open()
 m0=molly()
 chk('the game has the built-in Molly', m0['on'] and m0['nan']==0 and m0['stored']==0, m0)
-# not from Barrier mode: that build is turned away on v213 too (BACKLOG)
 for label,steps in [('the run mode',[]),
                     ('the rest mode',['#modes [data-m="rest"]']),
-                    ('the jump in wireframe',['#wire','#modes2 [data-m="jump"]'])]:
+                    ('the jump in wireframe',['#wire','#modes2 [data-m="jump"]']),
+                    ('the Barrier mode',['#wire','#modes2 [data-m="barrier"]'])]:
     for s in steps: g.click(s)
     saved=save(); m=molly()
     chk('Save to Game from '+label, saved and ok(m, m0['verts']), (g.status(), m['on'], m['nan'], m['verts'], m['stored']))
-g.click('#wire')
-
 g.click('#modes2 [data-m="slide"]')
 g.typed('m.slide.3.t',50)
 saved=save(); m=molly()

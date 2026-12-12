@@ -16,7 +16,7 @@ def cfg(k, v): pg.evaluate("a=>__cfgSet(a[0],a[1])", [k, v])
 def skid():                                         # leave the Barrier at 70 Zips on flat ground: a Faceplant; her speed 1 s later
     pg.evaluate("a=>{__st({speed:0});__vy(0);__fstep(1,1000/60,a)}", NOKEYS)
     y = pg.evaluate("a=>__gH(a[0],a[1])", P0)
-    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__hd(a[3]);__yaw(a[3]);__st({speed:140,ballOn:true,segs:100});}", [P0[0], y, P0[1], H0])
+    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__setHd(a[3]);__yaw(a[3]);__st({speed:140,ballOn:true,segs:100});}", [P0[0], y, P0[1], H0])
     pg.evaluate("()=>{document.dispatchEvent(new KeyboardEvent('keydown',{code:'Digit2'}));document.dispatchEvent(new KeyboardEvent('keyup',{code:'Digit2'}));}")
     on = pg.evaluate("__state().fpOn")
     pg.evaluate("a=>__fstep(60,1000/60,a)", NOKEYS)

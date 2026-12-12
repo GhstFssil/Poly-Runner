@@ -13,6 +13,6 @@ for m,ph in [('cThrow',0.3),('cThrow',0.62),('cHover',0.25),('cFly',0.3)]:
     g.click('#modes2 button[data-m="%s"]'%m)
     g.ev("p=>{var R=document.getElementById('rigHost').shadowRoot;var e=R.querySelector('#phase');e.value=p;e.dispatchEvent(new Event('input',{bubbles:true}))}",str(ph)); g.settle()
     n=g.ev(R+".querySelectorAll('#animSec input[type=range]').length")
-    pg.screenshot(path=SP+'/ed_%s_%s.png'%(m,ph)); t=g.ev(g.q('#animTitle')+'.textContent'); chk('%s at %s: its stats and title'%(m,ph), n>0 and t=={'cThrow':'Star Throw animation','cHover':'Hover animation','cFly':'Fly animation'}[m], (n,t))
+    pg.screenshot(path=SP+'/ed_%s_%s.png'%(m,ph)); t=g.ev(g.q('#animTitle')+'.textContent'); chk('%s at %s: its stats and title'%(m,ph), n>0 and t=={'cThrow':'Star Throw Animation','cHover':'Hover Animation','cFly':'Fly Animation'}[m], (n,t))
 g.click('#modes2 button[data-m="cFly"]'); chk('Fly: a typed arm raise takes', g.typed('comet.pf.aLp',90)=='90|90'); pg.screenshot(path=SP+'/ed_cFly_edit.png')
 chk_errors(g); done(g)
