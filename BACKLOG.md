@@ -84,6 +84,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Efficiency: a `hurt_flashes(pg)` helper in tests/lib (counts the hurt flashes; tests/mobs/pyrarmor_laser.py and zero_touch.py each carry the same MutationObserver line); Q: make it?; Rec: yes (60%); tests/lib/check.py; asked 2026-12-12
+  - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) bugs: With half a heart left at the Level Cleared count the score is multiplied by 2^2.5 = 5.66 (each half heart worth √2); keep that, count only whole hearts (×4), or halfway (×6)?; Rec: keep ×5.66 (60%); runScore, src/ui/screens.js
 - [ ] (C261212) bugs: The pause menu's Checkpoints screen lists every checkpoint in the layout (its comment says only those reached this run), and one not yet reached starts with a full clock; list only reached ones there?; Rec: yes on the pause menu, keep all in Dev Mode (55%); showScreen('cps') and cpFill, src/ui/menu-wiring.js; spawnAt, src/core/spawn.js
 - [ ] (C261212) bugs: Efficiency: tools/reslice.py counts <style> blocks and plain markup at a fraction of their size, so a code slice holds more code (slice 10 was a third CSS and markup); Q: make it?; Rec: yes (65%); tools/reslice.py
