@@ -485,7 +485,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function stripPts(o, step) { var n = Math.max(1, Math.ceil(o.len / step)), out = []; for (var i = 0; i <= n; i++) { var q = shapeAt(o, Math.min(o.len, i * o.len / n)); out.push([q.x, q.z, q.th]); } return out; }
   function circR(o) { return isOneCrag(o) ? Math.max(2, o.base) : o.t === 'tip' || o.t === 'plate' ? (o.shape === 'circle' ? o.r : 0) : (o.t === 'crag' || o.t === 'spawner' || o.t === 'hill' || o.t === 'lake') ? o.r : 0; }
   function chainPts(o) {
-    var n = Math.max(1, Math.floor(o.len / Math.max(1, o.gap)) + 1), out = [];
+    var n = Math.max(o.after !== undefined ? 2 : 1, Math.floor(o.len / Math.max(1, o.gap)) + 1), out = [];   // a joined chain skips its first seg (the joint), so one shorter than its spacing keeps the seg at its end
     for (var k = o.after !== undefined ? 1 : 0; k < n; k++) { var q = shapeAt(o, Math.min(o.len, k * o.gap)); out.push([q.x, q.z]); }
     return out;
   }
