@@ -1753,7 +1753,7 @@ function renderAnim(){
   sec.hidden=false;
   var isRun=(m==='runS'||m==='run'||m==='runF'),pre=animPrefix(m);
   var title=m==='idle'?'Idle':m==='runS'?'Slow Run':m==='run'?'Mid Run':m==='runF'?'Fast Run':MOVELABEL[m];
-  $('#animTitle').textContent=title+' animation';
+  $('#animTitle').textContent=title+' Animation';
   if(m==='idle'){
     $('#animNote').textContent='A gentle standing loop.';
     addRows(rows,[[pre+'dur','Loop Length','s',1,6,.05],[pre+'breath','Breathing Bob','cm',0,2,.1],[pre+'sway','Torso Sway','deg',0,6,.1],[pre+'arm','Arm Sway','deg',0,8,.1],[pre+'pony','Ponytail Sway','x',0,3,.05],[pre+'tL','Left Leg Twist (+ toes out)','deg',-90,90,1],[pre+'tR','Right Leg Twist (+ toes out)','deg',-90,90,1]],{anim:1});
@@ -1859,7 +1859,11 @@ function renderAnim(){
   }
 }
 var STAT_ROWS=window.__physDials.rows.filter(function(r){return !r.set;}).map(function(r){return r.u==='tog'?[r.k,r.l,'tog']:[r.k,r.l,r.u,r.lo,r.hi,r.st];});   /* the Stats tab's rows: the game's Dial Table (src/physics/dials.js) */
-function renderStats(){var h=$('#statRows');if(!h)return;h.innerHTML='';addRows(h,STAT_ROWS,{anim:1,stat:1});var sc=document.createElement('div');sc.id='statLive';sc.style.cssText='margin-top:10px;max-width:460px';h.appendChild(sc);statCardRefresh();}   /* the Stats menu at the top of the panel */
+function statGroups(){   /* the Stats tab's rows under their headings (the Dial Table's groups); a stat in no group goes under Other */
+  var G=window.__physDials.groups||[],by={},seen={},out=[];STAT_ROWS.forEach(function(r){by[r[0]]=r;});
+  G.forEach(function(g){var rows=g[1].filter(function(k){return by[k]&&!seen[k];}).map(function(k){seen[k]=1;return by[k];});if(rows.length)out.push([g[0],rows]);});
+  var rest=STAT_ROWS.filter(function(r){return !seen[r[0]];});if(rest.length)out.push(['Other',rest]);return out;}
+function renderStats(){var h=$('#statRows');if(!h)return;h.innerHTML='';statGroups().forEach(function(g){var hd=document.createElement('h3');hd.className='statHd';hd.textContent=g[0];h.appendChild(hd);addRows(h,g[1],{anim:1,stat:1});});var sc=document.createElement('div');sc.id='statLive';sc.style.cssText='margin-top:10px;max-width:460px';h.appendChild(sc);statCardRefresh();}   /* the Stats menu at the top of the panel */
 try{renderStats();}catch(e){}
 var COMET_HOV=[['comet.hov.cost','Power to Switch It on','n',0,50,1],['comet.hov.drain','Power a Second While on','n',0,20,.1],['comet.hov.height','Floats Above the Ground by','units',0,3,.05],
  ['comet.hov.top','Top Speed','Zips',10,200,1],['comet.hov.accelT','Time From 0 to Top Speed','s',.5,20,.1],['comet.hov.brake','Braking Strength (x coasting)','x',0,8,.1],['comet.hov.fric','Friction (coasting)','Zips/s²',0,40,.1],['comet.hov.gripZ','Sideways Grip (turning)','Zips/s²',1,80,.5],['comet.hov.jumpH','Jump Height','units',0,30,.1],
@@ -1950,6 +1954,7 @@ $('#exportGlb').addEventListener('click',function(){
   if(!skMesh){btn.disabled=false;status('These settings cannot be built, so there is nothing to save.',12000);return;}
   rigRoot.userData={slideHold:P['m.slide.3.t'],fallHold:P['m.fall.6.t'],scale:P.scale,driftRun:1};   /* where the slide and the face-plant are held travels inside the model, so the game holds each clip at the place this build gave it. So does her Overall scale: the game stands every model 3.6 units tall, times this */
   var hid=[wireMesh,hlMesh,ptObj].map(function(m){var v=m.visible;m.visible=false;return [m,v];});
+  var rootVis=rigRoot.visible;rigRoot.visible=true;   /* the Barrier preview hides her; the export keeps only what is shown, so she is shown while it runs */
   skMesh.material=mat;skMesh.geometry.clearGroups();if(faceMesh)faceMesh.material.opacity=1;   /* See-through is the editor's own: the saved model is always solid, one material */
   var cur=NAMES.map(function(n){return [bones[n].position.clone(),bones[n].quaternion.clone()];});
   NAMES.forEach(function(n){bones[n].quaternion.copy(rest[n]);});bones.Hips.position.set(hipsBase[0],hipsBase[1],hipsBase[2]);
@@ -1957,7 +1962,7 @@ $('#exportGlb').addEventListener('click',function(){
     clipFrom('Jump',function(p){return poseFor('jump',p);},modeDur('jump'),40),clipFrom('Slide',function(p){return poseFor('slide',p);},modeDur('slide'),40),clipFrom('Faceplant',function(p){return poseFor('fall',p);},modeDur('fall'),56),clipFrom('Drift_L',function(p){return poseDrift(p,false);},modeDur('drift'),16),clipFrom('Drift_R',function(p){return poseDrift(p,true);},modeDur('drift'),16),clipFrom('Step_L',function(p){return poseStep(p,false);},modeDur('step'),16),clipFrom('Step_R',function(p){return poseStep(p,true);},modeDur('step'),16),clipFrom('RunnersPose',function(p){return poseFor('set',p);},modeDur('set'),24)];
   rigRoot.updateMatrixWorld(true);
   var restore=function(){NAMES.forEach(function(n,i){bones[n].position.copy(cur[i][0]);bones[n].quaternion.copy(cur[i][1]);});
-    hid.forEach(function(h){h[0].visible=h[1];});skMesh.material=[mat,seeMat];seeApply();btn.disabled=false;};
+    hid.forEach(function(h){h[0].visible=h[1];});rigRoot.visible=rootVis;skMesh.material=[mat,seeMat];seeApply();btn.disabled=false;};
   try{
     new THREE.GLTFExporter().parse(rigRoot,function(buf){
       restore();

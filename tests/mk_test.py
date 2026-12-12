@@ -17,7 +17,7 @@ hooks=r"""
   window.__vy = function (v) { if (v !== undefined) { vy = v; grounded = false; } return vy; };
   window.__ball = function () { return ballOn; };
   window.__spd = function (v) { if (v !== undefined) speed = v; return speed; };
-  window.__hd = function (v) { heading = v; yaw = v; return heading; };
+  window.__setHd = function (v) { heading = v; yaw = v; return heading; };   // her heading (and the camera's): the game's own __hd() is a reader and replaces any __hd set here
   window.__yaw = function (v, p) { yaw = v; if (p !== undefined) pitch = p; return yaw; };   // the camera only (she keeps her heading while moving)
   window.__gr = function () { return grounded; };
   window.__grad = function (x, z) { gradAt(x, z); return [ggx, ggz, typeof ggPath === 'undefined' ? null : ggPath, typeof tooSteep === 'function' ? tooSteep(x, z) : null]; };
