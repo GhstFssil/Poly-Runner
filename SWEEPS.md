@@ -8,7 +8,7 @@ Six sweeps each take a small, fixed share of the work every night, unattended, a
 | Performance | `perf` | `Nightly-perf` | `SWEEP-PERF.md` | one slice of set `all` (20) |
 | Gameplay edge cases | `gameplay-edges` | `Nightly-gameplay-edges` | `SWEEP-GAMEPLAY-EDGES.md` | one slice of set `gameplay` (15) |
 | Editor edge cases & etc. | `path-editor-edges` | `Nightly-path-editor-edges` | `SWEEP-PATH-EDITOR-EDGES.md` | one of 8 slices: set `path_editor` (5), then `desktop/` and `site/`, `tools/`, `src/data/` |
-| The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | one test area (8), at most 3 tests changed |
+| The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | one part of a test area (18), at most 3 tests changed |
 | The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to four BACKLOG.md items built; nothing to build: a test sweep night too |
 
 ## Unattended rules
@@ -26,7 +26,7 @@ Six sweeps each take a small, fixed share of the work every night, unattended, a
 ## State
 `sweep-reports/STATE-<tag>.md` lives on the sweep's branch (and reaches `main` when Ricky merges it):
 ```
-Next slice: 1          (the tests sweep: Next area: core)
+Next slice: 1          (the tests sweep: Next part: core 1/3)
 
 ## Tests added by nights
 - (area) tests/<area>/<feature>.py, what it checks (<night>)
@@ -34,7 +34,7 @@ Next slice: 1          (the tests sweep: Next area: core)
 ## Time and efficiency by nights
 - <night>: NN min, efficiency NN
 ```
-If the branch has none yet, start at 1 (the tests sweep: `core`) with an empty list.
+If the branch has none yet, start at 1 (the tests sweep: `core 1/3`) with an empty list.
 
 ## What a night does
 1. **Get the branch.** `git ls-remote origin refs/heads/Nightly-<tag>`.
@@ -42,10 +42,10 @@ If the branch has none yet, start at 1 (the tests sweep: `core`) with an empty l
    - It doesn't exist (the first night): fetch as above, then `git switch -c Nightly-<tag> origin/main`.
    - Set the git identity (above), then take in the shared branches (CLAUDE.md, Shipping): `origin/main`, then every other `origin/Nightly-*`, never `next`. For each one, if `git merge-base --is-ancestor <it> HEAD` fails, `git merge --no-ff -m "Merge <it> into Nightly-<tag>" <it>` (message ends with the attribution lines). If git says the histories are unrelated or finds no merge base, fetch both again with `--depth=1000` and retry once. If a merge conflicts, `git merge --abort`, carry on without that one, and say so at the top of the report and the message. Never resolve a conflict.
    Then `sh tests/setup.sh`.
-2. **Take tonight's share.** Read the state file. Code sweeps: `python3 tools/reslice.py --set <set>` (it prints the table and writes nothing) and take the row numbered "Next slice" (Editor edge cases & etc.: rows 6 to 8 are in its own file). If a row in the next three nights (after the last comes 1) is over 1.4 times the set's average share, mention it in the message. The tests sweep takes "Next area". The backlog sweep's share is in its own file (its state file has no "Next slice" to move on).
+2. **Take tonight's share.** Read the state file. Code sweeps: `python3 tools/reslice.py --set <set>` (it prints the table and writes nothing) and take the row numbered "Next slice" (Editor edge cases & etc.: rows 6 to 8 are in its own file). If a row in the next three nights (after the last comes 1) is over 1.4 times the set's average share, mention it in the message. The tests sweep takes "Next part" (SWEEP-TESTS.md, Parts). The backlog sweep's share is in its own file (its state file has no "Next slice" to move on).
 3. **Read it.** Read all of the slice's code. A slice is a starting point, not a fence: if it leans on code elsewhere (a helper, a shared value), read that too.
 4. **Do the work** in the sweep's own file, with the testing rules below.
-5. **Close the night.** In the state file, move "Next slice" on by one (after the last comes 1; the tests sweep: the next area) and add any test you wrote. Write the report and tonight's HISTORY.md line (below). Commit, then push: `git -c push.negotiate=true push -u origin Nightly-<tag>`. Then "For Ricky", then the message.
+5. **Close the night.** In the state file, move "Next slice" on by one (after the last comes 1; the tests sweep: the next part) and add any test you wrote. Write the report and tonight's HISTORY.md line (below). Commit, then push: `git -c push.negotiate=true push -u origin Nightly-<tag>`. Then "For Ricky", then the message.
 6. **If a usage limit stops you**, write the step you reached in the report, still move the state file on (so the next night starts on the next share, and the report says this one was cut short), and push whatever is safe.
 
 ## Testing rules
@@ -55,6 +55,7 @@ If the branch has none yet, start at 1 (the tests sweep: `core`) with an empty l
   - A failing test that doesn't cover your change: don't re-run it, don't run it on the previous build, don't debug it. Note it in the report for the tests sweep. Before checking any failure, read tonight's earlier sweep messages (`/srv/sweeps/logs/<tonight>-*.md`): a failure one of them already found on the previous build isn't checked again.
   - A failing test that covers your change: re-run it alone once; only if it fails again, run it on the previous build (below).
   - No long waits: every test command runs under `timeout 240`; split a longer run into pieces (a single test that can't be split gets its own command). A wait over 5 minutes drops the session's cache, and its whole context is paid for again.
+  - Waiting on a test run in the background: wait on its output file, or on its process ID (`$!`, then `while kill -0 <pid>; do sleep 5; done`), never on `pgrep -f`: a `pgrep -f` pattern also matches the wait loop's own command, so the loop never ends and keeps the session open.
   - No code changed (only `.md` files, or nothing): no tests.
 - After every edit: if you touched `path-editor.html`, run `python3 tools/mk_pe_embed.py` first (it rebuilds); otherwise `python3 tools/build.py`. Then `python3 tests/chk.py && python3 tests/mk_test.py` (this rebuilds the test copy; without it the tests run on the old game). Then only the tests that cover the change (`python3 tests/run_area.py <area> --only <names>`), and `python3 tests/run_area.py levels --only every_way_in` only after a change to level code or `tools/`.
 - Which test areas go with which code: core and characters (Molly, Comet, Brass, stats) -> `core`, `characters`; level1, level2, sandbox -> `sandbox`, `levels`; the Path Editor (`path-editor.html`, `path-editor-host.js`) -> `path_editor` (`fuzz.py` runs last: several minutes); the Rig Editor -> `rig_editor`; mobs -> `mobs`; ui and `desktop/` -> `ui`; `tools/` -> the whole build plus `levels --only every_way_in`; `src/data/` is never changed by a sweep. Plus any test in the state file's "Tests added by nights" that covers the changed code.
