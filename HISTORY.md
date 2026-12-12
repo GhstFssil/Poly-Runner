@@ -463,3 +463,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 19:21 | main (docs) | CLAUDE.md (Ricky's go): publishing runs no tests; the sessions that change files run the relevant tests
 - 2026-12-11 19:44 | main (docs) | SWEEPS.md: nightly run order now includes the new Lifebrained and Tavern backlog sweeps
 - 2026-12-11 19:57 | main (docs) | Sweeps (Ricky): a backlog night with nothing to build becomes a test sweep night (SWEEP-TESTS.md); questions for Ricky carry a recommended answer and confidence, asked dates noted, 80%+ after two asks taken as the answer; CLAUDE.md BACKLOG rule
+- 2026-12-11 20:11 | main (docs) | Sweeps (Ricky): Path Editor sweep renamed Editor edge cases & etc. with slices for desktop/, site/, tools/, src/data/; test sweep reads for economy; run order updated
