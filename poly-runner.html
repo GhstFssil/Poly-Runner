@@ -725,7 +725,7 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
         <button class="btn" id="resetAll">Reset All</button>
       </div>
       <div id="status" role="status"></div>
-      <p class="note">Save to game rebuilds this runner (Molly or Comet) from these settings, rigs and animates her, and keeps her in this browser. Her new look and moves show up the next time you start a level.</p>
+      <p class="note">Save to game rebuilds this runner (Molly, Comet or Brass) from these settings, rigs and animates her, and keeps her in this browser. Her new look and moves show up the next time you start a level.</p>
       <textarea id="json" spellcheck="false" aria-label="Settings JSON" placeholder="Paste settings JSON here, then press Apply"></textarea>
       <div class="actions"><button class="btn" id="applyJson">Apply Pasted Settings</button></div>
     </details>
@@ -9181,7 +9181,7 @@ function setPage(pg){
   PAGE=pg;$('aside').setAttribute('data-page',pg);$('#app').setAttribute('data-page',pg);
   if(pg==='mobs'&&tool)toolSet(null);
   SR.querySelectorAll('#pages button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pg===pg));});
-  $('#rigH1').textContent=pg==='mobs'?'Mobs':CHARNAME[c]+': rig editor';
+  $('#rigH1').textContent=pg==='mobs'?'Mobs':CHARNAME[c]+': Rig Editor';
   if(pg==='comet'&&ui.mode==='barrier')setMode('run');
   if(pg==='brass'&&/^(barrier|set|step)$/.test(ui.mode))setMode('run');   /* Brass has no Barrier, Runner's Pose or Strafe */
   if(pg!=='comet'&&/^c[A-Z]/.test(ui.mode))setMode('run');
@@ -16171,7 +16171,7 @@ function showScreen(name) {                                // the menu shows one
     clearEl.hidden = false; clearEl.classList.add('scoring'); toastEl.hidden = true;
     try { document.exitPointerLock(); } catch (e) {}
     document.getElementById('scorebox').hidden = true;
-    clearTimeout(clearTimer); clearInterval(scoreTimer);
+    clearTimeout(clearTimer); clearInterval(scoreTimer); scoreDone = false;   // the last clear's finished count must not let Esc or Enter in this headline skip straight to the pause menu
     clearTimer = setTimeout(runScore, 1100);
   }
   // The scoring: 100 points for every tenth of a second left on the clock, doubled for each heart she has left, plus 1 for every Seg she
