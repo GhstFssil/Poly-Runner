@@ -187,7 +187,7 @@
     }
     if (!on && !quiet && playing && Math.abs(speed) >= FP_MIN * TILE) { fpOn = true; fpSpeed = Math.abs(speed); fpHead = heading; shake(0.5); }   // out of the Barrier at speed: she falls on her face
     ballOn = on; ballGroup.visible = on; body.visible = !on;
-    PLAYER_RADIUS = on ? 1.6 : 0.5;
+    applyStats();                                                // her collision width: 1.6 in the Barrier, her stats' width out of it (character-stats.js)
     hpEl.classList.toggle('barrier', on);
     hpEl.querySelector('.hlabel').textContent = on ? 'BARRIER' : 'HEALTH';
     
