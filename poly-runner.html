@@ -281,7 +281,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v218</div>
+    <div class="ver">v218.1</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -13047,6 +13047,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       GRIP = Math.max(0.5, C['comet.hov.gripZ']) * TILE; JUMP_H = Math.max(0, C['comet.hov.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); FRIC = Math.max(0, C['comet.hov.fric']) * TILE;
     }
     if (typeof pyrOn !== 'undefined' && pyrOn) RUN_SPEED = Math.max(1, C['brass.pyr.top']) * TILE;   // Brass's Pyrarmor: a lower top speed, the same acceleration
+    if (typeof ballOn !== 'undefined' && ballOn) PLAYER_RADIUS = 1.6;   // Molly's Barrier: its own collision width (comet.js setBall)
     if (typeof heartsEl !== 'undefined' && heartsEl) { if (hp > MAXHP) hp = MAXHP; drawHearts(); }
   }
   window.__statCardHTML = function (c, compact) {                // one card for the Characters page, the pause menu and the Rig Editor (inline styles, so it looks the same in all three)
@@ -13823,7 +13824,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           }
         }
         if (!hit && level === 3 && SB && SB.targets) for (j = 0; j < SB.targets.length && !hit; j++) { var tg = SB.targets[j]; if (!tg.on && tg.mv && sbTargetDist(tg, x, y, z).d < st.r) hit = starHitTarget(tg, st.dmg, now); }
-        if (!hit && y < groundH(x, z)) hit = true;              // into the ground
+        if (!hit && laserSolid(x, y, z, null)) hit = true;      // into the ground (or anything else with collision: in a Sandbox tunnel its floor and roof, not the hill above it)
         if (hit) g.position.set(x, y, z);
       }
       if (hit) { st.hitAt = now; continue; }
@@ -13903,7 +13904,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (!on || !playing) { aimEl.style.display = 'none'; return; }
     var pr = starParams(starLvl), d = starAimDir(), pp = player.position, x = pp.x, y = pp.y + PLAYER_H * 0.62, z = pp.z, k, n = Math.ceil(pr.range);
-    for (k = 1; k <= n; k++) { var f = Math.min(k, pr.range); var nx = pp.x + d.x * f, ny = pp.y + PLAYER_H * 0.62 + d.y * f, nz = pp.z + d.z * f; x = nx; y = ny; z = nz; if (ny < groundH(nx, nz)) break; }
+    for (k = 1; k <= n; k++) { var f = Math.min(k, pr.range); var nx = pp.x + d.x * f, ny = pp.y + PLAYER_H * 0.62 + d.y * f, nz = pp.z + d.z * f; x = nx; y = ny; z = nz; if (laserSolid(nx, ny, nz, null)) break; }
     var v = new THREE.Vector3(x, y, z).project(camera); if (v.z > 1) { aimEl.style.display = 'none'; return; }
     var r = canvas.getBoundingClientRect(), sz = 26 + 10 * starLvl, cs = cometC('cStar');
     aimEl.style.display = ''; aimEl.style.left = (r.left + (v.x + 1) / 2 * r.width) + 'px'; aimEl.style.top = (r.top + (1 - v.y) / 2 * r.height) + 'px';
@@ -13917,7 +13918,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (!on && !quiet && playing && Math.abs(speed) >= FP_MIN * TILE) { fpOn = true; fpSpeed = Math.abs(speed); fpHead = heading; shake(0.5); }   // out of the Barrier at speed: she falls on her face
     ballOn = on; ballGroup.visible = on; body.visible = !on;
-    PLAYER_RADIUS = on ? 1.6 : 0.5;
+    applyStats();                                                // her collision width: 1.6 in the Barrier, her stats' width out of it (character-stats.js)
     hpEl.classList.toggle('barrier', on);
     hpEl.querySelector('.hlabel').textContent = on ? 'BARRIER' : 'HEALTH';
     
@@ -14121,6 +14122,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v218.1', d: 'Dec 11, 2026', t: 'Nightly fixes: Comet\'s star, the Barrier, the Path Editor and wind', g: [
+    ['Fixed', [
+      'Comet\'s star now flies down Sandbox tunnels, and the Barrier\'s collision width follows her stats.',
+      'A raised goal or checkpoint counts at its true height; toxic ground counts game time, not the clock on the wall; a mob that can\'t push her out sideways pushes her straight back.',
+      'Trees stand on the plain ground, not on the water or a tunnel floor she is skimming nearby.',
+      'Rig Editor: Movement Details follow the Dodecadash and Uphill Floor sliders.',
+      'Path Editor: typed values stay within each box\'s limits and path lengths stop at 100000; layout files with missing positions, negative lengths, 3D pieces of Length 0 or the old v1 format load properly; moving stamps between layers skips hidden, locked and unknown ones.',
+      'No more console warnings from the flat-shaded materials.'
+    ]],
+    ['Faster', [
+      'Wide winds get a lookup grid of their own, each stamped tree\'s foot is measured once per layout, and tiles and poses build with less work.'
+    ]]
+  ] },
   { v: 'v218', d: 'Dec 9, 2026', t: 'Tavern Account', g: [
     ['New', [
       'Tavern Account on the main menu and the pause menu: sign in and out with the account you use for Bloodsoup Hell and Lifebrained. It appears once the Tavern\'s account server is switched on; nothing is saved to the account yet.'
