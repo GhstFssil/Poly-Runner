@@ -72,15 +72,25 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 
 ## Nightly Sweep Questions
 - [ ] (C261211) backlog: Efficiency: area runs write their output to a log file (`python3 -u tests/run_area.py <area> > /tmp/<area>.log`), never through a pipe into `tail` and never under a time limit shorter than the area (a rig_editor run was cut off at 50 minutes with nothing to show); Q: make it?; Rec: yes (85%); SWEEPS.md, Testing rules
+  - A (Ricky, 2026-12-12): yes
 - [ ] (C261211) backlog: Efficiency: one shared `place()` / `run()` in tests/lib for the core physics tests (12 files carry the same few lines, so a hook change like `__setHd` touches all of them); Q: make it?; Rec: yes (70%); tests/lib, tests/core
+  - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) bugs: A minion's touch still flashes her hurt and starts the hit cooldown when the damage rounds to nothing (Pyrarmor Damage Taken under 50%, or a minion's Damage 0 in the Rig Editor); lasers and falls now skip it; Rec: skip the hurt when the damage rounds to 0 (80%); src/mobs/mobs.js updateMobs touch rules (~295)
+  - A (Ricky, 2026-12-12): skip the hurt when the damage rounds to 0
 - [ ] (C261212) bugs: health.js's top comment says hard landings cost a heart at 30+ units, two at 60+, three at 90+, but the code uses 45, 90, 135 (the C261208 Missing test entry copied 30/60/90); Rec: the code is right, fix the comment and that entry to 45/90/135 (85%); src/ui/health.js line 1, landFall
+  - A (Ricky, 2026-12-12): Remove the specific numbers, as this is a stat that can be changed.
 - [ ] (C261212) bugs: Toxic ground takes a whole heart with no floor, so at half a heart her health reads -0.5 for a frame before she is sent back; Rec: clamp at 0 like the other damage paths (75%); src/sandbox/sandbox.js toxic ground (~1504, 1513, 1519)
+  - A (Ricky, 2026-12-12): clamp at 0 like the other damage paths
 - [ ] (C261212) bugs: Efficiency: run_area.py shows the failing test's own file and line, not only Playwright's last line (a stale test now needs a separate run to find where it stops); Q: make it?; Rec: yes (80%); tests/run_area.py failure summary
+  - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) perf: The Dash Line costs about 4.4 ms a frame while a Dodecadash charges (250 ground lookups a frame); lay it again only when she has moved or turned (or a moving platform is in the Sandbox), else keep last frame's dots? Gain about 4 ms a frame charging in place, risk a one-frame lag on ground that changes another way; Rec: yes (70%); src/ui/dash-line.js dashLineTick
+  - A (Ricky, 2026-12-12): Yes, but only lookup moving ground when such a platform or other object is within the range of the line from her.
 - [ ] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing (tonight needed three hand-made copies, the game's functions are out of reach from the page); Q: make it?; Rec: yes (70%); tests/lib, SWEEP-PERF.md The work
+  - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) gameplay-edges: Escape does nothing on the Characters, Changelog, Dev Tools, Saves, Physics and Pick a Character screens, though it goes back on the other menu screens; Rec: make Escape act as each screen's Back button (80%); src/core/input.js (Escape line), src/ui/menu-wiring.js
+  - A (Ricky, 2026-12-12): make Escape act as each screen's Back button
 - [ ] (C261212) gameplay-edges: With 6 or more hearts in a narrow window (under about 530 px wide) the Health card runs off the right edge (screenshot sweep-reports/2026-12-12-gameplay-edges/hud_8hearts_480px.png on Nightly-gameplay-edges); Rec: let the hearts wrap to a second row after 5 (55%); src/ui/page-head.html (#hp)
+  - A (Ricky, 2026-12-12): let the hearts wrap to a second row after 4
 
 ## Nightly sweep suggestions
 
