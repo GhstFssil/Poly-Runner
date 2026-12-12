@@ -513,3 +513,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-12 08:35 | Nightly-path-editor-edges | path-editor-edges: slice 3; a type section's Layer box now drops stamps moved onto a hidden or locked layer from the selection; report sweep-reports/2026-12-12-path-editor-edges.md; 2 min, efficiency 88
 - 2026-12-12 09:10 | Nightly-tests | tests: area core; 3 tests written (dodecadash, jump_buffer, spawn_effect), 41/41 pass; report sweep-reports/2026-12-12-tests.md; 32 min, efficiency 80
 - 2026-12-12 13:26 | Nightly-backlog | backlog (2026-12-12 run 2): a minion touch whose damage rounds to nothing (Pyrarmor, Damage 0) no longer flashes her hurt or starts the hit cooldown (Ricky's answer); tests/mobs/zero_touch.py
+- 2026-12-12 13:26 | Nightly-backlog | backlog (2026-12-12 run 2): health.js top comment no longer gives hard-landing heights (Ricky: a stat that can change); comment only
