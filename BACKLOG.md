@@ -93,6 +93,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261212) gameplay-edges: Efficiency: every test command runs with the tool's own timeout raised to 250 seconds, so it stays in the foreground and needs no background wait loop; Q: make it?; Rec: yes (75%); SWEEPS.md, Testing rules
 - [ ] (C261212) path-editor-edges: A layout file's Width is taken as written by Load From Box and the game (500 gives a 500-wide path, "abc" a broken one), and a stamp's X given as text is saved back as null; Rec: hold Width to 2-40 on load and read a number given as text as 0, as the boxes do (55%); path-editor.html $('load').onclick ~1442, src/sandbox/sandbox.js ~135
 - [ ] (C261212) path-editor-edges: Efficiency: run a newly written test alone (python3 tests/<area>/<name>.py) until it works before putting it in a run_area.py command, which re-runs a failure twice; Q: make it?; Rec: yes (75%); SWEEPS.md, Testing rules
+- [ ] (C261212) tests: Efficiency: fix the test hook __ray so it works with sprites in the scene (give its Raycaster the camera), so tests can ray-cast the ground instead of reading mesh triangles; Q: make it?; Rec: yes (80%); tests/mk_test.py, hooks (window.__ray)
 
 ## Nightly sweep suggestions
 
@@ -103,10 +104,6 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261204) tests: Missing test: Pitch, her frame tilts nose up rising and nose down falling; src/core/loop.js "Pitch".
 - [ ] (C261204) tests: Missing test: Drift crouch shows while drifting; src/core/loop.js "Drift".
 - [ ] (C261205) No test: View 3D picking (tests/path_editor/view3d_picking.py deleted by the path-editor-edges sweep: Shift+click add / remove in the 3D View failed 2 of 4 runs after one fix attempt; may be a real intermittent fault)
-- [ ] (C261205) tests: Missing test: Walls, a path banked past 80 degrees is a tilted plane she runs on as on flat ground (and can leave); src/sandbox/sandbox.js "Walls" (~815).
-- [ ] (C261205) tests: Missing test: cave mouth, where a cave meets the terrain the ground over its opening is left out so she can run straight in; src/sandbox/sandbox.js ~1694.
-- [ ] (C261205) tests: Missing test: Height With Others Independent and Additive (Ledge, Hill, Crags) in the game, only Supersede is tested; src/sandbox/sandbox.js (heightMode).
-- [ ] (C261205) tests: Missing test: tile streaming, the ground's 100 x 100 tiles build nearest first around her and drop out of range without gaps or seams where she stands; src/sandbox/sandbox.js ~1703, ~1877.
 - [ ] (C261206) tests: Missing test: Strafe streaks, would check the light lines appear during a sidestep and are gone 0.3 s after; src/characters/strafe-streaks.js
 - [ ] (C261207) tests: Missing test: minion chase, within 100 units a minion chases her and tops out at 10 Zips, an idle one only turns to face her; src/mobs/mobs.js (updateMobs, chase)
 - [ ] (C261207) tests: Missing test: touch damage, a minion touched from the side without the Barrier costs a heart, then the hit cooldown, its head is harmless; src/mobs/mobs.js (touch rules)
