@@ -12,10 +12,10 @@ Six sweeps each take a small, fixed share of the work every night, unattended, a
 | The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to four BACKLOG.md items built; nothing to build: a test sweep night too |
 
 ## Unattended rules
-- Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky (see "For Ricky").
+- Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky in BACKLOG.md (see "For Ricky"); never in the message.
 - CLAUDE.md applies (it loads when the repo is registered; don't read it again), except: the session-start summary, naming files before a big read, proposing a plan and waiting for a go-ahead, and the closing reply style.
 - Git identity: `git config user.email noreply@anthropic.com` and `git config user.name "Poly Runner nightly sweep"`. Never use or write Ricky's email. Commit messages end with the attribution lines this session was given; if none were given, `Co-Authored-By: Claude <noreply@anthropic.com>`.
-- What a sweep may change is in its own file. Never: reformat or refactor beyond the fix or item; bump the version label or add a CHANGELOG entry (both come when Ricky merges); touch `audit-notes.md` (frozen); send a zip or publish anything; force-push, rebase or rewrite the sweep's branch (Ricky merges from it).
+- What a sweep may change is in its own file. Never: edit CLAUDE.md (except an efficiency change Ricky approved: SWEEP-BACKLOG.md, Efficiency answers); reformat or refactor beyond the fix or item; bump the version label or add a CHANGELOG entry (both come when Ricky merges); touch `audit-notes.md` (frozen); send a zip or publish anything; force-push, rebase or rewrite the sweep's branch (Ricky merges from it).
 - On `main` a sweep only appends to `.md` docs (never rewrites them, never sweep reports or state files; the backlog sweep also edits BACKLOG.md as its file says, and the tests sweep deletes the `Missing test:` / `No test:` entries it wrote tests for), then merges `main` into `next` ("For Ricky"). Everything else goes on its own branch.
 - Never build from a `## Task:` section of BACKLOG.md.
 
@@ -30,6 +30,9 @@ Next slice: 1          (the tests sweep: Next area: core)
 
 ## Tests added by nights
 - (area) tests/<area>/<feature>.py, what it checks (<night>)
+
+## Time and efficiency by nights
+- <night>: NN min, efficiency NN
 ```
 If the branch has none yet, start at 1 (the tests sweep: `core`) with an empty list.
 
@@ -56,11 +59,11 @@ If the branch has none yet, start at 1 (the tests sweep: `core`) with an empty l
 Every night, one line, appended (never read, edit or delete earlier lines): `echo '- YYYY-MM-DD HH:MM | Nightly-<tag> | <tag>: slice N (or area, or items); what you fixed, or "nothing found"; report sweep-reports/<night>.md' >> HISTORY.md` (America/Chicago time). Commit it with the report on the branch, and add one more line in the "For Ricky" commit on `main`.
 
 ## For Ricky
-Anything that might be a bug but might be intended, or needs a decision (design, tuning, bigger ideas, missing tests), is not changed. Write each one in the report, and append it to BACKLOG.md on `main`, under "## Nightly sweep suggestions", as one line: `- [ ] (CYYMMDD) <tag>: the question, in plain words; Rec: <answer> (NN%); where in the code`. Every question, wherever a sweep writes it (BACKLOG.md, the report, the message), gives the answer you recommend and how sure you are of it, 0 to 100%: `Rec: <answer> (NN%)`. A backlog session also notes on the entry each date it asked the question (`; asked YYYY-MM-DD`; SWEEP-BACKLOG.md, Asked questions). Don't repeat an item that is already there. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
+Anything that might be a bug but might be intended, or needs a decision (design, tuning, bigger ideas), is not changed. Write each one in the report, and append it to BACKLOG.md on `main`, under "## Nightly Sweep Questions" (create it just above "## Nightly sweep suggestions" if missing), as one line: `- [ ] (CYYMMDD) <tag>: the question, in plain words; Rec: <answer> (NN%); where in the code`. That section is what the Tavern landing's Nightly Sweep Questions page (dev accounts only) shows, one card per open entry with a field for Ricky's answer ("Answers from Ricky"): keep each entry to its one line (plus any answer lines under it). A missing test is not a question: append it under "## Nightly sweep suggestions" as `- [ ] (CYYMMDD) <tag>: Missing test: <feature>, what it would check; where in the code`. Every question, wherever a sweep writes it (BACKLOG.md, the report), gives the answer you recommend and how sure you are of it, 0 to 100%: `Rec: <answer> (NN%)`. A backlog session also notes on the entry each night it was open (`; asked YYYY-MM-DD`; SWEEP-BACKLOG.md, Asked questions). Don't repeat an item that is already there. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
 ```
 git fetch --depth=200 origin main:refs/remotes/origin/main next:refs/remotes/origin/next
 git worktree add --detach /tmp/pr-main origin/main
-(append to /tmp/pr-main/BACKLOG.md, that section only (the backlog sweep: as its file says), any other .md note, and one HISTORY.md line with `>>`)
+(append to /tmp/pr-main/BACKLOG.md, those two sections only (the backlog sweep: as its file says), any other .md note, and one HISTORY.md line with `>>`)
 git -C /tmp/pr-main commit -am "Nightly <night>: notes for Ricky"      (message ends with the attribution lines)
 git -C /tmp/pr-main -c push.negotiate=true push origin HEAD:main
 M=$(git -C /tmp/pr-main rev-parse HEAD)
@@ -70,9 +73,18 @@ git -C /tmp/pr-main -c push.negotiate=true push origin HEAD:next
 ```
 If nothing needs appending, skip the BACKLOG part but still push the HISTORY line. If the push to `main` is refused because `main` moved (another sweep may have just pushed), fetch again, redo the append on the new `main` and retry once; if it still fails, say so in the message (the items are in the report either way). If the merge into `next` conflicts or fails, `git -C /tmp/pr-main merge --abort`, leave `next` alone and say so in the message; never resolve a conflict on `next`.
 
+## Answers from Ricky
+Ricky answers on the Tavern landing's Nightly Sweep Questions page (dev accounts only), which writes `  - A (Ricky, YYYY-MM-DD): the answer` under the question in BACKLOG.md on `main`; a plain "yes" takes the Rec. The backlog sweep acts on those answers (SWEEP-BACKLOG.md, Ricky's answers). No session asks for them.
+
+## Time and efficiency
+- **Start.** Right after reading this file and the sweep file, run `echo "${SWEEP_START:-$(date +%s)}" > /tmp/sweep-start-<tag>` (the nightly run sets `SWEEP_START` as it starts the session). A backlog night that becomes a test sweep night keeps the backlog's file and start.
+- **How long.** `echo $(( ($(date +%s) - $(cat /tmp/sweep-start-<tag>)) / 60 ))` minutes: worked out when the report is written (the report and the state file give it) and again just before the message (the message gives that one).
+- **Efficiency score**, 1 to 100: how much of the night's work (reads, commands, test runs, waits) went into its result. Points off for a file or range read twice, a read larger than it needed, a command or test re-run with nothing changed, a failed attempt, a long wait, and a step these docs asked for that gave nothing tonight. 90 or more: almost nothing wasted. Give it with one line on the biggest waste. The state file keeps one line a night under "## Time and efficiency by nights": `- <night>: NN min, efficiency NN`.
+- **One or two improvements** a night: the changes that would most cut that waste on later nights, in the sweep file or this one, CLAUDE.md, another doc, or the files the sweep checks (a slow test, a file too long to search). Each is a question in BACKLOG.md on `main` ("For Ricky"): `- [ ] (CYYMMDD) <tag>: Efficiency: the change, short; Q: make it?; Rec: yes (NN%); the file and section`. Never one already in "## Nightly Sweep Questions", open or declined. None worth making: say so in the report.
+
 ## The report and the message
 - The report (`sweep-reports/<night>.md`): the share and what it covers, what you looked at, what you found and fixed with its test, numbers and screenshots where they apply, what you left for Ricky, any limit you hit, and any setup oddity (a merge of `main` that was skipped, a clone that was already there).
-- The message: your final message, and the same text through SendUserMessage if this session has it. Plain language for Ricky, no code or jargon, about 15 lines at most: which sweep, the date and branch, tonight's share (and what part of the game it covers), what you found, what you fixed (one line each), what you left for him and why (and that it is in BACKLOG), anything you could not finish, and any oversized share coming in the next three nights. If you found nothing, say so plainly.
+- The message: your final message, and the same text through SendUserMessage if this session has it. Plain language for Ricky, no code or jargon, about 15 lines at most: which sweep, the date and branch, tonight's share (and what part of the game it covers), what you found, what you fixed (one line each), what you left for him and why (and that it is in BACKLOG), anything you could not finish, and any oversized share coming in the next three nights, then how long the night took, its efficiency score with the biggest waste, and the improvements it proposed ("Time and efficiency"). It asks Ricky nothing. If you found nothing, say so plainly.
 
 ## Merging (Ricky, or a session he asks)
 - A branch collects nights. Interactive sessions merge every `Nightly-*` branch into their working branch at the start (and so into `next`, shipping with the next whole version); Ricky may also merge them straight to `main` (one decimal). The sweep carries on on the same branch, taking in `main` and the other `Nightly-*` branches at the start of each night.

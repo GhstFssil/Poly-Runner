@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 20:11 (docs: the Path Editor sweep is now Editor edge cases & etc., with desktop/, site/, tools/ and src/data/; test sweep reads for economy; before that, backlog sweep falls back to a test sweep).
+Last updated 2026-12-11 20:52 (docs: sweep run times, efficiency scores and Nightly Sweep Questions; before that, docs: the Path Editor sweep is now Editor edge cases & etc., with desktop/, site/, tools/ and src/data/; test sweep reads for economy; before that, backlog sweep falls back to a test sweep).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
@@ -18,7 +18,7 @@ Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 - Ricky's bug reports (BACKLOG): Terminal Velocity on Slopes holds a climb's loss too (endless climbs); the "launch" to Y 2000 is a teleport: a height-map segment above a 3D wall makes a solid pillar, and leaving the wall lifts her to its top (workaround: Slab Thickness).
 
 ## Decisions
-- Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built. The Path Editor sweep is now "Editor edge cases & etc." (same tag and branch): 3 more slices for `desktop/` and `site/`, `tools/`, `src/data/`. Test sweeps read for economy (combine tests, stale files, simpler wording).
+- Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built. The Path Editor sweep is now "Editor edge cases & etc." (same tag and branch): 3 more slices for `desktop/` and `site/`, `tools/`, `src/data/`. Test sweeps read for economy (combine tests, stale files, simpler wording). Ricky (2026-12-11): every sweep reports its run time and a 1-100 efficiency score and proposes one or two efficiency changes as BACKLOG questions; sweeps ask nothing in the session: questions go to BACKLOG.md "## Nightly Sweep Questions", answered on the Tavern landing's Nightly Sweep Questions page (SWEEPS.md, Time and efficiency; Answers from Ricky).
 - (Ricky) A character's move number is a stat; a stamp or sandbox trait is a built-in dial.
 - (Claude) Copy Settings counts a stat as changed against what the character ships with (`SHIPPED`), a built-in dial against its default.
 - (Claude) Engine Calls only assign; the Velocity Parts settle lazily at the next step.
