@@ -4,16 +4,6 @@ Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C 
 
 ## Unsorted
 New items go here until they are sorted into a group below.
-- [ ] (C261203) No tests now (flaky/broken/stale ones deleted): Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, Path Editor next-stamp panel and layers, stamp Ends, steep-ground comparisons.
-- [ ] (C261204) Flaky on v214 and v214.1 (pass then fail on re-run): `path_editor/view3d_camera_readout` ("it stands where it was carried", -0.9). Not caused by the sweep merge.
-- [ ] (C261204) No test: Plates and targets in the game (pressing, targets solid and breaking to the Barrier at speed, linked doors). The old test failed on v213 too: she never got past the first door to the target; deleted after one fix attempt.
-- [ ] (C261204) Path Editor: the Shape box (`follow`) sits in a different grid slot in the next-stamp panel than in a placed stamp's inspector (ledge, wind, Seg Chain, ...), on v213 too.
-- [ ] (C261204) No test: inspector layout (labels of at most two words, each box in its fixed grid slot, the same slot in the next-stamp panel and when placed, no sideways overflow, a typed value lands on the stamp). `path_editor/inspector_smoke.py` was deleted (Ricky) while it failed on the Shape box bug above.
-- [ ] (C261204) Rig Editor: Save to Game from Barrier mode is turned away ("This build could not be loaded into the game"; console: GLTFLoader loadNode TypeError), on v213 too; from any other mode it saves. No test for that mode until fixed (`rig_editor/save_to_game.py` skips it).
-- [ ] (C261204) `mobs/stomp_and_damage_tiers.py` keeps its plain sleeps: "Barrier, minion, feet 0.45 below the top of its head: no stomp" reads her vy 0.12 s after the drop, and the Barrier's side push-back (vy about 6 to 8) decays through 0 right there, so any state wait or game-time wait reads either side of it. Needs a sharper "no stomp" (e.g. not dead, and her vy below the stomp's bounce) — Ricky's call.
-- [ ] (R261205) Gravity ramp should be a physics engine dial, not a stat.
-- [ ] (R261205) Separate mud ramp grip speed and uphill floor stats - the former goes in engine dials.
-- [ ] (R261205) Organize character stats better.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
@@ -42,7 +32,6 @@ Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets 
 - [ ] (C261206) gameplay-edges: Loading a layout frees the old layout's geometry (the Crags 2 sea, the deck, stamps), after checking each kind for geometry shared between meshes; src/sandbox/sandbox.js sbDispose. answered 2026-12-09
 
 ### 1. Movement
-- [ ] (R261206) A collision on the lower half of the body that would normally cause damage causes a faceplant instead. The character continues moving over the surface that caused the collision. Only applies to objects connected to a surface that could be faceplanted across. Ricky (2026-12-03): ledge lips, and slopes too steep to run on that curve down into gentler ground (e.g. 80° into 20°).
 - [ ] (R261129) Paths should accept any slope value up to 360 degrees. 180 would be fully upside down. (Large, in stages: Slope Angle is capped at ±85° and Bank at ±90°, and the ground is a height map; wall paths' tilted-plane handling would grow into a stick-to-the-path system.) Ricky (2026-12-03): Slope Angle and Bank together. No stick speed upside down: passing vertical she keeps her speed as a stick budget that drains at gravity's rate (straight up at 80 Zips -> sticks as long as gravity takes to stop an 80 Zips climb in the air), then falls off.
 
 - [ ] (C261205) Surface Run: a wall whose low edge is under the ground (a bank past 80° on a path at ground level) can catch her again from the ground at its foot and take nearly all her speed (seen with an 85° wall at ground level; raised walls are fine).
@@ -82,6 +71,21 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-11): no (stars keep stopping at doors, platform sides and tilted walls).
 - [ ] (C261211) gameplay-edges: The Barrier's collision width is a fixed 1.6, while its look follows the Rig Editor's Barrier radius (1.76 by default). Should its collision follow the radius you set? src/characters/character-stats.js applyStats (the Barrier line) and src/characters/molly.js BALL_R
   - A (Ricky, 2026-12-11): yes, collision follows the radius set in the Rig Editor.
+- [ ] (R261205) backlog: Rise field for 3D segments (sets Pitch from the height wanted, segments that don't loop only): build it now on its own, or leave it to One Surface phase 5, which takes it in? Rec: leave it to phase 5 (70%); path-editor.html, the 3D segment's inspector; asked 2026-12-11
+- [ ] (C261207) backlog: `core/water_slowdown.py` failed once ("part deep, 50%": 32.1 against 0.48) and passed on re-run: drop the entry, and write it up again only if it fails again? Rec: yes, drop it (70%); tests/core/water_slowdown.py; asked 2026-12-11
+- [ ] (C261207) perf: `sandbox/doors.py` failed once in a full sandbox run and passed on retry: drop the entry, and write it up again only if it fails again? Rec: yes, drop it (70%); tests/sandbox/doors.py; asked 2026-12-11
+- [ ] (C261210) bugs: `core/relative_slope_check.py` failed once ("15 Zips, already on that slope: keeps her footing") and passed on two re-runs: drop the entry, and write it up again only if it fails again? Rec: yes, drop it (65%); tests/core/relative_slope_check.py; asked 2026-12-11
+- [ ] (C261203) backlog: The seven tests deleted on 2026-12-03 (Comet's Fly apex, Hover tiers and Star Throw charging, deck stamps, Roost Gazer line of sight, the Path Editor's next-stamp panel and layers, stamp Ends, steep-ground comparisons): split them into seven `No test:` entries under "Nightly sweep suggestions", so the backlog sweep writes up to two a night? Rec: yes (85%); BACKLOG.md, Unsorted; asked 2026-12-11
+- [ ] (C261204) backlog: `path_editor/view3d_camera_readout` was flaky on v214 ("it stands where it was carried", -0.9), and the path-editor-edges sweep fixed a stale wait in it on 2026-12-05: have the tests sweep check it on its next path_editor night and drop the entry if it passes? Rec: yes (70%); tests/path_editor/view3d_camera_readout.py; asked 2026-12-11
+- [ ] (C261204) backlog: The plates and targets test (pressing, targets solid and breaking to the Barrier at speed, linked doors) failed before because she never got past a level's first door: write it on a small layout of its own that the test loads (a plate, a target and a linked door in a line), not on a level? Rec: yes (75%); tests/sandbox, src/sandbox/sandbox.js sbTrigTick; asked 2026-12-11
+- [ ] (C261204) backlog: The Path Editor's Shape box (`follow`) has no fixed slot and goes last, so it sits in a different place in the next-stamp panel than in a placed stamp's inspector: give it a fixed slot, the same in both (row 6, column 1)? Rec: yes (70%); path-editor.html SLOT (~948) and `late` (~974); asked 2026-12-11
+- [ ] (C261204) backlog: The inspector layout test (labels of one or two words, every box in its fixed slot, the same slot in the next-stamp panel and when placed, no sideways overflow, a typed value lands on the stamp): write it the same night the Shape box is given its slot? Rec: yes (80%); tests/path_editor, path-editor.html (~947); asked 2026-12-11
+- [ ] (C261204) backlog: Rig Editor: Save to Game from Barrier mode is turned away ("This build could not be loaded into the game"; GLTFLoader loadNode TypeError), every other mode saves: should it save from Barrier mode too, or should the button be off in that mode? Rec: it should save; fix the load error (75%); the Rig Editor's Save to Game, tests/rig_editor/save_to_game.py; asked 2026-12-11
+- [ ] (C261204) backlog: `mobs/stomp_and_damage_tiers.py`, "Barrier, minion, feet 0.45 below the top of its head: no stomp": it reads her vy 0.12 s after the drop, just as the Barrier's push-back passes 0. Should "no stomp" mean the minion is not dead and her vy stays below a stomp's bounce, so the test can wait for game state instead of sleeping? Rec: yes (70%); tests/mobs/stomp_and_damage_tiers.py; asked 2026-12-11
+- [ ] (R261205) backlog: Make Gravity Ramp a built-in dial (Dev Mode, one value for every character) in place of the character stat `stat.gramp`, starting at 0 (the stat's default), with any Gravity Ramp saved on a character dropped? Rec: yes (75%); src/physics/dials.js line 16, src/characters/character-stats.js line 142; asked 2026-12-11
+- [ ] (R261205) backlog: Split Uphill Floor: a new built-in dial, Mud Grip Speed (default 30 Zips: slower than this on the mud ramp she cannot grip), and Uphill Floor stays a character stat for running uphill only? Rec: yes (85%); src/physics/dials.js line 25, src/core/loop.js line 84, src/physics/physics.js MIN_UP; asked 2026-12-11
+- [ ] (R261205) backlog: "Organize character stats better": group the stat list under headings (Running, Grip and Turning, Slopes, Gravity and Air, Body, then each character's own moves), names and values unchanged? Rec: yes, with those headings (55%); src/physics/dials.js, the Rig Editor's stat list; asked 2026-12-11
+- [ ] (R261206) backlog: Faceplant instead of damage: a collision counts as "lower half" when it touches below half her Collision Box Height, and it faceplants her only where the bump would cost a heart today (50 Zips straight into it, outside the Barrier), on ledge lips and on too-steep slopes curving into gentler ground? Rec: yes (60%); src/physics/ground.js physMove bumps, phys.bumpHurt; asked 2026-12-11
 
 ## Nightly sweep suggestions
 
@@ -99,10 +103,7 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261205) tests: Missing test: cave mouth, where a cave meets the terrain the ground over its opening is left out so she can run straight in; src/sandbox/sandbox.js ~1694.
 - [ ] (C261205) tests: Missing test: Height With Others Independent and Additive (Ledge, Hill, Crags) in the game, only Supersede is tested; src/sandbox/sandbox.js (heightMode).
 - [ ] (C261205) tests: Missing test: tile streaming, the ground's 100 x 100 tiles build nearest first around her and drop out of range without gaps or seams where she stands; src/sandbox/sandbox.js ~1703, ~1877.
-- [ ] (R261205) Path Editor: a Rise field for 3D segments that sets Pitch from the height wanted (as Slope Angle and Rise set each other on a height-map segment); segments that do not loop only. Today a 3D segment's Rise is unused: its height comes from Start Pitch, Pitch and Length.
 - [ ] (C261206) tests: Missing test: Strafe streaks, would check the light lines appear during a sidestep and are gone 0.3 s after; src/characters/strafe-streaks.js
-- [ ] (C261207) backlog: Flaky once on 2026-12-07: `core/water_slowdown.py` ("part deep, 50%": 32.1 against 0.48), passed on re-run.
-- [ ] (C261207) perf: `sandbox/doors.py` was flaky once in a full sandbox run (passed on retry, alone twice, and on v216); a test fix belongs to the tests sweep or a session; tests/sandbox/doors.py
 - [ ] (C261207) tests: Missing test: minion chase, within 100 units a minion chases her and tops out at 10 Zips, an idle one only turns to face her; src/mobs/mobs.js (updateMobs, chase)
 - [ ] (C261207) tests: Missing test: touch damage, a minion touched from the side without the Barrier costs a heart, then the hit cooldown, its head is harmless; src/mobs/mobs.js (touch rules)
 - [ ] (C261207) tests: Missing test: Power refill, beating a minion adds 5 to the Power Line, a Big Minion 20; src/mobs/mobs.js (killMob)
@@ -123,4 +124,3 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261209) tests: Missing test: Grass Canyon's old terrain, the Valley's cliff walls, the cave, the doorway and the mud ramp heights; src/level1/level1.js sections.
 - [ ] (C261209) tests: Missing test: Level 2's water, below its surface she drowns; src/level1/goal.js "Level 2's water".
 - [ ] (C261209) tests: Missing test: Paste after a reload, Ctrl+V pastes what was copied before the page was reloaded (the copy is kept in browser storage, polyrunner-pe-clip); path-editor.html copySel / pasteClip.
-- [ ] (C261210) bugs: Flaky test: tests/core/relative_slope_check.py failed once ("15 Zips, already on that slope: keeps her footing") and passed on two re-runs (nightly 2026-12-10-bugs).

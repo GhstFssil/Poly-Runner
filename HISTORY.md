@@ -471,3 +471,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 21:52 | main (docs) | SWEEPS.md: branch sweeps' HISTORY.md lines give minutes and efficiency; HANDOFF updated (Ricky)
 - 2026-12-11 22:04 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
 - 2026-12-11 22:12 | main | SWEEP-BACKLOG.md: the backlog sweep now turns every Nightly sweep suggestion that is not a Missing test/No test entry into a Nightly Sweep Question (Ricky asked; they were skipped before)
+- 2026-12-11 22:18 | main | BACKLOG.md: 15 items moved to Nightly Sweep Questions as questions with Recs (4 suggestions, 10 Unsorted, the faceplant item from Planned), asked like a backlog sweep night, nothing built or checked (Ricky asked)
