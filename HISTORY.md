@@ -496,3 +496,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-12 02:46 | Nightly-backlog | backlog: correction to the line above: the night took 254 min (the start file was overwritten by the scheduled backlog sweep), efficiency 50
 - 2026-12-12 02:07 | Nightly-bugs | bugs: slice 9; fixed: Pyrarmor showed a hurt flash for Gazer lasers it reduced to nothing (mobs.js gzBolts), test mobs/pyrarmor_laser; report sweep-reports/2026-12-12-bugs.md; 37 min, efficiency 78
 - 2026-12-12 02:55 | Nightly-perf | perf: slice 9; speedometer skips rewriting an unchanged dial (14-22 to 2-4.5 µs a frame); Dash Line found costing 4.4 ms a frame while charging (to Ricky); report sweep-reports/2026-12-12-perf.md; 46 min, efficiency 62
+- 2026-12-12 03:10 | Nightly-gameplay-edges | gameplay-edges: slice 9 (UI: hearts, breath, speedometer, Dash Line, menus); nothing found; report sweep-reports/2026-12-12-gameplay-edges.md; 13 min, efficiency 70
