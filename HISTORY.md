@@ -470,3 +470,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 21:50 | main (docs) | SURFACE-UNITE-PLAN.md and PROGRESSION-PLAN.md (Ricky asked); BACKLOG: the pillar Decision and R261206 replaced by the auto-slab, the plans' phases and 14 questions with Recs; HANDOFF updated
 - 2026-12-11 21:52 | main (docs) | SWEEPS.md: branch sweeps' HISTORY.md lines give minutes and efficiency; HANDOFF updated (Ricky)
 - 2026-12-11 22:04 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-11 22:12 | main | SWEEP-BACKLOG.md: the backlog sweep now turns every Nightly sweep suggestion that is not a Missing test/No test entry into a Nightly Sweep Question (Ricky asked; they were skipped before)
