@@ -1,4 +1,4 @@
-# Level 3, Sunset Hill Act 1: on Level Select, starts as an official level on the Sunset Hill ground with its own layout, its Map draws, and the Path Editor imports it; no Player start: she spawns at the origin
+# Level 3, Sunset Hill Act 1: on Level Select, starts as an official level on the Sunset Hill ground with its own layout, its Map draws, and the Path Editor button is hidden from its pause menu; no Player start: she spawns at the origin
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 import sys, os

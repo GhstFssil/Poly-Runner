@@ -1,4 +1,4 @@
-Next slice: 1
+Next slice: 3
 
 ## Tests added by nights
 - (path_editor) tests/path_editor/path_long.py, a path over 100000 units, or a file with negative segment lengths, loads, draws and round-trips without errors (2026-12-04-path-editor-edges)
@@ -8,3 +8,6 @@ Next slice: 1
 - (path_editor) tests/path_editor/stretch_limits.py, Stretch never makes a segment longer than 20000 or a strip longer than 5000 when dragged behind its start (2026-12-07-path-editor-edges)
 - (path_editor) tests/path_editor/layer_order.py, stamps and paths a file leaves without a layer stay on their layer when a layer is added or moved; blank layer and preset names show the name taken (2026-12-08-path-editor-edges)
 - (path_editor) tests/path_editor/view3d_play.py, Play in Sandbox from the 3D View, mid-carry with a stamp selected, leaves no camera readout, carry or selection rings in play (2026-12-08-path-editor-edges)
+- (path_editor) tests/path_editor/segment_3d_length.py, a 3D segment with Length 0, negative or typed as text is laid out the same in the editor as in the game (2026-12-09-path-editor-edges)
+- (path_editor) tests/path_editor/old_save.py, a layout kept under the oldest browser key (v1) opens with its path and stamps on the first layer and reopens identical (2026-12-09-path-editor-edges)
+- (path_editor) tests/path_editor/missing_position.py, a layout file whose stamps leave out Across, X or Z opens with them at 0 (never NaN or null) and reloads identical (2026-12-10-path-editor-edges)
