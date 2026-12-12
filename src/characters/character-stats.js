@@ -158,7 +158,7 @@
       GRIP = Math.max(0.5, C['comet.hov.gripZ']) * TILE; JUMP_H = Math.max(0, C['comet.hov.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); FRIC = Math.max(0, C['comet.hov.fric']) * TILE;
     }
     if (typeof pyrOn !== 'undefined' && pyrOn) RUN_SPEED = Math.max(1, C['brass.pyr.top']) * TILE;   // Brass's Pyrarmor: a lower top speed, the same acceleration
-    if (typeof ballOn !== 'undefined' && ballOn) PLAYER_RADIUS = 1.6;   // Molly's Barrier: its own collision width (comet.js setBall)
+    if (typeof ballOn !== 'undefined' && ballOn) PLAYER_RADIUS = Math.max(0.2, C['barrier.radius']);   // Molly's Barrier: its collision width follows its Radius in the Rig Editor (comet.js setBall)
     if (typeof heartsEl !== 'undefined' && heartsEl) { if (hp > MAXHP) hp = MAXHP; drawHearts(); }
   }
   window.__statCardHTML = function (c, compact) {                // one card for the Characters page, the pause menu and the Rig Editor (inline styles, so it looks the same in all three)
