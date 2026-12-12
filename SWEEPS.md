@@ -8,7 +8,7 @@ Six sweeps each take a small, fixed share of the work every night, unattended, a
 | Performance | `perf` | `Nightly-perf` | `SWEEP-PERF.md` | one slice of set `all` (20) |
 | Gameplay edge cases | `gameplay-edges` | `Nightly-gameplay-edges` | `SWEEP-GAMEPLAY-EDGES.md` | one slice of set `gameplay` (15) |
 | Editor edge cases & etc. | `path-editor-edges` | `Nightly-path-editor-edges` | `SWEEP-PATH-EDITOR-EDGES.md` | one of 8 slices: set `path_editor` (5), then `desktop/` and `site/`, `tools/`, `src/data/` |
-| The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | one test area (8), at most 3 tests changed |
+| The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | one part of a test area (18), at most 3 tests changed |
 | The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to four BACKLOG.md items built; nothing to build: a test sweep night too |
 
 ## Unattended rules
@@ -26,7 +26,7 @@ Six sweeps each take a small, fixed share of the work every night, unattended, a
 ## State
 `sweep-reports/STATE-<tag>.md` lives on the sweep's branch (and reaches `main` when Ricky merges it):
 ```
-Next slice: 1          (the tests sweep: Next area: core)
+Next slice: 1          (the tests sweep: Next part: core 1/3)
 
 ## Tests added by nights
 - (area) tests/<area>/<feature>.py, what it checks (<night>)
@@ -34,7 +34,7 @@ Next slice: 1          (the tests sweep: Next area: core)
 ## Time and efficiency by nights
 - <night>: NN min, efficiency NN
 ```
-If the branch has none yet, start at 1 (the tests sweep: `core`) with an empty list.
+If the branch has none yet, start at 1 (the tests sweep: `core 1/3`) with an empty list.
 
 ## What a night does
 1. **Get the branch.** `git ls-remote origin refs/heads/Nightly-<tag>`.
@@ -42,10 +42,10 @@ If the branch has none yet, start at 1 (the tests sweep: `core`) with an empty l
    - It doesn't exist (the first night): fetch as above, then `git switch -c Nightly-<tag> origin/main`.
    - Set the git identity (above), then take in the shared branches (CLAUDE.md, Shipping): `origin/main`, then every other `origin/Nightly-*`, never `next`. For each one, if `git merge-base --is-ancestor <it> HEAD` fails, `git merge --no-ff -m "Merge <it> into Nightly-<tag>" <it>` (message ends with the attribution lines). If git says the histories are unrelated or finds no merge base, fetch both again with `--depth=1000` and retry once. If a merge conflicts, `git merge --abort`, carry on without that one, and say so at the top of the report and the message. Never resolve a conflict.
    Then `sh tests/setup.sh`.
-2. **Take tonight's share.** Read the state file. Code sweeps: `python3 tools/reslice.py --set <set>` (it prints the table and writes nothing) and take the row numbered "Next slice" (Editor edge cases & etc.: rows 6 to 8 are in its own file). If a row in the next three nights (after the last comes 1) is over 1.4 times the set's average share, mention it in the message. The tests sweep takes "Next area". The backlog sweep's share is in its own file (its state file has no "Next slice" to move on).
+2. **Take tonight's share.** Read the state file. Code sweeps: `python3 tools/reslice.py --set <set>` (it prints the table and writes nothing) and take the row numbered "Next slice" (Editor edge cases & etc.: rows 6 to 8 are in its own file). If a row in the next three nights (after the last comes 1) is over 1.4 times the set's average share, mention it in the message. The tests sweep takes "Next part" (SWEEP-TESTS.md, Parts). The backlog sweep's share is in its own file (its state file has no "Next slice" to move on).
 3. **Read it.** Read all of the slice's code. A slice is a starting point, not a fence: if it leans on code elsewhere (a helper, a shared value), read that too.
 4. **Do the work** in the sweep's own file, with the testing rules below.
-5. **Close the night.** In the state file, move "Next slice" on by one (after the last comes 1; the tests sweep: the next area) and add any test you wrote. Write the report and tonight's HISTORY.md line (below). Commit, then push: `git -c push.negotiate=true push -u origin Nightly-<tag>`. Then "For Ricky", then the message.
+5. **Close the night.** In the state file, move "Next slice" on by one (after the last comes 1; the tests sweep: the next part) and add any test you wrote. Write the report and tonight's HISTORY.md line (below). Commit, then push: `git -c push.negotiate=true push -u origin Nightly-<tag>`. Then "For Ricky", then the message.
 6. **If a usage limit stops you**, write the step you reached in the report, still move the state file on (so the next night starts on the next share, and the report says this one was cut short), and push whatever is safe.
 
 ## Testing rules
