@@ -9593,7 +9593,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     { k: 'stat.fadeSlope', l: 'Grip Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return SLOPE_FADE; } },
     { k: 'stat.driftGrip', l: 'Grip While Drifting (x her grip)', u: 'x', lo: 0, hi: 3, st: 0.05, d: 1, ch: 'all', v: function () { return DRIFT_GRIP; } },
     { k: 'stat.fall', l: 'Terminal Velocity (the most gravity\'s own part of her speed can reach; her pushes add on top)', u: 'Zips', lo: 20, hi: 120, st: 1, d: 50, ch: 'all', v: function () { return TERM_V / TILE; } },
-    { k: 'stat.gramp', l: 'Gravity Ramp (% more pull for every second gravity has pulled, no limit; starts over when gravity\'s part of her speed is back to 0)', u: '%/s', lo: 0, hi: 200, st: 1, d: 0, ch: 'all', v: function () { return GRAMP * 100; } },
     { k: 'stat.hearts', l: 'Hearts', u: 'n', lo: 1, hi: 8, st: 1, d: 3, ch: 'all', v: function () { return MAXHP; } },
     { k: 'stat.colH', l: 'Collision Box Height (standing; × her Overall scale)', u: 'units', lo: 1.5, hi: 8, st: 0.1, d: 3.6, ch: 'all', v: function () { return PLAYER_H / mollyScale; } },
     { k: 'stat.colW', l: 'Collision Box Width (× her Overall scale)', u: 'units', lo: 0.4, hi: 4, st: 0.05, d: 1, ch: 'all', v: function () { return PLAYER_RADIUS * 2 / mollyScale; } },
@@ -9602,7 +9601,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     { k: 'stat.fric', l: 'Friction (slowdown when not driving)', u: 'Zips/s²', lo: 0, hi: 40, st: 0.1, d: 11.4, ch: "all (Comet's Hover: comet.hov.fric)", v: function () { return FRIC / TILE; } },
     { k: 'stat.overDrag', l: 'Overspeed Drag (how fast she bleeds back to top speed when past it while driving; -1 = her Friction)', u: 'Zips/s²', lo: -1, hi: 60, st: 0.1, d: -1, ch: 'all', v: function () { return OVER_DRAG < 0 ? -1 : OVER_DRAG / TILE; } },
     { k: 'stat.fadeFric', l: 'Friction Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return FRIC_FADE; } },
-    { k: 'stat.minUp', l: 'Uphill Floor (running uphill never drops her below this; also the mud ramp\'s grip speed)', u: 'Zips', lo: 0, hi: 80, st: 1, d: 30, ch: 'all', v: function () { return MIN_UP / TILE; } },
+    { k: 'stat.minUp', l: 'Uphill Floor (running uphill never drops her below this)', u: 'Zips', lo: 0, hi: 80, st: 1, d: 30, ch: 'all', v: function () { return MIN_UP / TILE; } },
     { k: 'stat.bounceKeep', l: 'Barrier Bounce (% of its fall speed it bounces back up with)', u: '%', lo: 0, hi: 100, st: 1, d: 50, ch: 'Molly (the Barrier)', v: function () { return BOUNCE_KEEP * 100; } },
     { k: 'stat.dashRate', l: 'Dodecadash: launch speed per second held', u: 'Zips/s', lo: 1, hi: 120, st: 1, d: 20, ch: 'Molly (the Barrier)', v: function () { return DASH_RATE; } },
     { k: 'stat.dashMax', l: 'Dodecadash: Top Launch Speed', u: 'Zips', lo: 5, hi: 300, st: 1, d: 120, ch: 'Molly (the Barrier)', v: function () { return DASH_MAX; } },
@@ -9638,6 +9637,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     { k: 'phys.maxTurn', l: 'Fastest Heading Swing', u: 'rad/s', lo: 1, hi: 20, st: 0.5, d: 7, ch: 'all', v: function () { return MAX_TURN; }, set: function (x) { MAX_TURN = x; } },
     { k: 'phys.scrub', l: 'Turn Scrub (share of speed lost per radian turned)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.1, ch: 'all', v: function () { return SCRUB; }, set: function (x) { SCRUB = x; } },
     { k: 'phys.termSlope', l: 'Terminal Velocity on Slopes (1 = on: gravity\'s part along the ground is held to Terminal Velocity too, both ways)', u: '(1 = on)', lo: 0, hi: 1, st: 1, d: 0, ch: 'all', v: function () { return TERM_SLOPE; }, set: function (x) { TERM_SLOPE = Math.round(x); } },
+    { k: 'phys.mudGrip', l: 'Mud Grip Speed (slower than this on the mud ramp she cannot grip)', u: 'Zips', lo: 0, hi: 80, st: 1, d: 30, ch: 'all', v: function () { return MUD_GRIP / TILE; }, set: function (x) { MUD_GRIP = x * TILE; } },
+    { k: 'phys.gramp', l: 'Gravity Ramp (% more pull for every second gravity has pulled, no limit; starts over when gravity\'s part of her speed is back to 0)', u: '%/s', lo: 0, hi: 200, st: 1, d: 0, ch: 'all', v: function () { return GRAMP * 100; }, set: function (x) { GRAMP = x / 100; } },
     { k: 'phys.airGrip', l: 'Air Grip (share of steering left in the air)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.35, ch: 'all', v: function () { return AIR_GRIP; }, set: function (x) { AIR_GRIP = x; } }
   ];
   ['yaw', 'pitch', 'roll'].forEach(function (ax) {                // Camera Follow (Surface Run, phase 6): four built-in dials per axis
@@ -9695,9 +9696,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var CLIMB_SLOPE = 1.05;   // ground steeper than this (rise per unit run, a little over 45 degrees) stops her like a wall
   var DROP_SLOPE = 0.35;   // ground that falls away faster than this leaves her in the air
   var TERM_V = 100;        // Terminal Velocity: the most gravity's own part of her velocity can reach, 50 Zips (units/s); her pushes add on top. Set by the stat (saved as stat.fall)
-  var GRAMP = 0;           // Gravity Ramp (share per second): gravity's pull grows by this much for every second it has pulled, without limit, until gravity's part of her velocity is back to 0. Set by the stat (0: off)
+  var GRAMP = 0;           // Gravity Ramp (share per second): gravity's pull grows by this much for every second it has pulled, without limit, until gravity's part of her velocity is back to 0. A built-in dial (phys.gramp, Dev Mode), one value for every character; was the stat stat.gramp (saved values are dropped). 0: off
   var TERM_SLOPE = 0;      // Terminal Velocity on Slopes (built-in dial, off): when 1, gravity's part along the ground is held to TERM_V too
-  var MIN_UP = 60;         // Uphill Floor: running uphill, the slope bleeds her speed down to 30 Zips and no further. Set by the stat (stat.minUp; the mud ramp's grip speed too)
+  var MIN_UP = 60;         // Uphill Floor: running uphill, the slope bleeds her speed down to 30 Zips and no further. Set by the stat (stat.minUp)
+  var MUD_GRIP = 60;       // Mud Grip Speed: slower than this on the mud ramp she cannot grip (30 Zips). A built-in dial (phys.mudGrip, Dev Mode)
   var FRIC = 160 / 7;       // friction (units/s^2): her slowdown whenever she is not driving herself (coasting, braking, and past her own top speed unless Overspeed Drag is set). Set by the Friction stat
   var DRIVE_FADE = 0;      // Fading Drive (share of top speed): 0 = her drive is full strength right up to top speed; above 0 it fades to nothing over that last share (x the square root of the share left), so she eases into top speed
   var OVER_DRAG = -1;      // Overspeed Drag (units/s^2): driving past her top speed (downhill, after a push), how fast she bleeds back to it. Below 0: her Friction, as before. Set by the stat
@@ -13053,7 +13055,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     GRAV = Math.max(1, C['stat.grav']) * TILE; GRIP = Math.max(0.5, C['stat.gripZ']) * TILE; JUMP_H = Math.max(0, C['stat.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); TERM_V = Math.max(1, C['stat.fall']) * TILE; SLAM_ACC = Math.max(1, C['stat.slamAcc']) * TILE; SLAM_MAX = Math.max(1, C['stat.slamMax']) * TILE; STRAFE_DIST = Math.max(0.25, C['stat.strafe']); SIDESTEP_SPEED = Math.max(0.5, C['stat.sidestep']) * TILE;   // (Grass Canyon's big curve keeps the radius it was built with, TURN_R: it is part of the level, not of her stats)
     WALL_FADE = C['stat.fadeWall'] ? 1 : 0; SLOPE_FADE = C['stat.fadeSlope'] ? 1 : 0; DRIFT_GRIP = C['stat.driftGrip'] === undefined ? 1 : Math.max(0, C['stat.driftGrip']);
     WATER_SLOW = Math.max(0, Math.min(100, C['stat.water'] || 0)) / 100;
-    GRAMP = Math.max(0, C['stat.gramp'] || 0) / 100;          // Gravity Ramp (%/s)
     DRIVE_FADE = Math.max(0, Math.min(100, C['stat.driveFade'] || 0)) / 100;   // Fading Drive (% of top speed)
     OVER_DRAG = typeof C['stat.overDrag'] === 'number' && C['stat.overDrag'] >= 0 ? C['stat.overDrag'] * TILE : -1;   // Overspeed Drag (below 0: her Friction)
     BOUNCE_KEEP = Math.max(0, Math.min(100, typeof C['stat.bounceKeep'] === 'number' ? C['stat.bounceKeep'] : 50)) / 100;   // Barrier Bounce (%)
@@ -16360,8 +16361,8 @@ function showScreen(name) {                                // the menu shows one
     }
     var glow = rpReady && rpFlash < RP_FLASH_T ? 0.55 * Math.max(0, Math.sin(rpFlash / RP_FLASH_T * Math.PI * 4)) : 0;   // two soft pulses
     if (glow !== rpGlowNow) { rpGlowNow = glow; setGlow(glow); }
-    // The mud ramp: slower than 30 Zips on it and she cannot grip. She is dragged to a stop, turned round and slid back down.
-    var mudStall = playing && grounded && !hovOn && slA > 0 && slDeg > 8 && speed < MIN_UP - 0.5 && sl < 0.5 && mudAt(player.position.x, player.position.z);
+    // The mud ramp: slower than Mud Grip Speed (30 Zips) on it and she cannot grip. She is dragged to a stop, turned round and slid back down.
+    var mudStall = playing && grounded && !hovOn && slA > 0 && slDeg > 8 && speed < MUD_GRIP - 0.5 && sl < 0.5 && mudAt(player.position.x, player.position.z);
     if (mudStall) sliding = true;
     mudWas = mudStall;
     var chg = starCharging && playing;                       // Comet charging a Star Throw: she does not drive, and her grip rises to at least the slope's pull, so she keeps her momentum but a slope cannot start her or speed her up

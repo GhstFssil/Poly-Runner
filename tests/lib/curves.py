@@ -64,7 +64,7 @@ class Curves:
         top = P['RUN_SPEED'] / T; acc = R['Drive']; fric = P['FRIC'] / T; brk = R['Braking']; grav = P['GRAV'] / T; term = P['TERM_V'] / T
         jv = P['JUMP_V'] / T; jh = P['JUMP_H']; grip = P['GRIP']; maxTurn = self.stat('phys.maxTurn') or 7
         return {'top': top, 'accel': acc, 'fric': fric, 'brake': brk, 'grav': grav, 'termV': term, 'jumpV': jv, 'jumpH': jh, 'grip': grip, 'maxTurn': maxTurn,
-                'minUp': R['Uphill Floor'], 'driveFade': self.stat('stat.driveFade') or 0, 'gramp': self.stat('stat.gramp') or 0,
+                'minUp': R['Uphill Floor'], 'driveFade': self.stat('stat.driveFade') or 0, 'gramp': self.stat('phys.gramp') or 0,
                 'tTop': top / acc, 'dTop': top * top / (2 * acc) * T, 'tCoast': top / fric, 'dCoast': top * top / (2 * fric) * T,
                 'tBrake': top / brk, 'dBrake': top * top / (2 * brk) * T, 'tTerm': term / grav, 'airtime': 2 * jv / grav}
 
@@ -91,10 +91,10 @@ class Curves:
         px, pz = self.X + 300, -500
         gr0 = E['gramp']
         for key, ramp in (('fall', 0), ('fallRamp', 50)):
-            self.set_dial('stat.gramp', ramp); self.place(px, pz, dy=1000, air=True); r = self.run(1200, "s.g")
+            self.set_dial('phys.gramp', ramp); self.place(px, pz, dy=1000, air=True); r = self.run(1200, "s.g")
             vmin = min(q['vy'] for q in r); hit = first(r, lambda q: q['vy'] <= -E['termV'] * 0.999)
             M[key + 'Term'] = round(-vmin, 4); M[key + 'TTerm'] = round(hit['t'], 4) if hit else None; C[key] = [[q['t'], q['vy']] for q in r[::5] if not q['g']]
-        self.set_dial('stat.gramp', gr0)
+        self.set_dial('phys.gramp', gr0)
         # Turn radius on the Circle Pad: W held, the camera kept well to her left from each speed; radius = speed / turn rate over the last second
         M['turn'] = []
         for v in ([20, 40, 60, top] if not quick else [40, top]):

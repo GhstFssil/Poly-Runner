@@ -21,7 +21,7 @@ def run(n, **k):
         L = pg.evaluate("__physDials.live()")
         if abs(L['vDrive'] + L['vGrav'] + L['vPush'] - L['speed']) > 1e-3 or abs(L['vyGrav'] + L['vyPush'] - L['vy']) > 1e-3: bad += 1
     return L, bad
-def ramp(p): pg.evaluate("p=>__cfgSet('stat.gramp',p)", p)
+def ramp(p): pg.evaluate("p=>__physDials.set('phys.gramp',p)", p)
 place(*P0, dy=400, air=True); L, b = run(60)
 base = L['vyGrav']
 ramp(50); place(*P0, dy=400, air=True); L, b = run(60)

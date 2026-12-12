@@ -139,7 +139,6 @@
     GRAV = Math.max(1, C['stat.grav']) * TILE; GRIP = Math.max(0.5, C['stat.gripZ']) * TILE; JUMP_H = Math.max(0, C['stat.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); TERM_V = Math.max(1, C['stat.fall']) * TILE; SLAM_ACC = Math.max(1, C['stat.slamAcc']) * TILE; SLAM_MAX = Math.max(1, C['stat.slamMax']) * TILE; STRAFE_DIST = Math.max(0.25, C['stat.strafe']); SIDESTEP_SPEED = Math.max(0.5, C['stat.sidestep']) * TILE;   // (Grass Canyon's big curve keeps the radius it was built with, TURN_R: it is part of the level, not of her stats)
     WALL_FADE = C['stat.fadeWall'] ? 1 : 0; SLOPE_FADE = C['stat.fadeSlope'] ? 1 : 0; DRIFT_GRIP = C['stat.driftGrip'] === undefined ? 1 : Math.max(0, C['stat.driftGrip']);
     WATER_SLOW = Math.max(0, Math.min(100, C['stat.water'] || 0)) / 100;
-    GRAMP = Math.max(0, C['stat.gramp'] || 0) / 100;          // Gravity Ramp (%/s)
     DRIVE_FADE = Math.max(0, Math.min(100, C['stat.driveFade'] || 0)) / 100;   // Fading Drive (% of top speed)
     OVER_DRAG = typeof C['stat.overDrag'] === 'number' && C['stat.overDrag'] >= 0 ? C['stat.overDrag'] * TILE : -1;   // Overspeed Drag (below 0: her Friction)
     BOUNCE_KEEP = Math.max(0, Math.min(100, typeof C['stat.bounceKeep'] === 'number' ? C['stat.bounceKeep'] : 50)) / 100;   // Barrier Bounce (%)
