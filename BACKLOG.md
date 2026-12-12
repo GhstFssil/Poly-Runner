@@ -92,8 +92,11 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261212) gameplay-edges: With 6 or more hearts in a narrow window (under about 530 px wide) the Health card runs off the right edge (screenshot sweep-reports/2026-12-12-gameplay-edges/hud_8hearts_480px.png on Nightly-gameplay-edges); Rec: let the hearts wrap to a second row after 5 (55%); src/ui/page-head.html (#hp)
   - A (Ricky, 2026-12-12): let the hearts wrap to a second row after 4
 - [ ] (C261212) path-editor-edges: A placed stamp's X and Z boxes take any typed number (1e9 puts it a billion units out), though they say -99999 to 99999 and every other box is held to its range; Rec: hold X and Z to ±99999 like the rest (70%); path-editor.html, applyOk (~1139)
+  - A (Ricky, 2026-12-12): hold X and Z to ±99999 like the rest
 - [ ] (C261212) path-editor-edges: Efficiency: SWEEPS.md's Testing rules write the run as `--only name,name` (comma-separated; space-separated names fail and cost a command); Q: make it?; Rec: yes (80%); SWEEPS.md, Testing rules
+  - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) tests: Efficiency: after a tests night that only adds new test files (no existing test or helper changed), skip the second whole-area run; the 3 runs of each new test prove them (saved ~15 min tonight); Q: make it?; Rec: yes (75%); SWEEP-TESTS.md, The work ("After any change")
+  - A (Ricky, 2026-12-12): Already done.
 
 ## Nightly sweep suggestions
 

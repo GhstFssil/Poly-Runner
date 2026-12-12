@@ -485,3 +485,5 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-12 08:35 | Nightly-path-editor-edges | path-editor-edges: slice 3; a type section's Layer box now drops stamps moved onto a hidden or locked layer from the selection; report sweep-reports/2026-12-12-path-editor-edges.md; 2 min, efficiency 88
 - 2026-12-12 09:10 | Nightly-tests | tests: area core; 3 tests written (dodecadash, jump_buffer, spawn_effect), 41/41 pass; report sweep-reports/2026-12-12-tests.md; 32 min, efficiency 80
 - 2026-12-12 09:10 | main (docs) | SWEEP-TESTS: tests sweep: 18 parts of about a dozen tests instead of 8 areas; after a change only the changed tests re-run (Ricky)
+- 2026-12-12 09:18 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 3 answers (Gh_stF_ssil)
+- 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
