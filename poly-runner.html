@@ -619,9 +619,9 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
     <h2>Controls</h2>
     <h3>View</h3><div class="k"><span><kbd>Left-drag</kbd></span> Turn the view</div><div class="k"><span><kbd>Right-drag</kbd></span> Pan</div><div class="k"><span><kbd>Wheel</kbd></span> Zoom</div><div class="k"><span><kbd>Click</kbd></span> Select the part (or hair lock) under it</div>
     <div class="kRig"><h3>Keys</h3><div class="k"><span><kbd>Ctrl</kbd><kbd>Z</kbd></span> Undo</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Y</kbd></span> Redo (also <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd>)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>R</kbd></span> Right side mirrors the left (selected part)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>L</kbd></span> Left side mirrors the right</div><div class="k"><span><kbd>Esc</kbd></span> Stop Add Lock</div><div class="k"><span><kbd>F5</kbd></span> Reload (desktop app)</div>
-    <h3>Points tool</h3><div class="k"><span><kbd>Click</kbd></span> a dot: select it</div><div class="k"><span><kbd>Drag</kbd></span> a dot: slide it over the surface</div><div class="k"><span><kbd>Wheel</kbd></span> Move the selected point out or in (1 mm)</div><div class="k"><span><kbd>Shift</kbd><kbd>Wheel</kbd></span> Finer (0.2 mm)</div><div class="k"><span><kbd>Right-click</kbd></span> on an edge: add a point there; on a facet: add one joined to its corners</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a dot: delete it</div><div class="k">The hip and shoulder welds' points (cut edges, Bridge Rows) are dots on the Thighs and Upper Arms.</div>
-    <h3>Hair locks</h3><div class="k"><span><kbd>Add Lock</kbd></span> then click on the hair cap to place locks</div><div class="k"><span><kbd>Drag</kbd></span> a root dot (green, Points on): slide the lock over the cap</div><div class="k"><span><kbd>Wheel</kbd></span> the selected root: lift or sink it (Shift: finer)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a root dot: delete the lock</div>
-    <h3>Draw tool</h3><div class="k"><span><kbd>Drag</kbd></span> from where a lock leaves the cap: draw its shape</div><div class="k"><span><kbd>Right-drag</kbd></span> Turn the view</div></div>
+    <h3>Points Tool</h3><div class="k"><span><kbd>Click</kbd></span> a dot: select it</div><div class="k"><span><kbd>Drag</kbd></span> a dot: slide it over the surface</div><div class="k"><span><kbd>Wheel</kbd></span> Move the selected point out or in (1 mm)</div><div class="k"><span><kbd>Shift</kbd><kbd>Wheel</kbd></span> Finer (0.2 mm)</div><div class="k"><span><kbd>Right-click</kbd></span> on an edge: add a point there; on a facet: add one joined to its corners</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a dot: delete it</div><div class="k">The hip and shoulder welds' points (cut edges, Bridge Rows) are dots on the Thighs and Upper Arms.</div>
+    <h3>Hair Locks</h3><div class="k"><span><kbd>Add Lock</kbd></span> then click on the hair cap to place locks</div><div class="k"><span><kbd>Drag</kbd></span> a root dot (green, Points on): slide the lock over the cap</div><div class="k"><span><kbd>Wheel</kbd></span> the selected root: lift or sink it (Shift: finer)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a root dot: delete the lock</div>
+    <h3>Draw Tool</h3><div class="k"><span><kbd>Drag</kbd></span> from where a lock leaves the cap: draw its shape</div><div class="k"><span><kbd>Right-drag</kbd></span> Turn the view</div></div>
     <div class="note">On a Mac, ⌘ also works for undo, redo and Ctrl+Right-click.</div>
   </div>
   <div id="stageWrap">
@@ -637,7 +637,7 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
         <button data-m="jump" aria-pressed="false">Jump</button><button data-m="slide" aria-pressed="false">Slide</button><button data-m="fall" aria-pressed="false">Faceplant</button><button data-m="set" aria-pressed="false">Runner's Pose</button><button data-m="drift" aria-pressed="false">Drift</button><button data-m="step" aria-pressed="false">Sidestep</button><button data-m="barrier" aria-pressed="false">Barrier</button><button data-m="cThrow" class="cometOnly" aria-pressed="false">Star Throw</button><button data-m="cHover" class="cometOnly" aria-pressed="false">Hover</button><button data-m="cFly" class="cometOnly" aria-pressed="false">Fly</button><button data-m="bPunch" class="brassOnly" aria-pressed="false">Punch</button><button data-m="bArmor" class="brassOnly" aria-pressed="false">Pyrarmor</button><button data-m="bClimb" class="brassOnly" aria-pressed="false">Wall Climb</button>
       </div>
       <button class="btn" id="play" aria-pressed="false">Pause</button>
-      <label class="phase"><span class="mono" style="color:var(--muted)">cycle</span><input type="range" id="phase" min="0" max="1" step="0.005" value="0.25" aria-label="Animation cycle position"></label>
+      <label class="phase"><span class="mono" style="color:var(--muted)">Cycle</span><input type="range" id="phase" min="0" max="1" step="0.005" value="0.25" aria-label="Animation cycle position"></label>
       <div class="seg"><button id="wire" aria-pressed="false">Wireframe</button></div>
       <div class="seg" id="tools" role="group" aria-label="Tools"><button data-t="points" aria-pressed="false" title="Dots on the selected part's corners: click one to select it, drag it over the surface, wheel to move it out or in (Shift: finer); right-click on an edge or a facet adds a point, Ctrl+Right-click on a dot deletes it">Points</button><button data-t="draw" aria-pressed="false" title="Drag from where a hair lock leaves the cap to draw its shape; right-drag turns the view">Draw</button></div>
     </div>
@@ -712,7 +712,7 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
       <h3>Bulge 2</h3><div id="rB2"></div>
       <p class="note">Each part has two bulges, flat until you give them a depth. Position and direction place a bulge; the four widths set how far it reaches radially (degrees) and along the part (% of length); the four curvatures shape each side, from concave (pinched) to convex (boxy). Narrow bulges need more Sides per ring under Faceting.</p></details>
       <details class="fold" data-f="extra" id="xWrap" open><summary>Extras for This Part</summary><div id="rExtra"></div></details>
-      <div class="actions"><button class="btn" id="seeThru" aria-pressed="false" title="Draw this part faint and let clicks go through it to what is under it (editor only: not saved with her)">See-through</button> <button class="btn" id="resetPart">Reset This Part</button></div>
+      <div class="actions"><button class="btn" id="seeThru" aria-pressed="false" title="Draw this part faint and let clicks go through it to what is under it (editor only: not saved with her)">See-Through</button> <button class="btn" id="resetPart">Reset This Part</button></div>
     </section>
     <div id="groups"></div>
     <details open><summary>Colors</summary>
@@ -979,6 +979,15 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function allPaths() { return [{ x: 0, z: 0, th: 0, y: 0, pieces: S.pieces }].concat((S.more || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: (m.th || 0) * Math.PI / 180, y: m.y || 0, pieces: m.pieces }; })); }
   function pcs(k) { return k === 0 ? S.pieces : S.more[k - 1].pieces; }
   function pathLen(k) { return pcs(k).reduce(function (a, p) { p = upg(p); return a + (p.p3 ? Math.max(1, +p.len || 0) : +p.len || 0); }, 0); }   // how long path k is (the cap: STRIDE)
+  function capPath(k) {                                          // a path past the cap (a file from before it): stopped at STRIDE long, the piece that crosses it shortened (a curve keeps its radius), the ones after it dropped; returns true if it was cut
+    var lst = pcs(k), L = 0, i; if (pathLen(k) <= STRIDE) return false;
+    for (i = 0; i < lst.length; i++) {
+      var p = upg(lst[i]), l = p.p3 ? Math.max(1, +p.len || 0) : +p.len || 0;
+      if (L + l > STRIDE) { var rem = STRIDE - L; if (!p.disc && !p.p3 && rem >= 0.5) { p.ang = (p.ang || 0) * rem / l; p.len = rem; i++; } break; }
+      L += l;
+    }
+    lst.splice(i); return true;
+  }
   function smoothS(t) { return t * t * (3 - 2 * t); }
   function upg(p) {
     if (p.disc) { p.rad = Math.max(2, p.rad > 0 ? p.rad : 40); p.len = 2 * p.rad; p.ang = 0; if (!(p.r > 0)) p.r = 640; p.dy = 0; return p; }   // a circular deck: its radius stands in for a length (in and out through the centre)
@@ -1677,7 +1686,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }, 0);
   }
   // ---- the inspector's look: every box has a fixed slot in a two-column grid, labels are one or two words, and the longer wording lives in tooltips ----
-  var SLOT = { noat: [1, 1], after: [1, 1], layer: [1, 2], X: [2, 1], s: [2, 1], Z: [2, 2], u: [2, 2], rot: [3, 1], th: [3, 1], turn: [3, 1], ya: [3, 2], len: [4, 1], d: [4, 1], r: [4, 1], w: [4, 2], hgt: [5, 1], h: [5, 1], bend: [5, 2] };
+  var SLOT = { noat: [1, 1], after: [1, 1], layer: [1, 2], X: [2, 1], s: [2, 1], Z: [2, 2], u: [2, 2], rot: [3, 1], th: [3, 1], turn: [3, 1], ya: [3, 2], len: [4, 1], d: [4, 1], r: [4, 1], w: [4, 2], hgt: [5, 1], h: [5, 1], bend: [5, 2], follow: [6, 1] };   // follow: the Shape box (a strip on the path or on its own curve)
   var SHORTL = { noat: 'Snap', hm: 'Stacking', layer: 'Layer', after: 'From', follow: 'Shape', exs: 'Size', X: 'X', Z: 'Z', rot: 'Rotation', th: 'Heading', turn: 'Turn', s: 'Start', u: 'Across', ya: 'Y', len: 'Length', d: 'Length', w: 'Width', h: 'Height', hgt: 'Height', thick: 'Thickness', bend: 'Bend', r: 'Radius', ends: 'Ends', tox: 'Surface', rock: 'Surface', shape: 'Shape',
     tH: 'Trunk Height', tW: 'Trunk Width', cH: 'Canopy Height', cW: 'Canopy Width', big: 'Size', rise: 'Rise', arc: 'Arc', gap: 'Spacing', gapV: 'Spacing ±', count: 'Count', base: 'Base', baseV: 'Base ±', hgtV: 'Peak ±', roll: 'Roll', ang: 'Angle', angSet: 'Angle From', slope: 'Slope', carve: 'Carve',
     move: 'Movement', dist: 'Travel', period: 'Cycle', group: 'Group', phase: 'Phase', slow: 'Slowdown', idle: 'Behavior', depth: 'Depth', wl: 'Water Level', every: 'Every', max: 'Max', kind: 'Type', style: 'Look', look: 'Look', whl: 'Pressed', ground: 'Terrain', edge: 'Edge', soft: 'Softness', boost: 'Boost', up: 'Reach Up', dn: 'Reach Down',
@@ -1689,7 +1698,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var BTNS = { next: 'Next Piece', reroll: 'Re-Roll', split: 'Split Crags', space: 'Space Evenly' };
   function tidyInsp(el, o, ghost) {
     var f = el.querySelector('.fields'); if (!f) return;
-    var notes = [], extra = [], kids = Array.prototype.slice.call(f.children);
+    var notes = [], extra = [], taken = {}, kids = Array.prototype.slice.call(f.children);
     kids.forEach(function (c) {
       if (c.tagName === 'LABEL') {
         var ctl = c.querySelector('[data-ok]'), k = ctl ? ctl.dataset.ok : '', tn = c.firstChild, orig = tn && tn.nodeType === 3 ? tn.nodeValue : '';
@@ -1699,15 +1708,16 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (!sh) sh = orig.replace(/\s*[(:—].*$/, '').split(/\s+/).slice(0, 2).join(' ');
         if (tn && tn.nodeType === 3) { tn.nodeValue = sh; if (orig && orig !== sh) c.title = orig; }
         Array.prototype.forEach.call(c.querySelectorAll('option'), function (op) { var full = op.textContent, sg = OPTS[full] || full.replace(/\s*[(:—].*$/, ''); if (sg && sg !== full) { op.title = full; op.textContent = sg; } });
-        var sl = SLOT[k]; if (sl) { c.style.gridRow = String(sl[0]); c.style.gridColumn = String(sl[1]); } else extra.push(c);
+        var sl = SLOT[k]; if (sl) { c.style.gridRow = String(sl[0]); c.style.gridColumn = String(sl[1]); taken[sl[0] + ',' + sl[1]] = 1; } else extra.push(c);
       } else if (c.querySelector('button')) { c.style.gridColumn = '1 / -1'; extra.push(c); }
       else { notes.push(c.textContent.trim()); c.remove(); }
     });
-    var late = function (c) { var q = c.tagName === 'LABEL' ? c.querySelector('[data-ok]') : null; return c.tagName !== 'LABEL' || (q && (q.dataset.ok === 'addlink' || q.dataset.ok === 'follow' || q.dataset.ok === 'angSet')) ? 1 : 0; };   // boxes that only exist on a placed stamp (Link, the notes with buttons) go last, so nothing else moves when a stamp is placed
+    var late = function (c) { var q = c.tagName === 'LABEL' ? c.querySelector('[data-ok]') : null; return c.tagName !== 'LABEL' || (q && (q.dataset.ok === 'addlink' || q.dataset.ok === 'angSet')) ? 1 : 0; };   // boxes that only exist on a placed stamp (Link, the notes with buttons) go last, so nothing else moves when a stamp is placed
     extra = extra.map(function (c, i) { return [late(c), i, c]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (x) { return x[2]; });
     var row = 6, col = 1;
     extra.forEach(function (c) {
-      if (c.tagName !== 'LABEL') { if (col === 2) { row++; col = 1; } c.style.gridRow = String(row); row++; return; }
+      if (c.tagName !== 'LABEL') { if (col === 2) { row++; col = 1; } while (taken[row + ',1'] || taken[row + ',2']) row++; c.style.gridRow = String(row); row++; return; }   // a full-width row: below any box in a fixed slot
+      while (taken[row + ',' + col]) { if (col === 1) col = 2; else { col = 1; row++; } }   // the next free cell (the fixed slots stay put)
       c.style.gridRow = String(row); c.style.gridColumn = String(col); if (col === 1) col = 2; else { col = 1; row++; }
     });
     Array.prototype.forEach.call(el.querySelectorAll('button[data-oact]'), function (b) { var t = BTNS[b.dataset.oact]; if (t && b.textContent !== t) { b.title = b.textContent; b.textContent = t; } });
@@ -2072,6 +2082,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   });
   $('pieces').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !b.dataset.act) return; var box = b.closest('[data-p]'), pk = +box.dataset.p, list = pcs(pk), i = +b.dataset.i, a = b.dataset.act; snap();
+    var keepL = JSON.stringify(list), L0 = pathLen(pk);
     if (a === 'del') list.splice(i, 1);
     else if (a === 'flip') list[i].ang = -(list[i].ang || 0);
     else if (a === 'up' && i > 0) list.splice(i - 1, 0, list.splice(i, 1)[0]);
@@ -2087,6 +2098,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       S.more.splice(pk - 1, 1); setSel(-1); openPaths = { 0: true };
     }
     else { hist.pop(); return; }                                   // nothing to do (up on the first piece, down on the last): no empty undo step
+    if (a !== 'delPath' && pathLen(pk) > STRIDE && pathLen(pk) > L0) { list.splice.apply(list, [0, list.length].concat(JSON.parse(keepL))); hist.pop(); $('msg').textContent = 'A path can be at most ' + STRIDE + ' long: that piece does not fit.'; return; }   // an added piece that would take the path past the cap is not added
     afterEdit(true); renderInsp();
   });
   $('addPath').onclick = function () { snap(); var e = samples[samples.length - 1] || { x: 0, z: 0 }; S.more.push({ x: Math.round(e.x / 10) * 10 + 200, z: Math.round(e.z / 10) * 10, th: 0, y: 0, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }] }); openPaths[S.more.length] = true; afterEdit(true); };
@@ -2187,11 +2199,12 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (r.type === 'segchain') { o.big = !!r.big; o.h = r.height || 0; o.rise = r.rise || 0; o.arc = r.arc || 0; o.len = r.length || 120; o.gap = r.spacing || 12; if (r.follow === false) { o.follow = false; o.th = r.rot !== undefined ? r.rot : r.heading || 0; o.bend = r.bend || 0; } }
         if (r.type === 'tip') { o.shape = r.shape || 'circle'; o.r = r.radius || 40; o.w = r.width || 80; o.d = r.length || 60; o.text = r.text || ''; o.up = r.above || 0; o.dn = r.below || 0; o.ln = +r.linger || 6; }
         return o; }) };
+      var capped = 0; for (var ck = 0; ck <= S.more.length; ck++) if (capPath(ck)) capped++;
       S.objs.forEach(function (o) {                              // a file whose joined pieces loop round (A starts from B, B from A) would crash the editor on every redraw: the piece that closes the loop stands on its own instead
         var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < 100) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
-      setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.';
+      setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = (unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.') + (capped ? ' ' + (capped === 1 ? 'A path was' : capped + ' paths were') + ' longer than ' + STRIDE + ': stopped at that length.' : '');
     } catch (e) {                                                // not a layout: the layout as it was comes back (a file can fail after it has replaced it), the box keeps the text to fix, and no empty undo step is left
       if (snapped) { var h0 = hist.pop(); if (S !== S0) { var txt = $('json').value; S = JSON.parse(h0); setSel(-1); afterEdit(true); renderInsp(); $('json').value = txt; } }
       $('msg').textContent = 'That is not a path file.';
@@ -2296,7 +2309,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function stPick(wx, wz) { var r = 9 / view.zoom, best = null; stHandles().forEach(function (h) { var d = Math.hypot(h.x - wx, h.z - wz); if (d < r && (!best || d < best.d || (h.o && !best.h.o && d < best.d + 0.01))) best = { d: d, h: h }; }); if (best && best.h.k === 'ss') { var e = shapeAt(best.h.o, best.h.o.len); best.h.end = [e.x, e.z, best.h.o.s + best.h.o.len]; } return best ? best.h : null; }
   function stApply(h, w) {
     var R1 = function (v) { return Math.round(v * 10) / 10; }, a, o = h.o;
-    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return; p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
+    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return;
+      var Lp = pathLen(h.pk); if (R1(a.L) > p.len && Lp - p.len + R1(a.L) > STRIDE) { $('msg').textContent = 'A path can be at most ' + STRIDE + ' long.'; return; }   // a drag that would take the path past the cap: its end stays where it last fitted
+      p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
     if (h.k === 'ps') { var f0 = pcs(h.pk)[0]; if (h.pk === 0 || (f0 && f0.sx !== undefined)) { if (f0) { f0.sx = R1(w[0]); f0.sz = R1(w[1]); } } else { S.more[h.pk - 1].x = R1(w[0]); S.more[h.pk - 1].z = R1(w[1]); } return; }
     var onPath = o.follow !== false && o.after === undefined;
     if (h.k === 'se') { if (onPath) { o.len = Math.max(1, R1(nearest(w[0], w[1]).s - o.s)); return; } var b = base(o, 0); a = arcTo(b.x, b.z, b.th, w[0], w[1]); if (a.L >= 1 && a.L <= 5000) {   // no longer than the Length box allows
@@ -9231,7 +9246,7 @@ function renderAnim(){
   sec.hidden=false;
   var isRun=(m==='runS'||m==='run'||m==='runF'),pre=animPrefix(m);
   var title=m==='idle'?'Idle':m==='runS'?'Slow Run':m==='run'?'Mid Run':m==='runF'?'Fast Run':MOVELABEL[m];
-  $('#animTitle').textContent=title+' animation';
+  $('#animTitle').textContent=title+' Animation';
   if(m==='idle'){
     $('#animNote').textContent='A gentle standing loop.';
     addRows(rows,[[pre+'dur','Loop Length','s',1,6,.05],[pre+'breath','Breathing Bob','cm',0,2,.1],[pre+'sway','Torso Sway','deg',0,6,.1],[pre+'arm','Arm Sway','deg',0,8,.1],[pre+'pony','Ponytail Sway','x',0,3,.05],[pre+'tL','Left Leg Twist (+ toes out)','deg',-90,90,1],[pre+'tR','Right Leg Twist (+ toes out)','deg',-90,90,1]],{anim:1});
@@ -9601,7 +9616,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     { k: 'stat.lhTripZips', l: 'Lock Heading: the speed above which a sharp turn trips her', u: 'Zips', lo: 0, hi: 300, st: 1, d: 20, ch: 'Molly, Comet', v: function () { return LH_TRIP_ZIPS; } },
     { k: 'stat.fpForce', l: 'Faceplant Skid as a Force (her skid is a friction, so a slope can keep her sliding)', u: 'tog', d: 0, ch: 'all', v: function () { return FP_FORCE; } },
     { k: 'stat.starForce', l: 'Star Charge as a Force (charging a Star Throw brakes her; the slope still pulls)', u: 'tog', d: 0, ch: 'Comet', v: function () { return STAR_FORCE; } },
-    { k: 'stat.slamAcc', l: 'Barrier slam: how hard S in the air drives it down', u: 'Zips/s²', lo: 5, hi: 200, st: 1, d: 40, ch: 'Molly (the Barrier)', v: function () { return SLAM_ACC / TILE; } },
+    { k: 'stat.slamAcc', l: 'Barrier Slam: how hard S in the air drives it down', u: 'Zips/s²', lo: 5, hi: 200, st: 1, d: 40, ch: 'Molly (the Barrier)', v: function () { return SLAM_ACC / TILE; } },
     { k: 'stat.slamMax', l: 'Barrier Slam: Top Speed', u: 'Zips', lo: 10, hi: 200, st: 1, d: 60, ch: 'Molly (the Barrier)', v: function () { return SLAM_MAX / TILE; } },
     { k: 'stat.strafe', l: 'Strafe Distance (Q/E hop; 2 = one tile)', u: 'units', lo: 0.5, hi: 12, st: 0.1, d: 2, ch: 'Molly', v: function () { return STRAFE_DIST; } },
     { k: 'stat.sidestep', l: 'Sidestep Speed (mouse buttons held)', u: 'Zips', lo: 1, hi: 40, st: 0.5, d: 6, ch: 'all', v: function () { return SIDESTEP_SPEED / TILE; } },

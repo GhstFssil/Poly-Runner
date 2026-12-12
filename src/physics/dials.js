@@ -37,7 +37,7 @@
     { k: 'stat.lhTripZips', l: 'Lock Heading: the speed above which a sharp turn trips her', u: 'Zips', lo: 0, hi: 300, st: 1, d: 20, ch: 'Molly, Comet', v: function () { return LH_TRIP_ZIPS; } },
     { k: 'stat.fpForce', l: 'Faceplant Skid as a Force (her skid is a friction, so a slope can keep her sliding)', u: 'tog', d: 0, ch: 'all', v: function () { return FP_FORCE; } },
     { k: 'stat.starForce', l: 'Star Charge as a Force (charging a Star Throw brakes her; the slope still pulls)', u: 'tog', d: 0, ch: 'Comet', v: function () { return STAR_FORCE; } },
-    { k: 'stat.slamAcc', l: 'Barrier slam: how hard S in the air drives it down', u: 'Zips/s²', lo: 5, hi: 200, st: 1, d: 40, ch: 'Molly (the Barrier)', v: function () { return SLAM_ACC / TILE; } },
+    { k: 'stat.slamAcc', l: 'Barrier Slam: how hard S in the air drives it down', u: 'Zips/s²', lo: 5, hi: 200, st: 1, d: 40, ch: 'Molly (the Barrier)', v: function () { return SLAM_ACC / TILE; } },
     { k: 'stat.slamMax', l: 'Barrier Slam: Top Speed', u: 'Zips', lo: 10, hi: 200, st: 1, d: 60, ch: 'Molly (the Barrier)', v: function () { return SLAM_MAX / TILE; } },
     { k: 'stat.strafe', l: 'Strafe Distance (Q/E hop; 2 = one tile)', u: 'units', lo: 0.5, hi: 12, st: 0.1, d: 2, ch: 'Molly', v: function () { return STRAFE_DIST; } },
     { k: 'stat.sidestep', l: 'Sidestep Speed (mouse buttons held)', u: 'Zips', lo: 1, hi: 40, st: 0.5, d: 6, ch: 'all', v: function () { return SIDESTEP_SPEED / TILE; } },
