@@ -468,3 +468,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 20:53 | main (docs) | BACKLOG: the seven open sweep questions moved from "Nightly sweep suggestions" to "Nightly Sweep Questions" (the Tavern questions page reads that section)
 - 2026-12-11 21:35 | main (docs) | BACKLOG: Ricky's answers to five Nightly Sweep Questions recorded; the heading hook and path length cap questions reworded with Recs (Ricky)
 - 2026-12-11 21:50 | main (docs) | SURFACE-UNITE-PLAN.md and PROGRESSION-PLAN.md (Ricky asked); BACKLOG: the pillar Decision and R261206 replaced by the auto-slab, the plans' phases and 14 questions with Recs; HANDOFF updated
+- 2026-12-11 21:52 | main (docs) | SWEEPS.md: branch sweeps' HISTORY.md lines give minutes and efficiency; HANDOFF updated (Ricky)
