@@ -1,10 +1,11 @@
 # Handoff
-Last updated 2026-12-11 20:52 (docs: sweep run times, efficiency scores and Nightly Sweep Questions; before that, docs: the Path Editor sweep is now Editor edge cases & etc., with desktop/, site/, tools/ and src/data/; test sweep reads for economy; before that, backlog sweep falls back to a test sweep).
+Last updated 2026-12-11 21:50 (docs: SURFACE-UNITE-PLAN.md and PROGRESSION-PLAN.md written, their tasks and questions in BACKLOG; before that, docs: sweep run times, efficiency scores and Nightly Sweep Questions).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Done
+- Plans (docs, Ricky asked, 2026-12-11): SURFACE-UNITE-PLAN.md (every path a slab on Surface Run, the height map terrain only; fixes the 3D-wall pillar) and PROGRESSION-PLAN.md (one character per level, locks, best rank, high score, bonus goals, Dev Mode switches). Their phases, the auto-slab and their questions (with Recs) are in BACKLOG Planned; nothing is built.
 - Sweeps write missing tests (Ricky asked, 2026-12-09; suggestions were piling up, 32 of 60 were missing tests): the tests sweep writes them for its area, at most 3 tests added/edited/deleted a night (SWEEP-TESTS.md); the backlog sweep may spend 2 of its 4 items on `Missing test:` / `No test:` entries (SWEEP-BACKLOG.md). Watch whether the suggestions count drops.
 - v218 (published 2026-12-08, Tavern server A6): Tavern Account sign-in on the main and pause menus (`src/ui/tavern-account.js`, vendored supabase-js as inert text), pointed at the Tavern project (BSH's Supabase project, publishable key); `tests/ui/tavern_account.py` checks the shipped setting and blank/mocked copies.
 - Backlog sweep (SWEEP-BACKLOG.md, Ricky asked): up to four items a night (was two), ten questions (was five); split only past two areas or ~400 `src/` lines (was one, ~200). An item that grows mid-build runs to the end (Ricky: fine).
@@ -26,7 +27,7 @@ Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Next steps
 1. Ricky: fix Terminal Velocity on Slopes as suggested in BACKLOG?
-2. Ricky: the 3D-wall pillar: auto-slab next to 3D segments, or a Path Editor warning?
+2. Ricky: answer the One Surface and Progression questions in BACKLOG (One Surface Q1 decides the auto-slab for the pillar).
 
 ## Gotchas
 - One browser test at a time (about 2.3 GB each). `run_area.py all` takes about 80 min.
