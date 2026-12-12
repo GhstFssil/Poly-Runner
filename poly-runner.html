@@ -619,9 +619,9 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
     <h2>Controls</h2>
     <h3>View</h3><div class="k"><span><kbd>Left-drag</kbd></span> Turn the view</div><div class="k"><span><kbd>Right-drag</kbd></span> Pan</div><div class="k"><span><kbd>Wheel</kbd></span> Zoom</div><div class="k"><span><kbd>Click</kbd></span> Select the part (or hair lock) under it</div>
     <div class="kRig"><h3>Keys</h3><div class="k"><span><kbd>Ctrl</kbd><kbd>Z</kbd></span> Undo</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Y</kbd></span> Redo (also <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd>)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>R</kbd></span> Right side mirrors the left (selected part)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>L</kbd></span> Left side mirrors the right</div><div class="k"><span><kbd>Esc</kbd></span> Stop Add Lock</div><div class="k"><span><kbd>F5</kbd></span> Reload (desktop app)</div>
-    <h3>Points tool</h3><div class="k"><span><kbd>Click</kbd></span> a dot: select it</div><div class="k"><span><kbd>Drag</kbd></span> a dot: slide it over the surface</div><div class="k"><span><kbd>Wheel</kbd></span> Move the selected point out or in (1 mm)</div><div class="k"><span><kbd>Shift</kbd><kbd>Wheel</kbd></span> Finer (0.2 mm)</div><div class="k"><span><kbd>Right-click</kbd></span> on an edge: add a point there; on a facet: add one joined to its corners</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a dot: delete it</div><div class="k">The hip and shoulder welds' points (cut edges, Bridge Rows) are dots on the Thighs and Upper Arms.</div>
-    <h3>Hair locks</h3><div class="k"><span><kbd>Add Lock</kbd></span> then click on the hair cap to place locks</div><div class="k"><span><kbd>Drag</kbd></span> a root dot (green, Points on): slide the lock over the cap</div><div class="k"><span><kbd>Wheel</kbd></span> the selected root: lift or sink it (Shift: finer)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a root dot: delete the lock</div>
-    <h3>Draw tool</h3><div class="k"><span><kbd>Drag</kbd></span> from where a lock leaves the cap: draw its shape</div><div class="k"><span><kbd>Right-drag</kbd></span> Turn the view</div></div>
+    <h3>Points Tool</h3><div class="k"><span><kbd>Click</kbd></span> a dot: select it</div><div class="k"><span><kbd>Drag</kbd></span> a dot: slide it over the surface</div><div class="k"><span><kbd>Wheel</kbd></span> Move the selected point out or in (1 mm)</div><div class="k"><span><kbd>Shift</kbd><kbd>Wheel</kbd></span> Finer (0.2 mm)</div><div class="k"><span><kbd>Right-click</kbd></span> on an edge: add a point there; on a facet: add one joined to its corners</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a dot: delete it</div><div class="k">The hip and shoulder welds' points (cut edges, Bridge Rows) are dots on the Thighs and Upper Arms.</div>
+    <h3>Hair Locks</h3><div class="k"><span><kbd>Add Lock</kbd></span> then click on the hair cap to place locks</div><div class="k"><span><kbd>Drag</kbd></span> a root dot (green, Points on): slide the lock over the cap</div><div class="k"><span><kbd>Wheel</kbd></span> the selected root: lift or sink it (Shift: finer)</div><div class="k"><span><kbd>Ctrl</kbd><kbd>Right-click</kbd></span> a root dot: delete the lock</div>
+    <h3>Draw Tool</h3><div class="k"><span><kbd>Drag</kbd></span> from where a lock leaves the cap: draw its shape</div><div class="k"><span><kbd>Right-drag</kbd></span> Turn the view</div></div>
     <div class="note">On a Mac, ⌘ also works for undo, redo and Ctrl+Right-click.</div>
   </div>
   <div id="stageWrap">
@@ -637,7 +637,7 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
         <button data-m="jump" aria-pressed="false">Jump</button><button data-m="slide" aria-pressed="false">Slide</button><button data-m="fall" aria-pressed="false">Faceplant</button><button data-m="set" aria-pressed="false">Runner's Pose</button><button data-m="drift" aria-pressed="false">Drift</button><button data-m="step" aria-pressed="false">Sidestep</button><button data-m="barrier" aria-pressed="false">Barrier</button><button data-m="cThrow" class="cometOnly" aria-pressed="false">Star Throw</button><button data-m="cHover" class="cometOnly" aria-pressed="false">Hover</button><button data-m="cFly" class="cometOnly" aria-pressed="false">Fly</button><button data-m="bPunch" class="brassOnly" aria-pressed="false">Punch</button><button data-m="bArmor" class="brassOnly" aria-pressed="false">Pyrarmor</button><button data-m="bClimb" class="brassOnly" aria-pressed="false">Wall Climb</button>
       </div>
       <button class="btn" id="play" aria-pressed="false">Pause</button>
-      <label class="phase"><span class="mono" style="color:var(--muted)">cycle</span><input type="range" id="phase" min="0" max="1" step="0.005" value="0.25" aria-label="Animation cycle position"></label>
+      <label class="phase"><span class="mono" style="color:var(--muted)">Cycle</span><input type="range" id="phase" min="0" max="1" step="0.005" value="0.25" aria-label="Animation cycle position"></label>
       <div class="seg"><button id="wire" aria-pressed="false">Wireframe</button></div>
       <div class="seg" id="tools" role="group" aria-label="Tools"><button data-t="points" aria-pressed="false" title="Dots on the selected part's corners: click one to select it, drag it over the surface, wheel to move it out or in (Shift: finer); right-click on an edge or a facet adds a point, Ctrl+Right-click on a dot deletes it">Points</button><button data-t="draw" aria-pressed="false" title="Drag from where a hair lock leaves the cap to draw its shape; right-drag turns the view">Draw</button></div>
     </div>
@@ -712,7 +712,7 @@ aside:not([data-page=brass]) #brassBox{display:none!important}
       <h3>Bulge 2</h3><div id="rB2"></div>
       <p class="note">Each part has two bulges, flat until you give them a depth. Position and direction place a bulge; the four widths set how far it reaches radially (degrees) and along the part (% of length); the four curvatures shape each side, from concave (pinched) to convex (boxy). Narrow bulges need more Sides per ring under Faceting.</p></details>
       <details class="fold" data-f="extra" id="xWrap" open><summary>Extras for This Part</summary><div id="rExtra"></div></details>
-      <div class="actions"><button class="btn" id="seeThru" aria-pressed="false" title="Draw this part faint and let clicks go through it to what is under it (editor only: not saved with her)">See-through</button> <button class="btn" id="resetPart">Reset This Part</button></div>
+      <div class="actions"><button class="btn" id="seeThru" aria-pressed="false" title="Draw this part faint and let clicks go through it to what is under it (editor only: not saved with her)">See-Through</button> <button class="btn" id="resetPart">Reset This Part</button></div>
     </section>
     <div id="groups"></div>
     <details open><summary>Colors</summary>
@@ -979,6 +979,15 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function allPaths() { return [{ x: 0, z: 0, th: 0, y: 0, pieces: S.pieces }].concat((S.more || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: (m.th || 0) * Math.PI / 180, y: m.y || 0, pieces: m.pieces }; })); }
   function pcs(k) { return k === 0 ? S.pieces : S.more[k - 1].pieces; }
   function pathLen(k) { return pcs(k).reduce(function (a, p) { p = upg(p); return a + (p.p3 ? Math.max(1, +p.len || 0) : +p.len || 0); }, 0); }   // how long path k is (the cap: STRIDE)
+  function capPath(k) {                                          // a path past the cap (a file from before it): stopped at STRIDE long, the piece that crosses it shortened (a curve keeps its radius), the ones after it dropped; returns true if it was cut
+    var lst = pcs(k), L = 0, i; if (pathLen(k) <= STRIDE) return false;
+    for (i = 0; i < lst.length; i++) {
+      var p = upg(lst[i]), l = p.p3 ? Math.max(1, +p.len || 0) : +p.len || 0;
+      if (L + l > STRIDE) { var rem = STRIDE - L; if (!p.disc && !p.p3 && rem >= 0.5) { p.ang = (p.ang || 0) * rem / l; p.len = rem; i++; } break; }
+      L += l;
+    }
+    lst.splice(i); return true;
+  }
   function smoothS(t) { return t * t * (3 - 2 * t); }
   function upg(p) {
     if (p.disc) { p.rad = Math.max(2, p.rad > 0 ? p.rad : 40); p.len = 2 * p.rad; p.ang = 0; if (!(p.r > 0)) p.r = 640; p.dy = 0; return p; }   // a circular deck: its radius stands in for a length (in and out through the centre)
@@ -1219,7 +1228,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function stripPts(o, step) { var n = Math.max(1, Math.ceil(o.len / step)), out = []; for (var i = 0; i <= n; i++) { var q = shapeAt(o, Math.min(o.len, i * o.len / n)); out.push([q.x, q.z, q.th]); } return out; }
   function circR(o) { return isOneCrag(o) ? Math.max(2, o.base) : o.t === 'tip' || o.t === 'plate' ? (o.shape === 'circle' ? o.r : 0) : (o.t === 'crag' || o.t === 'spawner' || o.t === 'hill' || o.t === 'lake') ? o.r : 0; }
   function chainPts(o) {
-    var n = Math.max(1, Math.floor(o.len / Math.max(1, o.gap)) + 1), out = [];
+    var n = Math.max(o.after !== undefined ? 2 : 1, Math.floor(o.len / Math.max(1, o.gap)) + 1), out = [];   // a joined chain skips its first seg (the joint), so one shorter than its spacing keeps the seg at its end
     for (var k = o.after !== undefined ? 1 : 0; k < n; k++) { var q = shapeAt(o, Math.min(o.len, k * o.gap)); out.push([q.x, q.z]); }
     return out;
   }
@@ -1266,25 +1275,34 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   }
   // ---- Layer-Split Overlap ----
   function footR(o) { var h = halves(o); if (h) return null; return o.t === 'tree' ? Math.max(1, (o.cW || 7.4) / 2) : o.t === 'bigminion' ? 3 : o.t === 'gazer' ? 2 : o.t === 'sign' ? 1.5 : o.t === 'forest' ? Math.max(o.r || 0, (o.w || 0) / 2) : 2; }   // a round footprint for stamps with no box
+  var footMemo = null;                                           // while Layer-Split Overlap runs: each stamp's strip points, footprint points and box, worked out once (not once per point tested)
+  function footMemoOf(o) { var m = footMemo && footMemo.get(o); if (!m && footMemo) { m = {}; footMemo.set(o, m); } return m; }
+  function footCP(o) { var m = footMemoOf(o); if (m && m.cp) return m.cp; var cp = o.t === 'segchain' ? chainPts(o) : stripPts(o, 3); if (m) m.cp = cp; return cp; }
+  function footBox(o) {                                          // a box around the whole footprint: two stamps whose boxes miss can't overlap
+    var m = footMemoOf(o); if (m && m.box) return m.box; var b = [Infinity, Infinity, -Infinity, -Infinity], e;
+    if (STRIPS[o.t]) { e = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; footCP(o).forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); }); }
+    else { var p = pos(o), h = halves(o); e = circR(o) || (h ? Math.hypot(h[0], h[1]) : footR(o)); b = [p.x, p.z, p.x, p.z]; }
+    b = [b[0] - e - 1e-6, b[1] - e - 1e-6, b[2] + e + 1e-6, b[3] + e + 1e-6]; if (m) m.box = b; return b;
+  }
   function footIn(o, wx, wz) {                                   // is (wx, wz) on this stamp's footprint (its real size, no padding for the mouse)?
-    if (STRIPS[o.t]) { var cp = o.t === 'segchain' ? chainPts(o) : stripPts(o, 3), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; for (var k = 0; k < cp.length; k++) if (Math.hypot(wx - cp[k][0], wz - cp[k][1]) <= rr) return true; return false; }
+    if (STRIPS[o.t]) { var cp = footCP(o), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; for (var k = 0; k < cp.length; k++) if (Math.hypot(wx - cp[k][0], wz - cp[k][1]) <= rr) return true; return false; }
     var p = pos(o), dx = wx - p.x, dz = wz - p.z; if (circR(o)) return Math.hypot(dx, dz) <= circR(o); var h = halves(o); if (!h) return Math.hypot(dx, dz) <= footR(o);
     var c = Math.cos(-p.th), s = Math.sin(-p.th), lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) <= h[0] && Math.abs(lz) <= h[1];
   }
   function footPts(o) {                                          // points spread over the footprint, to test it against another
-    var out = [];
-    if (STRIPS[o.t]) { var cp = o.t === 'segchain' ? chainPts(o) : stripPts(o, 3), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; cp.forEach(function (q) { var th = q[2] || 0; [-1, -0.5, 0, 0.5, 1].forEach(function (f) { out.push([q[0] + Math.cos(th) * rr * f, q[1] + Math.sin(th) * rr * f]); }); }); return out; }
+    var m = footMemoOf(o); if (m && m.pts) return m.pts; var out = []; if (m) m.pts = out;
+    if (STRIPS[o.t]) { var cp = footCP(o), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; cp.forEach(function (q) { var th = q[2] || 0; [-1, -0.5, 0, 0.5, 1].forEach(function (f) { out.push([q[0] + Math.cos(th) * rr * f, q[1] + Math.sin(th) * rr * f]); }); }); return out; }
     var p = pos(o), r = circR(o), h = halves(o), i, j;
     if (r || !h) { r = r || footR(o); out.push([p.x, p.z]); for (i = 0; i < 16; i++) for (j = 1; j <= 2; j++) out.push([p.x + Math.cos(i * Math.PI / 8) * r * j / 2, p.z + Math.sin(i * Math.PI / 8) * r * j / 2]); return out; }
     var c = Math.cos(p.th), s = Math.sin(p.th);
     for (i = -2; i <= 2; i++) for (j = -2; j <= 2; j++) { var lx = h[0] * i / 2, lz = h[1] * j / 2; out.push([p.x + lx * c - lz * s, p.z + lx * s + lz * c]); }
     return out;
   }
-  function overlaps(a, b) { var pa = footPts(a), pb = footPts(b), k; for (k = 0; k < pa.length; k++) if (footIn(b, pa[k][0], pa[k][1])) return true; for (k = 0; k < pb.length; k++) if (footIn(a, pb[k][0], pb[k][1])) return true; return false; }
+  function overlaps(a, b) { var ba = footBox(a), bb = footBox(b); if (ba[0] > bb[2] || bb[0] > ba[2] || ba[1] > bb[3] || bb[1] > ba[3]) return false; var pa = footPts(a), pb = footPts(b), k; for (k = 0; k < pa.length; k++) if (footIn(b, pa[k][0], pa[k][1])) return true; for (k = 0; k < pb.length; k++) if (footIn(a, pb[k][0], pb[k][1])) return true; return false; }
   function splitOverlap() {                                      // every pile of overlapping selected stamps: no two that overlap stay on the same layer. The first of each pile keeps its layer; the others go to the layers below it, then to new ones
     var sl = selList(); if (sl.length < 2) return;
     var n = sl.length, adj = sl.map(function () { return []; }), i, j;
-    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (overlaps(sl[i], sl[j])) { adj[i].push(j); adj[j].push(i); }
+    footMemo = new Map(); try { for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (overlaps(sl[i], sl[j])) { adj[i].push(j); adj[j].push(i); } } finally { footMemo = null; }
     var seen = new Array(n), moved = 0, made = 0, piles = 0; snap();
     for (i = 0; i < n; i++) {
       if (seen[i] || !adj[i].length) continue; piles++;
@@ -1668,7 +1686,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }, 0);
   }
   // ---- the inspector's look: every box has a fixed slot in a two-column grid, labels are one or two words, and the longer wording lives in tooltips ----
-  var SLOT = { noat: [1, 1], after: [1, 1], layer: [1, 2], X: [2, 1], s: [2, 1], Z: [2, 2], u: [2, 2], rot: [3, 1], th: [3, 1], turn: [3, 1], ya: [3, 2], len: [4, 1], d: [4, 1], r: [4, 1], w: [4, 2], hgt: [5, 1], h: [5, 1], bend: [5, 2] };
+  var SLOT = { noat: [1, 1], after: [1, 1], layer: [1, 2], X: [2, 1], s: [2, 1], Z: [2, 2], u: [2, 2], rot: [3, 1], th: [3, 1], turn: [3, 1], ya: [3, 2], len: [4, 1], d: [4, 1], r: [4, 1], w: [4, 2], hgt: [5, 1], h: [5, 1], bend: [5, 2], follow: [6, 1] };   // follow: the Shape box (a strip on the path or on its own curve)
   var SHORTL = { noat: 'Snap', hm: 'Stacking', layer: 'Layer', after: 'From', follow: 'Shape', exs: 'Size', X: 'X', Z: 'Z', rot: 'Rotation', th: 'Heading', turn: 'Turn', s: 'Start', u: 'Across', ya: 'Y', len: 'Length', d: 'Length', w: 'Width', h: 'Height', hgt: 'Height', thick: 'Thickness', bend: 'Bend', r: 'Radius', ends: 'Ends', tox: 'Surface', rock: 'Surface', shape: 'Shape',
     tH: 'Trunk Height', tW: 'Trunk Width', cH: 'Canopy Height', cW: 'Canopy Width', big: 'Size', rise: 'Rise', arc: 'Arc', gap: 'Spacing', gapV: 'Spacing ±', count: 'Count', base: 'Base', baseV: 'Base ±', hgtV: 'Peak ±', roll: 'Roll', ang: 'Angle', angSet: 'Angle From', slope: 'Slope', carve: 'Carve',
     move: 'Movement', dist: 'Travel', period: 'Cycle', group: 'Group', phase: 'Phase', slow: 'Slowdown', idle: 'Behavior', depth: 'Depth', wl: 'Water Level', every: 'Every', max: 'Max', kind: 'Type', style: 'Look', look: 'Look', whl: 'Pressed', ground: 'Terrain', edge: 'Edge', soft: 'Softness', boost: 'Boost', up: 'Reach Up', dn: 'Reach Down',
@@ -1680,7 +1698,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var BTNS = { next: 'Next Piece', reroll: 'Re-Roll', split: 'Split Crags', space: 'Space Evenly' };
   function tidyInsp(el, o, ghost) {
     var f = el.querySelector('.fields'); if (!f) return;
-    var notes = [], extra = [], kids = Array.prototype.slice.call(f.children);
+    var notes = [], extra = [], taken = {}, kids = Array.prototype.slice.call(f.children);
     kids.forEach(function (c) {
       if (c.tagName === 'LABEL') {
         var ctl = c.querySelector('[data-ok]'), k = ctl ? ctl.dataset.ok : '', tn = c.firstChild, orig = tn && tn.nodeType === 3 ? tn.nodeValue : '';
@@ -1690,15 +1708,16 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (!sh) sh = orig.replace(/\s*[(:—].*$/, '').split(/\s+/).slice(0, 2).join(' ');
         if (tn && tn.nodeType === 3) { tn.nodeValue = sh; if (orig && orig !== sh) c.title = orig; }
         Array.prototype.forEach.call(c.querySelectorAll('option'), function (op) { var full = op.textContent, sg = OPTS[full] || full.replace(/\s*[(:—].*$/, ''); if (sg && sg !== full) { op.title = full; op.textContent = sg; } });
-        var sl = SLOT[k]; if (sl) { c.style.gridRow = String(sl[0]); c.style.gridColumn = String(sl[1]); } else extra.push(c);
+        var sl = SLOT[k]; if (sl) { c.style.gridRow = String(sl[0]); c.style.gridColumn = String(sl[1]); taken[sl[0] + ',' + sl[1]] = 1; } else extra.push(c);
       } else if (c.querySelector('button')) { c.style.gridColumn = '1 / -1'; extra.push(c); }
       else { notes.push(c.textContent.trim()); c.remove(); }
     });
-    var late = function (c) { var q = c.tagName === 'LABEL' ? c.querySelector('[data-ok]') : null; return c.tagName !== 'LABEL' || (q && (q.dataset.ok === 'addlink' || q.dataset.ok === 'follow' || q.dataset.ok === 'angSet')) ? 1 : 0; };   // boxes that only exist on a placed stamp (Link, the notes with buttons) go last, so nothing else moves when a stamp is placed
+    var late = function (c) { var q = c.tagName === 'LABEL' ? c.querySelector('[data-ok]') : null; return c.tagName !== 'LABEL' || (q && (q.dataset.ok === 'addlink' || q.dataset.ok === 'angSet')) ? 1 : 0; };   // boxes that only exist on a placed stamp (Link, the notes with buttons) go last, so nothing else moves when a stamp is placed
     extra = extra.map(function (c, i) { return [late(c), i, c]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (x) { return x[2]; });
     var row = 6, col = 1;
     extra.forEach(function (c) {
-      if (c.tagName !== 'LABEL') { if (col === 2) { row++; col = 1; } c.style.gridRow = String(row); row++; return; }
+      if (c.tagName !== 'LABEL') { if (col === 2) { row++; col = 1; } while (taken[row + ',1'] || taken[row + ',2']) row++; c.style.gridRow = String(row); row++; return; }   // a full-width row: below any box in a fixed slot
+      while (taken[row + ',' + col]) { if (col === 1) col = 2; else { col = 1; row++; } }   // the next free cell (the fixed slots stay put)
       c.style.gridRow = String(row); c.style.gridColumn = String(col); if (col === 1) col = 2; else { col = 1; row++; }
     });
     Array.prototype.forEach.call(el.querySelectorAll('button[data-oact]'), function (b) { var t = BTNS[b.dataset.oact]; if (t && b.textContent !== t) { b.title = b.textContent; b.textContent = t; } });
@@ -2063,6 +2082,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   });
   $('pieces').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !b.dataset.act) return; var box = b.closest('[data-p]'), pk = +box.dataset.p, list = pcs(pk), i = +b.dataset.i, a = b.dataset.act; snap();
+    var keepL = JSON.stringify(list), L0 = pathLen(pk);
     if (a === 'del') list.splice(i, 1);
     else if (a === 'flip') list[i].ang = -(list[i].ang || 0);
     else if (a === 'up' && i > 0) list.splice(i - 1, 0, list.splice(i, 1)[0]);
@@ -2078,6 +2098,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       S.more.splice(pk - 1, 1); setSel(-1); openPaths = { 0: true };
     }
     else { hist.pop(); return; }                                   // nothing to do (up on the first piece, down on the last): no empty undo step
+    if (a !== 'delPath' && pathLen(pk) > STRIDE && pathLen(pk) > L0) { list.splice.apply(list, [0, list.length].concat(JSON.parse(keepL))); hist.pop(); $('msg').textContent = 'A path can be at most ' + STRIDE + ' long: that piece does not fit.'; return; }   // an added piece that would take the path past the cap is not added
     afterEdit(true); renderInsp();
   });
   $('addPath').onclick = function () { snap(); var e = samples[samples.length - 1] || { x: 0, z: 0 }; S.more.push({ x: Math.round(e.x / 10) * 10 + 200, z: Math.round(e.z / 10) * 10, th: 0, y: 0, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }] }); openPaths[S.more.length] = true; afterEdit(true); };
@@ -2178,11 +2199,12 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (r.type === 'segchain') { o.big = !!r.big; o.h = r.height || 0; o.rise = r.rise || 0; o.arc = r.arc || 0; o.len = r.length || 120; o.gap = r.spacing || 12; if (r.follow === false) { o.follow = false; o.th = r.rot !== undefined ? r.rot : r.heading || 0; o.bend = r.bend || 0; } }
         if (r.type === 'tip') { o.shape = r.shape || 'circle'; o.r = r.radius || 40; o.w = r.width || 80; o.d = r.length || 60; o.text = r.text || ''; o.up = r.above || 0; o.dn = r.below || 0; o.ln = +r.linger || 6; }
         return o; }) };
+      var capped = 0; for (var ck = 0; ck <= S.more.length; ck++) if (capPath(ck)) capped++;
       S.objs.forEach(function (o) {                              // a file whose joined pieces loop round (A starts from B, B from A) would crash the editor on every redraw: the piece that closes the loop stands on its own instead
         var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < 100) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
-      setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.';
+      setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = (unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.') + (capped ? ' ' + (capped === 1 ? 'A path was' : capped + ' paths were') + ' longer than ' + STRIDE + ': stopped at that length.' : '');
     } catch (e) {                                                // not a layout: the layout as it was comes back (a file can fail after it has replaced it), the box keeps the text to fix, and no empty undo step is left
       if (snapped) { var h0 = hist.pop(); if (S !== S0) { var txt = $('json').value; S = JSON.parse(h0); setSel(-1); afterEdit(true); renderInsp(); $('json').value = txt; } }
       $('msg').textContent = 'That is not a path file.';
@@ -2287,7 +2309,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function stPick(wx, wz) { var r = 9 / view.zoom, best = null; stHandles().forEach(function (h) { var d = Math.hypot(h.x - wx, h.z - wz); if (d < r && (!best || d < best.d || (h.o && !best.h.o && d < best.d + 0.01))) best = { d: d, h: h }; }); if (best && best.h.k === 'ss') { var e = shapeAt(best.h.o, best.h.o.len); best.h.end = [e.x, e.z, best.h.o.s + best.h.o.len]; } return best ? best.h : null; }
   function stApply(h, w) {
     var R1 = function (v) { return Math.round(v * 10) / 10; }, a, o = h.o;
-    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return; p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
+    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return;
+      var Lp = pathLen(h.pk); if (R1(a.L) > p.len && Lp - p.len + R1(a.L) > STRIDE) { $('msg').textContent = 'A path can be at most ' + STRIDE + ' long.'; return; }   // a drag that would take the path past the cap: its end stays where it last fitted
+      p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
     if (h.k === 'ps') { var f0 = pcs(h.pk)[0]; if (h.pk === 0 || (f0 && f0.sx !== undefined)) { if (f0) { f0.sx = R1(w[0]); f0.sz = R1(w[1]); } } else { S.more[h.pk - 1].x = R1(w[0]); S.more[h.pk - 1].z = R1(w[1]); } return; }
     var onPath = o.follow !== false && o.after === undefined;
     if (h.k === 'se') { if (onPath) { o.len = Math.max(1, R1(nearest(w[0], w[1]).s - o.s)); return; } var b = base(o, 0); a = arcTo(b.x, b.z, b.th, w[0], w[1]); if (a.L >= 1 && a.L <= 5000) {   // no longer than the Length box allows
@@ -9222,7 +9246,7 @@ function renderAnim(){
   sec.hidden=false;
   var isRun=(m==='runS'||m==='run'||m==='runF'),pre=animPrefix(m);
   var title=m==='idle'?'Idle':m==='runS'?'Slow Run':m==='run'?'Mid Run':m==='runF'?'Fast Run':MOVELABEL[m];
-  $('#animTitle').textContent=title+' animation';
+  $('#animTitle').textContent=title+' Animation';
   if(m==='idle'){
     $('#animNote').textContent='A gentle standing loop.';
     addRows(rows,[[pre+'dur','Loop Length','s',1,6,.05],[pre+'breath','Breathing Bob','cm',0,2,.1],[pre+'sway','Torso Sway','deg',0,6,.1],[pre+'arm','Arm Sway','deg',0,8,.1],[pre+'pony','Ponytail Sway','x',0,3,.05],[pre+'tL','Left Leg Twist (+ toes out)','deg',-90,90,1],[pre+'tR','Right Leg Twist (+ toes out)','deg',-90,90,1]],{anim:1});
@@ -9328,7 +9352,11 @@ function renderAnim(){
   }
 }
 var STAT_ROWS=window.__physDials.rows.filter(function(r){return !r.set;}).map(function(r){return r.u==='tog'?[r.k,r.l,'tog']:[r.k,r.l,r.u,r.lo,r.hi,r.st];});   /* the Stats tab's rows: the game's Dial Table (src/physics/dials.js) */
-function renderStats(){var h=$('#statRows');if(!h)return;h.innerHTML='';addRows(h,STAT_ROWS,{anim:1,stat:1});var sc=document.createElement('div');sc.id='statLive';sc.style.cssText='margin-top:10px;max-width:460px';h.appendChild(sc);statCardRefresh();}   /* the Stats menu at the top of the panel */
+function statGroups(){   /* the Stats tab's rows under their headings (the Dial Table's groups); a stat in no group goes under Other */
+  var G=window.__physDials.groups||[],by={},seen={},out=[];STAT_ROWS.forEach(function(r){by[r[0]]=r;});
+  G.forEach(function(g){var rows=g[1].filter(function(k){return by[k]&&!seen[k];}).map(function(k){seen[k]=1;return by[k];});if(rows.length)out.push([g[0],rows]);});
+  var rest=STAT_ROWS.filter(function(r){return !seen[r[0]];});if(rest.length)out.push(['Other',rest]);return out;}
+function renderStats(){var h=$('#statRows');if(!h)return;h.innerHTML='';statGroups().forEach(function(g){var hd=document.createElement('h3');hd.className='statHd';hd.textContent=g[0];h.appendChild(hd);addRows(h,g[1],{anim:1,stat:1});});var sc=document.createElement('div');sc.id='statLive';sc.style.cssText='margin-top:10px;max-width:460px';h.appendChild(sc);statCardRefresh();}   /* the Stats menu at the top of the panel */
 try{renderStats();}catch(e){}
 var COMET_HOV=[['comet.hov.cost','Power to Switch It on','n',0,50,1],['comet.hov.drain','Power a Second While on','n',0,20,.1],['comet.hov.height','Floats Above the Ground by','units',0,3,.05],
  ['comet.hov.top','Top Speed','Zips',10,200,1],['comet.hov.accelT','Time From 0 to Top Speed','s',.5,20,.1],['comet.hov.brake','Braking Strength (x coasting)','x',0,8,.1],['comet.hov.fric','Friction (coasting)','Zips/s²',0,40,.1],['comet.hov.gripZ','Sideways Grip (turning)','Zips/s²',1,80,.5],['comet.hov.jumpH','Jump Height','units',0,30,.1],
@@ -9419,6 +9447,7 @@ $('#exportGlb').addEventListener('click',function(){
   if(!skMesh){btn.disabled=false;status('These settings cannot be built, so there is nothing to save.',12000);return;}
   rigRoot.userData={slideHold:P['m.slide.3.t'],fallHold:P['m.fall.6.t'],scale:P.scale,driftRun:1};   /* where the slide and the face-plant are held travels inside the model, so the game holds each clip at the place this build gave it. So does her Overall scale: the game stands every model 3.6 units tall, times this */
   var hid=[wireMesh,hlMesh,ptObj].map(function(m){var v=m.visible;m.visible=false;return [m,v];});
+  var rootVis=rigRoot.visible;rigRoot.visible=true;   /* the Barrier preview hides her; the export keeps only what is shown, so she is shown while it runs */
   skMesh.material=mat;skMesh.geometry.clearGroups();if(faceMesh)faceMesh.material.opacity=1;   /* See-through is the editor's own: the saved model is always solid, one material */
   var cur=NAMES.map(function(n){return [bones[n].position.clone(),bones[n].quaternion.clone()];});
   NAMES.forEach(function(n){bones[n].quaternion.copy(rest[n]);});bones.Hips.position.set(hipsBase[0],hipsBase[1],hipsBase[2]);
@@ -9426,7 +9455,7 @@ $('#exportGlb').addEventListener('click',function(){
     clipFrom('Jump',function(p){return poseFor('jump',p);},modeDur('jump'),40),clipFrom('Slide',function(p){return poseFor('slide',p);},modeDur('slide'),40),clipFrom('Faceplant',function(p){return poseFor('fall',p);},modeDur('fall'),56),clipFrom('Drift_L',function(p){return poseDrift(p,false);},modeDur('drift'),16),clipFrom('Drift_R',function(p){return poseDrift(p,true);},modeDur('drift'),16),clipFrom('Step_L',function(p){return poseStep(p,false);},modeDur('step'),16),clipFrom('Step_R',function(p){return poseStep(p,true);},modeDur('step'),16),clipFrom('RunnersPose',function(p){return poseFor('set',p);},modeDur('set'),24)];
   rigRoot.updateMatrixWorld(true);
   var restore=function(){NAMES.forEach(function(n,i){bones[n].position.copy(cur[i][0]);bones[n].quaternion.copy(cur[i][1]);});
-    hid.forEach(function(h){h[0].visible=h[1];});skMesh.material=[mat,seeMat];seeApply();btn.disabled=false;};
+    hid.forEach(function(h){h[0].visible=h[1];});rigRoot.visible=rootVis;skMesh.material=[mat,seeMat];seeApply();btn.disabled=false;};
   try{
     new THREE.GLTFExporter().parse(rigRoot,function(buf){
       restore();
@@ -9568,7 +9597,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     { k: 'stat.fadeSlope', l: 'Grip Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return SLOPE_FADE; } },
     { k: 'stat.driftGrip', l: 'Grip While Drifting (x her grip)', u: 'x', lo: 0, hi: 3, st: 0.05, d: 1, ch: 'all', v: function () { return DRIFT_GRIP; } },
     { k: 'stat.fall', l: 'Terminal Velocity (the most gravity\'s own part of her speed can reach; her pushes add on top)', u: 'Zips', lo: 20, hi: 120, st: 1, d: 50, ch: 'all', v: function () { return TERM_V / TILE; } },
-    { k: 'stat.gramp', l: 'Gravity Ramp (% more pull for every second gravity has pulled, no limit; starts over when gravity\'s part of her speed is back to 0)', u: '%/s', lo: 0, hi: 200, st: 1, d: 0, ch: 'all', v: function () { return GRAMP * 100; } },
     { k: 'stat.hearts', l: 'Hearts', u: 'n', lo: 1, hi: 8, st: 1, d: 3, ch: 'all', v: function () { return MAXHP; } },
     { k: 'stat.colH', l: 'Collision Box Height (standing; × her Overall scale)', u: 'units', lo: 1.5, hi: 8, st: 0.1, d: 3.6, ch: 'all', v: function () { return PLAYER_H / mollyScale; } },
     { k: 'stat.colW', l: 'Collision Box Width (× her Overall scale)', u: 'units', lo: 0.4, hi: 4, st: 0.05, d: 1, ch: 'all', v: function () { return PLAYER_RADIUS * 2 / mollyScale; } },
@@ -9577,7 +9605,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     { k: 'stat.fric', l: 'Friction (slowdown when not driving)', u: 'Zips/s²', lo: 0, hi: 40, st: 0.1, d: 11.4, ch: "all (Comet's Hover: comet.hov.fric)", v: function () { return FRIC / TILE; } },
     { k: 'stat.overDrag', l: 'Overspeed Drag (how fast she bleeds back to top speed when past it while driving; -1 = her Friction)', u: 'Zips/s²', lo: -1, hi: 60, st: 0.1, d: -1, ch: 'all', v: function () { return OVER_DRAG < 0 ? -1 : OVER_DRAG / TILE; } },
     { k: 'stat.fadeFric', l: 'Friction Fades on Slopes (× the cosine of the slope)', u: 'tog', d: 0, ch: 'all', v: function () { return FRIC_FADE; } },
-    { k: 'stat.minUp', l: 'Uphill Floor (running uphill never drops her below this; also the mud ramp\'s grip speed)', u: 'Zips', lo: 0, hi: 80, st: 1, d: 30, ch: 'all', v: function () { return MIN_UP / TILE; } },
+    { k: 'stat.minUp', l: 'Uphill Floor (running uphill never drops her below this)', u: 'Zips', lo: 0, hi: 80, st: 1, d: 30, ch: 'all', v: function () { return MIN_UP / TILE; } },
     { k: 'stat.bounceKeep', l: 'Barrier Bounce (% of its fall speed it bounces back up with)', u: '%', lo: 0, hi: 100, st: 1, d: 50, ch: 'Molly (the Barrier)', v: function () { return BOUNCE_KEEP * 100; } },
     { k: 'stat.dashRate', l: 'Dodecadash: launch speed per second held', u: 'Zips/s', lo: 1, hi: 120, st: 1, d: 20, ch: 'Molly (the Barrier)', v: function () { return DASH_RATE; } },
     { k: 'stat.dashMax', l: 'Dodecadash: Top Launch Speed', u: 'Zips', lo: 5, hi: 300, st: 1, d: 120, ch: 'Molly (the Barrier)', v: function () { return DASH_MAX; } },
@@ -9592,7 +9620,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     { k: 'stat.lhTripZips', l: 'Lock Heading: the speed above which a sharp turn trips her', u: 'Zips', lo: 0, hi: 300, st: 1, d: 20, ch: 'Molly, Comet', v: function () { return LH_TRIP_ZIPS; } },
     { k: 'stat.fpForce', l: 'Faceplant Skid as a Force (her skid is a friction, so a slope can keep her sliding)', u: 'tog', d: 0, ch: 'all', v: function () { return FP_FORCE; } },
     { k: 'stat.starForce', l: 'Star Charge as a Force (charging a Star Throw brakes her; the slope still pulls)', u: 'tog', d: 0, ch: 'Comet', v: function () { return STAR_FORCE; } },
-    { k: 'stat.slamAcc', l: 'Barrier slam: how hard S in the air drives it down', u: 'Zips/s²', lo: 5, hi: 200, st: 1, d: 40, ch: 'Molly (the Barrier)', v: function () { return SLAM_ACC / TILE; } },
+    { k: 'stat.slamAcc', l: 'Barrier Slam: how hard S in the air drives it down', u: 'Zips/s²', lo: 5, hi: 200, st: 1, d: 40, ch: 'Molly (the Barrier)', v: function () { return SLAM_ACC / TILE; } },
     { k: 'stat.slamMax', l: 'Barrier Slam: Top Speed', u: 'Zips', lo: 10, hi: 200, st: 1, d: 60, ch: 'Molly (the Barrier)', v: function () { return SLAM_MAX / TILE; } },
     { k: 'stat.strafe', l: 'Strafe Distance (Q/E hop; 2 = one tile)', u: 'units', lo: 0.5, hi: 12, st: 0.1, d: 2, ch: 'Molly', v: function () { return STRAFE_DIST; } },
     { k: 'stat.sidestep', l: 'Sidestep Speed (mouse buttons held)', u: 'Zips', lo: 1, hi: 40, st: 0.5, d: 6, ch: 'all', v: function () { return SIDESTEP_SPEED / TILE; } },
@@ -9613,6 +9641,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     { k: 'phys.maxTurn', l: 'Fastest Heading Swing', u: 'rad/s', lo: 1, hi: 20, st: 0.5, d: 7, ch: 'all', v: function () { return MAX_TURN; }, set: function (x) { MAX_TURN = x; } },
     { k: 'phys.scrub', l: 'Turn Scrub (share of speed lost per radian turned)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.1, ch: 'all', v: function () { return SCRUB; }, set: function (x) { SCRUB = x; } },
     { k: 'phys.termSlope', l: 'Terminal Velocity on Slopes (1 = on: gravity\'s part along the ground is held to Terminal Velocity too, both ways)', u: '(1 = on)', lo: 0, hi: 1, st: 1, d: 0, ch: 'all', v: function () { return TERM_SLOPE; }, set: function (x) { TERM_SLOPE = Math.round(x); } },
+    { k: 'phys.mudGrip', l: 'Mud Grip Speed (slower than this on the mud ramp she cannot grip)', u: 'Zips', lo: 0, hi: 80, st: 1, d: 30, ch: 'all', v: function () { return MUD_GRIP / TILE; }, set: function (x) { MUD_GRIP = x * TILE; } },
+    { k: 'phys.gramp', l: 'Gravity Ramp (% more pull for every second gravity has pulled, no limit; starts over when gravity\'s part of her speed is back to 0)', u: '%/s', lo: 0, hi: 200, st: 1, d: 0, ch: 'all', v: function () { return GRAMP * 100; }, set: function (x) { GRAMP = x / 100; } },
     { k: 'phys.airGrip', l: 'Air Grip (share of steering left in the air)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.35, ch: 'all', v: function () { return AIR_GRIP; }, set: function (x) { AIR_GRIP = x; } }
   ];
   ['yaw', 'pitch', 'roll'].forEach(function (ax) {                // Camera Follow (Surface Run, phase 6): four built-in dials per axis
@@ -9622,6 +9652,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     DIALS.push({ k: 'cam.' + ax + 'Speed', l: 'Camera Follow, ' + N + ': starts following from this speed', u: 'Zips', lo: 0, hi: 160, st: 1, d: D[2], ch: 'all', v: function () { return CAM_F[ax].spd; }, set: function (x) { CAM_F[ax].spd = x; } });
     DIALS.push({ k: 'cam.' + ax + 'Angle', l: 'Camera Follow, ' + N + ': starts following once the surface is this far ' + (ax === 'yaw' ? 'from level' : ax === 'pitch' ? 'pitched' : 'banked'), u: '°', lo: 0, hi: 180, st: 1, d: D[3], ch: 'all', v: function () { return CAM_F[ax].ang; }, set: function (x) { CAM_F[ax].ang = x; } });
   });
+  var STAT_GROUPS = [                                            // the Stats tab's headings, in order, and the stats under each (names, keys and values as in DIALS)
+    ['Running', ['stat.top', 'stat.accelT', 'stat.driveFade', 'stat.brake', 'stat.fric', 'stat.overDrag', 'stat.sidestep', 'stat.water']],
+    ['Grip and Turning', ['stat.gripZ', 'stat.driftGrip', 'stat.wallGrip', 'stat.fadeWall']],
+    ['Slopes', ['stat.fadeSlope', 'stat.fadeFric', 'stat.minUp']],
+    ['Gravity and Air', ['stat.jumpH', 'stat.grav', 'stat.fall']],
+    ['Body', ['stat.hearts', 'stat.colH', 'stat.colW', 'stat.fpDecel', 'stat.fpForce']],
+    ["Molly's Moves", ['stat.strafe', 'stat.rpTime', 'stat.rpSpeed', 'stat.bounceKeep', 'stat.slamAcc', 'stat.slamMax', 'stat.dashRate', 'stat.dashMax', 'stat.fpMin']],
+    ["Comet's Moves", ['stat.hovFp', 'stat.skim', 'stat.starForce']],
+    ['Lock Heading (Molly and Comet)', ['stat.lhCool', 'stat.lhTripDeg', 'stat.lhTripZips']]
+  ];
   function dialRow(k) { for (var i = 0; i < DIALS.length; i++) if (DIALS[i].k === k) return DIALS[i]; return null; }
   function dialDef(k) { var r = dialRow(k); return r ? r.d : undefined; }
   function statDialDefs() { var o = {}; DIALS.forEach(function (r) { if (!r.set) o[r.k] = r.d; }); return o; }   // the stat dials' defaults, for RIGCFG
@@ -9648,7 +9688,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       radius: speed * speed / GRIP, vy: vy / TILE, lim: PHYS.lim || '', grounded: !!grounded,
       vDrive: VP.drive / TILE, vGrav: VP.grav / TILE, vPush: VP.push / TILE, vyGrav: VP.gy / TILE, vyPush: VP.py / TILE, rampG: 1 + GRAMP * VP.tg, rampA: 1 + GRAMP * VP.ta, stick: wallOn ? PHYS.stick : null };   // Velocity Parts (Zips)
   }
-  window.__physDials = { rows: DIALS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode
+  window.__physDials = { rows: DIALS, groups: STAT_GROUPS, rules: PHYS_RULES, def: dialDef, set: dialSet, reset: dialsReset, live: physLive };   // for the Rig Editor (its own script) and Dev Mode
   // ---- Physics Engine (PHYSICS.md): how she moves. The constants and the variables the character stats set, the slope under her,
   // and the rules loop.js calls each step: physSlope, physSpeed, physFallLine, physSteer, physAir. Phase 2 moved these here unchanged.
   var RUN_SPEED = 160;     // top speed in world units per second (80 Zips)
@@ -9670,9 +9710,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var CLIMB_SLOPE = 1.05;   // ground steeper than this (rise per unit run, a little over 45 degrees) stops her like a wall
   var DROP_SLOPE = 0.35;   // ground that falls away faster than this leaves her in the air
   var TERM_V = 100;        // Terminal Velocity: the most gravity's own part of her velocity can reach, 50 Zips (units/s); her pushes add on top. Set by the stat (saved as stat.fall)
-  var GRAMP = 0;           // Gravity Ramp (share per second): gravity's pull grows by this much for every second it has pulled, without limit, until gravity's part of her velocity is back to 0. Set by the stat (0: off)
+  var GRAMP = 0;           // Gravity Ramp (share per second): gravity's pull grows by this much for every second it has pulled, without limit, until gravity's part of her velocity is back to 0. A built-in dial (phys.gramp, Dev Mode), one value for every character; was the stat stat.gramp (saved values are dropped). 0: off
   var TERM_SLOPE = 0;      // Terminal Velocity on Slopes (built-in dial, off): when 1, gravity's part along the ground is held to TERM_V too
-  var MIN_UP = 60;         // Uphill Floor: running uphill, the slope bleeds her speed down to 30 Zips and no further. Set by the stat (stat.minUp; the mud ramp's grip speed too)
+  var MIN_UP = 60;         // Uphill Floor: running uphill, the slope bleeds her speed down to 30 Zips and no further. Set by the stat (stat.minUp)
+  var MUD_GRIP = 60;       // Mud Grip Speed: slower than this on the mud ramp she cannot grip (30 Zips). A built-in dial (phys.mudGrip, Dev Mode)
   var FRIC = 160 / 7;       // friction (units/s^2): her slowdown whenever she is not driving herself (coasting, braking, and past her own top speed unless Overspeed Drag is set). Set by the Friction stat
   var DRIVE_FADE = 0;      // Fading Drive (share of top speed): 0 = her drive is full strength right up to top speed; above 0 it fades to nothing over that last share (x the square root of the share left), so she eases into top speed
   var OVER_DRAG = -1;      // Overspeed Drag (units/s^2): driving past her top speed (downhill, after a push), how fast she bleeds back to it. Below 0: her Friction, as before. Set by the stat
@@ -11120,7 +11161,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       else if (o.t === 'bigminion') { B.bigs.push({ x: p.x, z: p.z, id: o.id, idle: !!o.idle }); }   // (an old layout's "trapped" is ignored: pits are gone; an idle Big Minion in a shaft does that job)
       else if (o.t === 'toxic') B.toxic.push({ T: T, y: o.y, x: p.x, z: p.z, th: p.th, hw: o.w / 2, hd: o.d / 2, rr: Math.hypot(o.w, o.d) / 2 });
       else if (o.t === 'seg') B.segs.push(seg3(o.s, o.u, { x: p.x, z: p.z, big: o.big, h: o.h || 0, T: T }));
-      else if (o.t === 'segchain') { n = Math.max(1, Math.floor(o.len / Math.max(1, o.gap)) + 1); for (k = o.after !== undefined ? 1 : 0; k < n; k++) { q = shapeAt(o, Math.min(o.len, k * o.gap)); var ct = n > 1 ? k / (n - 1) : 0; B.segs.push(seg3(o.follow !== false && o.after === undefined && o.s !== undefined ? o.s + Math.min(o.len, k * o.gap) : undefined, o.u, { x: q.x, z: q.z, big: o.big, h: (o.h || 0) + (o.rise || 0) * ct + (o.arc || 0) * 4 * ct * (1 - ct), T: T === undefined ? undefined : T + (o.rise || 0) * ct + (o.arc || 0) * 4 * ct * (1 - ct) })); } }
+      else if (o.t === 'segchain') { n = Math.max(o.after !== undefined ? 2 : 1, Math.floor(o.len / Math.max(1, o.gap)) + 1); for (k = o.after !== undefined ? 1 : 0; k < n; k++) { q = shapeAt(o, Math.min(o.len, k * o.gap)); var ct = n > 1 ? k / (n - 1) : 0; B.segs.push(seg3(o.follow !== false && o.after === undefined && o.s !== undefined ? o.s + Math.min(o.len, k * o.gap) : undefined, o.u, { x: q.x, z: q.z, big: o.big, h: (o.h || 0) + (o.rise || 0) * ct + (o.arc || 0) * 4 * ct * (1 - ct), T: T === undefined ? undefined : T + (o.rise || 0) * ct + (o.arc || 0) * 4 * ct * (1 - ct) })); } }
       else if (o.t === 'platform') {
         var mp = [], mq; n = Math.ceil(o.len / 2);
         for (k = 0; k <= n; k++) { mq = shapeAt(o, Math.min(o.len, k * 2)); mp.push([mq.x, mq.z, mq.th]); }
@@ -13028,7 +13069,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     GRAV = Math.max(1, C['stat.grav']) * TILE; GRIP = Math.max(0.5, C['stat.gripZ']) * TILE; JUMP_H = Math.max(0, C['stat.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); TERM_V = Math.max(1, C['stat.fall']) * TILE; SLAM_ACC = Math.max(1, C['stat.slamAcc']) * TILE; SLAM_MAX = Math.max(1, C['stat.slamMax']) * TILE; STRAFE_DIST = Math.max(0.25, C['stat.strafe']); SIDESTEP_SPEED = Math.max(0.5, C['stat.sidestep']) * TILE;   // (Grass Canyon's big curve keeps the radius it was built with, TURN_R: it is part of the level, not of her stats)
     WALL_FADE = C['stat.fadeWall'] ? 1 : 0; SLOPE_FADE = C['stat.fadeSlope'] ? 1 : 0; DRIFT_GRIP = C['stat.driftGrip'] === undefined ? 1 : Math.max(0, C['stat.driftGrip']);
     WATER_SLOW = Math.max(0, Math.min(100, C['stat.water'] || 0)) / 100;
-    GRAMP = Math.max(0, C['stat.gramp'] || 0) / 100;          // Gravity Ramp (%/s)
     DRIVE_FADE = Math.max(0, Math.min(100, C['stat.driveFade'] || 0)) / 100;   // Fading Drive (% of top speed)
     OVER_DRAG = typeof C['stat.overDrag'] === 'number' && C['stat.overDrag'] >= 0 ? C['stat.overDrag'] * TILE : -1;   // Overspeed Drag (below 0: her Friction)
     BOUNCE_KEEP = Math.max(0, Math.min(100, typeof C['stat.bounceKeep'] === 'number' ? C['stat.bounceKeep'] : 50)) / 100;   // Barrier Bounce (%)
@@ -13047,7 +13087,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       GRIP = Math.max(0.5, C['comet.hov.gripZ']) * TILE; JUMP_H = Math.max(0, C['comet.hov.jumpH']); JUMP_V = Math.sqrt(2 * GRAV * JUMP_H); FRIC = Math.max(0, C['comet.hov.fric']) * TILE;
     }
     if (typeof pyrOn !== 'undefined' && pyrOn) RUN_SPEED = Math.max(1, C['brass.pyr.top']) * TILE;   // Brass's Pyrarmor: a lower top speed, the same acceleration
-    if (typeof ballOn !== 'undefined' && ballOn) PLAYER_RADIUS = 1.6;   // Molly's Barrier: its own collision width (comet.js setBall)
+    if (typeof ballOn !== 'undefined' && ballOn) PLAYER_RADIUS = Math.max(0.2, C['barrier.radius']);   // Molly's Barrier: its collision width follows its Radius in the Rig Editor (comet.js setBall)
     if (typeof heartsEl !== 'undefined' && heartsEl) { if (hp > MAXHP) hp = MAXHP; drawHearts(); }
   }
   window.__statCardHTML = function (c, compact) {                // one card for the Characters page, the pause menu and the Rig Editor (inline styles, so it looks the same in all three)
@@ -13918,7 +13958,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (!on && !quiet && playing && Math.abs(speed) >= FP_MIN * TILE) { fpOn = true; fpSpeed = Math.abs(speed); fpHead = heading; shake(0.5); }   // out of the Barrier at speed: she falls on her face
     ballOn = on; ballGroup.visible = on; body.visible = !on;
-    applyStats();                                                // her collision width: 1.6 in the Barrier, her stats' width out of it (character-stats.js)
+    applyStats();                                                // her collision width: the Barrier's Radius in the Barrier, her stats' width out of it (character-stats.js)
     hpEl.classList.toggle('barrier', on);
     hpEl.querySelector('.hlabel').textContent = on ? 'BARRIER' : 'HEALTH';
     
@@ -16335,8 +16375,8 @@ function showScreen(name) {                                // the menu shows one
     }
     var glow = rpReady && rpFlash < RP_FLASH_T ? 0.55 * Math.max(0, Math.sin(rpFlash / RP_FLASH_T * Math.PI * 4)) : 0;   // two soft pulses
     if (glow !== rpGlowNow) { rpGlowNow = glow; setGlow(glow); }
-    // The mud ramp: slower than 30 Zips on it and she cannot grip. She is dragged to a stop, turned round and slid back down.
-    var mudStall = playing && grounded && !hovOn && slA > 0 && slDeg > 8 && speed < MIN_UP - 0.5 && sl < 0.5 && mudAt(player.position.x, player.position.z);
+    // The mud ramp: slower than Mud Grip Speed (30 Zips) on it and she cannot grip. She is dragged to a stop, turned round and slid back down.
+    var mudStall = playing && grounded && !hovOn && slA > 0 && slDeg > 8 && speed < MUD_GRIP - 0.5 && sl < 0.5 && mudAt(player.position.x, player.position.z);
     if (mudStall) sliding = true;
     mudWas = mudStall;
     var chg = starCharging && playing;                       // Comet charging a Star Throw: she does not drive, and her grip rises to at least the slope's pull, so she keeps her momentum but a slope cannot start her or speed her up

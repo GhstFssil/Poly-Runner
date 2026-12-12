@@ -14,7 +14,7 @@ def run(zips, w=False, n=420):
     pg.evaluate("window.__unhold && __unhold()"); pg.evaluate("j=>__sbStart(j)", LEVEL); ticks(pg, 1.2); pg.evaluate("document.getElementById('dvinvBtn').click()")   # a fresh start each run (a fall can leave her face down)
     pg.evaluate("a=>{__st({speed:0});__vy(0);__fstep(1,1000/60,a)}", NK)
     y = pg.evaluate("a=>__gH(a[0],a[1])", [X, -(L0 - 60)])
-    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__hd(a[3]);__yaw(a[3]);__st({speed:a[4],ballOn:false,segs:100});}", [X, y, -(L0 - 60), H0, zips * 2])
+    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__setHd(a[3]);__yaw(a[3]);__st({speed:a[4],ballOn:false,segs:100});}", [X, y, -(L0 - 60), H0, zips * 2])
     kk = dict(NK); kk['w'] = w; on = 0; top = -1e9; low = 1e9; out = False
     for i in range(0, n, 3):
         pg.evaluate("a=>__fstep(a[0],1000/60,a[1])", [3, kk]); kk = None

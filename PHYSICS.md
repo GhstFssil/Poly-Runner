@@ -19,10 +19,10 @@ Every movement rule and number in Poly Runner today, and where it lives: phase 1
 - Credited by the rules: drive's gain up to top speed; the slope pull and the fall line's vector sum to gravity; the Uphill Floor holds back gravity's part; in the air gravity to gy (held to Terminal Velocity), the Barrier slam to py.
 - Everything else is settled at the next step (`vpTo`, `vpY`): a loss (friction, Overspeed past top, turn scrub, bumps, landing's cfac) comes off every part in proportion; a gain (Dodecadash, Runner's Pose, Style Boost, wind, a set speed) is a push; a stop clears them. Jumps and launches are pushes in vy; landing clears vy's parts.
 - Terminal Velocity (4b, v216) is the first rule that reads them: it caps `VP.gy` (and `VP.grav` with `phys.termSlope`). Test: `tests/core/terminal_velocity.py`.
-- Gravity Ramp (4c, v216): `stat.gramp` (%/s, 0 = off) multiplies gravity by 1 + ramp x seconds pulled: in the air (`VP.ta`, reset on landing) and the slope's pull (`VP.tg`, runs only while pull != 0, reset when `VP.grav` reaches 0 or changes sign). Test: `tests/core/gravity_ramp.py` (written, not yet run).
+- Gravity Ramp (4c, v216): `phys.gramp`, a built-in dial (Dev Mode; was the stat `stat.gramp`) (%/s, 0 = off) multiplies gravity by 1 + ramp x seconds pulled: in the air (`VP.ta`, reset on landing) and the slope's pull (`VP.tg`, runs only while pull != 0, reset when `VP.grav` reaches 0 or changes sign). Test: `tests/core/gravity_ramp.py` (written, not yet run).
 - Fading Drive (4d, v216): `stat.driveFade` (% of top speed, 0 = off): over that last share her drive is x sqrt(share left / fade share), so she eases into top speed and still reaches it. Time From 0 to Top Speed then means the time to the start of the fade plus the fade. Test: `tests/core/fading_drive.py`.
 - Overspeed Drag (4e, v216): `stat.overDrag` (Zips/s², -1 = her Friction, so unchanged): driving past top speed she bleeds back at this (x ½ in the Barrier, x 1 + Water Slowdown); coasting and braking stay Friction. Test: `tests/core/overspeed_drag.py`.
-- Uphill Floor (4f, v216): `stat.minUp` (30 Zips), was the built-in dial `phys.minUp`. Still also the mud ramp's grip speed. Test: `tests/core/uphill_floor.py`.
+- Uphill Floor (4f, v216): `stat.minUp` (30 Zips), was the built-in dial `phys.minUp`. Running uphill only: the mud ramp's grip speed is its own built-in dial, Mud Grip Speed (`phys.mudGrip`, 30 Zips). Test: `tests/core/uphill_floor.py`.
 - Friction Fades on Slopes (4g, v216): `stat.fadeFric` (off): friction on the ground x cos(slope), and the sliding check uses it too. Overspeed Drag does not fade. Test: `tests/core/friction_fades_on_slopes.py`.
 - Wind (4h, v216): what the wind adds or takes from her speed is a push, both ways (`vpPush`, called from loop.js); its up push was already a vy push. Test: `tests/core/velocity_parts_wind.py`.
 - Left for phase 6: the surface taking away what pushes into it as 3D vectors (today landing clears vy and keeps her ground speed; a 2D model has nothing more to remove).
@@ -63,6 +63,7 @@ Set in `applyStats()` (`src/characters/character-stats.js`); clamps there. Comet
 | `stat.overDrag` | `OVER_DRAG` | Overspeed Drag: past top speed while driving (-1 = Friction) |
 | `stat.fadeFric` | `FRIC_FADE` | friction x cos(slope) on the ground, if on |
 | `stat.minUp` | `MIN_UP` | Uphill Floor (30 Zips; a built-in dial before v216) |
+| `phys.mudGrip` | `MUD_GRIP` | Mud Grip Speed (30 Zips): slower than this on the mud ramp she cannot grip |
 | `stat.grav` | `GRAV` | gravity (20 Zips/s^2): falling, jump arc, slope pull |
 | `stat.fall` | `TERM_V` | Terminal Velocity: the most gravity's part of vy can reach (and of her ground speed, with `phys.termSlope`); pushes add on top. Was Max Fall Speed (clamped all of vy) |
 | `stat.jumpH` | `JUMP_H`, `JUMP_V` | jump apex; JUMP_V = sqrt(2 GRAV JUMP_H) |

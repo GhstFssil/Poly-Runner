@@ -245,6 +245,15 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function allPaths() { return [{ x: 0, z: 0, th: 0, y: 0, pieces: S.pieces }].concat((S.more || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: (m.th || 0) * Math.PI / 180, y: m.y || 0, pieces: m.pieces }; })); }
   function pcs(k) { return k === 0 ? S.pieces : S.more[k - 1].pieces; }
   function pathLen(k) { return pcs(k).reduce(function (a, p) { p = upg(p); return a + (p.p3 ? Math.max(1, +p.len || 0) : +p.len || 0); }, 0); }   // how long path k is (the cap: STRIDE)
+  function capPath(k) {                                          // a path past the cap (a file from before it): stopped at STRIDE long, the piece that crosses it shortened (a curve keeps its radius), the ones after it dropped; returns true if it was cut
+    var lst = pcs(k), L = 0, i; if (pathLen(k) <= STRIDE) return false;
+    for (i = 0; i < lst.length; i++) {
+      var p = upg(lst[i]), l = p.p3 ? Math.max(1, +p.len || 0) : +p.len || 0;
+      if (L + l > STRIDE) { var rem = STRIDE - L; if (!p.disc && !p.p3 && rem >= 0.5) { p.ang = (p.ang || 0) * rem / l; p.len = rem; i++; } break; }
+      L += l;
+    }
+    lst.splice(i); return true;
+  }
   function smoothS(t) { return t * t * (3 - 2 * t); }
   function upg(p) {
     if (p.disc) { p.rad = Math.max(2, p.rad > 0 ? p.rad : 40); p.len = 2 * p.rad; p.ang = 0; if (!(p.r > 0)) p.r = 640; p.dy = 0; return p; }   // a circular deck: its radius stands in for a length (in and out through the centre)
@@ -485,7 +494,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function stripPts(o, step) { var n = Math.max(1, Math.ceil(o.len / step)), out = []; for (var i = 0; i <= n; i++) { var q = shapeAt(o, Math.min(o.len, i * o.len / n)); out.push([q.x, q.z, q.th]); } return out; }
   function circR(o) { return isOneCrag(o) ? Math.max(2, o.base) : o.t === 'tip' || o.t === 'plate' ? (o.shape === 'circle' ? o.r : 0) : (o.t === 'crag' || o.t === 'spawner' || o.t === 'hill' || o.t === 'lake') ? o.r : 0; }
   function chainPts(o) {
-    var n = Math.max(1, Math.floor(o.len / Math.max(1, o.gap)) + 1), out = [];
+    var n = Math.max(o.after !== undefined ? 2 : 1, Math.floor(o.len / Math.max(1, o.gap)) + 1), out = [];   // a joined chain skips its first seg (the joint), so one shorter than its spacing keeps the seg at its end
     for (var k = o.after !== undefined ? 1 : 0; k < n; k++) { var q = shapeAt(o, Math.min(o.len, k * o.gap)); out.push([q.x, q.z]); }
     return out;
   }
@@ -532,25 +541,34 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   }
   // ---- Layer-Split Overlap ----
   function footR(o) { var h = halves(o); if (h) return null; return o.t === 'tree' ? Math.max(1, (o.cW || 7.4) / 2) : o.t === 'bigminion' ? 3 : o.t === 'gazer' ? 2 : o.t === 'sign' ? 1.5 : o.t === 'forest' ? Math.max(o.r || 0, (o.w || 0) / 2) : 2; }   // a round footprint for stamps with no box
+  var footMemo = null;                                           // while Layer-Split Overlap runs: each stamp's strip points, footprint points and box, worked out once (not once per point tested)
+  function footMemoOf(o) { var m = footMemo && footMemo.get(o); if (!m && footMemo) { m = {}; footMemo.set(o, m); } return m; }
+  function footCP(o) { var m = footMemoOf(o); if (m && m.cp) return m.cp; var cp = o.t === 'segchain' ? chainPts(o) : stripPts(o, 3); if (m) m.cp = cp; return cp; }
+  function footBox(o) {                                          // a box around the whole footprint: two stamps whose boxes miss can't overlap
+    var m = footMemoOf(o); if (m && m.box) return m.box; var b = [Infinity, Infinity, -Infinity, -Infinity], e;
+    if (STRIPS[o.t]) { e = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; footCP(o).forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); }); }
+    else { var p = pos(o), h = halves(o); e = circR(o) || (h ? Math.hypot(h[0], h[1]) : footR(o)); b = [p.x, p.z, p.x, p.z]; }
+    b = [b[0] - e - 1e-6, b[1] - e - 1e-6, b[2] + e + 1e-6, b[3] + e + 1e-6]; if (m) m.box = b; return b;
+  }
   function footIn(o, wx, wz) {                                   // is (wx, wz) on this stamp's footprint (its real size, no padding for the mouse)?
-    if (STRIPS[o.t]) { var cp = o.t === 'segchain' ? chainPts(o) : stripPts(o, 3), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; for (var k = 0; k < cp.length; k++) if (Math.hypot(wx - cp[k][0], wz - cp[k][1]) <= rr) return true; return false; }
+    if (STRIPS[o.t]) { var cp = footCP(o), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; for (var k = 0; k < cp.length; k++) if (Math.hypot(wx - cp[k][0], wz - cp[k][1]) <= rr) return true; return false; }
     var p = pos(o), dx = wx - p.x, dz = wz - p.z; if (circR(o)) return Math.hypot(dx, dz) <= circR(o); var h = halves(o); if (!h) return Math.hypot(dx, dz) <= footR(o);
     var c = Math.cos(-p.th), s = Math.sin(-p.th), lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) <= h[0] && Math.abs(lz) <= h[1];
   }
   function footPts(o) {                                          // points spread over the footprint, to test it against another
-    var out = [];
-    if (STRIPS[o.t]) { var cp = o.t === 'segchain' ? chainPts(o) : stripPts(o, 3), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; cp.forEach(function (q) { var th = q[2] || 0; [-1, -0.5, 0, 0.5, 1].forEach(function (f) { out.push([q[0] + Math.cos(th) * rr * f, q[1] + Math.sin(th) * rr * f]); }); }); return out; }
+    var m = footMemoOf(o); if (m && m.pts) return m.pts; var out = []; if (m) m.pts = out;
+    if (STRIPS[o.t]) { var cp = footCP(o), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; cp.forEach(function (q) { var th = q[2] || 0; [-1, -0.5, 0, 0.5, 1].forEach(function (f) { out.push([q[0] + Math.cos(th) * rr * f, q[1] + Math.sin(th) * rr * f]); }); }); return out; }
     var p = pos(o), r = circR(o), h = halves(o), i, j;
     if (r || !h) { r = r || footR(o); out.push([p.x, p.z]); for (i = 0; i < 16; i++) for (j = 1; j <= 2; j++) out.push([p.x + Math.cos(i * Math.PI / 8) * r * j / 2, p.z + Math.sin(i * Math.PI / 8) * r * j / 2]); return out; }
     var c = Math.cos(p.th), s = Math.sin(p.th);
     for (i = -2; i <= 2; i++) for (j = -2; j <= 2; j++) { var lx = h[0] * i / 2, lz = h[1] * j / 2; out.push([p.x + lx * c - lz * s, p.z + lx * s + lz * c]); }
     return out;
   }
-  function overlaps(a, b) { var pa = footPts(a), pb = footPts(b), k; for (k = 0; k < pa.length; k++) if (footIn(b, pa[k][0], pa[k][1])) return true; for (k = 0; k < pb.length; k++) if (footIn(a, pb[k][0], pb[k][1])) return true; return false; }
+  function overlaps(a, b) { var ba = footBox(a), bb = footBox(b); if (ba[0] > bb[2] || bb[0] > ba[2] || ba[1] > bb[3] || bb[1] > ba[3]) return false; var pa = footPts(a), pb = footPts(b), k; for (k = 0; k < pa.length; k++) if (footIn(b, pa[k][0], pa[k][1])) return true; for (k = 0; k < pb.length; k++) if (footIn(a, pb[k][0], pb[k][1])) return true; return false; }
   function splitOverlap() {                                      // every pile of overlapping selected stamps: no two that overlap stay on the same layer. The first of each pile keeps its layer; the others go to the layers below it, then to new ones
     var sl = selList(); if (sl.length < 2) return;
     var n = sl.length, adj = sl.map(function () { return []; }), i, j;
-    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (overlaps(sl[i], sl[j])) { adj[i].push(j); adj[j].push(i); }
+    footMemo = new Map(); try { for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (overlaps(sl[i], sl[j])) { adj[i].push(j); adj[j].push(i); } } finally { footMemo = null; }
     var seen = new Array(n), moved = 0, made = 0, piles = 0; snap();
     for (i = 0; i < n; i++) {
       if (seen[i] || !adj[i].length) continue; piles++;
@@ -934,7 +952,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }, 0);
   }
   // ---- the inspector's look: every box has a fixed slot in a two-column grid, labels are one or two words, and the longer wording lives in tooltips ----
-  var SLOT = { noat: [1, 1], after: [1, 1], layer: [1, 2], X: [2, 1], s: [2, 1], Z: [2, 2], u: [2, 2], rot: [3, 1], th: [3, 1], turn: [3, 1], ya: [3, 2], len: [4, 1], d: [4, 1], r: [4, 1], w: [4, 2], hgt: [5, 1], h: [5, 1], bend: [5, 2] };
+  var SLOT = { noat: [1, 1], after: [1, 1], layer: [1, 2], X: [2, 1], s: [2, 1], Z: [2, 2], u: [2, 2], rot: [3, 1], th: [3, 1], turn: [3, 1], ya: [3, 2], len: [4, 1], d: [4, 1], r: [4, 1], w: [4, 2], hgt: [5, 1], h: [5, 1], bend: [5, 2], follow: [6, 1] };   // follow: the Shape box (a strip on the path or on its own curve)
   var SHORTL = { noat: 'Snap', hm: 'Stacking', layer: 'Layer', after: 'From', follow: 'Shape', exs: 'Size', X: 'X', Z: 'Z', rot: 'Rotation', th: 'Heading', turn: 'Turn', s: 'Start', u: 'Across', ya: 'Y', len: 'Length', d: 'Length', w: 'Width', h: 'Height', hgt: 'Height', thick: 'Thickness', bend: 'Bend', r: 'Radius', ends: 'Ends', tox: 'Surface', rock: 'Surface', shape: 'Shape',
     tH: 'Trunk Height', tW: 'Trunk Width', cH: 'Canopy Height', cW: 'Canopy Width', big: 'Size', rise: 'Rise', arc: 'Arc', gap: 'Spacing', gapV: 'Spacing ±', count: 'Count', base: 'Base', baseV: 'Base ±', hgtV: 'Peak ±', roll: 'Roll', ang: 'Angle', angSet: 'Angle From', slope: 'Slope', carve: 'Carve',
     move: 'Movement', dist: 'Travel', period: 'Cycle', group: 'Group', phase: 'Phase', slow: 'Slowdown', idle: 'Behavior', depth: 'Depth', wl: 'Water Level', every: 'Every', max: 'Max', kind: 'Type', style: 'Look', look: 'Look', whl: 'Pressed', ground: 'Terrain', edge: 'Edge', soft: 'Softness', boost: 'Boost', up: 'Reach Up', dn: 'Reach Down',
@@ -946,7 +964,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var BTNS = { next: 'Next Piece', reroll: 'Re-Roll', split: 'Split Crags', space: 'Space Evenly' };
   function tidyInsp(el, o, ghost) {
     var f = el.querySelector('.fields'); if (!f) return;
-    var notes = [], extra = [], kids = Array.prototype.slice.call(f.children);
+    var notes = [], extra = [], taken = {}, kids = Array.prototype.slice.call(f.children);
     kids.forEach(function (c) {
       if (c.tagName === 'LABEL') {
         var ctl = c.querySelector('[data-ok]'), k = ctl ? ctl.dataset.ok : '', tn = c.firstChild, orig = tn && tn.nodeType === 3 ? tn.nodeValue : '';
@@ -956,15 +974,16 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (!sh) sh = orig.replace(/\s*[(:—].*$/, '').split(/\s+/).slice(0, 2).join(' ');
         if (tn && tn.nodeType === 3) { tn.nodeValue = sh; if (orig && orig !== sh) c.title = orig; }
         Array.prototype.forEach.call(c.querySelectorAll('option'), function (op) { var full = op.textContent, sg = OPTS[full] || full.replace(/\s*[(:—].*$/, ''); if (sg && sg !== full) { op.title = full; op.textContent = sg; } });
-        var sl = SLOT[k]; if (sl) { c.style.gridRow = String(sl[0]); c.style.gridColumn = String(sl[1]); } else extra.push(c);
+        var sl = SLOT[k]; if (sl) { c.style.gridRow = String(sl[0]); c.style.gridColumn = String(sl[1]); taken[sl[0] + ',' + sl[1]] = 1; } else extra.push(c);
       } else if (c.querySelector('button')) { c.style.gridColumn = '1 / -1'; extra.push(c); }
       else { notes.push(c.textContent.trim()); c.remove(); }
     });
-    var late = function (c) { var q = c.tagName === 'LABEL' ? c.querySelector('[data-ok]') : null; return c.tagName !== 'LABEL' || (q && (q.dataset.ok === 'addlink' || q.dataset.ok === 'follow' || q.dataset.ok === 'angSet')) ? 1 : 0; };   // boxes that only exist on a placed stamp (Link, the notes with buttons) go last, so nothing else moves when a stamp is placed
+    var late = function (c) { var q = c.tagName === 'LABEL' ? c.querySelector('[data-ok]') : null; return c.tagName !== 'LABEL' || (q && (q.dataset.ok === 'addlink' || q.dataset.ok === 'angSet')) ? 1 : 0; };   // boxes that only exist on a placed stamp (Link, the notes with buttons) go last, so nothing else moves when a stamp is placed
     extra = extra.map(function (c, i) { return [late(c), i, c]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (x) { return x[2]; });
     var row = 6, col = 1;
     extra.forEach(function (c) {
-      if (c.tagName !== 'LABEL') { if (col === 2) { row++; col = 1; } c.style.gridRow = String(row); row++; return; }
+      if (c.tagName !== 'LABEL') { if (col === 2) { row++; col = 1; } while (taken[row + ',1'] || taken[row + ',2']) row++; c.style.gridRow = String(row); row++; return; }   // a full-width row: below any box in a fixed slot
+      while (taken[row + ',' + col]) { if (col === 1) col = 2; else { col = 1; row++; } }   // the next free cell (the fixed slots stay put)
       c.style.gridRow = String(row); c.style.gridColumn = String(col); if (col === 1) col = 2; else { col = 1; row++; }
     });
     Array.prototype.forEach.call(el.querySelectorAll('button[data-oact]'), function (b) { var t = BTNS[b.dataset.oact]; if (t && b.textContent !== t) { b.title = b.textContent; b.textContent = t; } });
@@ -1329,6 +1348,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   });
   $('pieces').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !b.dataset.act) return; var box = b.closest('[data-p]'), pk = +box.dataset.p, list = pcs(pk), i = +b.dataset.i, a = b.dataset.act; snap();
+    var keepL = JSON.stringify(list), L0 = pathLen(pk);
     if (a === 'del') list.splice(i, 1);
     else if (a === 'flip') list[i].ang = -(list[i].ang || 0);
     else if (a === 'up' && i > 0) list.splice(i - 1, 0, list.splice(i, 1)[0]);
@@ -1344,6 +1364,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       S.more.splice(pk - 1, 1); setSel(-1); openPaths = { 0: true };
     }
     else { hist.pop(); return; }                                   // nothing to do (up on the first piece, down on the last): no empty undo step
+    if (a !== 'delPath' && pathLen(pk) > STRIDE && pathLen(pk) > L0) { list.splice.apply(list, [0, list.length].concat(JSON.parse(keepL))); hist.pop(); $('msg').textContent = 'A path can be at most ' + STRIDE + ' long: that piece does not fit.'; return; }   // an added piece that would take the path past the cap is not added
     afterEdit(true); renderInsp();
   });
   $('addPath').onclick = function () { snap(); var e = samples[samples.length - 1] || { x: 0, z: 0 }; S.more.push({ x: Math.round(e.x / 10) * 10 + 200, z: Math.round(e.z / 10) * 10, th: 0, y: 0, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }] }); openPaths[S.more.length] = true; afterEdit(true); };
@@ -1444,11 +1465,12 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (r.type === 'segchain') { o.big = !!r.big; o.h = r.height || 0; o.rise = r.rise || 0; o.arc = r.arc || 0; o.len = r.length || 120; o.gap = r.spacing || 12; if (r.follow === false) { o.follow = false; o.th = r.rot !== undefined ? r.rot : r.heading || 0; o.bend = r.bend || 0; } }
         if (r.type === 'tip') { o.shape = r.shape || 'circle'; o.r = r.radius || 40; o.w = r.width || 80; o.d = r.length || 60; o.text = r.text || ''; o.up = r.above || 0; o.dn = r.below || 0; o.ln = +r.linger || 6; }
         return o; }) };
+      var capped = 0; for (var ck = 0; ck <= S.more.length; ck++) if (capPath(ck)) capped++;
       S.objs.forEach(function (o) {                              // a file whose joined pieces loop round (A starts from B, B from A) would crash the editor on every redraw: the piece that closes the loop stands on its own instead
         var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < 100) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
-      setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.';
+      setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = (unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.') + (capped ? ' ' + (capped === 1 ? 'A path was' : capped + ' paths were') + ' longer than ' + STRIDE + ': stopped at that length.' : '');
     } catch (e) {                                                // not a layout: the layout as it was comes back (a file can fail after it has replaced it), the box keeps the text to fix, and no empty undo step is left
       if (snapped) { var h0 = hist.pop(); if (S !== S0) { var txt = $('json').value; S = JSON.parse(h0); setSel(-1); afterEdit(true); renderInsp(); $('json').value = txt; } }
       $('msg').textContent = 'That is not a path file.';
@@ -1553,7 +1575,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function stPick(wx, wz) { var r = 9 / view.zoom, best = null; stHandles().forEach(function (h) { var d = Math.hypot(h.x - wx, h.z - wz); if (d < r && (!best || d < best.d || (h.o && !best.h.o && d < best.d + 0.01))) best = { d: d, h: h }; }); if (best && best.h.k === 'ss') { var e = shapeAt(best.h.o, best.h.o.len); best.h.end = [e.x, e.z, best.h.o.s + best.h.o.len]; } return best ? best.h : null; }
   function stApply(h, w) {
     var R1 = function (v) { return Math.round(v * 10) / 10; }, a, o = h.o;
-    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return; p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
+    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return;
+      var Lp = pathLen(h.pk); if (R1(a.L) > p.len && Lp - p.len + R1(a.L) > STRIDE) { $('msg').textContent = 'A path can be at most ' + STRIDE + ' long.'; return; }   // a drag that would take the path past the cap: its end stays where it last fitted
+      p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
     if (h.k === 'ps') { var f0 = pcs(h.pk)[0]; if (h.pk === 0 || (f0 && f0.sx !== undefined)) { if (f0) { f0.sx = R1(w[0]); f0.sz = R1(w[1]); } } else { S.more[h.pk - 1].x = R1(w[0]); S.more[h.pk - 1].z = R1(w[1]); } return; }
     var onPath = o.follow !== false && o.after === undefined;
     if (h.k === 'se') { if (onPath) { o.len = Math.max(1, R1(nearest(w[0], w[1]).s - o.s)); return; } var b = base(o, 0); a = arcTo(b.x, b.z, b.th, w[0], w[1]); if (a.L >= 1 && a.L <= 5000) {   // no longer than the Length box allows
