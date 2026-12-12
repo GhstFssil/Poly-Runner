@@ -77,6 +77,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261212) bugs: health.js's top comment says hard landings cost a heart at 30+ units, two at 60+, three at 90+, but the code uses 45, 90, 135 (the C261208 Missing test entry copied 30/60/90); Rec: the code is right, fix the comment and that entry to 45/90/135 (85%); src/ui/health.js line 1, landFall
 - [ ] (C261212) bugs: Toxic ground takes a whole heart with no floor, so at half a heart her health reads -0.5 for a frame before she is sent back; Rec: clamp at 0 like the other damage paths (75%); src/sandbox/sandbox.js toxic ground (~1504, 1513, 1519)
 - [ ] (C261212) bugs: Efficiency: run_area.py shows the failing test's own file and line, not only Playwright's last line (a stale test now needs a separate run to find where it stops); Q: make it?; Rec: yes (80%); tests/run_area.py failure summary
+- [ ] (C261212) perf: The Dash Line costs about 4.4 ms a frame while a Dodecadash charges (250 ground lookups a frame); lay it again only when she has moved or turned (or a moving platform is in the Sandbox), else keep last frame's dots? Gain about 4 ms a frame charging in place, risk a one-frame lag on ground that changes another way; Rec: yes (70%); src/ui/dash-line.js dashLineTick
+- [ ] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing (tonight needed three hand-made copies, the game's functions are out of reach from the page); Q: make it?; Rec: yes (70%); tests/lib, SWEEP-PERF.md The work
 
 ## Nightly sweep suggestions
 
