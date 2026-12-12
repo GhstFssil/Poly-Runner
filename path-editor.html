@@ -256,6 +256,15 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function allPaths() { return [{ x: 0, z: 0, th: 0, y: 0, pieces: S.pieces }].concat((S.more || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: (m.th || 0) * Math.PI / 180, y: m.y || 0, pieces: m.pieces }; })); }
   function pcs(k) { return k === 0 ? S.pieces : S.more[k - 1].pieces; }
   function pathLen(k) { return pcs(k).reduce(function (a, p) { p = upg(p); return a + (p.p3 ? Math.max(1, +p.len || 0) : +p.len || 0); }, 0); }   // how long path k is (the cap: STRIDE)
+  function capPath(k) {                                          // a path past the cap (a file from before it): stopped at STRIDE long, the piece that crosses it shortened (a curve keeps its radius), the ones after it dropped; returns true if it was cut
+    var lst = pcs(k), L = 0, i; if (pathLen(k) <= STRIDE) return false;
+    for (i = 0; i < lst.length; i++) {
+      var p = upg(lst[i]), l = p.p3 ? Math.max(1, +p.len || 0) : +p.len || 0;
+      if (L + l > STRIDE) { var rem = STRIDE - L; if (!p.disc && !p.p3 && rem >= 0.5) { p.ang = (p.ang || 0) * rem / l; p.len = rem; i++; } break; }
+      L += l;
+    }
+    lst.splice(i); return true;
+  }
   function smoothS(t) { return t * t * (3 - 2 * t); }
   function upg(p) {
     if (p.disc) { p.rad = Math.max(2, p.rad > 0 ? p.rad : 40); p.len = 2 * p.rad; p.ang = 0; if (!(p.r > 0)) p.r = 640; p.dy = 0; return p; }   // a circular deck: its radius stands in for a length (in and out through the centre)
@@ -1349,6 +1358,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   });
   $('pieces').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !b.dataset.act) return; var box = b.closest('[data-p]'), pk = +box.dataset.p, list = pcs(pk), i = +b.dataset.i, a = b.dataset.act; snap();
+    var keepL = JSON.stringify(list), L0 = pathLen(pk);
     if (a === 'del') list.splice(i, 1);
     else if (a === 'flip') list[i].ang = -(list[i].ang || 0);
     else if (a === 'up' && i > 0) list.splice(i - 1, 0, list.splice(i, 1)[0]);
@@ -1364,6 +1374,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       S.more.splice(pk - 1, 1); setSel(-1); openPaths = { 0: true };
     }
     else { hist.pop(); return; }                                   // nothing to do (up on the first piece, down on the last): no empty undo step
+    if (a !== 'delPath' && pathLen(pk) > STRIDE && pathLen(pk) > L0) { list.splice.apply(list, [0, list.length].concat(JSON.parse(keepL))); hist.pop(); $('msg').textContent = 'A path can be at most ' + STRIDE + ' long: that piece does not fit.'; return; }   // an added piece that would take the path past the cap is not added
     afterEdit(true); renderInsp();
   });
   $('addPath').onclick = function () { snap(); var e = samples[samples.length - 1] || { x: 0, z: 0 }; S.more.push({ x: Math.round(e.x / 10) * 10 + 200, z: Math.round(e.z / 10) * 10, th: 0, y: 0, pieces: [{ len: 300, ang: 0, r: 640, dy: 0, ov: 1 }] }); openPaths[S.more.length] = true; afterEdit(true); };
@@ -1464,11 +1475,12 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (r.type === 'segchain') { o.big = !!r.big; o.h = r.height || 0; o.rise = r.rise || 0; o.arc = r.arc || 0; o.len = r.length || 120; o.gap = r.spacing || 12; if (r.follow === false) { o.follow = false; o.th = r.rot !== undefined ? r.rot : r.heading || 0; o.bend = r.bend || 0; } }
         if (r.type === 'tip') { o.shape = r.shape || 'circle'; o.r = r.radius || 40; o.w = r.width || 80; o.d = r.length || 60; o.text = r.text || ''; o.up = r.above || 0; o.dn = r.below || 0; o.ln = +r.linger || 6; }
         return o; }) };
+      var capped = 0; for (var ck = 0; ck <= S.more.length; ck++) if (capPath(ck)) capped++;
       S.objs.forEach(function (o) {                              // a file whose joined pieces loop round (A starts from B, B from A) would crash the editor on every redraw: the piece that closes the loop stands on its own instead
         var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < 100) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
-      setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.';
+      setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = (unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.') + (capped ? ' ' + (capped === 1 ? 'A path was' : capped + ' paths were') + ' longer than ' + STRIDE + ': stopped at that length.' : '');
     } catch (e) {                                                // not a layout: the layout as it was comes back (a file can fail after it has replaced it), the box keeps the text to fix, and no empty undo step is left
       if (snapped) { var h0 = hist.pop(); if (S !== S0) { var txt = $('json').value; S = JSON.parse(h0); setSel(-1); afterEdit(true); renderInsp(); $('json').value = txt; } }
       $('msg').textContent = 'That is not a path file.';
@@ -1573,7 +1585,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   function stPick(wx, wz) { var r = 9 / view.zoom, best = null; stHandles().forEach(function (h) { var d = Math.hypot(h.x - wx, h.z - wz); if (d < r && (!best || d < best.d || (h.o && !best.h.o && d < best.d + 0.01))) best = { d: d, h: h }; }); if (best && best.h.k === 'ss') { var e = shapeAt(best.h.o, best.h.o.len); best.h.end = [e.x, e.z, best.h.o.s + best.h.o.len]; } return best ? best.h : null; }
   function stApply(h, w) {
     var R1 = function (v) { return Math.round(v * 10) / 10; }, a, o = h.o;
-    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return; p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
+    if (h.k === 'pe') { var q = INFO[h.pk][h.pi], p = pcs(h.pk)[h.pi]; a = arcTo(q.x0, q.z0, q.th0, w[0], w[1]); if (!(a.L >= 1) || a.L > 20000 || Math.abs(a.B) > 2 * Math.PI) return;
+      var Lp = pathLen(h.pk); if (R1(a.L) > p.len && Lp - p.len + R1(a.L) > STRIDE) { $('msg').textContent = 'A path can be at most ' + STRIDE + ' long.'; return; }   // a drag that would take the path past the cap: its end stays where it last fitted
+      p.len = R1(a.L); p.ang = R1(a.B * 180 / Math.PI); p.r = Math.abs(p.ang) > 0.05 ? R1(a.L / Math.abs(a.B)) : 640; return; }   // a point behind the start would take an arc longer than the longest segment allowed: refused, as a typed end point is
     if (h.k === 'ps') { var f0 = pcs(h.pk)[0]; if (h.pk === 0 || (f0 && f0.sx !== undefined)) { if (f0) { f0.sx = R1(w[0]); f0.sz = R1(w[1]); } } else { S.more[h.pk - 1].x = R1(w[0]); S.more[h.pk - 1].z = R1(w[1]); } return; }
     var onPath = o.follow !== false && o.after === undefined;
     if (h.k === 'se') { if (onPath) { o.len = Math.max(1, R1(nearest(w[0], w[1]).s - o.s)); return; } var b = base(o, 0); a = arcTo(b.x, b.z, b.th, w[0], w[1]); if (a.L >= 1 && a.L <= 5000) {   // no longer than the Length box allows
