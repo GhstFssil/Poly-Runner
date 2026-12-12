@@ -7,6 +7,14 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
+- [ ] (C261212) bugs: Toxic ground's heart loss is clamped at 0 like the other damage paths, so at half a heart her health never reads -0.5 before she is sent back; src/sandbox/sandbox.js toxic ground (~1504, 1513, 1519). answered 2026-12-12
+- [ ] (C261212) bugs: Efficiency: run_area.py shows the failing test's own file and line, not only Playwright's last line; tests/run_area.py failure summary. answered 2026-12-12
+- [ ] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick. answered 2026-12-12
+- [ ] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing; tests/lib, SWEEP-PERF.md The work. answered 2026-12-12
+- [ ] (C261212) gameplay-edges: Escape acts as each screen's Back button on the Characters, Changelog, Dev Tools, Saves, Physics and Pick a Character screens; src/core/input.js (Escape line), src/ui/menu-wiring.js. answered 2026-12-12
+- [ ] (C261212) gameplay-edges: The Health card's hearts wrap to a second row after 4, so 6 or more hearts in a narrow window stay on screen; src/ui/page-head.html (#hp). answered 2026-12-12
+- [ ] (C261212) path-editor-edges: A placed stamp's X and Z boxes are held to -99999 to 99999 like every other box; path-editor.html, applyOk (~1139). answered 2026-12-12
+- [ ] (C261212) path-editor-edges: Efficiency: SWEEPS.md's Testing rules write the run as `--only name,name` (comma-separated); SWEEPS.md, Testing rules. answered 2026-12-12
 - [ ] (C261208) bugs: Heading hook, part 2 (split 2026-12-11-backlog): the sandbox and ui tests set her heading with `__setHd` in place of `__hd(v)` (which never set it: tests/sandbox/wall_path_surface_run.py, fstep_clock.py, ui/camera_follow.py); a test that then fails because it relied on the unset heading is set up to test what it says, as the core tests were; tests/sandbox, tests/ui.
 - [ ] (C261208) bugs: Heading hook, part 3 (split 2026-12-11-backlog): the same for the characters and rig_editor tests (star_throw, pyrarmor, star_tunnel, wall_climb, punch, comet, drift_preview, brass_page); tests/characters, tests/rig_editor.
 - [ ] (R261206) backlog: Faceplant instead of damage: a collision below half her Collision Box Height that would cost a heart today (50 Zips straight into it, outside the Barrier) faceplants her instead, and she carries on over the surface; on ledge lips and too-steep slopes curving into gentler ground (e.g. 80° into 20°); src/physics/ground.js physMove bumps, phys.bumpHurt. answered 2026-12-11
@@ -69,34 +77,13 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261211) backlog: Save to Game works from Barrier mode; tests/rig_editor/save_to_game.py
 - [x] (C261211) backlog: Gravity Ramp is a built-in dial (saved values dropped); Mud Grip Speed built-in dial split from Uphill Floor; tests/core/gravity_ramp_dial.py, tests/core/mud_grip.py
 - [x] (C261211) backlog: Stats tab grouped under headings; tests/rig_editor/stat_groups.py
+- [x] (C261211) backlog: SWEEPS.md: test runs write their output to a log file, never piped into tail; SWEEPS.md, Testing rules (docs only)
+- [x] (C261211) backlog: shared Phys set-up (tests/lib/phys.py) for 12 core physics tests; tests/core/physics_same.py and 11 others
+- [x] (C261212) bugs: a minion touch whose damage rounds to nothing (Pyrarmor, Damage 0) does nothing: no hurt flash, no hit cooldown; tests/mobs/zero_touch.py
+- [x] (C261212) bugs: health.js top comment without the hard-landing numbers (a stat that can change); comment only
 
 ## Nightly Sweep Questions
-- [ ] (C261211) backlog: Efficiency: area runs write their output to a log file (`python3 -u tests/run_area.py <area> > /tmp/<area>.log`), never through a pipe into `tail` and never under a time limit shorter than the area (a rig_editor run was cut off at 50 minutes with nothing to show); Q: make it?; Rec: yes (85%); SWEEPS.md, Testing rules
-  - A (Ricky, 2026-12-12): yes
-- [ ] (C261211) backlog: Efficiency: one shared `place()` / `run()` in tests/lib for the core physics tests (12 files carry the same few lines, so a hook change like `__setHd` touches all of them); Q: make it?; Rec: yes (70%); tests/lib, tests/core
-  - A (Ricky, 2026-12-12): yes
-- [ ] (C261212) bugs: A minion's touch still flashes her hurt and starts the hit cooldown when the damage rounds to nothing (Pyrarmor Damage Taken under 50%, or a minion's Damage 0 in the Rig Editor); lasers and falls now skip it; Rec: skip the hurt when the damage rounds to 0 (80%); src/mobs/mobs.js updateMobs touch rules (~295)
-  - A (Ricky, 2026-12-12): skip the hurt when the damage rounds to 0
-- [ ] (C261212) bugs: health.js's top comment says hard landings cost a heart at 30+ units, two at 60+, three at 90+, but the code uses 45, 90, 135 (the C261208 Missing test entry copied 30/60/90); Rec: the code is right, fix the comment and that entry to 45/90/135 (85%); src/ui/health.js line 1, landFall
-  - A (Ricky, 2026-12-12): Remove the specific numbers, as this is a stat that can be changed.
-- [ ] (C261212) bugs: Toxic ground takes a whole heart with no floor, so at half a heart her health reads -0.5 for a frame before she is sent back; Rec: clamp at 0 like the other damage paths (75%); src/sandbox/sandbox.js toxic ground (~1504, 1513, 1519)
-  - A (Ricky, 2026-12-12): clamp at 0 like the other damage paths
-- [ ] (C261212) bugs: Efficiency: run_area.py shows the failing test's own file and line, not only Playwright's last line (a stale test now needs a separate run to find where it stops); Q: make it?; Rec: yes (80%); tests/run_area.py failure summary
-  - A (Ricky, 2026-12-12): yes
-- [ ] (C261212) perf: The Dash Line costs about 4.4 ms a frame while a Dodecadash charges (250 ground lookups a frame); lay it again only when she has moved or turned (or a moving platform is in the Sandbox), else keep last frame's dots? Gain about 4 ms a frame charging in place, risk a one-frame lag on ground that changes another way; Rec: yes (70%); src/ui/dash-line.js dashLineTick
-  - A (Ricky, 2026-12-12): Yes, but only lookup moving ground when such a platform or other object is within the range of the line from her.
-- [ ] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing (tonight needed three hand-made copies, the game's functions are out of reach from the page); Q: make it?; Rec: yes (70%); tests/lib, SWEEP-PERF.md The work
-  - A (Ricky, 2026-12-12): yes
-- [ ] (C261212) gameplay-edges: Escape does nothing on the Characters, Changelog, Dev Tools, Saves, Physics and Pick a Character screens, though it goes back on the other menu screens; Rec: make Escape act as each screen's Back button (80%); src/core/input.js (Escape line), src/ui/menu-wiring.js
-  - A (Ricky, 2026-12-12): make Escape act as each screen's Back button
-- [ ] (C261212) gameplay-edges: With 6 or more hearts in a narrow window (under about 530 px wide) the Health card runs off the right edge (screenshot sweep-reports/2026-12-12-gameplay-edges/hud_8hearts_480px.png on Nightly-gameplay-edges); Rec: let the hearts wrap to a second row after 5 (55%); src/ui/page-head.html (#hp)
-  - A (Ricky, 2026-12-12): let the hearts wrap to a second row after 4
-- [ ] (C261212) path-editor-edges: A placed stamp's X and Z boxes take any typed number (1e9 puts it a billion units out), though they say -99999 to 99999 and every other box is held to its range; Rec: hold X and Z to ±99999 like the rest (70%); path-editor.html, applyOk (~1139)
-  - A (Ricky, 2026-12-12): hold X and Z to ±99999 like the rest
-- [ ] (C261212) path-editor-edges: Efficiency: SWEEPS.md's Testing rules write the run as `--only name,name` (comma-separated; space-separated names fail and cost a command); Q: make it?; Rec: yes (80%); SWEEPS.md, Testing rules
-  - A (Ricky, 2026-12-12): yes
-- [ ] (C261212) tests: Efficiency: after a tests night that only adds new test files (no existing test or helper changed), skip the second whole-area run; the 3 runs of each new test prove them (saved ~15 min tonight); Q: make it?; Rec: yes (75%); SWEEP-TESTS.md, The work ("After any change")
-  - A (Ricky, 2026-12-12): Already done.
+- [ ] (C261212) backlog: Efficiency: a `hurt_flashes(pg)` helper in tests/lib (counts the hurt flashes; tests/mobs/pyrarmor_laser.py and zero_touch.py each carry the same MutationObserver line); Q: make it?; Rec: yes (60%); tests/lib/check.py; asked 2026-12-12
 
 ## Nightly sweep suggestions
 
@@ -120,7 +107,7 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261207) tests: Missing test: mobs keep apart, two mobs chasing her do not overlap; src/mobs/mobs.js (keep each other apart)
 - [ ] (C261207) tests: Missing test: laser blocked, a wall between a Roost Gazer and her stops its shots; src/mobs/mobs.js (gzSight, laserSolid)
 - [ ] (C261207) tests: Missing test: dead pieces and restart, a beaten mob's pieces vanish after 3 s and mobs come back on restart; src/mobs/mobs.js (killMob, resetMobs)
-- [ ] (C261208) tests: Missing test: hard landing tiers, a 30+ unit fall costs one heart, 60+ two, 90+ all three; src/ui/health.js "Health"
+- [ ] (C261208) tests: Missing test: hard landing tiers, a fall past each landing height costs one more heart (the heights are a stat: read them from landFall, don't fix them in the test); src/ui/health.js landFall
 - [ ] (C261208) tests: Missing test: Breath, fully under water five bubbles show, one pops every 10 s and the last sends her back; src/ui/health.js "Breath"
 - [ ] (C261208) tests: Missing test: Physics Recorder, while on every frame of play is logged and can be exported; src/ui/screens.js "Physics Recorder"
 - [ ] (C261208) tests: Missing test: scoring, 100 points per tenth of a second left, doubled per heart, plus the Segs; src/ui/screens.js "The scoring"
