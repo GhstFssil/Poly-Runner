@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 19:56 (docs: backlog sweeps fall back to a test sweep; questions carry a recommended answer and confidence; before that, docs: hosting now the home server and tunnel, not GitHub; before that, sweeps write missing tests). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-11 20:11 (docs: the Path Editor sweep is now Editor edge cases & etc., with desktop/, site/, tools/ and src/data/; test sweep reads for economy; before that, backlog sweep falls back to a test sweep).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
@@ -18,7 +18,7 @@ Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 - Ricky's bug reports (BACKLOG): Terminal Velocity on Slopes holds a climb's loss too (endless climbs); the "launch" to Y 2000 is a teleport: a height-map segment above a 3D wall makes a solid pillar, and leaving the wall lifts her to its top (workaround: Slab Thickness).
 
 ## Decisions
-- Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built.
+- Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built. The Path Editor sweep is now "Editor edge cases & etc." (same tag and branch): 3 more slices for `desktop/` and `site/`, `tools/`, `src/data/`. Test sweeps read for economy (combine tests, stale files, simpler wording).
 - (Ricky) A character's move number is a stat; a stamp or sandbox trait is a built-in dial.
 - (Claude) Copy Settings counts a stat as changed against what the character ships with (`SHIPPED`), a built-in dial against its default.
 - (Claude) Engine Calls only assign; the Velocity Parts settle lazily at the next step.
