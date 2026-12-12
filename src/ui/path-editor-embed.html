@@ -952,7 +952,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }, 0);
   }
   // ---- the inspector's look: every box has a fixed slot in a two-column grid, labels are one or two words, and the longer wording lives in tooltips ----
-  var SLOT = { noat: [1, 1], after: [1, 1], layer: [1, 2], X: [2, 1], s: [2, 1], Z: [2, 2], u: [2, 2], rot: [3, 1], th: [3, 1], turn: [3, 1], ya: [3, 2], len: [4, 1], d: [4, 1], r: [4, 1], w: [4, 2], hgt: [5, 1], h: [5, 1], bend: [5, 2] };
+  var SLOT = { noat: [1, 1], after: [1, 1], layer: [1, 2], X: [2, 1], s: [2, 1], Z: [2, 2], u: [2, 2], rot: [3, 1], th: [3, 1], turn: [3, 1], ya: [3, 2], len: [4, 1], d: [4, 1], r: [4, 1], w: [4, 2], hgt: [5, 1], h: [5, 1], bend: [5, 2], follow: [6, 1] };   // follow: the Shape box (a strip on the path or on its own curve)
   var SHORTL = { noat: 'Snap', hm: 'Stacking', layer: 'Layer', after: 'From', follow: 'Shape', exs: 'Size', X: 'X', Z: 'Z', rot: 'Rotation', th: 'Heading', turn: 'Turn', s: 'Start', u: 'Across', ya: 'Y', len: 'Length', d: 'Length', w: 'Width', h: 'Height', hgt: 'Height', thick: 'Thickness', bend: 'Bend', r: 'Radius', ends: 'Ends', tox: 'Surface', rock: 'Surface', shape: 'Shape',
     tH: 'Trunk Height', tW: 'Trunk Width', cH: 'Canopy Height', cW: 'Canopy Width', big: 'Size', rise: 'Rise', arc: 'Arc', gap: 'Spacing', gapV: 'Spacing ±', count: 'Count', base: 'Base', baseV: 'Base ±', hgtV: 'Peak ±', roll: 'Roll', ang: 'Angle', angSet: 'Angle From', slope: 'Slope', carve: 'Carve',
     move: 'Movement', dist: 'Travel', period: 'Cycle', group: 'Group', phase: 'Phase', slow: 'Slowdown', idle: 'Behavior', depth: 'Depth', wl: 'Water Level', every: 'Every', max: 'Max', kind: 'Type', style: 'Look', look: 'Look', whl: 'Pressed', ground: 'Terrain', edge: 'Edge', soft: 'Softness', boost: 'Boost', up: 'Reach Up', dn: 'Reach Down',
@@ -964,7 +964,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var BTNS = { next: 'Next Piece', reroll: 'Re-Roll', split: 'Split Crags', space: 'Space Evenly' };
   function tidyInsp(el, o, ghost) {
     var f = el.querySelector('.fields'); if (!f) return;
-    var notes = [], extra = [], kids = Array.prototype.slice.call(f.children);
+    var notes = [], extra = [], taken = {}, kids = Array.prototype.slice.call(f.children);
     kids.forEach(function (c) {
       if (c.tagName === 'LABEL') {
         var ctl = c.querySelector('[data-ok]'), k = ctl ? ctl.dataset.ok : '', tn = c.firstChild, orig = tn && tn.nodeType === 3 ? tn.nodeValue : '';
@@ -974,15 +974,16 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         if (!sh) sh = orig.replace(/\s*[(:—].*$/, '').split(/\s+/).slice(0, 2).join(' ');
         if (tn && tn.nodeType === 3) { tn.nodeValue = sh; if (orig && orig !== sh) c.title = orig; }
         Array.prototype.forEach.call(c.querySelectorAll('option'), function (op) { var full = op.textContent, sg = OPTS[full] || full.replace(/\s*[(:—].*$/, ''); if (sg && sg !== full) { op.title = full; op.textContent = sg; } });
-        var sl = SLOT[k]; if (sl) { c.style.gridRow = String(sl[0]); c.style.gridColumn = String(sl[1]); } else extra.push(c);
+        var sl = SLOT[k]; if (sl) { c.style.gridRow = String(sl[0]); c.style.gridColumn = String(sl[1]); taken[sl[0] + ',' + sl[1]] = 1; } else extra.push(c);
       } else if (c.querySelector('button')) { c.style.gridColumn = '1 / -1'; extra.push(c); }
       else { notes.push(c.textContent.trim()); c.remove(); }
     });
-    var late = function (c) { var q = c.tagName === 'LABEL' ? c.querySelector('[data-ok]') : null; return c.tagName !== 'LABEL' || (q && (q.dataset.ok === 'addlink' || q.dataset.ok === 'follow' || q.dataset.ok === 'angSet')) ? 1 : 0; };   // boxes that only exist on a placed stamp (Link, the notes with buttons) go last, so nothing else moves when a stamp is placed
+    var late = function (c) { var q = c.tagName === 'LABEL' ? c.querySelector('[data-ok]') : null; return c.tagName !== 'LABEL' || (q && (q.dataset.ok === 'addlink' || q.dataset.ok === 'angSet')) ? 1 : 0; };   // boxes that only exist on a placed stamp (Link, the notes with buttons) go last, so nothing else moves when a stamp is placed
     extra = extra.map(function (c, i) { return [late(c), i, c]; }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; }).map(function (x) { return x[2]; });
     var row = 6, col = 1;
     extra.forEach(function (c) {
-      if (c.tagName !== 'LABEL') { if (col === 2) { row++; col = 1; } c.style.gridRow = String(row); row++; return; }
+      if (c.tagName !== 'LABEL') { if (col === 2) { row++; col = 1; } while (taken[row + ',1'] || taken[row + ',2']) row++; c.style.gridRow = String(row); row++; return; }   // a full-width row: below any box in a fixed slot
+      while (taken[row + ',' + col]) { if (col === 1) col = 2; else { col = 1; row++; } }   // the next free cell (the fixed slots stay put)
       c.style.gridRow = String(row); c.style.gridColumn = String(col); if (col === 1) col = 2; else { col = 1; row++; }
     });
     Array.prototype.forEach.call(el.querySelectorAll('button[data-oact]'), function (b) { var t = BTNS[b.dataset.oact]; if (t && b.textContent !== t) { b.title = b.textContent; b.textContent = t; } });
