@@ -158,7 +158,7 @@
     clearEl.hidden = false; clearEl.classList.add('scoring'); toastEl.hidden = true;
     try { document.exitPointerLock(); } catch (e) {}
     document.getElementById('scorebox').hidden = true;
-    clearTimeout(clearTimer); clearInterval(scoreTimer);
+    clearTimeout(clearTimer); clearInterval(scoreTimer); scoreDone = false;   // the last clear's finished count must not let Esc or Enter in this headline skip straight to the pause menu
     clearTimer = setTimeout(runScore, 1100);
   }
   // The scoring: 100 points for every tenth of a second left on the clock, doubled for each heart she has left, plus 1 for every Seg she
