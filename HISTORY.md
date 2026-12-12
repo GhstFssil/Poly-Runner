@@ -466,3 +466,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 20:11 | main (docs) | Sweeps (Ricky): Path Editor sweep renamed Editor edge cases & etc. with slices for desktop/, site/, tools/, src/data/; test sweep reads for economy; run order updated
 - 2026-12-11 20:52 | main (docs) | Sweeps: run time and 1-100 efficiency score in every report and message, one or two efficiency questions a night; backlog sweeps ask nothing in the session: questions go to BACKLOG.md "## Nightly Sweep Questions", answered on the Tavern landing's Nightly Sweep Questions page (Ricky)
 - 2026-12-11 20:53 | main (docs) | BACKLOG: the seven open sweep questions moved from "Nightly sweep suggestions" to "Nightly Sweep Questions" (the Tavern questions page reads that section)
+- 2026-12-11 21:35 | main (docs) | BACKLOG: Ricky's answers to five Nightly Sweep Questions recorded; the heading hook and path length cap questions reworded with Recs (Ricky)
