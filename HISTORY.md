@@ -476,3 +476,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-11 22:28 | main (backlog editor) | BACKLOG: deleted "(R261130) Test suite clean-up: run every test, find the f..." (Gh_stF_ssil)
 - 2026-12-11 22:30 | main | BACKLOG.md: Ricky's answers: the seven-deleted-tests entry removed entirely; the stomp test's no-stomp check moved to the top of Planned on the Rec (answered 2026-12-11)
 - 2026-12-11 22:34 | Nightly-backlog | backlog: a joined Seg Chain shorter than its Spacing keeps one seg at its end (was none), in the Path Editor (chainPts) and the game (sbBuild); test path_editor/short_chain.py (C261210 path-editor-edges, answered)
+- 2026-12-11 22:36 | Nightly-backlog | backlog: Layer-Split Overlap works out each stamp's footprint once per run and skips pairs whose boxes miss (8 stamps with two 5000-long strips: 11.7 s -> 32 ms, same piles); test path_editor/split_speed.py (C261210 path-editor-edges, answered)

@@ -1266,25 +1266,34 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   }
   // ---- Layer-Split Overlap ----
   function footR(o) { var h = halves(o); if (h) return null; return o.t === 'tree' ? Math.max(1, (o.cW || 7.4) / 2) : o.t === 'bigminion' ? 3 : o.t === 'gazer' ? 2 : o.t === 'sign' ? 1.5 : o.t === 'forest' ? Math.max(o.r || 0, (o.w || 0) / 2) : 2; }   // a round footprint for stamps with no box
+  var footMemo = null;                                           // while Layer-Split Overlap runs: each stamp's strip points, footprint points and box, worked out once (not once per point tested)
+  function footMemoOf(o) { var m = footMemo && footMemo.get(o); if (!m && footMemo) { m = {}; footMemo.set(o, m); } return m; }
+  function footCP(o) { var m = footMemoOf(o); if (m && m.cp) return m.cp; var cp = o.t === 'segchain' ? chainPts(o) : stripPts(o, 3); if (m) m.cp = cp; return cp; }
+  function footBox(o) {                                          // a box around the whole footprint: two stamps whose boxes miss can't overlap
+    var m = footMemoOf(o); if (m && m.box) return m.box; var b = [Infinity, Infinity, -Infinity, -Infinity], e;
+    if (STRIPS[o.t]) { e = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; footCP(o).forEach(function (q) { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); }); }
+    else { var p = pos(o), h = halves(o); e = circR(o) || (h ? Math.hypot(h[0], h[1]) : footR(o)); b = [p.x, p.z, p.x, p.z]; }
+    b = [b[0] - e - 1e-6, b[1] - e - 1e-6, b[2] + e + 1e-6, b[3] + e + 1e-6]; if (m) m.box = b; return b;
+  }
   function footIn(o, wx, wz) {                                   // is (wx, wz) on this stamp's footprint (its real size, no padding for the mouse)?
-    if (STRIPS[o.t]) { var cp = o.t === 'segchain' ? chainPts(o) : stripPts(o, 3), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; for (var k = 0; k < cp.length; k++) if (Math.hypot(wx - cp[k][0], wz - cp[k][1]) <= rr) return true; return false; }
+    if (STRIPS[o.t]) { var cp = footCP(o), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; for (var k = 0; k < cp.length; k++) if (Math.hypot(wx - cp[k][0], wz - cp[k][1]) <= rr) return true; return false; }
     var p = pos(o), dx = wx - p.x, dz = wz - p.z; if (circR(o)) return Math.hypot(dx, dz) <= circR(o); var h = halves(o); if (!h) return Math.hypot(dx, dz) <= footR(o);
     var c = Math.cos(-p.th), s = Math.sin(-p.th), lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) <= h[0] && Math.abs(lz) <= h[1];
   }
   function footPts(o) {                                          // points spread over the footprint, to test it against another
-    var out = [];
-    if (STRIPS[o.t]) { var cp = o.t === 'segchain' ? chainPts(o) : stripPts(o, 3), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; cp.forEach(function (q) { var th = q[2] || 0; [-1, -0.5, 0, 0.5, 1].forEach(function (f) { out.push([q[0] + Math.cos(th) * rr * f, q[1] + Math.sin(th) * rr * f]); }); }); return out; }
+    var m = footMemoOf(o); if (m && m.pts) return m.pts; var out = []; if (m) m.pts = out;
+    if (STRIPS[o.t]) { var cp = footCP(o), rr = o.t === 'segchain' ? 1.5 : (o.t === 'mud' ? mudW(o) : o.w || 2) / 2; cp.forEach(function (q) { var th = q[2] || 0; [-1, -0.5, 0, 0.5, 1].forEach(function (f) { out.push([q[0] + Math.cos(th) * rr * f, q[1] + Math.sin(th) * rr * f]); }); }); return out; }
     var p = pos(o), r = circR(o), h = halves(o), i, j;
     if (r || !h) { r = r || footR(o); out.push([p.x, p.z]); for (i = 0; i < 16; i++) for (j = 1; j <= 2; j++) out.push([p.x + Math.cos(i * Math.PI / 8) * r * j / 2, p.z + Math.sin(i * Math.PI / 8) * r * j / 2]); return out; }
     var c = Math.cos(p.th), s = Math.sin(p.th);
     for (i = -2; i <= 2; i++) for (j = -2; j <= 2; j++) { var lx = h[0] * i / 2, lz = h[1] * j / 2; out.push([p.x + lx * c - lz * s, p.z + lx * s + lz * c]); }
     return out;
   }
-  function overlaps(a, b) { var pa = footPts(a), pb = footPts(b), k; for (k = 0; k < pa.length; k++) if (footIn(b, pa[k][0], pa[k][1])) return true; for (k = 0; k < pb.length; k++) if (footIn(a, pb[k][0], pb[k][1])) return true; return false; }
+  function overlaps(a, b) { var ba = footBox(a), bb = footBox(b); if (ba[0] > bb[2] || bb[0] > ba[2] || ba[1] > bb[3] || bb[1] > ba[3]) return false; var pa = footPts(a), pb = footPts(b), k; for (k = 0; k < pa.length; k++) if (footIn(b, pa[k][0], pa[k][1])) return true; for (k = 0; k < pb.length; k++) if (footIn(a, pb[k][0], pb[k][1])) return true; return false; }
   function splitOverlap() {                                      // every pile of overlapping selected stamps: no two that overlap stay on the same layer. The first of each pile keeps its layer; the others go to the layers below it, then to new ones
     var sl = selList(); if (sl.length < 2) return;
     var n = sl.length, adj = sl.map(function () { return []; }), i, j;
-    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (overlaps(sl[i], sl[j])) { adj[i].push(j); adj[j].push(i); }
+    footMemo = new Map(); try { for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (overlaps(sl[i], sl[j])) { adj[i].push(j); adj[j].push(i); } } finally { footMemo = null; }
     var seen = new Array(n), moved = 0, made = 0, piles = 0; snap();
     for (i = 0; i < n; i++) {
       if (seen[i] || !adj[i].length) continue; piles++;
