@@ -1,4 +1,4 @@
-Next area: core
+Next area: sandbox
 
 ## Tests added by nights
 - (core) tests/core/sidestep.py, left / right button walks her sideways at the Sidestep speed, Step clips show, the run wins over them; now waits for her heading to settle after the spawn (2026-12-06-tests)
@@ -6,3 +6,9 @@ Next area: core
 - (path_editor) tests/path_editor/duplicate.py, Duplicate one stamp 12 over, a selection 20 over with links joined to the copies, one undo each (2026-12-09-tests)
 - (rig_editor) tests/rig_editor/see_through.py, See-through draws the Hair faint (its own material group, dashed chip), a click on it reaches the Head under it, remembered after a reload (rigSee), never a stat, off again (2026-12-10-tests)
 - (rig_editor) tests/rig_editor/comet_upgrade.py, Comet settings saved before v208 open as three Hover speeds (pose + 0, half, all of the old lean) and per-animation star turn speeds (2026-12-10-tests)
+- (core) tests/core/dodecadash.py, in the Barrier S held then let go launches her at 20 Zips per second held, held to 120, under 0.25 s nothing (2026-12-12-tests)
+- (core) tests/core/jump_buffer.py, Space pressed 0.1 s before landing jumps on landing, 0.4 s before is forgotten (2026-12-12-tests)
+- (core) tests/core/spawn_effect.py, a respawn starts the spawn effect, red for Molly, blue for Comet, over by 1.2 s (2026-12-12-tests)
+
+## Time and efficiency by nights
+- 2026-12-12-tests: 32 min, efficiency 80
