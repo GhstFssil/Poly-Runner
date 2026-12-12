@@ -1,4 +1,4 @@
-# Layer moves: stamps moved onto a hidden or locked layer leave the selection (Layer box, Move All to Layer); Layer-Split Overlap skips locked layers; unknown stamp types are left out on load
+# Layer moves: stamps moved onto a hidden or locked layer leave the selection (Layer box, Move All to Layer, a type section's Layer box); Layer-Split Overlap skips locked layers; unknown stamp types are left out on load
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 from build import *
@@ -29,6 +29,11 @@ with sync_playwright() as p:
     pg.select_option('#insp select[data-gk=layer]', '2'); frames(pg)
     ls = [o.get('layer', 1) for o in J()['objects']]
     chk('Move All to Layer B (locked): all moved, none left selected', ls == [2, 2, 2] and head() == '', (ls, head()))
+    # A type section's Layer box (several stamps of one type) onto hidden C
+    load(PILE); sel_all()
+    pg.select_option('#insp .grp select[data-ok=layer]', '3'); frames(pg)
+    ls = [o.get('layer', 1) for o in J()['objects']]
+    chk("a type section's Layer box to C (hidden): all moved, none left selected", ls == [3, 3, 3] and head() == '', (ls, head()))
     # The Layer box of one stamp, onto hidden C
     load(ONE); sel_all()
     chk('one stamp selected (the other is on locked B)', head() != '' and 'stamps selected' not in head(), head())

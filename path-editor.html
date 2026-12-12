@@ -936,6 +936,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid && lid !== q.id) { q.links = (q.links || []).concat([lid]); if (!q.modeA) q.modeA = 'open'; } return; }
       if (k === 'ang' && q.t === 'cave' && q.after !== undefined) q.angSet = true; applyOk(q, k, t, false);
     });
+    if (k === 'layer') dropUnpickable();
     afterEdit(false); renderInsp(); draw();
   }
   function doorSlide(o) { return o.slide === 'edge' || o.slide === 'none' || o.slide === 'down' ? o.slide : o.sink === false ? 'none' : 'down'; }   // how a door opens (older layouts said sink: true / false)
