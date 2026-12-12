@@ -36,11 +36,13 @@
       }
     }
   })();
+  var zNeedle = null, zFill = null, zVal = null;   // what the dial shows now: a frame that would show the same is not written again
   function setZips(zips) {
     var f = Math.max(0, Math.min(1, zips / MAX_ZIPS));
-    needleEl.setAttribute('transform', 'rotate(' + (f * 180).toFixed(2) + ' ' + CX + ' ' + CY + ')');
-    fillEl.setAttribute('d', f > 0.004 ? arcPath(f) : '');
-    zipValEl.textContent = zips.toFixed(1);
+    var t = 'rotate(' + (f * 180).toFixed(2) + ' ' + CX + ' ' + CY + ')', d = f > 0.004 ? arcPath(f) : '', v = zips.toFixed(1);
+    if (t !== zNeedle) { zNeedle = t; needleEl.setAttribute('transform', t); }
+    if (d !== zFill) { zFill = d; fillEl.setAttribute('d', d); }
+    if (v !== zVal) { zVal = v; zipValEl.textContent = v; }
   }
   setZips(0);
   // Dodecadash charge: a red bar just inside the ring, filling over the 6 seconds it takes to reach the full 120 Zips. It shows while the Barrier is up.
