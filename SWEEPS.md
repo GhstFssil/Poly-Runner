@@ -1,6 +1,6 @@
 # Nightly sweeps: shared rules
 
-Six sweeps each take a small, fixed share of the work every night, unattended, and stay on their own branch. Each scheduled session reads this file and its own sweep file, as cloned from `main`, before switching branches (a branch may carry older copies: ignore them). It reads no other sweep file.
+Six sweeps each take a small, fixed share of the work every night, unattended, and stay on their own branch. Each scheduled session reads this file and its own sweep file, as cloned from `main`, before switching branches (a branch may carry older copies: ignore them). It reads no other sweep file, except where its sweep file says so (a backlog night with nothing to build reads `SWEEP-TESTS.md`).
 
 | Sweep | Tag | Branch | Its file | Each night |
 |---|---|---|---|---|
@@ -9,7 +9,7 @@ Six sweeps each take a small, fixed share of the work every night, unattended, a
 | Gameplay edge cases | `gameplay-edges` | `Nightly-gameplay-edges` | `SWEEP-GAMEPLAY-EDGES.md` | one slice of set `gameplay` (15) |
 | Path Editor edge cases | `path-editor-edges` | `Nightly-path-editor-edges` | `SWEEP-PATH-EDITOR-EDGES.md` | one slice of set `path_editor` (5) |
 | The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | one test area (8), at most 3 tests changed |
-| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to four BACKLOG.md items built |
+| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to four BACKLOG.md items built; nothing to build: a test sweep night too |
 
 ## Unattended rules
 - Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky (see "For Ricky").
@@ -56,7 +56,7 @@ If the branch has none yet, start at 1 (the tests sweep: `core`) with an empty l
 Every night, one line, appended (never read, edit or delete earlier lines): `echo '- YYYY-MM-DD HH:MM | Nightly-<tag> | <tag>: slice N (or area, or items); what you fixed, or "nothing found"; report sweep-reports/<night>.md' >> HISTORY.md` (America/Chicago time). Commit it with the report on the branch, and add one more line in the "For Ricky" commit on `main`.
 
 ## For Ricky
-Anything that might be a bug but might be intended, or needs a decision (design, tuning, bigger ideas, missing tests), is not changed. Write each one in the report, and append it to BACKLOG.md on `main`, under "## Nightly sweep suggestions", as one line: `- [ ] (CYYMMDD) <tag>: the question, in plain words; where in the code`. Don't repeat an item that is already there. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
+Anything that might be a bug but might be intended, or needs a decision (design, tuning, bigger ideas, missing tests), is not changed. Write each one in the report, and append it to BACKLOG.md on `main`, under "## Nightly sweep suggestions", as one line: `- [ ] (CYYMMDD) <tag>: the question, in plain words; Rec: <answer> (NN%); where in the code`. Every question, wherever a sweep writes it (BACKLOG.md, the report, the message), gives the answer you recommend and how sure you are of it, 0 to 100%: `Rec: <answer> (NN%)`. A backlog session also notes on the entry each date it asked the question (`; asked YYYY-MM-DD`; SWEEP-BACKLOG.md, Asked questions). Don't repeat an item that is already there. If another doc on `main` needs a note, append it the same way, in the same commit. Then merge `main` into `next`. Do it in a separate worktree so the branch is untouched:
 ```
 git fetch --depth=200 origin main:refs/remotes/origin/main next:refs/remotes/origin/next
 git worktree add --detach /tmp/pr-main origin/main
@@ -85,5 +85,5 @@ The sweeps run on the home server, one after another, so the small box never run
 You are the nightly <sweep name> sweep for Ricky's game Poly Runner. Nobody is watching this session: never ask questions.
 
 1. The working directory is a fresh clone of the home server's repo `/srv/git/poly-runner.git` (its `origin`), with push access. Use it; clone or add no other repository unless the sweep file says so.
-2. Run `git fetch --depth=1 origin main:refs/remotes/origin/main`, then read SWEEPS.md and <sweep file> as they are on main (`git show origin/main:SWEEPS.md`, `git show origin/main:<sweep file>`), completely, before switching branches, and do exactly what they say. Read no other SWEEP-*.md file. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them.
+2. Run `git fetch --depth=1 origin main:refs/remotes/origin/main`, then read SWEEPS.md and <sweep file> as they are on main (`git show origin/main:SWEEPS.md`, `git show origin/main:<sweep file>`), completely, before switching branches, and do exactly what they say. Read no other SWEEP-*.md file unless the sweep file says so. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them.
 ```
