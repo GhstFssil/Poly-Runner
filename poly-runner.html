@@ -1659,6 +1659,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (k === 'addlink') { var lid = parseInt(t.value, 10); if (lid && lid !== q.id) { q.links = (q.links || []).concat([lid]); if (!q.modeA) q.modeA = 'open'; } return; }
       if (k === 'ang' && q.t === 'cave' && q.after !== undefined) q.angSet = true; applyOk(q, k, t, false);
     });
+    if (k === 'layer') dropUnpickable();
     afterEdit(false); renderInsp(); draw();
   }
   function doorSlide(o) { return o.slide === 'edge' || o.slide === 'none' || o.slide === 'down' ? o.slide : o.sink === false ? 'none' : 'down'; }   // how a door opens (older layouts said sink: true / false)
@@ -13301,7 +13302,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   updateSegs(0, 0);
 
-  // ---- Health: three hearts. A hard landing costs hearts (30+ units: one, 60+: two, 90+: all three); with none left she starts over
+  // ---- Health: three hearts. A hard landing costs hearts, more the farther she fell (landFall has the heights); with none left she starts over
   // from the last checkpoint she reached. ----
   var hp = MAXHP, fallTop = 0, hpEl = document.getElementById('hp'), heartsEl = document.getElementById('hearts'), hurtEl = document.getElementById('hurt');
   var HEART_PATH = 'M12 21 C12 21 3 15.2 3 9.2 C3 6.2 5.3 4 8 4 C9.6 4 11.1 4.8 12 6.2 C12.9 4.8 14.4 4 16 4 C18.7 4 21 6.2 21 9.2 C21 15.2 12 21 12 21 Z';
@@ -15335,9 +15336,8 @@ var CHANGELOG = [
       var cd2 = Math.hypot(pp.x - e.x, pp.z - e.z);
       if (!invulnMode && cd2 < rs && vOver) {
         pushOutOf(e.x, e.z, rs);
-        if (!ballOn && !e.gz && now > enHurtUntil && hp > 0 && pp.y < e.fy + e.H - e.c.headH * e.sc && now >= (e.restUntil || 0)) {   // its head is harmless to touch, and a Big Minion that has just been damaged gets BIG_REST before it can hit her
+        if (!ballOn && !e.gz && now > enHurtUntil && hp > 0 && pp.y < e.fy + e.H - e.c.headH * e.sc && now >= (e.restUntil || 0) && pyrDmg(e.dmg) > 0) {   // its head is harmless to touch, a Big Minion that has just been damaged gets BIG_REST before it can hit her, and a touch whose damage rounds to nothing (Pyrarmor, Damage 0) does nothing (no hurt flash, no hit cooldown)
           enHurtUntil = now + e.c.cool * 1000; hp = Math.max(0, hp - pyrDmg(e.dmg)); drawHearts(); flashHurt();
-          
         }
       }
       // pose
@@ -15388,11 +15388,13 @@ var CHANGELOG = [
       }
     }
   })();
+  var zNeedle = null, zFill = null, zVal = null;   // what the dial shows now: a frame that would show the same is not written again
   function setZips(zips) {
     var f = Math.max(0, Math.min(1, zips / MAX_ZIPS));
-    needleEl.setAttribute('transform', 'rotate(' + (f * 180).toFixed(2) + ' ' + CX + ' ' + CY + ')');
-    fillEl.setAttribute('d', f > 0.004 ? arcPath(f) : '');
-    zipValEl.textContent = zips.toFixed(1);
+    var t = 'rotate(' + (f * 180).toFixed(2) + ' ' + CX + ' ' + CY + ')', d = f > 0.004 ? arcPath(f) : '', v = zips.toFixed(1);
+    if (t !== zNeedle) { zNeedle = t; needleEl.setAttribute('transform', t); }
+    if (d !== zFill) { zFill = d; fillEl.setAttribute('d', d); }
+    if (v !== zVal) { zVal = v; zipValEl.textContent = v; }
   }
   setZips(0);
   // Dodecadash charge: a red bar just inside the ring, filling over the 6 seconds it takes to reach the full 120 Zips. It shows while the Barrier is up.
