@@ -6,7 +6,9 @@ Tag `backlog`, branch `Nightly-backlog`, share: up to four BACKLOG.md items buil
 `sweep-reports/STATE-backlog.md` holds only "Tests added by nights" (nothing to start with).
 
 ## The work
-Read BACKLOG.md as it is on `main` (after step 1 the branch has the same copy). Go through the items in this order: answered questions from "## Nightly Sweep Questions" and entries marked `answered` (see "Ricky's answers"), then "## Unsorted", then "## Planned", each top to bottom. Skip "## Backburner" (parked by Ricky), items marked **Decision** that have no answer, open questions in "## Nightly Sweep Questions", any `## Task:` section, the "Built on Nightly-backlog" section, and the rest of "## Nightly sweep suggestions" except its `Missing test:` and `No test:` entries (below). An entry that lists several separate points counts as one item per point.
+Read BACKLOG.md as it is on `main` (after step 1 the branch has the same copy). Go through the items in this order: answered questions from "## Nightly Sweep Questions" and entries marked `answered` (see "Ricky's answers"), then "## Unsorted", then "## Planned", each top to bottom. Skip "## Backburner" (parked by Ricky), items marked **Decision** that have no answer, open questions in "## Nightly Sweep Questions", any `## Task:` section, and the "Built on Nightly-backlog" section. An entry that lists several separate points counts as one item per point.
+
+**Other suggestions.** At the start of the pass, every entry in "## Nightly sweep suggestions" that is not a `Missing test:` or `No test:` entry (an idea, a flaky test, anything else) becomes a question: move it to "## Nightly Sweep Questions" as one line in the usual form (SWEEPS.md, For Ricky), keeping its `(who, date)` and tag, worded as a question with `Rec: <answer> (NN%)` and where in the code, and remove it from the suggestions. An entry with several points makes one question per point. These moves are not among the night's four items; once Ricky answers one, it is built like any answered question.
 
 **Missing tests.** Up to two of the night's four items may be `Missing test:` or `No test:` entries from "## Nightly sweep suggestions", oldest first, taken after the answered entries and before "## Unsorted". Write only the test (step 4, without the `src/` part); it must pass 3 runs out of 3 on the current game. A test that fails because the game doesn't do what the entry describes is a possible bug: don't commit it, and replace the entry with one question in "## Nightly Sweep Questions". One that can't be made to pass reliably goes back unchanged, with a note in the report.
 
@@ -30,7 +32,7 @@ Every open question in "## Nightly Sweep Questions" (and every unanswered **Deci
 - The session's last "For Ricky" commit appends tonight's date to the `asked` note of every open question in "## Nightly Sweep Questions" (starting it if missing). An open question with no Rec (written before this rule) gets one then.
 
 ## BACKLOG.md on `main`
-All of tonight's BACKLOG.md changes go in the "For Ricky" commit (SWEEPS.md): removals of done items, splits, moves to "Nightly Sweep Questions", and entries in "Built on Nightly-backlog". The branch never edits BACKLOG.md.
+All of tonight's BACKLOG.md changes go in the "For Ricky" commit (SWEEPS.md): removals of done items, splits, moves to "Nightly Sweep Questions" (suggestions included), and entries in "Built on Nightly-backlog". The branch never edits BACKLOG.md.
 
 ## The message
 Name the sweep "backlog". After the shared part (SWEEPS.md), on a night that became a test sweep, the test sweep's part (SWEEP-TESTS.md, The message) in the same message. End with one line: how many questions are open in "## Nightly Sweep Questions" (and how many are new tonight), and that Ricky answers them on the Tavern landing's Nightly Sweep Questions page (dev accounts only). The message asks nothing and lists no questions: nobody answers in this session.
