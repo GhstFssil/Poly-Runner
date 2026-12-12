@@ -103,7 +103,7 @@
         b.x += b.vx * st; b.y += b.vy * st; b.z += b.vz * st; b.left -= st;
         var cy = pp.y + (ballOn ? BALL_R : PLAYER_H * 0.5), rr = (ballOn ? BALL_R : Math.max(0.6, PLAYER_RADIUS + 0.1)) + 0.3;
         if (Math.hypot(b.x - pp.x, b.y - cy, b.z - pp.z) < rr) {   // it reaches her: the Barrier takes it, and in Dev Mode's Invulnerable it does nothing
-          if (!invulnMode && !ballOn && hp > 0) { hp = Math.max(0, hp - pyrDmg(b.dmg)); drawHearts(); flashHurt(); shake(0.2); }
+          if (!invulnMode && !ballOn && hp > 0 && pyrDmg(b.dmg) > 0) { hp = Math.max(0, hp - pyrDmg(b.dmg)); drawHearts(); flashHurt(); shake(0.2); }   // a laser Pyrarmor rounds down to nothing does nothing (no hurt flash)
           gone = true;
         } else if (b.left <= 0 || laserSolid(b.x, b.y, b.z, b.src)) gone = true;   // anything with collision stops it
       }
