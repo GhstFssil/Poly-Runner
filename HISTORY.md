@@ -494,3 +494,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-12 14:09 | Nightly-path-editor-edges | path-editor-edges: slice 4; fixed Space This Group Evenly counting a still platform, tip text typing with no undo step of its own, and the next-stamp panel's text rewriting the selected tip; report sweep-reports/2026-12-12-run2-path-editor-edges.md; 10 min, efficiency 72
 - 2026-12-12 14:26 | Nightly-tests | tests: 2026-12-12 run 2, sandbox 1/3; 11 pass, nothing to fix; 3 missing tests written (height_modes, cave_mouth, chunk_streaming), the Walls entry was already covered; report sweep-reports/2026-12-12-run2-tests.md; 15 min, efficiency 74
 - 2026-12-12 14:53 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 1 answer (Gh_stF_ssil)
+- 2026-12-12 15:00 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 10 answers (Gh_stF_ssil)

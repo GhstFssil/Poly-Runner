@@ -86,15 +86,25 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261212) backlog: Efficiency: a `hurt_flashes(pg)` helper in tests/lib (counts the hurt flashes; tests/mobs/pyrarmor_laser.py and zero_touch.py each carry the same MutationObserver line); Q: make it?; Rec: yes (60%); tests/lib/check.py; asked 2026-12-12
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) bugs: With half a heart left at the Level Cleared count the score is multiplied by 2^2.5 = 5.66 (each half heart worth √2); keep that, count only whole hearts (×4), or halfway (×6)?; Rec: keep ×5.66 (60%); runScore, src/ui/screens.js
+  - A (Ricky, 2026-12-12): keep ×5.66
 - [ ] (C261212) bugs: The pause menu's Checkpoints screen lists every checkpoint in the layout (its comment says only those reached this run), and one not yet reached starts with a full clock; list only reached ones there?; Rec: yes on the pause menu, keep all in Dev Mode (55%); showScreen('cps') and cpFill, src/ui/menu-wiring.js; spawnAt, src/core/spawn.js
+  - A (Ricky, 2026-12-12): yes on the pause menu, keep all in Dev Mode
 - [ ] (C261212) bugs: Efficiency: tools/reslice.py counts <style> blocks and plain markup at a fraction of their size, so a code slice holds more code (slice 10 was a third CSS and markup); Q: make it?; Rec: yes (65%); tools/reslice.py
+  - A (Ricky, 2026-12-12): Yes
 - [ ] (C261212) perf: The Tavern Account sets up its sign-in library at start-up, about 28 ms before the first frame, even for players who never sign in; start it just after the first frame instead (the Tavern Account button appears a moment later)? Rec: yes, from requestIdleCallback after the first frame (60%); src/ui/tavern-account.js, the IIFE at the top
+  - A (Ricky, 2026-12-12): Yes.
 - [ ] (C261212) perf: Efficiency: judge whether a speed-up is worth keeping from an A/B of the real function in the before and after builds, never from a copy of the code timed on its own; Q: make it?; Rec: yes (75%); SWEEP-PERF.md The work
+  - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) gameplay-edges: The Physics Recorder's Export button reads "(0 frames)" the whole time it records and only shows the count once it is turned off; Rec: refresh the count about once a second while recording (55%); src/ui/screens.js, physRecTick and setPhysRec
+  - A (Ricky, 2026-12-12): refresh the count about once a second while recording
 - [ ] (C261212) gameplay-edges: Efficiency: every test command runs with the tool's own timeout raised to 250 seconds, so it stays in the foreground and needs no background wait loop; Q: make it?; Rec: yes (75%); SWEEPS.md, Testing rules
+  - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) path-editor-edges: A layout file's Width is taken as written by Load From Box and the game (500 gives a 500-wide path, "abc" a broken one), and a stamp's X given as text is saved back as null; Rec: hold Width to 2-40 on load and read a number given as text as 0, as the boxes do (55%); path-editor.html $('load').onclick ~1442, src/sandbox/sandbox.js ~135
+  - A (Ricky, 2026-12-12): hold Width to 2-40 on load and read a number given as text as 0, as the boxes do
 - [ ] (C261212) path-editor-edges: Efficiency: run a newly written test alone (python3 tests/<area>/<name>.py) until it works before putting it in a run_area.py command, which re-runs a failure twice; Q: make it?; Rec: yes (75%); SWEEPS.md, Testing rules
+  - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) tests: Efficiency: fix the test hook __ray so it works with sprites in the scene (give its Raycaster the camera), so tests can ray-cast the ground instead of reading mesh triangles; Q: make it?; Rec: yes (80%); tests/mk_test.py, hooks (window.__ray)
+  - A (Ricky, 2026-12-12): yes
 
 ## Nightly sweep suggestions
 
