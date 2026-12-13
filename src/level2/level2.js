@@ -1,7 +1,7 @@
   // ---- Level 2, Oceana Crags: a flat, light brown stone runway 20 wide running -Z from a start pad, with deep water 10 below its edge. It lies
   // far east of everything in level 1 (which ends near x 1100), so none of level 1's tips, trees, Segs or gates are anywhere near it. ----
   var L2_X = 30000, L2_MIN = 20000, L2_HW = 10, L2_Z0 = 40, L2_SBZ = 0, L2_LEN = 30, L2_Y = 40, WATER_Y = L2_Y - 10, L2_VOID = -300;
-  // The runway is a centre line of pieces: 2,100 straight (the start pad and 2,000 of runway), a shallow 45 degree left (west) turn of radius 800,
+  // The runway is a centre line of pieces: 70 straight (the start pad), a shallow 45 degree left (west) turn of radius 800,
   // a 135 degree right turn of the same radius that leaves her heading due east, a 200 straightaway, then a short ramp at 30 degrees.
   var L2_PIECES = [], L2_BOX = [1e9, -1e9, 1e9, -1e9], L2_S = 0, L2_PS = 0, L2_PI = 0, L2_STRAIGHT0 = 0, L2_RAMP0 = 0, L2_RAMP_L = 45, L2_RAMP_T = Math.tan(Math.PI / 6), L2_EASE = 6, L2_STYLE_ZONE = 15, L2_GAP = 300, L2_LAND1 = 200, L2_GAPX = 2025, L2_CURVE_R = 150, L2_CURVE_UP = 15, L2_CLIMB_TURN = 79.7, L2_PEAK_X = 2048, L2_PEAK_Z = -1697, L2_PEAK_Y = 125, L2_CLIMB_I = 0, L2_CLIMB_SL = 0, L2_CAVE_Z = -1404, L2_CAVE_Y = 107, L2_CAVE_L = 100, L2_CAVE_I = 0, L2_CAVE_GAP0 = 8, L2_RAMP_I = 0, L2_BAYEND_I = 0, L2_LAND1_I = 0, L2_RAMP2_I = 0, L2_LAND2_I = 0;
   // The way out of the cave: a narrow path (6 wide) down a 30 degree slope to ground level, then 2,000 units on between walls of rock. L2_NSEGS lists its bends as [length, turn in radians (+ left)].
@@ -45,7 +45,7 @@
     for (var nj = L2_NAR0; nj < L2_PIECES.length; nj++) L2_PIECES[nj].nar = true;
   })();
   // ---- The Crags: a 500-wide range of brown rock spikes. Its centre line starts 200 east and 200 north of the caution sign, runs south across the final runway, bends west
-  // in a quarter circle that meets the start's z line 1,000 east of the start, and carries on 200 west. Its shore slopes down into the water on every side. ----
+  // in a quarter circle that ends heading west at X 0, Z 1000, and carries on 500 west. Its shore slopes down into the water on every side. ----
   var MT_HW = 500, MT_SKIRT = 612, MT_BASE = L2_Y - 5, MT_TOP = WATER_Y + 300, MT_S = 0, MT_LC = 500, l2Kind = 1;
   var MT_P0X = 0, MT_P0Z = 0, MT_R = 0, MT_ZA = 0, MT_LA = 0, MT_LTOT = 0;
   (function () {
@@ -55,8 +55,6 @@
     L2_BOX[0] = Math.min(L2_BOX[0], L2_X - MT_LC - MT_SKIRT - 20); L2_BOX[1] = Math.max(L2_BOX[1], MT_P0X + MT_SKIRT + 20);
     L2_BOX[2] = Math.min(L2_BOX[2], MT_P0Z - 140); L2_BOX[3] = Math.max(L2_BOX[3], MT_ZA + MT_R + MT_SKIRT + 20);
   })();
-  // The Tunnel: a block of rock across the runway, 100 west of the range's centre line, with an octagonal opening 30 across (flat top, 8.3 per side) whose top is only 2 above
-  // the runway. Only the top 2 of the octagon clear the floor, so a standing Molly (3.6 tall) meets a wall, and a sliding one (1 tall) passes under it.
   // Sideways distance to the range's centre line (the shore starts at MT_HW); sets MT_S, how far along it. Past either end the shore starts at once.
   function mtDist(x, z) {
     var best = 1e9, d, t = z - MT_P0Z, zc = MT_ZA + MT_R, xe = MT_P0X - MT_R;
@@ -106,7 +104,7 @@
     }
     return best;
   }
-  // ---- The Sink: an irregular ovoid of low, poisoned ground set into the crags between Z -500 and Z -1500 (about 750 across). Its rim was fitted (OV_SC: the rim's
+  // ---- The Sink: an irregular ovoid of low, poisoned ground set into the crags between Z -500 and Z -1500 (about 350 across). Its rim was fitted (OV_SC: the rim's
   // distance from the centre at 48 angles, as a fraction of the ovoid's own outline) to run through the gaps between the crags that are already there. The ground is rolling
   // hills with small crags scattered over it, each with ground all round it; everything outside the crags is toxic. ----
   var OV_CX = L2_X + 1672, OV_CZ = -1000, OV_A = 175, OV_B = 500, OV_N = 3.2, OV_Y = 50, OV_SC = [1.008, 0.991, 1.018, 1.024, 0.996, 0.975, 0.975, 0.985, 0.985, 0.974, 0.964, 0.953, 0.939, 0.926, 0.912, 0.915, 0.958, 1.014, 1.028, 1.000, 0.990, 1.009, 1.015, 1.015, 1.035, 1.044, 1.018, 1.003, 1.034, 1.066, 1.055, 1.016, 0.984, 0.980, 1.002, 1.022, 1.031, 1.046, 1.064, 1.078, 1.084, 1.049, 0.988, 0.959, 0.955, 0.964, 1.005, 1.034], ovTox = 0, ovCrag = 0, ovK = 0;
