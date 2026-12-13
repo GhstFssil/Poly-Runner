@@ -82,9 +82,9 @@
     if (d < 0 && s > 0 && t > 0) { var k = t / s; VP.drive *= k; VP.grav *= k; VP.push *= k; } else VP.push += d;
   }
   function vpY(v) { if (v === 0) { VP.gy = VP.py = VP.ta = 0; return; } var d = v - VP.gy - VP.py; if (Math.abs(d) >= 1e-6) VP.py += d; }   // her vy is now v: a jump, a launch or wind is a push; landing clears both
-  function vpTermGround() {                                    // Terminal Velocity on Slopes: gravity's part along the ground held to TERM_V, either way (off by default)
-    if (!TERM_SLOPE) return;
-    var x = VP.grav > TERM_V ? VP.grav - TERM_V : VP.grav < -TERM_V ? VP.grav + TERM_V : 0;
+  function vpTermGround(down) {                                // Terminal Velocity on Slopes (off by default): gravity's part along the ground held to TERM_V, only while her velocity plus gravity's push points downhill (down > 0); a climb is never held, so gravity always slows it. A stop (that sum 0) clears the parts, so the held amount starts over
+    if (!TERM_SLOPE || !(down > 0)) return;
+    var x = VP.grav > TERM_V ? VP.grav - TERM_V : 0;
     if (!x) return;
     VP.grav -= x; speed = Math.max(0, speed - x); if (speed === 0) vpTo(0); PHYS.lim = 'Terminal Velocity';
   }
@@ -174,14 +174,14 @@
       speed = Math.max(0, speed + (pull - fric) * sdt);
       VP.grav += pull * sdt; vpTo(speed);                    // gravity's part takes the pull; friction comes off every part in proportion
     }
-    vpTermGround(); vpRampGround(g0, pull, sdt);
+    vpTermGround(speed * pull); vpRampGround(g0, pull, sdt);
     return fricN;
   }
   function physFallLine(perpD, fricN, chg, mudStall, sdt) {
     if (grounded && !wallOn && slA > 0 && !keys.s && playing && !fpOn) {   // the fall line drags her heading round toward downhill, whether she runs or stands. Running across a slope (along a banked path, say) the pull is stronger still, so it takes real steering to hold a line and from about 55 degrees it cannot be held
       var aP = perpD * slA;   // the part of the slope's pull across her heading (units/s^2): a pure vector sum, no multipliers
       var dpsi;
-      if (speed >= 8) { var vP = aP * sdt, sF = speed; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); VP.grav += speed - sF; vpTermGround(); }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
+      if (speed >= 8) { var vP = aP * sdt, sF = speed; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); VP.grav += speed - sF; var hd = -Math.sin(heading) * slDx - Math.cos(heading) * slDz; vpTermGround(sF * hd + Math.abs(vP) * Math.sqrt(Math.max(0, 1 - hd * hd))); }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
       else if ((slA > fricN && !chg) || mudStall) dpsi = Math.max(-MAX_TURN * sdt, Math.min(MAX_TURN * sdt, aP / Math.max(speed, 8) * sdt));   // at a crawl or standing a true sum would swing her round at once
       else dpsi = 0;                                           // standing on a slope friction can hold: it does not turn her
       if (plOn) heading = plHu + fromPl(toPl(wrapA(heading - plHu)) + dpsi); else heading += dpsi;
