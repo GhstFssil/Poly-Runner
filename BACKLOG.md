@@ -83,6 +83,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261213) backlog: R261129 (paths accept any slope up to 360 degrees) and the two C261205 Surface Run items under Planned, 1. Movement, all sit inside the One Surface plan (phases 3 and 4), which you start: should the sweeps leave them for it?; Rec: yes, leave them for One Surface (80%); BACKLOG.md Planned, 1. Movement; SURFACE-UNITE-PLAN.md; asked 2026-12-13
 - [ ] (C261213) backlog: Efficiency: a `start_level(pg, n)` helper in tests/lib (the Title, Levels, Level N and last-character clicks, then the wait for play), used by the level tests that repeat it; Q: make it?; Rec: yes (60%); tests/lib/rig.py; asked 2026-12-13
 - [ ] (C261213) bugs: Efficiency: the Rig Editor test hook (__rigdbg) also exposes hold, holdT, takeSettings and the Comet / Brass defaults (DEFC, DEFB), so a sweep can check stat limits without copying the source; Q: make it?; Rec: yes (70%); tests/mk_test.py, the __rigdbg hook
+- [ ] (C261213) perf: Make the Rig Editor's drawn-face canvas a CPU canvas (willReadFrequently), so a Face-stat edit's rebuild skips the GPU readback (about 75 ms headless, likely less on a real GPU)? The face's edge pixels shift slightly (antialiasing), and Molly's saved face too after the next Save to game; Rec: no (65%); src/characters/rig-editor.html faceSheet
+- [ ] (C261213) perf: Efficiency: commit a Rig Editor rebuild timer as tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes) so perf nights don't rewrite one; Q: make it?; Rec: yes (75%); tests/tools, SWEEP-PERF.md The work
+- [ ] (C261213) perf: Efficiency: note in SWEEPS.md that rig_editor tests take about 3 minutes each, so each runs in its own `timeout 240` command; Q: make it?; Rec: yes (70%); SWEEPS.md, Testing rules
 
 ## Nightly sweep suggestions
 
