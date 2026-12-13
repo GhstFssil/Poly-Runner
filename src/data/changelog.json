@@ -1,5 +1,47 @@
 [
   {
+    "v": "v218.5",
+    "d": "Dec 12, 2026",
+    "t": "Nightly fixes",
+    "g": [
+      [
+        "Changed",
+        [
+          "Nightly 2026-12-12 run 2 backlog: report and state",
+          "Nightly-backlog: shared Phys set-up for 12 core physics tests",
+          "Nightly-backlog: SWEEPS.md, test output to a log file",
+          "Nightly-backlog: health comment without landing numbers",
+          "Nightly-backlog: a minion touch that does no damage does nothing",
+          "Nightly 2026-12-12-tests: core area, tests for Dodecadash launch, jump buffer and spawn effect",
+          "Nightly 2026-12-12-path-editor-edges: slice 3; a type section's Layer box drops stamps moved onto a hidden layer from the selection",
+          "Nightly 2026-12-12-gameplay-edges: slice 9, nothing found",
+          "Nightly 2026-12-12-perf: speedometer writes only what changed; report",
+          "Nightly-backlog: report minutes corrected",
+          "Nightly-backlog: path_long for the load cap; report and state",
+          "STATE-bugs: Time and efficiency heading",
+          "Nightly 2026-12-12-bugs: Pyrarmor no hurt flash for a laser it rounds to nothing; slice 9 report",
+          "Nightly-backlog: physics readout test counts the moved dials",
+          "Nightly-backlog: Stats tab grouped under headings",
+          "Nightly-backlog: Gravity Ramp and Mud Grip Speed built-in dials",
+          "Nightly-backlog: Save to Game from Barrier mode",
+          "Nightly-backlog: Shape box fixed slot, inspector layout test",
+          "Nightly-backlog: plates and targets test on its own layout",
+          "Nightly-backlog: stomp test waits for game state",
+          "Nightly-backlog: Barrier collision follows its radius",
+          "Nightly-backlog: path length cap on load, add and stretch",
+          "Nightly-backlog: working heading hook for core tests, re-recorded",
+          "Nightly-backlog: Rig Editor labels in Title Case",
+          "Nightly-backlog: faster Layer-Split Overlap",
+          "Nightly-backlog: short joined Seg Chain keeps one seg",
+          "Nightly 2026-12-12-run2-bugs: slice 10; Level Cleared count draws a half heart and a short multiplier",
+          "Nightly 2026-12-12-run2-gameplay-edges: slice 10, 3 fixes; report",
+          "Nightly 2026-12-12-run2-perf: slice 10, nothing fixed; report",
+          "Nightly 2026-12-12-run2-path-editor-edges: slice 4, 3 fixes; report"
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v218.1",
     "d": "Dec 11, 2026",
     "t": "Nightly fixes: Comet's star, the Barrier, the Path Editor and wind",
