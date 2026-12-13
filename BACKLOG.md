@@ -86,6 +86,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261213) perf: Make the Rig Editor's drawn-face canvas a CPU canvas (willReadFrequently), so a Face-stat edit's rebuild skips the GPU readback (about 75 ms headless, likely less on a real GPU)? The face's edge pixels shift slightly (antialiasing), and Molly's saved face too after the next Save to game; Rec: no (65%); src/characters/rig-editor.html faceSheet
 - [ ] (C261213) perf: Efficiency: commit a Rig Editor rebuild timer as tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes) so perf nights don't rewrite one; Q: make it?; Rec: yes (75%); tests/tools, SWEEP-PERF.md The work
 - [ ] (C261213) perf: Efficiency: note in SWEEPS.md that rig_editor tests take about 3 minutes each, so each runs in its own `timeout 240` command; Q: make it?; Rec: yes (70%); SWEEPS.md, Testing rules
+- [ ] (C261213) docs: [fact] HANDOFF.md misses v218.5 and its Next step 1 is built: Done, add "v218.5 (published 2026-12-12 with the Publish button): `next` and five `Nightly-*` branches merged."; Next steps, drop 1 ("fix Terminal Velocity on Slopes", built on `Nightly-backlog` 2026-12-13); update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done and Next steps
 
 ## Nightly sweep suggestions
 

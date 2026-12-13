@@ -540,3 +540,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 04:01 | Nightly-backlog | backlog: 4 items: Terminal Velocity on Slopes downhill only, Crags comments, sparse Sandbox grids (Crags start 5.5 s -> 3.1 s), layout geometry freed on load; report sweep-reports/2026-12-13-0345-backlog.md; 15 min, efficiency 80
 - 2026-12-13 04:32 | Nightly-bugs | bugs: slice 11 (Rig Editor start: part table, stat defaults and limits, profile and ring maths, Points tool, drawn face); nothing found; report sweep-reports/2026-12-13-0430-bugs.md; 2 min, efficiency 82
 - 2026-12-13 05:15 | Nightly-perf | perf: slice 11; the Rig Editor keeps the drawn face between rebuilds (rebuild 313 -> 239 ms, same output); report sweep-reports/2026-12-13-0515-perf.md; 11 min, efficiency 75
+- 2026-12-13 06:00 | main (docs) | docs: benchmark question (HANDOFF misses v218.5; Next step 1 built)
