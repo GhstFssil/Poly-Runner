@@ -25,6 +25,10 @@
 - (core) tests/core/mud_grip.py, Mud grip: Mud Grip Speed (built-in dial, 30) brakes her on the mud below it, 10 lets her grip, Uphill Floor 0 changes nothing (2026-12-11-backlog-2)
 - (rig_editor) tests/rig_editor/stat_groups.py, Stat groups: the Stats tab's eight headings in order, every stat once with its name and value unchanged (2026-12-11-backlog-2)
 - (mobs) tests/mobs/zero_touch.py, Zero touch: a minion at Damage 0 touching her does nothing (hearts kept, no hurt flash); at Damage 1 the same touch costs a heart with a flash (2026-12-12-run2-backlog)
+- (core) tests/core/terminal_velocity.py (changed), Terminal Velocity on Slopes: a climb is never held (gravity takes more than 5), a stop starts the held amount over (2026-12-13-0345-backlog)
+- (sandbox) tests/sandbox/sparse_grid.py, Sparse grid: Oceana Crags Act 1 starts in under 4.5 s (5.5 s before, 3.1 s after) and she stands on its ground (2026-12-13-0345-backlog)
+- (sandbox) tests/sandbox/layout_free.py, Layout free: loading a new layout frees every geometry of Oceana Crags that nothing else in the scene uses; she stands on the new layout (2026-12-13-0345-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-run2-backlog: 10 min, efficiency 82
+- 2026-12-13-0345-backlog: 15 min, efficiency 80
