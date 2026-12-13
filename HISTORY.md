@@ -546,3 +546,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 07:33 | main (docs) | Portent's backlog and performance & etc. sweeps join the cycle (SWEEPS.md Order); answers no sweep can carry out get a Needs a session line (SWEEPS.md, Answers from Ricky; SWEEP-BACKLOG.md) (Ricky)
 - 2026-12-13 07:37 | main (Docs page) | Dials: backlog 4 to 6, questions 5 to 3 (Gh_stF_ssil)
 - 2026-12-13 07:30 | Nightly-path-editor-edges | path-editor-edges: slice 5; holding G in the 3D View no longer drops the carried stamp on the key repeat (test carry_key_hold); report sweep-reports/2026-12-13-0730-path-editor-edges.md; 23 min, efficiency 62
+- 2026-12-13 09:01 | main (Docs page) | Dials: efficiency 2 to 1, questions 3 to 2 (Gh_stF_ssil)
