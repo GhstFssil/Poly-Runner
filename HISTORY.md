@@ -497,3 +497,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-12 15:00 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 10 answers (Gh_stF_ssil)
 - 2026-12-12 18:39 | main (docs) | docs: 3 docs benchmark question(s) in BACKLOG.md, Nightly Sweep Questions (2026-12-12 run 2)
 - 2026-12-12 19:47 | main | docs: backlog sweep order is build-now answers, then bugs, then ideas, then other answered questions, oldest first (SWEEP-BACKLOG.md); every sweep ends its report and message with a Counts line for the Trends page (SWEEPS.md) (Ricky)
+- 2026-12-12 20:05 | main | docs: CLAUDE.md Shipping: before each commit, check for another session working in the repo and warn Ricky (Ricky approved; rule count unchanged)
