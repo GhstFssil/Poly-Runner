@@ -78,8 +78,11 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 
 ## Nightly Sweep Questions
 - [ ] (C261212) docs: [fact] ARCHITECTURE.md still names the old GitHub workflow: "The workflow replaces the files of a release with the same label" -> "The release hook rebuilds the files of a release with the same label"; Q: make it?; Rec: yes (90%); ARCHITECTURE.md, Branches and versions; asked 2026-12-13
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261212) docs: [fact] HANDOFF.md Done doesn't list v218.1: add "v218.1 (published 2026-12-11): the six `Nightly-*` branches merged."; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done; asked 2026-12-13
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261212) docs: [decision] CLAUDE.md gives `poly-runner.html` as 3.4 MB; it is 6.2 MB: "(3.4 MB, generated, committed)" -> "(about 6 MB, generated, committed)"; Q: make it?; Rec: yes (70%); CLAUDE.md, Project; asked 2026-12-13
+  - A (Ricky, 2026-12-13): Remove the reference to its exact size.
 - [ ] (C261213) backlog: R261129 (paths accept any slope up to 360 degrees) and the two C261205 Surface Run items under Planned, 1. Movement, all sit inside the One Surface plan (phases 3 and 4), which you start: should the sweeps leave them for it?; Rec: yes, leave them for One Surface (80%); BACKLOG.md Planned, 1. Movement; SURFACE-UNITE-PLAN.md; asked 2026-12-13
 - [ ] (C261213) backlog: Efficiency: a `start_level(pg, n)` helper in tests/lib (the Title, Levels, Level N and last-character clicks, then the wait for play), used by the level tests that repeat it; Q: make it?; Rec: yes (60%); tests/lib/rig.py; asked 2026-12-13
 - [ ] (C261213) bugs: Efficiency: the Rig Editor test hook (__rigdbg) also exposes hold, holdT, takeSettings and the Comet / Brass defaults (DEFC, DEFB), so a sweep can check stat limits without copying the source; Q: make it?; Rec: yes (70%); tests/mk_test.py, the __rigdbg hook
