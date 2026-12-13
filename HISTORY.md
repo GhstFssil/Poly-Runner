@@ -544,3 +544,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 06:53 | Nightly-gameplay-edges | gameplay-edges: slice 11; held Ringlet Turns (0-24) and Ringlet Width (0.05-20) in the Rig Editor so a pasted huge value no longer freezes the rebuild; report sweep-reports/2026-12-13-0645-gameplay-edges.md; 8 min, efficiency 78
 - 2026-12-13 07:24 | main (docs) | SWEEPS.md, Answers from Ricky: answered .md-only docs: entries are the docs benchmark's to apply, not the backlog sweep's (Ricky)
 - 2026-12-13 07:33 | main (docs) | Portent's backlog and performance & etc. sweeps join the cycle (SWEEPS.md Order); answers no sweep can carry out get a Needs a session line (SWEEPS.md, Answers from Ricky; SWEEP-BACKLOG.md) (Ricky)
+- 2026-12-13 07:37 | main (Docs page) | Dials: backlog 4 to 6, questions 5 to 3 (Gh_stF_ssil)
