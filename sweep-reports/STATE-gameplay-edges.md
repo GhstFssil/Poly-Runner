@@ -1,10 +1,12 @@
-Next slice: 10
+Next slice: 11
 
 ## Tests added by nights
 - (core) tests/core/seg_respawn.py, a respawn after losing all hearts picks up no Segs on the line back to the spawn (2026-12-05-gameplay-edges)
 - (sandbox) tests/sandbox/ground_chunk.py, loading a layout again and again frees the old Ground Chunks' geometry (2026-12-06-gameplay-edges)
 - (sandbox) tests/sandbox/target_halves.py, a target broken just before the layout is loaded again leaves no halves behind in the scene (2026-12-08-gameplay-edges)
 - (characters) tests/characters/barrier_width.py, Molly's collision width is 1.6 in the Barrier (even after a stat change there) and her stats' width again once it ends (2026-12-11-gameplay-edges)
+- (ui) tests/ui/clear_escape.py, Escape during a second Level Cleared headline in one session keeps the clear screen up and the count running, no pause menu (2026-12-12-run2-gameplay-edges)
 
 ## Time and efficiency by nights
 - 2026-12-12-gameplay-edges: 13 min, efficiency 70
+- 2026-12-12-run2-gameplay-edges: 14 min, efficiency 72
