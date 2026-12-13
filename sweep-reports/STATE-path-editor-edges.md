@@ -1,4 +1,4 @@
-Next slice: 4
+Next slice: 5
 
 ## Tests added by nights
 - (path_editor) tests/path_editor/path_long.py, a path over 100000 units, or a file with negative segment lengths, loads, draws and round-trips without errors (2026-12-04-path-editor-edges)
@@ -12,6 +12,9 @@ Next slice: 4
 - (path_editor) tests/path_editor/old_save.py, a layout kept under the oldest browser key (v1) opens with its path and stamps on the first layer and reopens identical (2026-12-09-path-editor-edges)
 - (path_editor) tests/path_editor/missing_position.py, a layout file whose stamps leave out Across, X or Z opens with them at 0 (never NaN or null) and reloads identical (2026-12-10-path-editor-edges)
 - (path_editor) tests/path_editor/layer_moves.py (extended), a type section's Layer box moving several stamps onto a hidden layer leaves none selected (2026-12-12-path-editor-edges)
+- (path_editor) tests/path_editor/group_spacing.py, Space This Group Evenly spaces only the group's moving platforms (2026-12-12-run2-path-editor-edges)
+- (path_editor) tests/path_editor/tip_text_undo.py, typing a tip's text is one undo step of its own; the next-stamp panel's text never changes the selected tip (2026-12-12-run2-path-editor-edges)
 
 ## Time and efficiency by nights
 - 2026-12-12-path-editor-edges: 2 min, efficiency 88
+- 2026-12-12-run2-path-editor-edges: 10 min, efficiency 72
