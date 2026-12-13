@@ -180,7 +180,7 @@
       if (e >= H0) {
         hRow.hidden = false; hi = Math.min(nh, Math.floor((e - H0) / HS) + 1);
         if (nh === 0) hi = 0;
-        if (hi !== shownH) { shownH = hi; var hh = ''; for (var k = 0; k < hi; k++) hh += '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + HEART_PATH + '"/></svg>'; eHearts.innerHTML = hh + (hi ? '<i>×' + Math.pow(2, hi) + '</i>' : '<i>none left</i>'); }
+        if (hi !== shownH) { shownH = hi; var hh = ''; for (var k = 0; k < hi; k++) hh += hi - k >= 0.75 ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + HEART_PATH + '"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="scHalf"><rect x="0" y="0" width="12" height="24"/></clipPath></defs><path clip-path="url(#scHalf)" d="' + HEART_PATH + '"/></svg>'; eHearts.innerHTML = hh + (hi ? '<i>×' + +Math.pow(2, hi).toFixed(2) + '</i>' : '<i>none left</i>'); }   // a half heart left (hp 2.5) draws as the left half of one
         var lastStart = H0 + Math.max(0, hi - 1) * HS, q = hi ? Math.min(1, (e - lastStart) / 350) : 1;
         sc = hi ? base * Math.pow(2, hi - 1) * (1 + q) : base;
       }
