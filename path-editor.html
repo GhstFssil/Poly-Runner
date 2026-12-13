@@ -1177,6 +1177,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     }
   }
   $('insp').addEventListener('change', function (e) {
+    if (e.target === txUndo) { txUndo = null; renderInsp(); return; }   // typed text: already set, with its undo step, as it was typed
     var gs = e.target.closest('[data-gt]'); if (gs) { groupChange(e.target, gs.dataset.gt); return; }
     var t = e.target, ghost = ghostMode(), o = ghost ? GH : S.objs[sel]; if (!o) return;
     if (t.dataset.oact) return;
@@ -1201,8 +1202,11 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   });
   $('insp').addEventListener('click', function (e) { var b = e.target.closest('button[data-gact]'); if (!b) return; var a = b.dataset.gact; if (a === 'copy') copySel(); else if (a === 'dup') dupSel(); else if (a === 'del') deleteSel(); else if (a === 'split') splitOverlap(); });
   $('insp').addEventListener('change', function (e) { var t = e.target; if (t.dataset.gk !== 'layer' || t.value === '') return; var sl = selList(); if (sl.length < 2) return; snap(); sl.forEach(function (q) { q.layer = +t.value; }); dropUnpickable(); afterEdit(false); renderInsp(); });
-  $('insp').addEventListener('input', function (e) { var gs = e.target.closest('[data-gt]'); if (gs && e.target.tagName === 'TEXTAREA') { selList().forEach(function (q) { if (q.t === gs.dataset.gt) { q.text = e.target.value; DEF[q.t].text = q.text; } }); afterEdit(false); return; }
-    if (e.target.tagName === 'TEXTAREA') { var o = S.objs[sel]; if (o) { o.text = e.target.value; DEF[o.t].text = o.text; afterEdit(false); } } });
+  var txUndo = null;                                             // the text box whose typing already has its undo step (taken before the first key, once each time it is typed into)
+  $('insp').addEventListener('input', function (e) { if (e.target.tagName !== 'TEXTAREA' || ghostMode()) return;   // the next-stamp panel's text is set when it changes, like its other boxes (never on the stamp still selected)
+    var gs = e.target.closest('[data-gt]'), o = S.objs[sel]; if (!gs && !o) return; if (txUndo !== e.target) { snap(); txUndo = e.target; }
+    if (gs) { selList().forEach(function (q) { if (q.t === gs.dataset.gt) { q.text = e.target.value; DEF[q.t].text = q.text; } }); afterEdit(false); return; }
+    o.text = e.target.value; DEF[o.t].text = o.text; afterEdit(false); });
   $('insp').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-oact]'); if (!b) return;
     if (ghostMode() && GH) {                                     // the next-stamp panel's buttons
@@ -1218,7 +1222,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (a === 'split') { var parts2 = splitCrags(o), at2 = S.objs.indexOf(o); S.objs.splice(at2, 1); parts2.forEach(function (c) { S.objs.push(c); }); setSelList(parts2); afterEdit(false); renderInsp(); return; }
     if (a === 'reroll') { o.seed = 1 + Math.floor(Math.random() * 2000000000); afterEdit(false); renderInsp(); return; }
     if (a === 'next') { var c = JSON.parse(JSON.stringify(o)); delete c.id; c.after = o.id; c.turn = 0; c.follow = false; if (o.t === 'cave') { c.rot = 0; c.angSet = false; c.y = 0; } S.objs.push(c); setSel(S.objs.length - 1); afterEdit(false); renderInsp(); return; }
-    if (a === 'space') { var ms = S.objs.filter(function (q) { return q.t === 'platform' && q.group === o.group; }); ms.forEach(function (q, i) { q.phase = Math.round(i * o.period / ms.length * 10) / 10; }); afterEdit(false); renderInsp(); return; }
+    if (a === 'space') { var ms = S.objs.filter(function (q) { return q.t === 'platform' && q.group === o.group && q.move !== 'none'; }); ms.forEach(function (q, i) { q.phase = Math.round(i * o.period / ms.length * 10) / 10; }); afterEdit(false); renderInsp(); return; }
     removeAt(sel); setSel(-1); afterEdit(false); renderInsp(); });
 
   function afterEdit(rerender) {
