@@ -105,6 +105,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) tests: Efficiency: fix the test hook __ray so it works with sprites in the scene (give its Raycaster the camera), so tests can ray-cast the ground instead of reading mesh triangles; Q: make it?; Rec: yes (80%); tests/mk_test.py, hooks (window.__ray)
   - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) docs: [fact] ARCHITECTURE.md still names the old GitHub workflow: "The workflow replaces the files of a release with the same label" -> "The release hook rebuilds the files of a release with the same label"; Q: make it?; Rec: yes (90%); ARCHITECTURE.md, Branches and versions
+- [ ] (C261212) docs: [fact] HANDOFF.md Done doesn't list v218.1: add "v218.1 (published 2026-12-11): the six `Nightly-*` branches merged."; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done
+- [ ] (C261212) docs: [decision] CLAUDE.md gives `poly-runner.html` as 3.4 MB; it is 6.2 MB: "(3.4 MB, generated, committed)" -> "(about 6 MB, generated, committed)"; Q: make it?; Rec: yes (70%); CLAUDE.md, Project
 
 ## Nightly sweep suggestions
 
