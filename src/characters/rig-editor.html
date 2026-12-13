@@ -1687,7 +1687,7 @@ function setPage(pg){
   PAGE=pg;$('aside').setAttribute('data-page',pg);$('#app').setAttribute('data-page',pg);
   if(pg==='mobs'&&tool)toolSet(null);
   SR.querySelectorAll('#pages button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pg===pg));});
-  $('#rigH1').textContent=pg==='mobs'?'Mobs':CHARNAME[c]+': rig editor';
+  $('#rigH1').textContent=pg==='mobs'?'Mobs':CHARNAME[c]+': Rig Editor';
   if(pg==='comet'&&ui.mode==='barrier')setMode('run');
   if(pg==='brass'&&/^(barrier|set|step)$/.test(ui.mode))setMode('run');   /* Brass has no Barrier, Runner's Pose or Strafe */
   if(pg!=='comet'&&/^c[A-Z]/.test(ui.mode))setMode('run');
