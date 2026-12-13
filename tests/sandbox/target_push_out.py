@@ -10,7 +10,7 @@ pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__
 pg.evaluate("j=>__sbStart(j)", J); ticks(pg, 0.5)
 h = pg.evaluate("__hd()")
 chk('she starts facing north and standing still', abs(h[0]) < 1e-6 and h[2] == 0, h[:3])
-d = pg.evaluate("__dbg()")
+d = pg.evaluate("(d=>({z: d.z}))(__dbg())")   # only the field used: copying all of __dbg() (it holds SB) takes about 30 s
 chk('she is pushed out of the target', abs(d['z']) > 3, round(d['z'], 2))
 chk('she is pushed out behind her (south, +z), not forward (north)', d['z'] > 3, round(d['z'], 2))
 chk_errors(g); done(g)
