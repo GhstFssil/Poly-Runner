@@ -542,3 +542,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 05:15 | Nightly-perf | perf: slice 11; the Rig Editor keeps the drawn face between rebuilds (rebuild 313 -> 239 ms, same output); report sweep-reports/2026-12-13-0515-perf.md; 11 min, efficiency 75
 - 2026-12-13 06:00 | main (docs) | docs: benchmark question (HANDOFF misses v218.5; Next step 1 built)
 - 2026-12-13 06:53 | Nightly-gameplay-edges | gameplay-edges: slice 11; held Ringlet Turns (0-24) and Ringlet Width (0.05-20) in the Rig Editor so a pasted huge value no longer freezes the rebuild; report sweep-reports/2026-12-13-0645-gameplay-edges.md; 8 min, efficiency 78
+- 2026-12-13 07:24 | main (docs) | SWEEPS.md, Answers from Ricky: answered .md-only docs: entries are the docs benchmark's to apply, not the backlog sweep's (Ricky)
