@@ -65,22 +65,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261211) backlog: a joined Seg Chain shorter than its Spacing keeps one seg (at its end); tests/path_editor/short_chain.py
-- [x] (C261211) backlog: Layer-Split Overlap sped up (11.7 s -> 32 ms on two 5000-long strips, same piles); tests/path_editor/split_speed.py
-- [x] (C261211) backlog: Rig Editor labels in Title Case (Points Tool, Hair Locks, Draw Tool, Cycle, See-Through, the animation title, Barrier Slam); tests/rig_editor/labels.py
-- [x] (C261211) backlog: working heading hook `__setHd` for the core tests and curves; physics_same and physics_curves re-recorded; tests/core/physics_same.py, tests/core/physics_curves.py
-- [x] (C261211) backlog: path cap on load, + Segment and Stretch too; tests/path_editor/path_cap.py
-- [x] (C261211) backlog: Barrier collision width follows its Radius (1.76 as shipped); tests/characters/barrier_width.py
-- [x] (C261211) backlog: stomp test waits for game state, the no-stomp check after she lands; tests/mobs/stomp_and_damage_tiers.py
-- [x] (C261211) backlog: plates and targets tested on a small layout of the test's own; tests/sandbox/plates_targets.py
-- [x] (C261211) backlog: Shape box in a fixed slot (row 6, column 1), inspector layout test; tests/path_editor/inspector_layout.py
-- [x] (C261211) backlog: Save to Game works from Barrier mode; tests/rig_editor/save_to_game.py
-- [x] (C261211) backlog: Gravity Ramp is a built-in dial (saved values dropped); Mud Grip Speed built-in dial split from Uphill Floor; tests/core/gravity_ramp_dial.py, tests/core/mud_grip.py
-- [x] (C261211) backlog: Stats tab grouped under headings; tests/rig_editor/stat_groups.py
-- [x] (C261211) backlog: SWEEPS.md: test runs write their output to a log file, never piped into tail; SWEEPS.md, Testing rules (docs only)
-- [x] (C261211) backlog: shared Phys set-up (tests/lib/phys.py) for 12 core physics tests; tests/core/physics_same.py and 11 others
-- [x] (C261212) bugs: a minion touch whose damage rounds to nothing (Pyrarmor, Damage 0) does nothing: no hurt flash, no hit cooldown; tests/mobs/zero_touch.py
-- [x] (C261212) bugs: health.js top comment without the hard-landing numbers (a stat that can change); comment only
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Efficiency: a `hurt_flashes(pg)` helper in tests/lib (counts the hurt flashes; tests/mobs/pyrarmor_laser.py and zero_touch.py each carry the same MutationObserver line); Q: make it?; Rec: yes (60%); tests/lib/check.py; asked 2026-12-12
