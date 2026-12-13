@@ -548,3 +548,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 07:30 | Nightly-path-editor-edges | path-editor-edges: slice 5; holding G in the 3D View no longer drops the carried stamp on the key repeat (test carry_key_hold); report sweep-reports/2026-12-13-0730-path-editor-edges.md; 23 min, efficiency 62
 - 2026-12-13 09:01 | main (Docs page) | Dials: efficiency 2 to 1, questions 3 to 2 (Gh_stF_ssil)
 - 2026-12-13 09:08 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 3 answers (Gh_stF_ssil)
+- 2026-12-13 09:11 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 8 answers (Gh_stF_ssil)

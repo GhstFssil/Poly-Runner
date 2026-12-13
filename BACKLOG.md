@@ -84,13 +84,21 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261212) docs: [decision] CLAUDE.md gives `poly-runner.html` as 3.4 MB; it is 6.2 MB: "(3.4 MB, generated, committed)" -> "(about 6 MB, generated, committed)"; Q: make it?; Rec: yes (70%); CLAUDE.md, Project; asked 2026-12-13
   - A (Ricky, 2026-12-13): Remove the reference to its exact size.
 - [ ] (C261213) backlog: R261129 (paths accept any slope up to 360 degrees) and the two C261205 Surface Run items under Planned, 1. Movement, all sit inside the One Surface plan (phases 3 and 4), which you start: should the sweeps leave them for it?; Rec: yes, leave them for One Surface (80%); BACKLOG.md Planned, 1. Movement; SURFACE-UNITE-PLAN.md; asked 2026-12-13
+  - A (Ricky, 2026-12-13): yes, leave them for One Surface
 - [ ] (C261213) backlog: Efficiency: a `start_level(pg, n)` helper in tests/lib (the Title, Levels, Level N and last-character clicks, then the wait for play), used by the level tests that repeat it; Q: make it?; Rec: yes (60%); tests/lib/rig.py; asked 2026-12-13
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) bugs: Efficiency: the Rig Editor test hook (__rigdbg) also exposes hold, holdT, takeSettings and the Comet / Brass defaults (DEFC, DEFB), so a sweep can check stat limits without copying the source; Q: make it?; Rec: yes (70%); tests/mk_test.py, the __rigdbg hook
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf: Make the Rig Editor's drawn-face canvas a CPU canvas (willReadFrequently), so a Face-stat edit's rebuild skips the GPU readback (about 75 ms headless, likely less on a real GPU)? The face's edge pixels shift slightly (antialiasing), and Molly's saved face too after the next Save to game; Rec: no (65%); src/characters/rig-editor.html faceSheet
+  - A (Ricky, 2026-12-13): no
 - [ ] (C261213) perf: Efficiency: commit a Rig Editor rebuild timer as tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes) so perf nights don't rewrite one; Q: make it?; Rec: yes (75%); tests/tools, SWEEP-PERF.md The work
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf: Efficiency: note in SWEEPS.md that rig_editor tests take about 3 minutes each, so each runs in its own `timeout 240` command; Q: make it?; Rec: yes (70%); SWEEPS.md, Testing rules
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) docs: [fact] HANDOFF.md misses v218.5 and its Next step 1 is built: Done, add "v218.5 (published 2026-12-12 with the Publish button): `next` and five `Nightly-*` branches merged."; Next steps, drop 1 ("fix Terminal Velocity on Slopes", built on `Nightly-backlog` 2026-12-13); update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done and Next steps
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) gameplay-edges: Efficiency: a `paste(settings)` helper on the Rig test harness (fills Apply Pasted Settings, clicks it, waits for the rebuild), used by pasted_settings, ringlet_limits and the sweeps' probes in place of their own line; Q: make it?; Rec: yes (65%); tests/lib/rig.py
+  - A (Ricky, 2026-12-13): yes
 
 ## Nightly sweep suggestions
 
