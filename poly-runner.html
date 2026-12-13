@@ -9645,7 +9645,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     { k: 'phys.stepUp', l: 'Step Up (a ledge she steps up with no speed loss)', u: 'units', lo: 0, hi: 4, st: 0.1, d: 1, ch: 'all', v: function () { return STEP_UP; }, set: function (x) { STEP_UP = x; } },
     { k: 'phys.maxTurn', l: 'Fastest Heading Swing', u: 'rad/s', lo: 1, hi: 20, st: 0.5, d: 7, ch: 'all', v: function () { return MAX_TURN; }, set: function (x) { MAX_TURN = x; } },
     { k: 'phys.scrub', l: 'Turn Scrub (share of speed lost per radian turned)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.1, ch: 'all', v: function () { return SCRUB; }, set: function (x) { SCRUB = x; } },
-    { k: 'phys.termSlope', l: 'Terminal Velocity on Slopes (1 = on: gravity\'s part along the ground is held to Terminal Velocity too, both ways)', u: '(1 = on)', lo: 0, hi: 1, st: 1, d: 0, ch: 'all', v: function () { return TERM_SLOPE; }, set: function (x) { TERM_SLOPE = Math.round(x); } },
+    { k: 'phys.termSlope', l: 'Terminal Velocity on Slopes (1 = on: gravity\'s part along the ground is held to Terminal Velocity too, going downhill only)', u: '(1 = on)', lo: 0, hi: 1, st: 1, d: 0, ch: 'all', v: function () { return TERM_SLOPE; }, set: function (x) { TERM_SLOPE = Math.round(x); } },
     { k: 'phys.mudGrip', l: 'Mud Grip Speed (slower than this on the mud ramp she cannot grip)', u: 'Zips', lo: 0, hi: 80, st: 1, d: 30, ch: 'all', v: function () { return MUD_GRIP / TILE; }, set: function (x) { MUD_GRIP = x * TILE; } },
     { k: 'phys.gramp', l: 'Gravity Ramp (% more pull for every second gravity has pulled, no limit; starts over when gravity\'s part of her speed is back to 0)', u: '%/s', lo: 0, hi: 200, st: 1, d: 0, ch: 'all', v: function () { return GRAMP * 100; }, set: function (x) { GRAMP = x / 100; } },
     { k: 'phys.airGrip', l: 'Air Grip (share of steering left in the air)', u: 'x', lo: 0, hi: 1, st: 0.01, d: 0.35, ch: 'all', v: function () { return AIR_GRIP; }, set: function (x) { AIR_GRIP = x; } }
@@ -9778,9 +9778,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (d < 0 && s > 0 && t > 0) { var k = t / s; VP.drive *= k; VP.grav *= k; VP.push *= k; } else VP.push += d;
   }
   function vpY(v) { if (v === 0) { VP.gy = VP.py = VP.ta = 0; return; } var d = v - VP.gy - VP.py; if (Math.abs(d) >= 1e-6) VP.py += d; }   // her vy is now v: a jump, a launch or wind is a push; landing clears both
-  function vpTermGround() {                                    // Terminal Velocity on Slopes: gravity's part along the ground held to TERM_V, either way (off by default)
-    if (!TERM_SLOPE) return;
-    var x = VP.grav > TERM_V ? VP.grav - TERM_V : VP.grav < -TERM_V ? VP.grav + TERM_V : 0;
+  function vpTermGround(down) {                                // Terminal Velocity on Slopes (off by default): gravity's part along the ground held to TERM_V, only while her velocity plus gravity's push points downhill (down > 0); a climb is never held, so gravity always slows it. A stop (that sum 0) clears the parts, so the held amount starts over
+    if (!TERM_SLOPE || !(down > 0)) return;
+    var x = VP.grav > TERM_V ? VP.grav - TERM_V : 0;
     if (!x) return;
     VP.grav -= x; speed = Math.max(0, speed - x); if (speed === 0) vpTo(0); PHYS.lim = 'Terminal Velocity';
   }
@@ -9870,14 +9870,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       speed = Math.max(0, speed + (pull - fric) * sdt);
       VP.grav += pull * sdt; vpTo(speed);                    // gravity's part takes the pull; friction comes off every part in proportion
     }
-    vpTermGround(); vpRampGround(g0, pull, sdt);
+    vpTermGround(speed * pull); vpRampGround(g0, pull, sdt);
     return fricN;
   }
   function physFallLine(perpD, fricN, chg, mudStall, sdt) {
     if (grounded && !wallOn && slA > 0 && !keys.s && playing && !fpOn) {   // the fall line drags her heading round toward downhill, whether she runs or stands. Running across a slope (along a banked path, say) the pull is stronger still, so it takes real steering to hold a line and from about 55 degrees it cannot be held
       var aP = perpD * slA;   // the part of the slope's pull across her heading (units/s^2): a pure vector sum, no multipliers
       var dpsi;
-      if (speed >= 8) { var vP = aP * sdt, sF = speed; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); VP.grav += speed - sF; vpTermGround(); }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
+      if (speed >= 8) { var vP = aP * sdt, sF = speed; dpsi = Math.atan2(vP, speed); speed = Math.hypot(speed, vP); VP.grav += speed - sF; var hd = -Math.sin(heading) * slDx - Math.cos(heading) * slDz; vpTermGround(sF * hd + Math.abs(vP) * Math.sqrt(Math.max(0, 1 - hd * hd))); }   // a true vector sum: her velocity plus the pull, so her direction turns and her speed follows from the new velocity
       else if ((slA > fricN && !chg) || mudStall) dpsi = Math.max(-MAX_TURN * sdt, Math.min(MAX_TURN * sdt, aP / Math.max(speed, 8) * sdt));   // at a crawl or standing a true sum would swing her round at once
       else dpsi = 0;                                           // standing on a slope friction can hold: it does not turn her
       if (plOn) heading = plHu + fromPl(toPl(wrapA(heading - plHu)) + dpsi); else heading += dpsi;
@@ -9996,7 +9996,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var ps = wrapA(heading + w.th), vf = speed * Math.cos(ps), vl = speed * Math.sin(ps), s0 = speed, g0 = VP.grav;
     var g = GRAV * (1 - (wSlow || 0)) * (1 + GRAMP * VP.tg), gT = -g * w.tY, gA = g * w.aY;   // gravity on the surface: along it (a climb costs speed, a descent adds it) and across it (toward the lower side); Gravity Ramp as on slopes
     vf += gT * sdt; vl += gA * sdt; speed = Math.hypot(vf, vl);
-    VP.grav += speed - s0; vpTermGround(); vpRampGround(g0, Math.abs(gT) + Math.abs(gA) > 1e-3, sdt);   // gravity's part takes what it gave or took
+    VP.grav += speed - s0; vpTermGround(vf * gT + vl * gA); vpRampGround(g0, Math.abs(gT) + Math.abs(gA) > 1e-3, sdt);   // gravity's part takes what it gave or took
     if (speed > 0.5) heading += wrapA(Math.atan2(vl, vf) - ps); else { vf = speed * Math.cos(ps); vl = speed * Math.sin(ps); }
     ps = wrapA(heading + w.th); vf = speed * Math.cos(ps); vl = speed * Math.sin(ps);
     srStick = srPush(w, vf); PHYS.stick = srStick;
@@ -10640,7 +10640,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // ---- Level 2, Oceana Crags: a flat, light brown stone runway 20 wide running -Z from a start pad, with deep water 10 below its edge. It lies
   // far east of everything in level 1 (which ends near x 1100), so none of level 1's tips, trees, Segs or gates are anywhere near it. ----
   var L2_X = 30000, L2_MIN = 20000, L2_HW = 10, L2_Z0 = 40, L2_SBZ = 0, L2_LEN = 30, L2_Y = 40, WATER_Y = L2_Y - 10, L2_VOID = -300;
-  // The runway is a centre line of pieces: 2,100 straight (the start pad and 2,000 of runway), a shallow 45 degree left (west) turn of radius 800,
+  // The runway is a centre line of pieces: 70 straight (the start pad), a shallow 45 degree left (west) turn of radius 800,
   // a 135 degree right turn of the same radius that leaves her heading due east, a 200 straightaway, then a short ramp at 30 degrees.
   var L2_PIECES = [], L2_BOX = [1e9, -1e9, 1e9, -1e9], L2_S = 0, L2_PS = 0, L2_PI = 0, L2_STRAIGHT0 = 0, L2_RAMP0 = 0, L2_RAMP_L = 45, L2_RAMP_T = Math.tan(Math.PI / 6), L2_EASE = 6, L2_STYLE_ZONE = 15, L2_GAP = 300, L2_LAND1 = 200, L2_GAPX = 2025, L2_CURVE_R = 150, L2_CURVE_UP = 15, L2_CLIMB_TURN = 79.7, L2_PEAK_X = 2048, L2_PEAK_Z = -1697, L2_PEAK_Y = 125, L2_CLIMB_I = 0, L2_CLIMB_SL = 0, L2_CAVE_Z = -1404, L2_CAVE_Y = 107, L2_CAVE_L = 100, L2_CAVE_I = 0, L2_CAVE_GAP0 = 8, L2_RAMP_I = 0, L2_BAYEND_I = 0, L2_LAND1_I = 0, L2_RAMP2_I = 0, L2_LAND2_I = 0;
   // The way out of the cave: a narrow path (6 wide) down a 30 degree slope to ground level, then 2,000 units on between walls of rock. L2_NSEGS lists its bends as [length, turn in radians (+ left)].
@@ -10684,7 +10684,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     for (var nj = L2_NAR0; nj < L2_PIECES.length; nj++) L2_PIECES[nj].nar = true;
   })();
   // ---- The Crags: a 500-wide range of brown rock spikes. Its centre line starts 200 east and 200 north of the caution sign, runs south across the final runway, bends west
-  // in a quarter circle that meets the start's z line 1,000 east of the start, and carries on 200 west. Its shore slopes down into the water on every side. ----
+  // in a quarter circle that ends heading west at X 0, Z 1000, and carries on 500 west. Its shore slopes down into the water on every side. ----
   var MT_HW = 500, MT_SKIRT = 612, MT_BASE = L2_Y - 5, MT_TOP = WATER_Y + 300, MT_S = 0, MT_LC = 500, l2Kind = 1;
   var MT_P0X = 0, MT_P0Z = 0, MT_R = 0, MT_ZA = 0, MT_LA = 0, MT_LTOT = 0;
   (function () {
@@ -10694,8 +10694,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     L2_BOX[0] = Math.min(L2_BOX[0], L2_X - MT_LC - MT_SKIRT - 20); L2_BOX[1] = Math.max(L2_BOX[1], MT_P0X + MT_SKIRT + 20);
     L2_BOX[2] = Math.min(L2_BOX[2], MT_P0Z - 140); L2_BOX[3] = Math.max(L2_BOX[3], MT_ZA + MT_R + MT_SKIRT + 20);
   })();
-  // The Tunnel: a block of rock across the runway, 100 west of the range's centre line, with an octagonal opening 30 across (flat top, 8.3 per side) whose top is only 2 above
-  // the runway. Only the top 2 of the octagon clear the floor, so a standing Molly (3.6 tall) meets a wall, and a sliding one (1 tall) passes under it.
   // Sideways distance to the range's centre line (the shore starts at MT_HW); sets MT_S, how far along it. Past either end the shore starts at once.
   function mtDist(x, z) {
     var best = 1e9, d, t = z - MT_P0Z, zc = MT_ZA + MT_R, xe = MT_P0X - MT_R;
@@ -10745,7 +10743,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return best;
   }
-  // ---- The Sink: an irregular ovoid of low, poisoned ground set into the crags between Z -500 and Z -1500 (about 750 across). Its rim was fitted (OV_SC: the rim's
+  // ---- The Sink: an irregular ovoid of low, poisoned ground set into the crags between Z -500 and Z -1500 (about 350 across). Its rim was fitted (OV_SC: the rim's
   // distance from the centre at 48 angles, as a fraction of the ovoid's own outline) to run through the gaps between the crags that are already there. The ground is rolling
   // hills with small crags scattered over it, each with ground all round it; everything outside the crags is toxic. ----
   var OV_CX = L2_X + 1672, OV_CZ = -1000, OV_A = 175, OV_B = 500, OV_N = 3.2, OV_Y = 50, OV_SC = [1.008, 0.991, 1.018, 1.024, 0.996, 0.975, 0.975, 0.985, 0.985, 0.974, 0.964, 0.953, 0.939, 0.926, 0.912, 0.915, 0.958, 1.014, 1.028, 1.000, 0.990, 1.009, 1.015, 1.015, 1.035, 1.044, 1.018, 1.003, 1.034, 1.066, 1.055, 1.016, 0.984, 0.980, 1.002, 1.022, 1.031, 1.046, 1.064, 1.078, 1.084, 1.049, 0.988, 0.959, 0.955, 0.964, 1.005, 1.034], ovTox = 0, ovCrag = 0, ovK = 0;
@@ -10895,7 +10893,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // coordinates (the path starts at 0, 0 heading north) and shifted by L3_X into the world. ----
   var L3_X = 0;   // where a layout sits in the world: at the origin (the old hand-made levels sampled for their terrain keep their own coordinates, see oldWorldH)
   var SB = null, sbNoRamps = false;                              // sbNoRamps: while each ramp's foot is measured, ramps are left out of the ground
-  function sbHash(c) { return { c: c, m: {} }; }
+  function sbHash(c) { return { c: c, m: {}, bb: null }; }   // a grid of cells c across; bb: the lowest and highest column, then row, that hold anything (null: empty), so a lookup skips the empty cells round them
   var TOX_C = 32;
   function sbToxAt(B, ex, z) { return B.toxH ? B.toxH.m[(Math.floor(ex / TOX_C) + 4096) * 8192 + Math.floor(z / TOX_C) + 4096] : null; }   // the toxic patches whose reach covers this point's cell (or null)
   function sbIn(e, x, z, g) {                                  // is (x, z) inside this footprint entry, grown by g? Rounded pieces are discs along the line; squared pieces are short oriented boxes (e.hl along the line, e.half across)
@@ -10903,9 +10901,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var dx = x - e.x, dz = z - e.z, c = Math.cos(e.th), s = Math.sin(e.th);
     return Math.abs(dx * c + dz * s) <= e.half + g && Math.abs(dx * s - dz * c) <= e.hl + g;
   }
-  function sbAdd(h, x, z, v) { var k = (Math.floor(x / h.c) + 4096) * 8192 + Math.floor(z / h.c) + 4096; (h.m[k] || (h.m[k] = [])).push(v); }
+  function sbAdd(h, x, z, v) {
+    var i = Math.floor(x / h.c), j = Math.floor(z / h.c), k = (i + 4096) * 8192 + j + 4096, b = h.bb || (h.bb = [i, i, j, j]); (h.m[k] || (h.m[k] = [])).push(v);
+    if (i < b[0]) b[0] = i; if (i > b[1]) b[1] = i; if (j < b[2]) b[2] = j; if (j > b[3]) b[3] = j;
+  }
   function sbNear(h, x, z, rad, fn) {
-    var i0 = Math.floor((x - rad) / h.c), i1 = Math.floor((x + rad) / h.c), j0 = Math.floor((z - rad) / h.c), j1 = Math.floor((z + rad) / h.c);
+    var b = h.bb; if (!b) return;                                // only the cells inside the filled range: the rest are empty
+    var i0 = Math.max(b[0], Math.floor((x - rad) / h.c)), i1 = Math.min(b[1], Math.floor((x + rad) / h.c)), j0 = Math.max(b[2], Math.floor((z - rad) / h.c)), j1 = Math.min(b[3], Math.floor((z + rad) / h.c));
     for (var i = i0; i <= i1; i++) for (var j = j0; j <= j1; j++) { var a = h.m[(i + 4096) * 8192 + j + 4096]; if (a) for (var q = 0; q < a.length; q++) fn(a[q]); }
   }
   function cragLayout(c) {                                       // a patch of crags: where each stands and how big, from the patch's seed (the same seed always gives the same crags)
@@ -11235,7 +11237,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         B.objs.forEach(function (o) { if (o.t === 'ledge') { var q0 = shapeAt(o, 0); o.dk = onDk(q0.x, q0.z); } });
         keepHl.forEach(function (h) { h.dk = onDk(h.x, h.z); });
       } finally { B.ledgeH = keepLH; B.hills = keepHl; B.hillsT = keepHT; SB = keepSB1; }
-      var dLH = sbHash(ledgeH.c), anyDL = false;
+      var dLH = sbHash(ledgeH.c), anyDL = false; dLH.bb = ledgeH.bb && ledgeH.bb.slice();   // the moved entries lie within ledgeH's range
       for (var lhk in ledgeH.m) ledgeH.m[lhk] = ledgeH.m[lhk].filter(function (e) { if (!e.o.dk) return true; (dLH.m[lhk] || (dLH.m[lhk] = [])).push(e); anyDL = true; return false; });
       B.dLedgeH = anyDL ? dLH : null; B.dHills = B.hills.filter(function (h) { return h.dk; }); B.hills = B.hills.filter(function (h) { return !h.dk; }); B.hillsT = B.hills.filter(function (h) { return h.T !== undefined; });
       B.dHillR = 0; B.dHills.forEach(function (h) { B.dHillR = Math.max(B.dHillR, h.r); });
@@ -11253,7 +11255,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (lT.length) { var keepSB = SB; SB = B; try { lT.forEach(function (o) { var q0 = shapeAt(o, 0); if (o.dk) { sbNoBump = true; try { o.hgt = o.T - sbDeckTop(L3_X + q0.x, q0.z, null); } finally { sbNoBump = false; } } else o.hgt = o.T - level3H(L3_X + q0.x, q0.z); }); } finally { SB = keepSB; } }   // a ledge with a true Y: its top is at it where the ledge starts (and keeps the ground's shape along it)
     return B;
   }
-  function sbDispose() { if (SB) { SB.meshes.forEach(function (m) { scene.remove(m); }); (SB.tgBits || []).forEach(function (b) { scene.remove(b.m); }); } SB = null; }   // a broken target's halves hang on the scene itself (sbTargetBreak), not on its group
+  function sbDispose() {                                        // the old layout leaves the scene and its geometry is freed (a broken target's halves hang on the scene itself, sbTargetBreak, not on its group)
+    if (SB) {
+      var gone = [], keep = new Set();
+      SB.meshes.forEach(function (m) { scene.remove(m); gone.push(m); }); (SB.tgBits || []).forEach(function (b) { scene.remove(b.m); gone.push(b.m); });
+      scene.traverse(function (o) { if (o.geometry) keep.add(o.geometry); });   // geometry something left in the scene still shares (a cached model) is kept
+      var done = new Set();
+      gone.forEach(function (m) { m.traverse(function (o) { var g = o.geometry; if (g && !keep.has(g) && !done.has(g)) { done.add(g); g.dispose(); } }); });
+    }
+    SB = null;
+  }
 
   // ---- Caves: a tunnel (or, from 80 degrees up, a shaft) bored into the ground. The ground is a height map and cannot hold a ceiling over a floor, so where the tunnel is under the surface the surface stays as its roof, the tunnel is a separate swept mesh, and Molly is moved onto the tunnel's own floor while she is inside it. Where the tunnel would break the surface the ground is cut down to its floor. ----
   function cavePoly(shape, w, h, roll) {
@@ -11337,10 +11348,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     B.caves.forEach(doCave);
     B.noCave = false;
   }
-  function sbAddC(h, x, z, v) {                                   // sbAdd for the cave hashes, which also keep the range of cells that hold anything (bb: lowest and highest column, then row)
-    sbAdd(h, x, z, v); var i = Math.floor(x / h.c), j = Math.floor(z / h.c), b = h.bb || (h.bb = [i, i, j, j]);
-    if (i < b[0]) b[0] = i; if (i > b[1]) b[1] = i; if (j < b[2]) b[2] = j; if (j > b[3]) b[3] = j;
-  }
+  function sbAddC(h, x, z, v) { sbAdd(h, x, z, v); }             // the cave hashes (sbAdd keeps their range of filled cells, bb, as for every grid)
   function sbCaveMiss(h, x, z, rad) {                             // true when every cell sbNear(h, x, z, rad) would look in is outside that range, so it would find nothing (the same cell arithmetic as sbNear)
     var b = h.bb; return !b || Math.floor((x + rad) / h.c) < b[0] || Math.floor((x - rad) / h.c) > b[1] || Math.floor((z + rad) / h.c) < b[2] || Math.floor((z - rad) / h.c) > b[3];
   }
@@ -11885,7 +11893,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   var WIND_WIDE = 60;                                             // winds wider than this go in a coarser grid of their own
   function sbWindWide(B) {                                        // the wide winds' grid, made the first time it is asked: each piece filed in every cell its box reaches, so a lookup reads one cell
-    var h = sbHash(64); B.windW = h;
+    var h = sbHash(64); B.windW = h; h.bb = [-4096, 4095, -4096, 4095];   // filled directly, not by sbAdd: no range kept
     B.windWL.forEach(function (e) {
       var r = e.half + e.hl + 1e-6, i0 = Math.floor((e.x - r) / h.c), i1 = Math.floor((e.x + r) / h.c), j0 = Math.floor((e.z - r) / h.c), j1 = Math.floor((e.z + r) / h.c), i, j, k;
       for (i = i0; i <= i1; i++) for (j = j0; j <= j1; j++) { k = (i + 4096) * 8192 + j + 4096; (h.m[k] || (h.m[k] = [])).push(e); }
