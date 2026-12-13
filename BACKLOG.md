@@ -7,6 +7,16 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
+- [ ] (C261212) backlog: Efficiency: a `hurt_flashes(pg)` helper in tests/lib counts the hurt flashes; tests/mobs/pyrarmor_laser.py and zero_touch.py use it in place of their own MutationObserver line; tests/lib/check.py. answered 2026-12-12
+- [ ] (C261212) bugs: The pause menu's Checkpoints screen lists only the checkpoints reached this run; Dev Mode's list keeps them all; showScreen('cps') and cpFill, src/ui/menu-wiring.js; spawnAt, src/core/spawn.js. answered 2026-12-12
+- [ ] (C261212) bugs: Efficiency: tools/reslice.py counts <style> blocks and plain markup at a fraction of their size, so a code slice holds more code; tools/reslice.py. answered 2026-12-12
+- [ ] (C261212) perf: The Tavern Account's sign-in library starts just after the first frame (requestIdleCallback), not at start-up (about 28 ms before the first frame); the Tavern Account button appears a moment later; src/ui/tavern-account.js, the IIFE at the top. answered 2026-12-12
+- [ ] (C261212) perf: Efficiency: SWEEP-PERF.md says a speed-up is kept or dropped from an A/B of the real function in the before and after builds, never from a copy of the code timed on its own; SWEEP-PERF.md The work. answered 2026-12-12
+- [ ] (C261212) gameplay-edges: The Physics Recorder's Export button refreshes its frame count about once a second while recording; src/ui/screens.js, physRecTick and setPhysRec. answered 2026-12-12
+- [ ] (C261212) gameplay-edges: Efficiency: SWEEPS.md's Testing rules: every test command runs with the tool's own timeout raised to 250 seconds, so it stays in the foreground and needs no background wait loop; SWEEPS.md, Testing rules. answered 2026-12-12
+- [ ] (C261212) path-editor-edges: A layout file's Width is held to 2-40 on load, and a number given as text reads as 0, as the boxes do (Load From Box and the game); path-editor.html $('load').onclick ~1442, src/sandbox/sandbox.js ~135. answered 2026-12-12
+- [ ] (C261212) path-editor-edges: Efficiency: SWEEPS.md's Testing rules: run a newly written test alone (python3 tests/<area>/<name>.py) until it works before putting it in a run_area.py command, which re-runs a failure twice; SWEEPS.md, Testing rules. answered 2026-12-12
+- [ ] (C261212) tests: Efficiency: the test hook __ray works with sprites in the scene (its Raycaster gets the camera), so tests can ray-cast the ground instead of reading mesh triangles; tests/mk_test.py, hooks (window.__ray). answered 2026-12-12
 - [ ] (C261212) bugs: Toxic ground's heart loss is clamped at 0 like the other damage paths, so at half a heart her health never reads -0.5 before she is sent back; src/sandbox/sandbox.js toxic ground (~1504, 1513, 1519). answered 2026-12-12
 - [ ] (C261212) bugs: Efficiency: run_area.py shows the failing test's own file and line, not only Playwright's last line; tests/run_area.py failure summary. answered 2026-12-12
 - [ ] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick. answered 2026-12-12
@@ -29,7 +39,6 @@ Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets 
 - [ ] (C261208) gameplay-edges: Plates are checked along her path each frame, not only where she ends up, so she presses even the smallest plate (radius 0.5) at Barrier speed (60 u/s); src/sandbox/sandbox.js, sbTrigTick. answered 2026-12-10
 - [ ] (C261208) path-editor-edges: A new stamp, paste or preset placed onto a hidden or locked layer shows that layer (unhidden and unlocked) so the stamp stays visible and selectable; path-editor.html, stampTool (~447) and pasteSnap (~1673). answered 2026-12-10
 - [ ] (C261208) backlog: Respawn messages, part 2 (C261204 gameplay-edges, split 2026-12-08-backlog): remove spawnAt's unused message argument (and spawnStart's) and every caller's message ('Back at checkpoint n', 'Back at the start', ''), across core, sandbox and ui in one change (Ricky OK'd the three areas); src/core/spawn.js spawnAt, src/sandbox/sandbox.js spawnStart, src/ui/screens.js, menu.js, menu-wiring.js, path-editor-host.js. answered 2026-12-09
-- [ ] (C261205) Terminal Velocity on Slopes (built-in dial): limit gravity's part only while the sum of her velocity and gravity's push points along gravity (downhill); going up it is never held, so gravity always slows a climb. When that sum is 0 it counts as an acceleration reset (the held amount starts over). answered 2026-12-09
 - [ ] (C261205) Auto-slab for the pillar (sandbox): a normal segment within reach of a 3D segment gets a Slab Thickness on its own, so it no longer makes a solid pillar she can be lifted onto (Y 238 to 1983 in one frame); workaround meanwhile: Slab Thickness (10) by hand; src/sandbox/sandbox.js, src/physics/ground.js. Waits on the One Surface Q1 below.
 - [ ] (C261211) **Q:** One Surface Q1, scope: the full plan in SURFACE-UNITE-PLAN.md now, or the auto-slab above first? Rec: the auto-slab now, the full plan when Ricky wants it (80%)
 - [ ] (C261211) **Q:** One Surface Q2, feel: re-record `physics_same` and the Test Track curves once, within a tolerance, since her movement on paths changes slightly? Rec: yes, every Test Track curve within 2% (75%)
@@ -38,9 +47,6 @@ Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets 
 - [ ] (C261211) **Q:** One Surface Q5, caves: Rec: they stay part of the terrain for this project (85%)
 - [ ] (C261211) **Q:** One Surface Q6, saved data: Rec: no migration; the frozen keys `p3`, `pt0`, `pitch`, `sw`, `hx` keep their meaning (90%)
 - [ ] (C261211) One Surface phases (Ricky starts them; not for the sweeps), plan in SURFACE-UNITE-PLAN.md: 0 baselines (tests); 1 one ground query `surfaceAt` (sandbox, physics; no change in play); 2 paths leave the height map, a deck on every level (sandbox; fixes the pillar); 3 Surface Run on every path (physics); 4 objects and mobs on surfaces (sandbox, mobs; closes C261205 mobs on 3D segments); 5 one segment kind in the Path Editor (takes in R261205 Rise field); 6 cleanup (`wl`, `dsk`).
-- [ ] (C261206) bugs: Fix the words of four Oceana Crags comments to match the code (the numbers stay): the first straight is 70 (not "2,100"), the range carries on 500 west ending at X 0, Z 1000 (not 200), drop or correct the "Tunnel" comment with no tunnel code under it, the Sink is about 350 across (not 750); src/level2/level2.js lines 4, 48, 58, 108. answered 2026-12-09
-- [ ] (C261206) perf: Make the Sandbox's spatial lookup sparse (a Map, a bounding box per grid, or rows of filled cells) so it stops scanning empty cells (about a fifth of all CPU on Oceana Crags while ground is built); a restructure of every Sandbox grid; src/sandbox/sandbox.js sbHash/sbAdd/sbNear, and sbBuild line 346 which edits the grids directly. answered 2026-12-09
-- [ ] (C261206) gameplay-edges: Loading a layout frees the old layout's geometry (the Crags 2 sea, the deck, stamps), after checking each kind for geometry shared between meshes; src/sandbox/sandbox.js sbDispose. answered 2026-12-09
 
 ### 1. Movement
 - [ ] (R261129) Paths should accept any slope value up to 360 degrees. 180 would be fully upside down. (Large, in stages: Slope Angle is capped at ±85° and Bank at ±90°, and the ground is a height map; wall paths' tilted-plane handling would grow into a stick-to-the-path system.) Ricky (2026-12-03): Slope Angle and Bank together. No stick speed upside down: passing vertical she keeps her speed as a stick budget that drains at gravity's rate (straight up at 80 Zips -> sticks as long as gravity takes to stop an 80 Zips climb in the air), then falls off.
@@ -65,32 +71,23 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261211) backlog: a joined Seg Chain shorter than its Spacing keeps one seg (at its end); tests/path_editor/short_chain.py
-- [x] (C261211) backlog: Layer-Split Overlap sped up (11.7 s -> 32 ms on two 5000-long strips, same piles); tests/path_editor/split_speed.py
-- [x] (C261211) backlog: Rig Editor labels in Title Case (Points Tool, Hair Locks, Draw Tool, Cycle, See-Through, the animation title, Barrier Slam); tests/rig_editor/labels.py
-- [x] (C261211) backlog: working heading hook `__setHd` for the core tests and curves; physics_same and physics_curves re-recorded; tests/core/physics_same.py, tests/core/physics_curves.py
-- [x] (C261211) backlog: path cap on load, + Segment and Stretch too; tests/path_editor/path_cap.py
-- [x] (C261211) backlog: Barrier collision width follows its Radius (1.76 as shipped); tests/characters/barrier_width.py
-- [x] (C261211) backlog: stomp test waits for game state, the no-stomp check after she lands; tests/mobs/stomp_and_damage_tiers.py
-- [x] (C261211) backlog: plates and targets tested on a small layout of the test's own; tests/sandbox/plates_targets.py
-- [x] (C261211) backlog: Shape box in a fixed slot (row 6, column 1), inspector layout test; tests/path_editor/inspector_layout.py
-- [x] (C261211) backlog: Save to Game works from Barrier mode; tests/rig_editor/save_to_game.py
-- [x] (C261211) backlog: Gravity Ramp is a built-in dial (saved values dropped); Mud Grip Speed built-in dial split from Uphill Floor; tests/core/gravity_ramp_dial.py, tests/core/mud_grip.py
-- [x] (C261211) backlog: Stats tab grouped under headings; tests/rig_editor/stat_groups.py
-- [x] (C261211) backlog: SWEEPS.md: test runs write their output to a log file, never piped into tail; SWEEPS.md, Testing rules (docs only)
-- [x] (C261211) backlog: shared Phys set-up (tests/lib/phys.py) for 12 core physics tests; tests/core/physics_same.py and 11 others
-- [x] (C261212) bugs: a minion touch whose damage rounds to nothing (Pyrarmor, Damage 0) does nothing: no hurt flash, no hit cooldown; tests/mobs/zero_touch.py
-- [x] (C261212) bugs: health.js top comment without the hard-landing numbers (a stat that can change); comment only
+- [x] (C261205) backlog: Terminal Velocity on Slopes holds gravity's part only going downhill; a climb is never held; a stop starts it over; tests/core/terminal_velocity.py
+- [x] (C261206) backlog: Oceana Crags' four comments match the code (first straight 70, 500 west to X 0 Z 1000, no Tunnel, Sink about 350 across); comments only
+- [x] (C261206) backlog: Sandbox grids keep their range of filled cells, so lookups skip empty ones (Oceana Crags starts in 3.1 s, was 5.5 s); tests/sandbox/sparse_grid.py
+- [x] (C261206) backlog: Loading a layout frees the old layout's geometry, keeping any the scene still shares; tests/sandbox/layout_free.py
 
 ## Nightly Sweep Questions
-- [ ] (C261212) backlog: Efficiency: a `hurt_flashes(pg)` helper in tests/lib (counts the hurt flashes; tests/mobs/pyrarmor_laser.py and zero_touch.py each carry the same MutationObserver line); Q: make it?; Rec: yes (60%); tests/lib/check.py; asked 2026-12-12
-- [ ] (C261212) bugs: With half a heart left at the Level Cleared count the score is multiplied by 2^2.5 = 5.66 (each half heart worth √2); keep that, count only whole hearts (×4), or halfway (×6)?; Rec: keep ×5.66 (60%); runScore, src/ui/screens.js
-- [ ] (C261212) bugs: The pause menu's Checkpoints screen lists every checkpoint in the layout (its comment says only those reached this run), and one not yet reached starts with a full clock; list only reached ones there?; Rec: yes on the pause menu, keep all in Dev Mode (55%); showScreen('cps') and cpFill, src/ui/menu-wiring.js; spawnAt, src/core/spawn.js
-- [ ] (C261212) bugs: Efficiency: tools/reslice.py counts <style> blocks and plain markup at a fraction of their size, so a code slice holds more code (slice 10 was a third CSS and markup); Q: make it?; Rec: yes (65%); tools/reslice.py
-- [ ] (C261212) perf: The Tavern Account sets up its sign-in library at start-up, about 28 ms before the first frame, even for players who never sign in; start it just after the first frame instead (the Tavern Account button appears a moment later)? Rec: yes, from requestIdleCallback after the first frame (60%); src/ui/tavern-account.js, the IIFE at the top
-- [ ] (C261212) perf: Efficiency: judge whether a speed-up is worth keeping from an A/B of the real function in the before and after builds, never from a copy of the code timed on its own; Q: make it?; Rec: yes (75%); SWEEP-PERF.md The work
-- [ ] (C261212) gameplay-edges: The Physics Recorder's Export button reads "(0 frames)" the whole time it records and only shows the count once it is turned off; Rec: refresh the count about once a second while recording (55%); src/ui/screens.js, physRecTick and setPhysRec
-- [ ] (C261212) gameplay-edges: Efficiency: every test command runs with the tool's own timeout raised to 250 seconds, so it stays in the foreground and needs no background wait loop; Q: make it?; Rec: yes (75%); SWEEPS.md, Testing rules
+- [ ] (C261212) docs: [fact] ARCHITECTURE.md still names the old GitHub workflow: "The workflow replaces the files of a release with the same label" -> "The release hook rebuilds the files of a release with the same label"; Q: make it?; Rec: yes (90%); ARCHITECTURE.md, Branches and versions; asked 2026-12-13
+- [ ] (C261212) docs: [fact] HANDOFF.md Done doesn't list v218.1: add "v218.1 (published 2026-12-11): the six `Nightly-*` branches merged."; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done; asked 2026-12-13
+- [ ] (C261212) docs: [decision] CLAUDE.md gives `poly-runner.html` as 3.4 MB; it is 6.2 MB: "(3.4 MB, generated, committed)" -> "(about 6 MB, generated, committed)"; Q: make it?; Rec: yes (70%); CLAUDE.md, Project; asked 2026-12-13
+- [ ] (C261213) backlog: R261129 (paths accept any slope up to 360 degrees) and the two C261205 Surface Run items under Planned, 1. Movement, all sit inside the One Surface plan (phases 3 and 4), which you start: should the sweeps leave them for it?; Rec: yes, leave them for One Surface (80%); BACKLOG.md Planned, 1. Movement; SURFACE-UNITE-PLAN.md; asked 2026-12-13
+- [ ] (C261213) backlog: Efficiency: a `start_level(pg, n)` helper in tests/lib (the Title, Levels, Level N and last-character clicks, then the wait for play), used by the level tests that repeat it; Q: make it?; Rec: yes (60%); tests/lib/rig.py; asked 2026-12-13
+- [ ] (C261213) bugs: Efficiency: the Rig Editor test hook (__rigdbg) also exposes hold, holdT, takeSettings and the Comet / Brass defaults (DEFC, DEFB), so a sweep can check stat limits without copying the source; Q: make it?; Rec: yes (70%); tests/mk_test.py, the __rigdbg hook
+- [ ] (C261213) perf: Make the Rig Editor's drawn-face canvas a CPU canvas (willReadFrequently), so a Face-stat edit's rebuild skips the GPU readback (about 75 ms headless, likely less on a real GPU)? The face's edge pixels shift slightly (antialiasing), and Molly's saved face too after the next Save to game; Rec: no (65%); src/characters/rig-editor.html faceSheet
+- [ ] (C261213) perf: Efficiency: commit a Rig Editor rebuild timer as tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes) so perf nights don't rewrite one; Q: make it?; Rec: yes (75%); tests/tools, SWEEP-PERF.md The work
+- [ ] (C261213) perf: Efficiency: note in SWEEPS.md that rig_editor tests take about 3 minutes each, so each runs in its own `timeout 240` command; Q: make it?; Rec: yes (70%); SWEEPS.md, Testing rules
+- [ ] (C261213) docs: [fact] HANDOFF.md misses v218.5 and its Next step 1 is built: Done, add "v218.5 (published 2026-12-12 with the Publish button): `next` and five `Nightly-*` branches merged."; Next steps, drop 1 ("fix Terminal Velocity on Slopes", built on `Nightly-backlog` 2026-12-13); update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done and Next steps
+- [ ] (C261213) gameplay-edges: Efficiency: a `paste(settings)` helper on the Rig test harness (fills Apply Pasted Settings, clicks it, waits for the rebuild), used by pasted_settings, ringlet_limits and the sweeps' probes in place of their own line; Q: make it?; Rec: yes (65%); tests/lib/rig.py
 
 ## Nightly sweep suggestions
 
@@ -101,10 +98,6 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261204) tests: Missing test: Pitch, her frame tilts nose up rising and nose down falling; src/core/loop.js "Pitch".
 - [ ] (C261204) tests: Missing test: Drift crouch shows while drifting; src/core/loop.js "Drift".
 - [ ] (C261205) No test: View 3D picking (tests/path_editor/view3d_picking.py deleted by the path-editor-edges sweep: Shift+click add / remove in the 3D View failed 2 of 4 runs after one fix attempt; may be a real intermittent fault)
-- [ ] (C261205) tests: Missing test: Walls, a path banked past 80 degrees is a tilted plane she runs on as on flat ground (and can leave); src/sandbox/sandbox.js "Walls" (~815).
-- [ ] (C261205) tests: Missing test: cave mouth, where a cave meets the terrain the ground over its opening is left out so she can run straight in; src/sandbox/sandbox.js ~1694.
-- [ ] (C261205) tests: Missing test: Height With Others Independent and Additive (Ledge, Hill, Crags) in the game, only Supersede is tested; src/sandbox/sandbox.js (heightMode).
-- [ ] (C261205) tests: Missing test: tile streaming, the ground's 100 x 100 tiles build nearest first around her and drop out of range without gaps or seams where she stands; src/sandbox/sandbox.js ~1703, ~1877.
 - [ ] (C261206) tests: Missing test: Strafe streaks, would check the light lines appear during a sidestep and are gone 0.3 s after; src/characters/strafe-streaks.js
 - [ ] (C261207) tests: Missing test: minion chase, within 100 units a minion chases her and tops out at 10 Zips, an idle one only turns to face her; src/mobs/mobs.js (updateMobs, chase)
 - [ ] (C261207) tests: Missing test: touch damage, a minion touched from the side without the Barrier costs a heart, then the hit cooldown, its head is harmless; src/mobs/mobs.js (touch rules)
