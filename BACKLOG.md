@@ -71,10 +71,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261205) backlog: Terminal Velocity on Slopes holds gravity's part only going downhill; a climb is never held; a stop starts it over; tests/core/terminal_velocity.py
-- [x] (C261206) backlog: Oceana Crags' four comments match the code (first straight 70, 500 west to X 0 Z 1000, no Tunnel, Sink about 350 across); comments only
-- [x] (C261206) backlog: Sandbox grids keep their range of filled cells, so lookups skip empty ones (Oceana Crags starts in 3.1 s, was 5.5 s); tests/sandbox/sparse_grid.py
-- [x] (C261206) backlog: Loading a layout frees the old layout's geometry, keeping any the scene still shares; tests/sandbox/layout_free.py
 
 ## Nightly Sweep Questions
 - [ ] (C261212) docs: [fact] ARCHITECTURE.md still names the old GitHub workflow: "The workflow replaces the files of a release with the same label" -> "The release hook rebuilds the files of a release with the same label"; Q: make it?; Rec: yes (90%); ARCHITECTURE.md, Branches and versions; asked 2026-12-13
