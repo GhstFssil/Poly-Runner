@@ -95,6 +95,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) gameplay-edges: Efficiency: a `paste(settings)` helper on the Rig test harness (fills Apply Pasted Settings, clicks it, waits for the rebuild), used by pasted_settings, ringlet_limits and the sweeps' probes in place of their own line; Q: make it?; Rec: yes (65%); tests/lib/rig.py
   - A (Ricky, 2026-12-13): yes
+- [ ] (C261213) tests: Efficiency: tests read only the __dbg() fields they check (pg.evaluate("__dbg().z")), since copying all of it holds the Sandbox state and takes about 30 s; Q: make it?; Rec: yes (85%); ARCHITECTURE.md, Run and test
 
 ## Nightly sweep suggestions
 
