@@ -541,3 +541,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 04:32 | Nightly-bugs | bugs: slice 11 (Rig Editor start: part table, stat defaults and limits, profile and ring maths, Points tool, drawn face); nothing found; report sweep-reports/2026-12-13-0430-bugs.md; 2 min, efficiency 82
 - 2026-12-13 05:15 | Nightly-perf | perf: slice 11; the Rig Editor keeps the drawn face between rebuilds (rebuild 313 -> 239 ms, same output); report sweep-reports/2026-12-13-0515-perf.md; 11 min, efficiency 75
 - 2026-12-13 06:00 | main (docs) | docs: benchmark question (HANDOFF misses v218.5; Next step 1 built)
+- 2026-12-13 06:53 | Nightly-gameplay-edges | gameplay-edges: slice 11; held Ringlet Turns (0-24) and Ringlet Width (0.05-20) in the Rig Editor so a pasted huge value no longer freezes the rebuild; report sweep-reports/2026-12-13-0645-gameplay-edges.md; 8 min, efficiency 78

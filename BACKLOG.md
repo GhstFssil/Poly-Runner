@@ -87,6 +87,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261213) perf: Efficiency: commit a Rig Editor rebuild timer as tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes) so perf nights don't rewrite one; Q: make it?; Rec: yes (75%); tests/tools, SWEEP-PERF.md The work
 - [ ] (C261213) perf: Efficiency: note in SWEEPS.md that rig_editor tests take about 3 minutes each, so each runs in its own `timeout 240` command; Q: make it?; Rec: yes (70%); SWEEPS.md, Testing rules
 - [ ] (C261213) docs: [fact] HANDOFF.md misses v218.5 and its Next step 1 is built: Done, add "v218.5 (published 2026-12-12 with the Publish button): `next` and five `Nightly-*` branches merged."; Next steps, drop 1 ("fix Terminal Velocity on Slopes", built on `Nightly-backlog` 2026-12-13); update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done and Next steps
+- [ ] (C261213) gameplay-edges: Efficiency: a `paste(settings)` helper on the Rig test harness (fills Apply Pasted Settings, clicks it, waits for the rebuild), used by pasted_settings, ringlet_limits and the sweeps' probes in place of their own line; Q: make it?; Rec: yes (65%); tests/lib/rig.py
 
 ## Nightly sweep suggestions
 
