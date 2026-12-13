@@ -2,7 +2,7 @@
   // coordinates (the path starts at 0, 0 heading north) and shifted by L3_X into the world. ----
   var L3_X = 0;   // where a layout sits in the world: at the origin (the old hand-made levels sampled for their terrain keep their own coordinates, see oldWorldH)
   var SB = null, sbNoRamps = false;                              // sbNoRamps: while each ramp's foot is measured, ramps are left out of the ground
-  function sbHash(c) { return { c: c, m: {} }; }
+  function sbHash(c) { return { c: c, m: {}, bb: null }; }   // a grid of cells c across; bb: the lowest and highest column, then row, that hold anything (null: empty), so a lookup skips the empty cells round them
   var TOX_C = 32;
   function sbToxAt(B, ex, z) { return B.toxH ? B.toxH.m[(Math.floor(ex / TOX_C) + 4096) * 8192 + Math.floor(z / TOX_C) + 4096] : null; }   // the toxic patches whose reach covers this point's cell (or null)
   function sbIn(e, x, z, g) {                                  // is (x, z) inside this footprint entry, grown by g? Rounded pieces are discs along the line; squared pieces are short oriented boxes (e.hl along the line, e.half across)
@@ -10,9 +10,13 @@
     var dx = x - e.x, dz = z - e.z, c = Math.cos(e.th), s = Math.sin(e.th);
     return Math.abs(dx * c + dz * s) <= e.half + g && Math.abs(dx * s - dz * c) <= e.hl + g;
   }
-  function sbAdd(h, x, z, v) { var k = (Math.floor(x / h.c) + 4096) * 8192 + Math.floor(z / h.c) + 4096; (h.m[k] || (h.m[k] = [])).push(v); }
+  function sbAdd(h, x, z, v) {
+    var i = Math.floor(x / h.c), j = Math.floor(z / h.c), k = (i + 4096) * 8192 + j + 4096, b = h.bb || (h.bb = [i, i, j, j]); (h.m[k] || (h.m[k] = [])).push(v);
+    if (i < b[0]) b[0] = i; if (i > b[1]) b[1] = i; if (j < b[2]) b[2] = j; if (j > b[3]) b[3] = j;
+  }
   function sbNear(h, x, z, rad, fn) {
-    var i0 = Math.floor((x - rad) / h.c), i1 = Math.floor((x + rad) / h.c), j0 = Math.floor((z - rad) / h.c), j1 = Math.floor((z + rad) / h.c);
+    var b = h.bb; if (!b) return;                                // only the cells inside the filled range: the rest are empty
+    var i0 = Math.max(b[0], Math.floor((x - rad) / h.c)), i1 = Math.min(b[1], Math.floor((x + rad) / h.c)), j0 = Math.max(b[2], Math.floor((z - rad) / h.c)), j1 = Math.min(b[3], Math.floor((z + rad) / h.c));
     for (var i = i0; i <= i1; i++) for (var j = j0; j <= j1; j++) { var a = h.m[(i + 4096) * 8192 + j + 4096]; if (a) for (var q = 0; q < a.length; q++) fn(a[q]); }
   }
   function cragLayout(c) {                                       // a patch of crags: where each stands and how big, from the patch's seed (the same seed always gives the same crags)
@@ -342,7 +346,7 @@
         B.objs.forEach(function (o) { if (o.t === 'ledge') { var q0 = shapeAt(o, 0); o.dk = onDk(q0.x, q0.z); } });
         keepHl.forEach(function (h) { h.dk = onDk(h.x, h.z); });
       } finally { B.ledgeH = keepLH; B.hills = keepHl; B.hillsT = keepHT; SB = keepSB1; }
-      var dLH = sbHash(ledgeH.c), anyDL = false;
+      var dLH = sbHash(ledgeH.c), anyDL = false; dLH.bb = ledgeH.bb && ledgeH.bb.slice();   // the moved entries lie within ledgeH's range
       for (var lhk in ledgeH.m) ledgeH.m[lhk] = ledgeH.m[lhk].filter(function (e) { if (!e.o.dk) return true; (dLH.m[lhk] || (dLH.m[lhk] = [])).push(e); anyDL = true; return false; });
       B.dLedgeH = anyDL ? dLH : null; B.dHills = B.hills.filter(function (h) { return h.dk; }); B.hills = B.hills.filter(function (h) { return !h.dk; }); B.hillsT = B.hills.filter(function (h) { return h.T !== undefined; });
       B.dHillR = 0; B.dHills.forEach(function (h) { B.dHillR = Math.max(B.dHillR, h.r); });
@@ -360,7 +364,16 @@
     if (lT.length) { var keepSB = SB; SB = B; try { lT.forEach(function (o) { var q0 = shapeAt(o, 0); if (o.dk) { sbNoBump = true; try { o.hgt = o.T - sbDeckTop(L3_X + q0.x, q0.z, null); } finally { sbNoBump = false; } } else o.hgt = o.T - level3H(L3_X + q0.x, q0.z); }); } finally { SB = keepSB; } }   // a ledge with a true Y: its top is at it where the ledge starts (and keeps the ground's shape along it)
     return B;
   }
-  function sbDispose() { if (SB) { SB.meshes.forEach(function (m) { scene.remove(m); }); (SB.tgBits || []).forEach(function (b) { scene.remove(b.m); }); } SB = null; }   // a broken target's halves hang on the scene itself (sbTargetBreak), not on its group
+  function sbDispose() {                                        // the old layout leaves the scene and its geometry is freed (a broken target's halves hang on the scene itself, sbTargetBreak, not on its group)
+    if (SB) {
+      var gone = [], keep = new Set();
+      SB.meshes.forEach(function (m) { scene.remove(m); gone.push(m); }); (SB.tgBits || []).forEach(function (b) { scene.remove(b.m); gone.push(b.m); });
+      scene.traverse(function (o) { if (o.geometry) keep.add(o.geometry); });   // geometry something left in the scene still shares (a cached model) is kept
+      var done = new Set();
+      gone.forEach(function (m) { m.traverse(function (o) { var g = o.geometry; if (g && !keep.has(g) && !done.has(g)) { done.add(g); g.dispose(); } }); });
+    }
+    SB = null;
+  }
 
   // ---- Caves: a tunnel (or, from 80 degrees up, a shaft) bored into the ground. The ground is a height map and cannot hold a ceiling over a floor, so where the tunnel is under the surface the surface stays as its roof, the tunnel is a separate swept mesh, and Molly is moved onto the tunnel's own floor while she is inside it. Where the tunnel would break the surface the ground is cut down to its floor. ----
   function cavePoly(shape, w, h, roll) {
@@ -444,10 +457,7 @@
     B.caves.forEach(doCave);
     B.noCave = false;
   }
-  function sbAddC(h, x, z, v) {                                   // sbAdd for the cave hashes, which also keep the range of cells that hold anything (bb: lowest and highest column, then row)
-    sbAdd(h, x, z, v); var i = Math.floor(x / h.c), j = Math.floor(z / h.c), b = h.bb || (h.bb = [i, i, j, j]);
-    if (i < b[0]) b[0] = i; if (i > b[1]) b[1] = i; if (j < b[2]) b[2] = j; if (j > b[3]) b[3] = j;
-  }
+  function sbAddC(h, x, z, v) { sbAdd(h, x, z, v); }             // the cave hashes (sbAdd keeps their range of filled cells, bb, as for every grid)
   function sbCaveMiss(h, x, z, rad) {                             // true when every cell sbNear(h, x, z, rad) would look in is outside that range, so it would find nothing (the same cell arithmetic as sbNear)
     var b = h.bb; return !b || Math.floor((x + rad) / h.c) < b[0] || Math.floor((x - rad) / h.c) > b[1] || Math.floor((z + rad) / h.c) < b[2] || Math.floor((z - rad) / h.c) > b[3];
   }
@@ -992,7 +1002,7 @@
   }
   var WIND_WIDE = 60;                                             // winds wider than this go in a coarser grid of their own
   function sbWindWide(B) {                                        // the wide winds' grid, made the first time it is asked: each piece filed in every cell its box reaches, so a lookup reads one cell
-    var h = sbHash(64); B.windW = h;
+    var h = sbHash(64); B.windW = h; h.bb = [-4096, 4095, -4096, 4095];   // filled directly, not by sbAdd: no range kept
     B.windWL.forEach(function (e) {
       var r = e.half + e.hl + 1e-6, i0 = Math.floor((e.x - r) / h.c), i1 = Math.floor((e.x + r) / h.c), j0 = Math.floor((e.z - r) / h.c), j1 = Math.floor((e.z + r) / h.c), i, j, k;
       for (i = i0; i <= i1; i++) for (j = j0; j <= j1; j++) { k = (i + 4096) * 8192 + j + 4096; (h.m[k] || (h.m[k] = [])).push(e); }
