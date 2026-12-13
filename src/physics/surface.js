@@ -89,7 +89,7 @@
     var ps = wrapA(heading + w.th), vf = speed * Math.cos(ps), vl = speed * Math.sin(ps), s0 = speed, g0 = VP.grav;
     var g = GRAV * (1 - (wSlow || 0)) * (1 + GRAMP * VP.tg), gT = -g * w.tY, gA = g * w.aY;   // gravity on the surface: along it (a climb costs speed, a descent adds it) and across it (toward the lower side); Gravity Ramp as on slopes
     vf += gT * sdt; vl += gA * sdt; speed = Math.hypot(vf, vl);
-    VP.grav += speed - s0; vpTermGround(); vpRampGround(g0, Math.abs(gT) + Math.abs(gA) > 1e-3, sdt);   // gravity's part takes what it gave or took
+    VP.grav += speed - s0; vpTermGround(vf * gT + vl * gA); vpRampGround(g0, Math.abs(gT) + Math.abs(gA) > 1e-3, sdt);   // gravity's part takes what it gave or took
     if (speed > 0.5) heading += wrapA(Math.atan2(vl, vf) - ps); else { vf = speed * Math.cos(ps); vl = speed * Math.sin(ps); }
     ps = wrapA(heading + w.th); vf = speed * Math.cos(ps); vl = speed * Math.sin(ps);
     srStick = srPush(w, vf); PHYS.stick = srStick;
