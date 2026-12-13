@@ -27,7 +27,7 @@ Six sweeps each take a small, fixed share of the work every night, unattended, a
 - Never build from a `## Task:` section of BACKLOG.md.
 
 ## Names
-- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-05-bugs`. A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261205) bugs: `.
+- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-05-bugs`. Under the sweep cycle a sweep can run more than once a day, so the prompt gives each run its label, `YYYY-MM-DD HH:MM`: "tonight" and "the night" then mean that run, and `<night>` is `YYYY-MM-DD-HHMM-<tag>` (BACKLOG.md entry codes keep the date). A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261205) bugs: `.
 - State: `sweep-reports/STATE-<tag>.md`. Report: `sweep-reports/<night>.md`. Screenshots and other files: `sweep-reports/<night>/`.
 
 ## State
@@ -108,7 +108,7 @@ Ricky answers on the Tavern landing's Nightly Sweep Questions page (dev accounts
 - The version: one decimal per merge to `main` (ARCHITECTURE.md, Branches and versions).
 
 ## The nightly run
-The sweeps run on the home server, one after another, so the small box never runs two at once and their pushes to `main` never meet: `/srv/sweeps/nightly`, started by the user timer `nightly-sweeps.timer` at 0:00 America/Chicago (Tavern-Manager's `SERVER.md`, Nightly sweeps). Order: BSH backlog, performance & etc.; Lifebrained backlog, performance & etc.; Poly Runner backlog, bugs, perf, gameplay edges, Editor edges & etc., tests; Tavern backlog, performance & etc.; then the Tavern docs benchmark last, so it sees the others' docs. Each sweep starts in a fresh clone, `/srv/sweeps/work/<repo>`, of the server repo `/srv/git/<repo>.git` (its `origin`), runs headless with no approval prompts and at most 90 minutes, and writes its final message to `/srv/sweeps/logs/<date>-<repo>-<tag>.md` (the whole session: the `.log` beside it, kept 60 days). Each sweep's prompt is the one below, with the sweep's name and file filled in:
+The sweeps run on the home server, one after another, so the small box never runs two at once and their pushes to `main` never meet: `/srv/sweeps/nightly`, started one sweep a slot, around the clock, by the sweep cycle (`/srv/sweeps/cycle`; Tavern-Manager's SWEEPS.md, The sweep cycle; Tavern-Manager's `SERVER.md`, Sweeps). Order: BSH backlog, performance & etc.; Lifebrained backlog, performance & etc.; Poly Runner backlog, bugs, perf, gameplay edges, Editor edges & etc., tests; Tavern backlog, performance & etc.; the Tavern docs benchmark has its own daily slot, so it sees the others' docs. Each sweep starts in a fresh clone, `/srv/sweeps/work/<repo>`, of the server repo `/srv/git/<repo>.git` (its `origin`), runs headless with no approval prompts and at most 90 minutes, and writes its final message to `/srv/sweeps/logs/<date>-<HHMM>-<repo>-<tag>.md` (HHMM: its start) (the whole session: the `.log` beside it, kept 60 days). Each sweep's prompt is the one below, with the sweep's name and file filled in:
 ```
 You are the nightly <sweep name> sweep for Ricky's game Poly Runner. Nobody is watching this session: never ask questions.
 
