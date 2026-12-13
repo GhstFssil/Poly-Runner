@@ -15784,7 +15784,7 @@ var CHANGELOG = [
       var tg = e.composedPath()[0], tn = tg && tg.tagName, typing = tn === 'INPUT' || tn === 'TEXTAREA' || tn === 'SELECT' || (tg && tg.isContentEditable);
       var locked = document.pointerLockElement === canvas, k = (e.key || '').toLowerCase(), mods = e.ctrlKey || e.metaKey || e.altKey, inEd = e.composedPath().indexOf(peHost) >= 0;
       if (V3.carry && !typing && !mods && (k === 'g' || k === 'escape')) {   // carrying: G drops, Esc cancels (locked, the browser frees the mouse too)
-        if (k !== 'escape') e.preventDefault(); e.stopPropagation(); if (t === 'keydown') { if (k === 'g') v3CarryDrop(false); else v3CarryCancel(); } return;
+        if (k !== 'escape') e.preventDefault(); e.stopPropagation(); if (t === 'keydown' && !e.repeat) { if (k === 'g') v3CarryDrop(false); else v3CarryCancel(); } return;   // a held G's repeats neither drop nor pick it up again
       }
       if (!V3.carry && !typing && !mods && k === 'g') { e.preventDefault(); e.stopPropagation(); if (t === 'keydown' && !e.repeat) v3CarryStart(); return; }
       if (locked) {
