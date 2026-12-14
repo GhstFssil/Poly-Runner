@@ -81,18 +81,31 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 
 ## Nightly Sweep Questions
 - [ ] (C261213) docs: [fact] HANDOFF.md misses v218.8 and still calls a fixed bug in progress: Done, add "v218.8 (published 2026-12-13 10:10 with the Publish button): `next` and four `Nightly-*` branches merged."; In progress, drop the Terminal Velocity on Slopes clause (fixed in v218.8), keeping the pillar one; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done and In progress; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes
 - [ ] (R261206) backlog: Faceplant instead of damage, what "carries on over the surface" does: when a ledge lip or steep face tops out on ground she can stand on no more than half her Collision Box Height above her feet, she goes up onto it keeping her speed and heading, then does the usual Faceplant skid, and a higher top bumps as today?; Rec: yes (55%); src/physics/ground.js physMove bumps; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes
 - [ ] (R261206) backlog: Level start animations (camera starts low facing her and sweeps round, "3, 2, 1, Go!", a boxer-hop or a runner's-pose animation in the Rig Editor, the pose one starting her at 50 Zips on "Go!"): which animation plays, set per character, per level, or the player's pick?; Rec: per character (60%); src/characters, src/core/spawn.js; asked 2026-12-14
+  - A (Ricky, 2026-12-14): per level
 - [ ] (C261214) backlog: Glance-off: hitting a Sandbox ledge used as a wall at a slant leaves her stuck on its face instead of sliding along (0 Zips at 45 degrees even with W held); fix it?; Rec: yes (90%); src/physics/ground.js physMove, the ledge-face branches after a bump; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) backlog: Efficiency: a `trace(pg, seconds)` helper in tests/lib samples her state every frame, so probes and tests stop writing their own frame loop; Q: make it?; Rec: yes (60%); tests/lib/check.py; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) bugs: Efficiency: the Rig Editor Draw test's "fit under 400 ms" check fails on this server on the current and previous build alike (about 500 ms), so a night that touches Draw re-runs it for nothing; Q: raise the limit to 800 ms?; Rec: yes (75%); tests/rig_editor/draw.py, last checks
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
+  - A (Ricky, 2026-12-14): Yes
 - [ ] (C261214) perf: Efficiency: the test copy turns every part into text on each rebuild (about 28 ms) for the welds tests; do it only when a test asks, so rebuild timings are true; Q: make it?; Rec: yes (65%); tests/mk_test.py
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) gameplay-edges: Efficiency: the Rig Editor close-up tools can't start on this server (numpy is missing and tests/lib/rig_visual.py imports it at the top); import it only inside greens(); Q: make it?; Rec: yes (85%); tests/lib/rig_visual.py
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) path-editor-edges: The desktop app always plays the update folder over its built-in game, so installing a newer app still shows the older game until she is updated by the button or Game > Use built-in version; should the newer of the two win?; Rec: yes, compare the version labels (55%); desktop/main.js gameDir
+  - A (Ricky, 2026-12-14): No, leave it.
 - [ ] (C261214) path-editor-edges: The downloads page says to "paste its contents over ~/.config/PolyRunner/game", which with the unzipped download can give game/game and change nothing; reword to "paste what is inside the game folder over ..."?; Rec: yes (80%); site/index.html (and the release notes written by the server hook)
+  - A (Ricky, 2026-12-14): No, leave it.
 - [ ] (C261214) path-editor-edges: Efficiency: tests/setup.sh installs no fonts, so the release build cannot run in a sweep clone without hunting for them (tools/mk_electron.py expects /tmp/fx); have setup.sh put them there?; Q: make it?; Rec: yes (70%); tests/setup.sh
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) tests: Efficiency: when a test part comes round again, reread only the tests added or changed since its last night (tonight 13 unchanged, sound tests were reread for nothing); Q: make it?; Rec: yes (60%); SWEEP-TESTS.md, The work, step 3
+  - A (Ricky, 2026-12-14): yes
 
 ## Nightly sweep suggestions
 
