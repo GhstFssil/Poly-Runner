@@ -1,5 +1,26 @@
 [
   {
+    "v": "v218.8",
+    "d": "Dec 13, 2026",
+    "t": "Nightly fixes",
+    "g": [
+      [
+        "Changed",
+        [
+          "Nightly 2026-12-13-0345-backlog: report counts",
+          "Nightly 2026-12-13-0345-backlog: report and state",
+          "Loading a layout frees the old layout's geometry",
+          "Sandbox grids keep their filled range: lookups skip empty cells",
+          "Oceana Crags: four comments match the code",
+          "Terminal Velocity on Slopes: hold only going downhill, never a climb",
+          "Nightly 2026-12-13-0645-gameplay-edges: hold Ringlet Turns and Width",
+          "Nightly 2026-12-13-0515-perf: keep the Rig Editor's drawn face between rebuilds",
+          "Nightly 2026-12-13-0730-path-editor-edges: G repeat no longer drops a carried stamp"
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v218.5",
     "d": "Dec 12, 2026",
     "t": "Nightly fixes",

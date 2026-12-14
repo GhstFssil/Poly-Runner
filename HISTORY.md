@@ -543,6 +543,12 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 06:00 | main (docs) | docs: benchmark question (HANDOFF misses v218.5; Next step 1 built)
 - 2026-12-13 06:53 | Nightly-gameplay-edges | gameplay-edges: slice 11; held Ringlet Turns (0-24) and Ringlet Width (0.05-20) in the Rig Editor so a pasted huge value no longer freezes the rebuild; report sweep-reports/2026-12-13-0645-gameplay-edges.md; 8 min, efficiency 78
 - 2026-12-13 07:24 | main (docs) | SWEEPS.md, Answers from Ricky: answered .md-only docs: entries are the docs benchmark's to apply, not the backlog sweep's (Ricky)
+- 2026-12-13 07:33 | main (docs) | Portent's backlog and performance & etc. sweeps join the cycle (SWEEPS.md Order); answers no sweep can carry out get a Needs a session line (SWEEPS.md, Answers from Ricky; SWEEP-BACKLOG.md) (Ricky)
+- 2026-12-13 07:37 | main (Docs page) | Dials: backlog 4 to 6, questions 5 to 3 (Gh_stF_ssil)
+- 2026-12-13 07:30 | Nightly-path-editor-edges | path-editor-edges: slice 5; holding G in the 3D View no longer drops the carried stamp on the key repeat (test carry_key_hold); report sweep-reports/2026-12-13-0730-path-editor-edges.md; 23 min, efficiency 62
+- 2026-12-13 09:01 | main (Docs page) | Dials: efficiency 2 to 1, questions 3 to 2 (Gh_stF_ssil)
+- 2026-12-13 09:08 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 3 answers (Gh_stF_ssil)
+- 2026-12-13 09:11 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 8 answers (Gh_stF_ssil)
 - 2026-12-13 03:50 | Nightly-backlog | backlog: Terminal Velocity on Slopes holds gravity's part only going downhill; a climb is never held (C261205, answered 2026-12-09); tests/core/terminal_velocity.py
 - 2026-12-13 03:50 | Nightly-backlog | backlog: Oceana Crags comments match the code (first straight 70, range carries on 500 west to X 0 Z 1000, no Tunnel comment, Sink about 350 across) (C261206 bugs, answered 2026-12-09); comments only, no tests
 - 2026-12-13 03:56 | Nightly-backlog | backlog: Sandbox grids keep their range of filled cells (bb) so sbNear skips empty cells; Oceana Crags starts in 3.1 s instead of 5.5 s, ground identical at 14,641 points (C261206 perf, answered 2026-12-09); tests/sandbox/sparse_grid.py
@@ -552,3 +558,13 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 05:15 | Nightly-perf | perf: slice 11; the Rig Editor keeps the drawn face between rebuilds (rebuild 313 -> 239 ms, same output); report sweep-reports/2026-12-13-0515-perf.md; 11 min, efficiency 75
 - 2026-12-13 06:53 | Nightly-gameplay-edges | gameplay-edges: slice 11; held Ringlet Turns (0-24) and Ringlet Width (0.05-20) in the Rig Editor so a pasted huge value no longer freezes the rebuild; report sweep-reports/2026-12-13-0645-gameplay-edges.md; 8 min, efficiency 78
 - 2026-12-13 07:30 | Nightly-path-editor-edges | path-editor-edges: slice 5; holding G in the 3D View no longer drops the carried stamp on the key repeat (test carry_key_hold); report sweep-reports/2026-12-13-0730-path-editor-edges.md; 23 min, efficiency 62
+- 2026-12-13 10:10 | v218.8 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges; version 218.5 to 218.8; 4 parked BACKLOG entries deleted; no SQL change
+- 2026-12-13 11:15 | Nightly-tests | tests: sandbox 2/3; sped up stamp_ends (48 -> 17 s), target_push_out (39 -> 8 s), raised_goal (38 -> 9 s), same checks; 12 pass, 0 flaky, 0 failing; report sweep-reports/2026-12-13-1115-tests.md; 20 min, efficiency 78
+- 2026-12-13 17:57 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 1 answer (Gh_stF_ssil)
+- 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky)
+- 2026-12-13 23:45 | main (docs) | docs: applied Ricky's answers (2026-12-13 23:45 run): ARCHITECTURE release hook wording, CLAUDE.md size removed, HANDOFF v218.1 and v218.5
+- 2026-12-13 23:48 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-13 23:45 run)
+- 2026-12-14 00:15 | Nightly-backlog | backlog: items C261204 mud ramp test, C261208 heading hook 2 and 3, wind bottom, plates, stamp layer; report sweep-reports/2026-12-14-0000-backlog.md; 15 min, efficiency 78
+- 2026-12-14 01:28 | Nightly-bugs | bugs: slice 12 (Rig Editor: hair locks, part builder, welded joints); Draw with ringlets on now fits the line the built lock follows (it kept wrapping under the head); report sweep-reports/2026-12-14-0115-bugs.md; 13 min, efficiency 66
+- 2026-12-14 02:48 | Nightly-perf | perf: slice 12; Rig Editor rebuild about 13% faster (face ray test, weld distance search, point ID lookup), same model; report sweep-reports/2026-12-14-0230-perf.md; 18 min, efficiency 72
+- 2026-12-14 04:19 | Nightly-gameplay-edges | gameplay-edges: slice 12 (Rig Editor model and poses); nothing found; report sweep-reports/2026-12-14-0345-gameplay-edges.md; 34 min, efficiency 62
