@@ -12118,13 +12118,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function sbTrigTick(dt, now) {                                 // plates: pressed while she stands on one (or for good, unless set to only while she stands); targets: move, are solid, and break at speed
     var B = SB, pp = player.position, ex = pp.x - L3_X, ez = pp.z, i;
     if (!B.movers.length) B.T += dt;                             // the level clock (the platforms' block keeps it when there are any)
+    var mx = B.prevOK ? ex - B.px : 0, mz = B.prevOK ? ez - B.pz : 0, md = Math.hypot(mx, mz), pn = 1;
+    if (md <= Math.abs(speed) * dt * 1.5 + 1) pn = Math.max(1, Math.ceil(md / 0.4)); else mx = mz = 0;   // plates are checked all along her way since last frame, so speed cannot carry her over one (farther than she runs is a jump from place to place: only where she is)
     for (i = 0; i < B.plates.length; i++) {
-      var pl = B.plates[i], on = false, dx = ex - pl.x, dz = ez - pl.z;
-      if (Math.abs(dx) <= pl.rr && Math.abs(dz) <= pl.rr && grounded && !hovOn) {
+      var pl = B.plates[i], on = false;
+      if (grounded && !hovOn) for (var k = pn; k >= 1 && !on; k--) {
+        var back = 1 - k / pn, qx = ex - mx * back, qz = ez - mz * back, qy = back ? pp.y - (pp.y - B.py) * back : pp.y, dx = qx - pl.x, dz = qz - pl.z;
+        if (Math.abs(dx) > pl.rr || Math.abs(dz) > pl.rr) continue;
         var c = Math.cos(-pl.th), sn = Math.sin(-pl.th), lx = dx * c - dz * sn, lz = dx * sn + dz * c;
         if (pl.circ ? Math.hypot(lx, lz) <= pl.r : Math.abs(lx) <= pl.hw && Math.abs(lz) <= pl.hd) {
-          var sy = pl.T !== undefined ? pl.T : Math.max(l3Top(pp.x, pp.z), sbSlabTop(pp.x, pp.z, pp.y)) + pl.y;
-          on = pp.y < sy + 0.7 && pp.y > sy - 1.5;
+          var sy = pl.T !== undefined ? pl.T : Math.max(l3Top(L3_X + qx, qz), sbSlabTop(L3_X + qx, qz, qy)) + pl.y;
+          on = qy < sy + 0.7 && qy > sy - 1.5;
         }
       }
       pl.now = on; if (on) pl.on = true; else if (pl.whl) pl.on = false;

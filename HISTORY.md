@@ -567,3 +567,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 00:02 | Nightly-backlog | backlog: the sandbox and ui tests set her heading through the working hook __setHd (heading hook part 2, C261208)
 - 2026-12-14 00:08 | Nightly-backlog | backlog: the characters and rig_editor tests set her heading through __setHd (heading hook part 3, C261208)
 - 2026-12-14 00:09 | Nightly-backlog | backlog: a wind's bottom is measured from the ground without moving platforms or doors (C261208 perf)
+- 2026-12-14 00:10 | Nightly-backlog | backlog: plates are checked along her path each frame, so speed cannot carry her over a small one (C261208 gameplay-edges)
