@@ -16,7 +16,7 @@ J={'width':12,'pieces':[{'t':'straight','len':400}],'objects':[{'type':'ledge','
 pg.evaluate("localStorage.removeItem('brassRig');__setChar('brass')"); until(pg, "()=>__comet().char==='brass'", 10000)
 pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 1.5)
-def still(): pg.evaluate("()=>{__put(0,__gH(0,-20),-20);__hd(0);__spd(0);__setPower(100)}"); ticks(pg, 0.3)
+def still(): pg.evaluate("()=>{__put(0,__gH(0,-20),-20);__setHd(0);__spd(0);__setPower(100)}"); ticks(pg, 0.3)
 def charged(key, n):                                             # the bone while that hand is fully drawn back
     still(); wait_until("__brass().ph===0 && __brass().cool<=0",4000)
     kb.down(key); wait_until("__brass().ph===1",2000); ticks(pg, 0.4); q=bone(n); kb.up(key); wait_until("__brass().ph===0",4000); return q
@@ -36,7 +36,7 @@ still(); kb.press('Digit2'); wait_until("__brass().pyr",3000); ticks(pg, 0.3); b
 chk('new armor stats: the pieces are built again', b['armN']==6 and b['armSig']!=s0 and ',0.3,' in b['armSig'], b['armSig'])
 # (the ledge is 200 high so she never reaches its top here)
 # climbing: the Climb Pose and its mirror take turns as she climbs, and she holds where she is when still
-pg.evaluate("()=>{__put(0,__gH(0,-50.5),-50.5);__hd(0);__spd(0);__yaw(0,0.3);__setPower(100)}"); ticks(pg, 0.4)
+pg.evaluate("()=>{__put(0,__gH(0,-50.5),-50.5);__setHd(0);__spd(0);__yaw(0,0.3);__setPower(100)}"); ticks(pg, 0.4)
 kb.down('KeyW'); ticks(pg, 0.15); kb.press('Space'); wait_until("__brass().clm",2000); ticks(pg, 0.2); b=B()
 chk('climbing: the Climb Pose takes over', b['clm'] and b['clmB']>0.9, b['clmB'])
 ph=set()

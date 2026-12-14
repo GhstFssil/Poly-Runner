@@ -1,4 +1,4 @@
-Next part: sandbox 2/3
+Next part: sandbox 3/3
 
 ## Tests added by nights
 - (core) tests/core/sidestep.py, left / right button walks her sideways at the Sidestep speed, Step clips show, the run wins over them; now waits for her heading to settle after the spawn (2026-12-06-tests)
@@ -16,3 +16,4 @@ Next part: sandbox 2/3
 ## Time and efficiency by nights
 - 2026-12-12-tests: 32 min, efficiency 80
 - 2026-12-12-run2-tests: 15 min, efficiency 74
+- 2026-12-13-1115-tests: 20 min, efficiency 78

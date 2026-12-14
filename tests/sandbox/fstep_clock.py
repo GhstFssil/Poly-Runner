@@ -14,7 +14,7 @@ def run():
     pg.evaluate("a=>{__st({speed:0});__vy(0);__fstep(1,1000/60,a)}", NK)
     t0 = pg.evaluate("window.__fnow")
     y = pg.evaluate("a=>__gH(a[0],a[1])", [X, -230])
-    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__hd(a[3]);__yaw(a[3]);__st({speed:a[4],ballOn:false,segs:100});}", [X, y, -230, H0, 120])
+    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__setHd(a[3]);__yaw(a[3]);__st({speed:a[4],ballOn:false,segs:100});}", [X, y, -230, H0, 120])
     kk = dict(NK, w=True); on = 0; left = False
     for i in range(150):
         pg.evaluate("a=>__fstep(a[0],1000/60,a[1])", [1, kk]); kk = None
