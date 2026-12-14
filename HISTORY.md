@@ -560,3 +560,5 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 07:30 | Nightly-path-editor-edges | path-editor-edges: slice 5; holding G in the 3D View no longer drops the carried stamp on the key repeat (test carry_key_hold); report sweep-reports/2026-12-13-0730-path-editor-edges.md; 23 min, efficiency 62
 - 2026-12-13 10:10 | v218.8 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges; version 218.5 to 218.8; 4 parked BACKLOG entries deleted; no SQL change
 - 2026-12-13 11:15 | Nightly-tests | tests: sandbox 2/3; sped up stamp_ends (48 -> 17 s), target_push_out (39 -> 8 s), raised_goal (38 -> 9 s), same checks; 12 pass, 0 flaky, 0 failing; report sweep-reports/2026-12-13-1115-tests.md; 20 min, efficiency 78
+- 2026-12-13 17:57 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 1 answer (Gh_stF_ssil)
+- 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky)
