@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-14 12:02 (docs: sweep types on backlog entries).
+Last updated 2026-12-14 12:06 (docs: the backlog sweep's new order; other sweeps' entries left to them).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
