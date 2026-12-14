@@ -12,7 +12,7 @@ pg.evaluate("j=>__sbStart(j)", J); ticks(pg, 1.0)
 base = pg.evaluate("__gH(0,-30)"); top = pg.evaluate("__gH(0,-60)")
 chk('the wall stands up out of the ground', top - base > 50, (round(base, 2), round(top, 2)))
 def put(z):                                   # standing facing the wall (heading 0: toward -z)
-    pg.evaluate("z=>{__put(0,__gH(0,z),z);__hd(0);__spd(0)}", z); ticks(pg, 0.3)
+    pg.evaluate("z=>{__put(0,__gH(0,z),z);__setHd(0);__spd(0)}", z); ticks(pg, 0.3)
 def wait(js, s):
     t = 0
     while t < s:

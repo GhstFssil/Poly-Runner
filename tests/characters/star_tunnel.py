@@ -19,7 +19,7 @@ if chk('the tunnel has a covered stretch 60 units long', p, p):
   a,b=p['a'],p['b']; dx,dy,dz=b[0]-a[0],b[1]-a[1],b[2]-a[2]
   yaw=math.atan2(-dx,-dz); ev=math.atan2(dy,math.hypot(dx,dz))
   def throw(yw, pt):
-    pg.evaluate("([x,y,z,yw,pt])=>{__put(x,y,z);__hd(yw);__yaw(yw,pt);__setPower(50)}",[a[0],a[1]+0.2,a[2],yw,pt]); ticks(pg, 2.5)
+    pg.evaluate("([x,y,z,yw,pt])=>{__put(x,y,z);__setHd(yw);__yaw(yw,pt);__setPower(50)}",[a[0],a[1]+0.2,a[2],yw,pt]); ticks(pg, 2.5)
     pg.evaluate("()=>{window.__fl=[];(function f(){var s=__comet().stars;if(s.length)__fl.push(s[0][2]);if(__fl.length<400&&!(__fl.length&&!s.length))requestAnimationFrame(f)})()}")
     pg.keyboard.down('KeyE'); ticks(pg, 0.2); pg.keyboard.up('KeyE')
     until(pg, "()=>__fl.length&&!__comet().stars.length", 5000)
