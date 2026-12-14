@@ -1,4 +1,4 @@
-Next slice: 12
+Next slice: 13
 
 ## Tests added by nights
 - (core) tests/core/sunset_hill_sky.py, the Sunset Hill sky still shows after Fog Distance is turned down mid-game (2026-12-04-bugs)
@@ -9,8 +9,10 @@ Next slice: 12
 - (characters) tests/characters/star_tunnel.py, a Comet star thrown down a Sandbox tunnel flies on along it (not stopped by the hill above); aimed into the tunnel floor it stops (2026-12-11-bugs)
 - (mobs) tests/mobs/pyrarmor_laser.py, in Pyrarmor a Roost Gazer's half-heart laser does nothing and shows no hurt flash; out of it the same spot costs half a heart (2026-12-12-bugs)
 - (ui) tests/ui/clear_half_heart.py, the Level Cleared count with 2.5 hearts left draws 2 whole hearts and a half with a short multiplier (x5.66), the score never counts down; 3 hearts still draw x8 (2026-12-12-run2-bugs)
+- (rig_editor) tests/rig_editor/draw_ringlets.py, with Ringlet Turns on, the centre line Draw fits a stroke to runs along the built lock (2026-12-14-0115-bugs)
 
 ## Time and efficiency by nights
 - 2026-12-12-bugs: 37 min, efficiency 78
 - 2026-12-12-run2-bugs: 6 min, efficiency 85
 - 2026-12-13-0430-bugs: 2 min, efficiency 82
+- 2026-12-14-0115-bugs: 13 min, efficiency 66
