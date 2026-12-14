@@ -88,6 +88,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261214) bugs: Efficiency: the Rig Editor Draw test's "fit under 400 ms" check fails on this server on the current and previous build alike (about 500 ms), so a night that touches Draw re-runs it for nothing; Q: raise the limit to 800 ms?; Rec: yes (75%); tests/rig_editor/draw.py, last checks
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
 - [ ] (C261214) perf: Efficiency: the test copy turns every part into text on each rebuild (about 28 ms) for the welds tests; do it only when a test asks, so rebuild timings are true; Q: make it?; Rec: yes (65%); tests/mk_test.py
+- [ ] (C261214) gameplay-edges: Efficiency: the Rig Editor close-up tools can't start on this server (numpy is missing and tests/lib/rig_visual.py imports it at the top); import it only inside greens(); Q: make it?; Rec: yes (85%); tests/lib/rig_visual.py
 
 ## Nightly sweep suggestions
 
