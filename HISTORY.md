@@ -564,3 +564,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky)
 - 2026-12-13 23:45 | main (docs) | docs: applied Ricky's answers (2026-12-13 23:45 run): ARCHITECTURE release hook wording, CLAUDE.md size removed, HANDOFF v218.1 and v218.5
 - 2026-12-13 23:48 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-13 23:45 run)
+- 2026-12-14 00:02 | Nightly-backlog | backlog: the sandbox and ui tests set her heading through the working hook __setHd (heading hook part 2, C261208)
