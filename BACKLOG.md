@@ -86,6 +86,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261214) backlog: Glance-off: hitting a Sandbox ledge used as a wall at a slant leaves her stuck on its face instead of sliding along (0 Zips at 45 degrees even with W held); fix it?; Rec: yes (90%); src/physics/ground.js physMove, the ledge-face branches after a bump; asked 2026-12-14
 - [ ] (C261214) backlog: Efficiency: a `trace(pg, seconds)` helper in tests/lib samples her state every frame, so probes and tests stop writing their own frame loop; Q: make it?; Rec: yes (60%); tests/lib/check.py; asked 2026-12-14
 - [ ] (C261214) bugs: Efficiency: the Rig Editor Draw test's "fit under 400 ms" check fails on this server on the current and previous build alike (about 500 ms), so a night that touches Draw re-runs it for nothing; Q: raise the limit to 800 ms?; Rec: yes (75%); tests/rig_editor/draw.py, last checks
+- [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
+- [ ] (C261214) perf: Efficiency: the test copy turns every part into text on each rebuild (about 28 ms) for the welds tests; do it only when a test asks, so rebuild timings are true; Q: make it?; Rec: yes (65%); tests/mk_test.py
 
 ## Nightly sweep suggestions
 
