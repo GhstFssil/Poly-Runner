@@ -12,7 +12,7 @@ pg.evaluate("__setChar('brass')"); until(pg, "()=>__comet().char==='brass'", 100
 pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 J={'width':12,'pieces':[{'t':'straight','len':400}],'objects':[{'type':'toxic','id':7,'x':-200,'z':-60,'width':20,'length':20},{'type':'bigminion','id':1,'x':0,'z':-30,'idle':True}]}
 def start(): pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 1.5)
-def put(x,z,up=0): pg.evaluate("([x,z,u])=>{__put(x,__gH(x,z)+u,z);__hd(0);__spd(0)}",[x,z,up]); ticks(pg, 0.2)
+def put(x,z,up=0): pg.evaluate("([x,z,u])=>{__put(x,__gH(x,z)+u,z);__setHd(0);__spd(0)}",[x,z,up]); ticks(pg, 0.2)
 def wait_until(js,ms=15000):
     t=0
     while t<ms:

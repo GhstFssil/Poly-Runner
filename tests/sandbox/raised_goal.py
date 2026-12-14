@@ -13,7 +13,7 @@ pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__
 pg.evaluate("j=>__sbStart(j)", layout(None)); ticks(pg, 0.3)
 chk('a ground goal clears when she runs through it on the ground', pg.evaluate(CROSS, 0.5) is True)
 pg.evaluate("j=>__sbStart(j)", layout(40)); ticks(pg, 0.3)
-d = pg.evaluate("__dbg()")
+d = pg.evaluate("(d=>({playing: d.playing, cleared: d.cleared}))(__dbg())")   # only the fields used: copying all of __dbg() (it holds SB) takes about 30 s
 chk('the raised goal layout is playing and not yet cleared', d['playing'] and not d['cleared'], [d['playing'], d['cleared']])
 chk('a goal at true Y 40 clears when she runs through it at 40.5', pg.evaluate(CROSS, 40.5) is True)
 chk_errors(g); done(g)

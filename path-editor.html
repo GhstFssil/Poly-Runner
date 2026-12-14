@@ -1496,16 +1496,21 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
 
   var drag = null, hintT = 0;
   function flashHint(t) { var h = $('hint'), old = h.textContent; h.textContent = t; clearTimeout(hintT); hintT = setTimeout(function () { h.textContent = tool === 'select' ? 'click a stamp to select it (click again to cycle through stamps stacked there), drag it to move it · shift+drag box-selects · alt+click adds or removes one · drag empty ground to pan' : tool === 'erase' ? 'click a stamp to remove it' : 'click to stamp · drag to pan · wheel to zoom'; }, 3200); }
+  function openLayers(list) {                                             // a stamp just placed on a hidden or locked layer shows and unlocks that layer, so it stays visible and selectable
+    var shut = list.filter(function (o) { return !objPick(o); });
+    shut.forEach(function (o) { var l = lyrOf(o); l.vis = true; l.lock = false; });
+    if (shut.length) renderLayers();
+  }
   function stampTool(t, x, z) {
-    if (t === 'start') { var ex = S.objs.filter(function (q) { return q.t === 'start'; })[0]; if (ex) { place(ex, x, z); setSel(S.objs.indexOf(ex)); return; } }   // only one player start: stamping again moves it
+    if (t === 'start') { var ex = S.objs.filter(function (q) { return q.t === 'start'; })[0]; if (ex) { place(ex, x, z); openLayers([ex]); setSel(S.objs.indexOf(ex)); return; } }   // only one player start: stamping again moves it
     if (t === 'forest') {
       var tp = DEF.forest, tl = forestLayout(tp, 1 + Math.floor(Math.random() * 2000000000)), made = [];
       tl.forEach(function (c) { var o = { t: 'tree', rot: 0, x: x + c.x, z: z + c.z, y: 0, tH: Math.round(c.tH * 10) / 10, tW: Math.round(c.tW * 100) / 100, cH: Math.round(c.cH * 10) / 10, cW: Math.round(c.cW * 10) / 10, ex: true, layer: S.activeLayer }; S.objs.push(o); made.push(o); });
-      setSelList(made); return;
+      openLayers(made); setSelList(made); return;
     }
     var n0 = mk(t, x, z);
-    if (t === 'crag') { var parts = splitCrags(n0); parts.forEach(function (c) { S.objs.push(c); }); setSelList(parts); return; }   // a stamped cluster lands as separate crags, so each can be moved or tuned alone
-    S.objs.push(n0); setSel(S.objs.length - 1);
+    if (t === 'crag') { var parts = splitCrags(n0); parts.forEach(function (c) { S.objs.push(c); }); openLayers(parts); setSelList(parts); return; }   // a stamped cluster lands as separate crags, so each can be moved or tuned alone
+    S.objs.push(n0); openLayers([n0]); setSel(S.objs.length - 1);
   }
   // Draw: a stroke becomes a chain of joined pieces (each an arc: Rotation from the last piece's end, Bend, Length), fitted so no stroke point strays more than DRAW_TOL from it
   var DRAWABLE = { segchain: 1, ledge: 1, gap: 1, mud: 1, platform: 1, wind: 1, patch: 1 }, drawStroke = null, DRAW_TOL = 1.5, DRAW_MAXB = 120;
@@ -1545,7 +1550,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (prev && t !== 'platform') { delete o.x; delete o.z; o.after = prev.id; o.turn = R1(f.turn * 180 / Math.PI); o.th = 0; } else o.th = R1(f.th * 180 / Math.PI);
       o.id = nextId++; S.objs.push(o); made.push(o); prev = o;
     });
-    setSelList(made); return made;
+    openLayers(made); setSelList(made); return made;
   }
   function drawPatch(pts) {                                               // Draw with Terrain Patch: the stroke, closed, is a drawn patch's border (simplified to within the Draw tolerance)
     var sp = drawThin(pts); if (sp.length < 3) return null;
@@ -1561,7 +1566,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     mkNoNext = true; var o = mk('patch', cx, cz); mkNoNext = false;
     delete o.s; delete o.u; o.noat = true; o.x = cx; o.z = cz; o.rot = 0; o.shape = 'drawn';
     o.pts = P.map(function (q) { return [R1(q[0] - cx), R1(q[1] - cz)]; }); o.w = R1(x1 - x0); o.d = R1(z1 - z0);
-    o.id = nextId++; S.objs.push(o); setSelList([o]); return o;
+    o.id = nextId++; S.objs.push(o); openLayers([o]); setSelList([o]); return o;
   }
   function drawThin(pts) { var sp = [pts[0]]; pts.forEach(function (q) { var l = sp[sp.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= Math.max(1, 3 / view.zoom)) sp.push(q); }); return sp; }
   function drawPath(pts) {                                                // Draw Path: a stroke starting at a path's end extends it, anywhere else starts a new path; returns how many pieces it made
@@ -1723,7 +1728,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
       if (c.after !== undefined) { c.after = map[c.after]; return; }
       if (STRIPS[c.t]) place2(c, m.it.x + dx, m.it.z + dz); else place(c, m.it.x + dx, m.it.z + dz);
     });
-    setSelList(made.map(function (m) { return m.c; })); afterEdit(false); renderInsp();
+    var put = made.map(function (m) { return m.c; }); openLayers(put); setSelList(put); afterEdit(false); renderInsp();
   }
   function copySel() {
     var sl = selList(); if (!sl.length) return; clip = snapshotSel(sl);
