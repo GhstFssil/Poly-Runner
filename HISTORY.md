@@ -564,4 +564,10 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky)
 - 2026-12-13 23:45 | main (docs) | docs: applied Ricky's answers (2026-12-13 23:45 run): ARCHITECTURE release hook wording, CLAUDE.md size removed, HANDOFF v218.1 and v218.5
 - 2026-12-13 23:48 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-13 23:45 run)
+- 2026-12-14 00:02 | Nightly-backlog | backlog: the sandbox and ui tests set her heading through the working hook __setHd (heading hook part 2, C261208)
+- 2026-12-14 00:08 | Nightly-backlog | backlog: the characters and rig_editor tests set her heading through __setHd (heading hook part 3, C261208)
+- 2026-12-14 00:09 | Nightly-backlog | backlog: a wind's bottom is measured from the ground without moving platforms or doors (C261208 perf)
+- 2026-12-14 00:10 | Nightly-backlog | backlog: plates are checked along her path each frame, so speed cannot carry her over a small one (C261208 gameplay-edges)
+- 2026-12-14 00:14 | Nightly-backlog | backlog: missing test written, Mud ramp (tests/core/mud_ramp.py): stops, turns round and slides back down (C261204)
+- 2026-12-14 00:15 | Nightly-backlog | backlog: a stamp or paste placed onto a hidden or locked layer shows and unlocks it (C261208 path-editor-edges)
 - 2026-12-14 00:15 | Nightly-backlog | backlog: items C261204 mud ramp test, C261208 heading hook 2 and 3, wind bottom, plates, stamp layer; report sweep-reports/2026-12-14-0000-backlog.md; 15 min, efficiency 78
