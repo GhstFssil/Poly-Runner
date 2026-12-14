@@ -569,3 +569,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 00:09 | Nightly-backlog | backlog: a wind's bottom is measured from the ground without moving platforms or doors (C261208 perf)
 - 2026-12-14 00:10 | Nightly-backlog | backlog: plates are checked along her path each frame, so speed cannot carry her over a small one (C261208 gameplay-edges)
 - 2026-12-14 00:14 | Nightly-backlog | backlog: missing test written, Mud ramp (tests/core/mud_ramp.py): stops, turns round and slides back down (C261204)
+- 2026-12-14 00:15 | Nightly-backlog | backlog: a stamp or paste placed onto a hidden or locked layer shows and unlocks it (C261208 path-editor-edges)
