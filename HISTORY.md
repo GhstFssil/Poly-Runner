@@ -575,3 +575,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 00:15 | Nightly-backlog | backlog: a stamp or paste placed onto a hidden or locked layer shows and unlocks it (C261208 path-editor-edges)
 - 2026-12-14 00:15 | Nightly-backlog | backlog: items C261204 mud ramp test, C261208 heading hook 2 and 3, wind bottom, plates, stamp layer; report sweep-reports/2026-12-14-0000-backlog.md; 15 min, efficiency 78
 - 2026-12-14 01:28 | Nightly-bugs | bugs: slice 12 (Rig Editor: hair locks, part builder, welded joints); Draw with ringlets on now fits the line the built lock follows (it kept wrapping under the head); report sweep-reports/2026-12-14-0115-bugs.md; 13 min, efficiency 66
+- 2026-12-14 02:48 | Nightly-perf | perf: slice 12; Rig Editor rebuild about 13% faster (face ray test, weld distance search, point ID lookup), same model; report sweep-reports/2026-12-14-0230-perf.md; 18 min, efficiency 72
