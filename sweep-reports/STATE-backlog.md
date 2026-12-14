@@ -28,7 +28,12 @@
 - (core) tests/core/terminal_velocity.py (changed), Terminal Velocity on Slopes: a climb is never held (gravity takes more than 5), a stop starts the held amount over (2026-12-13-0345-backlog)
 - (sandbox) tests/sandbox/sparse_grid.py, Sparse grid: Oceana Crags Act 1 starts in under 4.5 s (5.5 s before, 3.1 s after) and she stands on its ground (2026-12-13-0345-backlog)
 - (sandbox) tests/sandbox/layout_free.py, Layout free: loading a new layout frees every geometry of Oceana Crags that nothing else in the scene uses; she stands on the new layout (2026-12-13-0345-backlog)
+- (sandbox) tests/sandbox/wind_foot.py, Wind foot: a wind under a moving platform starts at the ground, on a still platform at its top (2026-12-14-0000-backlog)
+- (sandbox) tests/sandbox/plate_speed.py, Plate speed: a radius-0.5 plate is pressed when one frame carries her over it; a jump from place to place presses nothing between (2026-12-14-0000-backlog)
+- (core) tests/core/mud_ramp.py, Mud ramp: at 5 Zips uphill she stops, turns round and slides back down (2026-12-14-0000-backlog)
+- (path_editor) tests/path_editor/stamp_layer.py, Stamp layer: a stamp or paste onto a hidden or locked layer shows and unlocks it (2026-12-14-0000-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-run2-backlog: 10 min, efficiency 82
 - 2026-12-13-0345-backlog: 15 min, efficiency 80
+- 2026-12-14-0000-backlog: 15 min, efficiency 78

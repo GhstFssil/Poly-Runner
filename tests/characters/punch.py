@@ -10,7 +10,7 @@ pg.evaluate("__setChar('brass')"); until(pg, "()=>__comet().char==='brass'", 100
 pg.evaluate("document.getElementById('chBack').click()"); pg.evaluate("document.getElementById('bDevT').click()"); pg.evaluate("document.getElementById('dtBlank').click(); document.getElementById('pcLast').click()"); until(pg, "()=>__dbg().playing", 15000)
 def start(objs):
     pg.evaluate("j=>__sbStart(j)",{'width':12,'pieces':[{'t':'straight','len':400}],'objects':objs}); ticks(pg, 1.5)
-def put(x,z): pg.evaluate("([x,z])=>{__put(0+x,__gH(0+x,z),z);__hd(0);__spd(0)}",[x,z]); ticks(pg, 0.2)
+def put(x,z): pg.evaluate("([x,z])=>{__put(0+x,__gH(0+x,z),z);__setHd(0);__spd(0)}",[x,z]); ticks(pg, 0.2)
 def wait_until(js,ms=8000):
     t=0
     while t<ms:

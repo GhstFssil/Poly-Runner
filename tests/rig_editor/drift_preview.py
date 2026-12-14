@@ -14,7 +14,7 @@ pg.screenshot(path=SP+'/drift_b.png')
 g.click('#exportGlb',0); until(g.pg, "()=>/Saved\\.|could not/.test(%s.textContent)"%g.q('#status'), 30000); chk('Save to Game', g.status().startswith('Saved'), g.status())
 g.close_editor()
 pg.evaluate("document.getElementById('dtBlank').click(); document.getElementById('pcLast').click()"); until(pg, "()=>__dbg().playing", 15000)
-pg.evaluate("()=>{__put(0,__gH(0,-10),-10);__hd(0)}"); pg.keyboard.down('KeyW')
+pg.evaluate("()=>{__put(0,__gH(0,-10),-10);__setHd(0)}"); pg.keyboard.down('KeyW')
 for i in range(8): pg.evaluate("__spd(90)"); ticks(pg, 0.1)
 pg.keyboard.down('KeyA'); r=[]
 for i in range(8): pg.evaluate("__spd(90)"); ticks(pg, 0.15); r.append(pg.evaluate("__lean()")[2:])

@@ -569,3 +569,10 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 02:48 | Nightly-perf | perf: slice 12; Rig Editor rebuild about 13% faster (face ray test, weld distance search, point ID lookup), same model; report sweep-reports/2026-12-14-0230-perf.md; 18 min, efficiency 72
 - 2026-12-14 04:19 | Nightly-gameplay-edges | gameplay-edges: slice 12 (Rig Editor model and poses); nothing found; report sweep-reports/2026-12-14-0345-gameplay-edges.md; 34 min, efficiency 62
 - 2026-12-14 05:02 | Nightly-path-editor-edges | path-editor-edges: slice 6 (desktop/, site/); the installer now stops if there is no game beside it, a stale page comment fixed; report sweep-reports/2026-12-14-0500-path-editor-edges.md; 2 min, efficiency 85
+- 2026-12-14 00:02 | Nightly-backlog | backlog: the sandbox and ui tests set her heading through the working hook __setHd (heading hook part 2, C261208)
+- 2026-12-14 00:08 | Nightly-backlog | backlog: the characters and rig_editor tests set her heading through __setHd (heading hook part 3, C261208)
+- 2026-12-14 00:09 | Nightly-backlog | backlog: a wind's bottom is measured from the ground without moving platforms or doors (C261208 perf)
+- 2026-12-14 00:10 | Nightly-backlog | backlog: plates are checked along her path each frame, so speed cannot carry her over a small one (C261208 gameplay-edges)
+- 2026-12-14 00:14 | Nightly-backlog | backlog: missing test written, Mud ramp (tests/core/mud_ramp.py): stops, turns round and slides back down (C261204)
+- 2026-12-14 00:15 | Nightly-backlog | backlog: a stamp or paste placed onto a hidden or locked layer shows and unlocks it (C261208 path-editor-edges)
+- 2026-12-14 00:15 | Nightly-backlog | backlog: items C261204 mud ramp test, C261208 heading hook 2 and 3, wind bottom, plates, stamp layer; report sweep-reports/2026-12-14-0000-backlog.md; 15 min, efficiency 78
