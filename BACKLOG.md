@@ -89,6 +89,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
 - [ ] (C261214) perf: Efficiency: the test copy turns every part into text on each rebuild (about 28 ms) for the welds tests; do it only when a test asks, so rebuild timings are true; Q: make it?; Rec: yes (65%); tests/mk_test.py
 - [ ] (C261214) gameplay-edges: Efficiency: the Rig Editor close-up tools can't start on this server (numpy is missing and tests/lib/rig_visual.py imports it at the top); import it only inside greens(); Q: make it?; Rec: yes (85%); tests/lib/rig_visual.py
+- [ ] (C261214) path-editor-edges: The desktop app always plays the update folder over its built-in game, so installing a newer app still shows the older game until she is updated by the button or Game > Use built-in version; should the newer of the two win?; Rec: yes, compare the version labels (55%); desktop/main.js gameDir
+- [ ] (C261214) path-editor-edges: The downloads page says to "paste its contents over ~/.config/PolyRunner/game", which with the unzipped download can give game/game and change nothing; reword to "paste what is inside the game folder over ..."?; Rec: yes (80%); site/index.html (and the release notes written by the server hook)
+- [ ] (C261214) path-editor-edges: Efficiency: tests/setup.sh installs no fonts, so the release build cannot run in a sweep clone without hunting for them (tools/mk_electron.py expects /tmp/fx); have setup.sh put them there?; Q: make it?; Rec: yes (70%); tests/setup.sh
 
 ## Nightly sweep suggestions
 
