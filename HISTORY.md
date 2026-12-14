@@ -566,3 +566,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 23:48 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-13 23:45 run)
 - 2026-12-14 00:02 | Nightly-backlog | backlog: the sandbox and ui tests set her heading through the working hook __setHd (heading hook part 2, C261208)
 - 2026-12-14 00:08 | Nightly-backlog | backlog: the characters and rig_editor tests set her heading through __setHd (heading hook part 3, C261208)
+- 2026-12-14 00:09 | Nightly-backlog | backlog: a wind's bottom is measured from the ground without moving platforms or doors (C261208 perf)

@@ -11681,10 +11681,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return null;
   }
+  var sbNoMoving = false;                                        // set while measuring a wind's ground (sbWindFoot)
   function sbMoverTop(x, z, py) {                                // the top of whichever platform is under (x, z) right now that she is on or above (py = her feet; null: any), or a very low number
     var B = SB, ex = x - L3_X, top = -1e9;
     for (var i = 0; i < B.movers.length; i++) {
       var m = B.movers[i], t;
+      if (sbNoMoving && (m.door || m.o.move !== 'none')) continue;
       if (m.door) { var ds = sbMovInside(m, ex, z); if (!ds) continue; t = ds.hi; if (t <= top || (py !== null && py < t - 1.2)) continue; top = t; continue; }
       t = m.base + m.hgt + m.dy; if (t <= top || (py !== null && py < t - 1.2)) continue;
       if (sbMovInside(m, ex, z)) top = t;
@@ -11892,7 +11894,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var WIND = { dx: 0, dy: 0, dz: 0, acc: 0, top: 0 };
   function sbWindOn(o, t) { if (!o.cyc) return true; var P = Math.max(0.1, o.on + o.off), u = (((t + o.phase) % P) + P) % P; return u < o.on; }
   function sbWindLift(W) {                                       // a wind with a true Y: its bottom keeps the ground's shape, lifted so it is at that Y where the strip starts (like a ledge); otherwise 0 (on the ground)
-    if (W.lift === undefined) { var o = W.o; W.lift = o.T !== undefined && o.ax !== undefined ? o.T - sbFoot(o.ax + L3_X, o.az) : 0; }
+    if (W.lift === undefined) { var o = W.o; W.lift = o.T !== undefined && o.ax !== undefined ? o.T - sbWindFoot(o.ax + L3_X, o.az) : 0; }
     return W.lift;
   }
   var WIND_WIDE = 60;                                             // winds wider than this go in a coarser grid of their own
@@ -11924,8 +11926,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           var dx = ex - e.x, dz = wz - e.z; if (!(Math.abs(dx * e.c + dz * e.s) <= e.half && Math.abs(dx * e.s - dz * e.c) <= e.hl)) continue;
         } else if (!sbIn(e, ex, wz, 0)) continue;
         if (!sbWindOn(e.W.o, B.T || 0)) continue;
-        if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
-        if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
+        if (e.gy === undefined) e.gy = sbWindFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
+        if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbWindFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbWindFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
         if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) continue;
         best = e;
       }
@@ -11959,7 +11961,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (t.age < t.life) { t.x += t.dx * t.v * dt; t.y += t.dy * t.v * dt; t.z += t.dz * t.v * dt; if (!sbWindAt(t.x, t.y, t.z)) t.age = t.life; }
       if (t.age >= t.life && tries > 0) {                          // a new streak somewhere near her, if that spot is in a wind
         tries--; var e = F.near[Math.floor(Math.random() * F.near.length)], ca = Math.cos(e.th), sa = Math.sin(e.th), ac = (Math.random() * 2 - 1) * e.half, al = (Math.random() * 2 - 1) * e.hl;
-        if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);
+        if (e.gy === undefined) e.gy = sbWindFoot(e.x + L3_X, e.z) + sbWindLift(e.W);
         var x = L3_X + e.x + ac * ca + al * sa, z = e.z + ac * sa - al * ca, y = e.gy - 0.5 + Math.random() * (e.W.o.hgt + 0.5), w = sbWindAt(x, y, z);
         if (w) { var dd = Math.hypot(x - pp.x, z - pp.z); t.x = x; t.y = y; t.z = z; t.dx = w.dx; t.dy = w.dy; t.dz = w.dz; t.v = Math.max(12, w.top * 0.6); t.L = (1.5 + Math.random() * 2.5) * (1 + dd / 40); t.life = 0.6 + Math.random() * 0.8; t.age = 0; }
       }
@@ -11970,6 +11972,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     F.m.geometry.attributes.position.needsUpdate = true; F.m.geometry.attributes.color.needsUpdate = true;
   }
   function sbFoot(wx, wz) { sbPyOv = null; var h = groundH(wx, wz); sbPyOv = undefined; return h; }
+  function sbWindFoot(wx, wz) { sbNoMoving = true; var h = sbFoot(wx, wz); sbNoMoving = false; return h; }   // a wind's ground: never a moving platform or door, which is only there for now
   function sbMovPy(x, z) { if (sbPyOv !== undefined) return sbPyOv; var pp = player.position; return (x - pp.x < 8 && pp.x - x < 8 && z - pp.z < 8 && pp.z - z < 8) ? pp.y : null; }
   function sbMoverInit() { SB.movers.forEach(function (m) { m.base = l3Top(L3_X + m.pts[0][0], m.pts[0][1]); if (m.o && m.o.T !== undefined) m.base = m.door ? m.o.T : m.o.T - m.hgt; }); }   // a true Y: a platform's top (at its start), a door's foot
   function sbRampEnd(x, z) {                                     // on the last few units of a ramp: a jump from here is a Style Boost
