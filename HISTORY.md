@@ -560,3 +560,12 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 07:30 | Nightly-path-editor-edges | path-editor-edges: slice 5; holding G in the 3D View no longer drops the carried stamp on the key repeat (test carry_key_hold); report sweep-reports/2026-12-13-0730-path-editor-edges.md; 23 min, efficiency 62
 - 2026-12-13 10:10 | v218.8 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges; version 218.5 to 218.8; 4 parked BACKLOG entries deleted; no SQL change
 - 2026-12-13 11:15 | Nightly-tests | tests: sandbox 2/3; sped up stamp_ends (48 -> 17 s), target_push_out (39 -> 8 s), raised_goal (38 -> 9 s), same checks; 12 pass, 0 flaky, 0 failing; report sweep-reports/2026-12-13-1115-tests.md; 20 min, efficiency 78
+- 2026-12-13 17:57 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 1 answer (Gh_stF_ssil)
+- 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky)
+- 2026-12-13 23:45 | main (docs) | docs: applied Ricky's answers (2026-12-13 23:45 run): ARCHITECTURE release hook wording, CLAUDE.md size removed, HANDOFF v218.1 and v218.5
+- 2026-12-13 23:48 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-13 23:45 run)
+- 2026-12-14 00:15 | Nightly-backlog | backlog: items C261204 mud ramp test, C261208 heading hook 2 and 3, wind bottom, plates, stamp layer; report sweep-reports/2026-12-14-0000-backlog.md; 15 min, efficiency 78
+- 2026-12-14 01:28 | Nightly-bugs | bugs: slice 12 (Rig Editor: hair locks, part builder, welded joints); Draw with ringlets on now fits the line the built lock follows (it kept wrapping under the head); report sweep-reports/2026-12-14-0115-bugs.md; 13 min, efficiency 66
+- 2026-12-14 02:48 | Nightly-perf | perf: slice 12; Rig Editor rebuild about 13% faster (face ray test, weld distance search, point ID lookup), same model; report sweep-reports/2026-12-14-0230-perf.md; 18 min, efficiency 72
+- 2026-12-14 04:19 | Nightly-gameplay-edges | gameplay-edges: slice 12 (Rig Editor model and poses); nothing found; report sweep-reports/2026-12-14-0345-gameplay-edges.md; 34 min, efficiency 62
+- 2026-12-14 05:02 | Nightly-path-editor-edges | path-editor-edges: slice 6 (desktop/, site/); the installer now stops if there is no game beside it, a stale page comment fixed; report sweep-reports/2026-12-14-0500-path-editor-edges.md; 2 min, efficiency 85
