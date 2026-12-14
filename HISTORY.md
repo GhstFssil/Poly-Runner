@@ -572,3 +572,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 06:25 | Nightly-tests | tests: sandbox 3/3; 13 pass, nothing to fix; added grass_canyon_act1, sink_poison, crag_spikes; report sweep-reports/2026-12-14-0615-tests.md; 10 min, efficiency 75
 - 2026-12-14 11:41 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 13 answers (Gh_stF_ssil)
 - 2026-12-14 12:00 | main (docs) | SWEEPS.md: every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones before its own work (Ricky)
+- 2026-12-14 12:00 | main (docs) | HANDOFF.md: the sweeps' new own-entries-first rule
