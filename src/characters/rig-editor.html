@@ -650,9 +650,11 @@ function soupField(T,far){
   return function(px,py,pz){
     var ox=Math.max(b0[0]-px,0,px-b1[0]),oy=Math.max(b0[1]-py,0,py-b1[1]),oz=Math.max(b0[2]-pz,0,pz-b1[2]);
     if(ox*ox+oy*oy+oz*oz>far*far)return far+1;
-    var best=1e18,bside=0,bsign=1,o,k;
+    var best=1e18,sb=1e9,bside=0,bsign=1,o,k;   /* sb: the root of best */
     for(k=0;k<n;k++){o=k*16;
-      var ex=px-D[o+12],ey=py-D[o+13],ez=pz-D[o+14],rr=D[o+15],ce=Math.sqrt(ex*ex+ey*ey+ez*ez)-rr;
+      var ex=px-D[o+12],ey=py-D[o+13],ez=pz-D[o+14],rr=D[o+15],d2c=ex*ex+ey*ey+ez*ez,lim=rr+sb;
+      if(d2c>lim*lim*1.000000001)continue;   /* clearly too far to be the nearest: no root needed (the margin leaves close calls to the exact test below) */
+      var ce=Math.sqrt(d2c)-rr;
       if(ce>0&&ce*ce>best)continue;
       var ax=D[o],ay=D[o+1],az=D[o+2],abx=D[o+3],aby=D[o+4],abz=D[o+5],acx=D[o+6],acy=D[o+7],acz=D[o+8];
       var apx=px-ax,apy=py-ay,apz=pz-az,d1=abx*apx+aby*apy+abz*apz,d2=acx*apx+acy*apy+acz*apz,qx,qy,qz,v,w;
@@ -669,7 +671,7 @@ function soupField(T,far){
                 if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0){w=(d4-d3)/((d4-d3)+(d5-d6));qx=ax+abx+(acx-abx)*w;qy=ay+aby+(acy-aby)*w;qz=az+abz+(acz-abz)*w;}
                 else{var dn=1/(va+vb+vc);v=vb*dn;w=vc*dn;qx=ax+abx*v+acx*w;qy=ay+aby*v+acy*w;qz=az+abz*v+acz*w;}}}}}}
       var dx=px-qx,dy=py-qy,dz=pz-qz,dd=dx*dx+dy*dy+dz*dz,side=apx*D[o+9]+apy*D[o+10]+apz*D[o+11],as=side<0?-side:side;
-      if(dd<best-1e-13||(dd<best+1e-13&&as>bside)){best=dd;bside=as;bsign=side<0?-1:1;}   /* where two triangles are equally near (the point is off a shared edge or corner) the one it stands furthest off the plane of tells inside from outside */
+      if(dd<best-1e-13||(dd<best+1e-13&&as>bside)){best=dd;sb=Math.sqrt(dd);bside=as;bsign=side<0?-1:1;}   /* where two triangles are equally near (the point is off a shared edge or corner) the one it stands furthest off the plane of tells inside from outside */
     }
     return bsign*Math.sqrt(best);
   };
@@ -938,13 +940,14 @@ function rebuild(){bulgeMirSync();
     var start=pos.length/3,pv=PTV[seg.id]={};
     sidesOf(seg).forEach(function(s){
       var pr=byKey[(seg.of||seg.id)+s.s];if(!pr||!soups[seg.id+s.s])return;   /* a part that is not built (Ponytail off); the Hair is weighted and shaded as the Head it is built with */
-      var sseed=hashStr(seg.of||seg.id),wc={},slow=!!(pr.weld||pr.kidW),e8=[0,0,0,0,0,0,0,0];
+      var segOf=new Map(),sseed=hashStr(seg.of||seg.id),wc={},slow=!!(pr.weld||pr.kidW),e8=[0,0,0,0,0,0,0,0];
       soups[seg.id+s.s].forEach(function(t){
         var f=1+(shadeAt((t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3,(t[0][2]+t[1][2]+t[2][2])/3,sseed)-.5)*P.jit,c=pal[t[3]];
         for(var i=0;i<3;i++){var v=t[i],e=e8;
           if(slow){var k=wKey(v)+(v.wp?'p':'');e=wc[k];if(!e)e=wc[k]=vertW(pr,v,[0,0,0,0,0,0,0,0]);}else vertW(pr,v,e);
           si.push(e[0],e[1],e[2],e[3]);sw.push(e[4],e[5],e[6],e[7]);
-          var own=v.pid&&ptSegOf(v.pid)===seg.id?v.pid:null;PIDV.push(v.pid||null);if(own&&pv[own]===undefined)pv[own]=pos.length/3;   /* where each point is in the mesh (its dot); a weld's bridge carries the body's cut-edge points, which stay the body's */
+          var ps=v.pid?segOf.get(v.pid):null;if(ps===undefined)segOf.set(v.pid,ps=ptSegOf(v.pid));   /* each point ID is split up only once */
+          var own=ps===seg.id?v.pid:null;PIDV.push(v.pid||null);if(own&&pv[own]===undefined)pv[own]=pos.length/3;   /* where each point is in the mesh (its dot); a weld's bridge carries the body's cut-edge points, which stay the body's */
           pos.push(v[0],v[1],v[2]);
           col.push(Math.min(1,c[0]*f),Math.min(1,c[1]*f),Math.min(1,c[2]*f));
         }});
@@ -985,11 +988,13 @@ function buildFace(pr,soup,vertW){
   var fm=faceSheetPx(),cv=fm.cv,img=fm.img;
   var D=P['Head.dia']/100,L=P['Head.len']/100,sx=D/.172,sy=L/.235,NX=33,NY=33,i,j;
   var M=pr.M,dir=new THREE.Vector3(0,0,-1).transformDirection(M),tri=soup.filter(function(t){return t[3]==='skin';}),o=new THREE.Vector3(),
-    e1=new THREE.Vector3(),e2=new THREE.Vector3(),pv=new THREE.Vector3(),tv=new THREE.Vector3(),qv=new THREE.Vector3(),a=new THREE.Vector3();
+    e1=new THREE.Vector3(),e2=new THREE.Vector3(),pv=new THREE.Vector3(),a=new THREE.Vector3();
+  var TR=[];tri.forEach(function(t){a.fromArray(t[0]);e1.fromArray(t[1]).sub(a);e2.fromArray(t[2]).sub(a);pv.crossVectors(dir,e2);var det=e1.dot(pv);   /* every ray runs the same way, so a facet's share of the test is worked out once */
+    if(Math.abs(det)<1e-12)return;TR.push(a.x,a.y,a.z,e1.x,e1.y,e1.z,e2.x,e2.y,e2.z,pv.x,pv.y,pv.z,1/det);});
   function hit(x,y){   /* the nearest skin facet along the ray (Moller-Trumbore), or null */
-    o.set(x,y,.5).applyMatrix4(M);var best=1e9;
-    for(var n=0;n<tri.length;n++){var t=tri[n];a.fromArray(t[0]);e1.fromArray(t[1]).sub(a);e2.fromArray(t[2]).sub(a);pv.crossVectors(dir,e2);var det=e1.dot(pv);if(Math.abs(det)<1e-12)continue;
-      var inv=1/det;tv.subVectors(o,a);var u=tv.dot(pv)*inv;if(u<0||u>1)continue;qv.crossVectors(tv,e1);var v=dir.dot(qv)*inv;if(v<0||u+v>1)continue;var d=e2.dot(qv)*inv;if(d>0&&d<best)best=d;}
+    o.set(x,y,.5).applyMatrix4(M);var best=1e9,ox=o.x,oy=o.y,oz=o.z,dx=dir.x,dy=dir.y,dz=dir.z;
+    for(var n=0;n<TR.length;n+=13){var inv=TR[n+12],tx=ox-TR[n],ty=oy-TR[n+1],tz=oz-TR[n+2],u=(tx*TR[n+9]+ty*TR[n+10]+tz*TR[n+11])*inv;if(u<0||u>1)continue;
+      var ax=TR[n+3],ay=TR[n+4],az=TR[n+5],qx=ty*az-tz*ay,qy=tz*ax-tx*az,qz=tx*ay-ty*ax,v=(dx*qx+dy*qy+dz*qz)*inv;if(v<0||u+v>1)continue;var d=(TR[n+6]*qx+TR[n+7]*qy+TR[n+8]*qz)*inv;if(d>0&&d<best)best=d;}
     return best<1e9?o.clone().addScaledVector(dir,best-.002*sx):null;}
   var xs=.078*sx,y0=FACE_Y[0]/100*sy,y1=FACE_Y[1]/100*sy,G=[];
   for(j=0;j<NY;j++){var row=[],y=y0+(y1-y0)*j/(NY-1);for(i=0;i<NX;i++)row.push(hit(-xs+2*xs*i/(NX-1),y));
