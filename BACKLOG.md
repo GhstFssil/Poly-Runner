@@ -91,6 +91,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) tests: Efficiency: tests read only the __dbg() fields they check (pg.evaluate("__dbg().z")), since copying all of it holds the Sandbox state and takes about 30 s; Q: make it?; Rec: yes (85%); ARCHITECTURE.md, Run and test
   - A (Ricky, 2026-12-13): yes
+- [ ] (C261213) docs: [fact] HANDOFF.md misses v218.8 and still calls a fixed bug in progress: Done, add "v218.8 (published 2026-12-13 10:10 with the Publish button): `next` and four `Nightly-*` branches merged."; In progress, drop the Terminal Velocity on Slopes clause (fixed in v218.8), keeping the pillar one; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done and In progress
 
 ## Nightly sweep suggestions
 
