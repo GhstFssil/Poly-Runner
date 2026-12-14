@@ -1,10 +1,11 @@
 # Handoff
-Last updated 2026-12-13 19:02 (docs: session-only BACKLOG items parked until 2026-12-18).
+Last updated 2026-12-13 23:45 (docs: Ricky's answers to the docs benchmark applied).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Done
+- v218.5 (published 2026-12-12 with the Publish button): `next` and five `Nightly-*` branches merged. v218.1 (published 2026-12-11): the six `Nightly-*` branches merged.
 - Plans (docs, Ricky asked, 2026-12-11): SURFACE-UNITE-PLAN.md (every path a slab on Surface Run, the height map terrain only; fixes the 3D-wall pillar) and PROGRESSION-PLAN.md (one character per level, locks, best rank, high score, bonus goals, Dev Mode switches). Their phases, the auto-slab and their questions (with Recs) are in BACKLOG Planned; nothing is built.
 - Sweeps write missing tests (Ricky asked, 2026-12-09; suggestions were piling up, 32 of 60 were missing tests): the tests sweep writes them for its area, at most 3 tests added/edited/deleted a night (SWEEP-TESTS.md); the backlog sweep may spend 2 of its 4 items on `Missing test:` / `No test:` entries (SWEEP-BACKLOG.md). Watch whether the suggestions count drops.
 - v218 (published 2026-12-08, Tavern server A6): Tavern Account sign-in on the main and pause menus (`src/ui/tavern-account.js`, vendored supabase-js as inert text), pointed at the Tavern project (BSH's Supabase project, publishable key); `tests/ui/tavern_account.py` checks the shipped setting and blank/mocked copies.
@@ -27,8 +28,7 @@ Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 - (Ricky, 2026-12-08) PROJECT-TASKS.md and the task lock removed in all four repos: scheduled sessions can't get the repos attached, so chained phase sessions don't work.
 
 ## Next steps
-1. Ricky: fix Terminal Velocity on Slopes as suggested in BACKLOG?
-2. Ricky: answer the One Surface and Progression questions in BACKLOG (One Surface Q1 decides the auto-slab for the pillar).
+1. Ricky: answer the One Surface and Progression questions in BACKLOG (One Surface Q1 decides the auto-slab for the pillar).
 
 ## Gotchas
 - One browser test at a time (about 2.3 GB each). `run_area.py all` takes about 80 min.

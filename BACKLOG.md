@@ -75,12 +75,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 ## Built on Nightly-backlog (not yet published)
 
 ## Nightly Sweep Questions
-- [ ] (C261212) docs: [fact] ARCHITECTURE.md still names the old GitHub workflow: "The workflow replaces the files of a release with the same label" -> "The release hook rebuilds the files of a release with the same label"; Q: make it?; Rec: yes (90%); ARCHITECTURE.md, Branches and versions; asked 2026-12-13
-  - A (Ricky, 2026-12-13): yes
-- [ ] (C261212) docs: [fact] HANDOFF.md Done doesn't list v218.1: add "v218.1 (published 2026-12-11): the six `Nightly-*` branches merged."; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done; asked 2026-12-13
-  - A (Ricky, 2026-12-13): yes
-- [ ] (C261212) docs: [decision] CLAUDE.md gives `poly-runner.html` as 3.4 MB; it is 6.2 MB: "(3.4 MB, generated, committed)" -> "(about 6 MB, generated, committed)"; Q: make it?; Rec: yes (70%); CLAUDE.md, Project; asked 2026-12-13
-  - A (Ricky, 2026-12-13): Remove the reference to its exact size.
 - [ ] (C261213) backlog: R261129 (paths accept any slope up to 360 degrees) and the two C261205 Surface Run items under Planned, 1. Movement, all sit inside the One Surface plan (phases 3 and 4), which you start: should the sweeps leave them for it?; Rec: yes, leave them for One Surface (80%); BACKLOG.md Planned, 1. Movement; SURFACE-UNITE-PLAN.md; asked 2026-12-13
   - A (Ricky, 2026-12-13): yes, leave them for One Surface
 - [ ] (C261213) backlog: Efficiency: a `start_level(pg, n)` helper in tests/lib (the Title, Levels, Level N and last-character clicks, then the wait for play), used by the level tests that repeat it; Q: make it?; Rec: yes (60%); tests/lib/rig.py; asked 2026-12-13
@@ -92,8 +86,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261213) perf: Efficiency: commit a Rig Editor rebuild timer as tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes) so perf nights don't rewrite one; Q: make it?; Rec: yes (75%); tests/tools, SWEEP-PERF.md The work
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf: Efficiency: note in SWEEPS.md that rig_editor tests take about 3 minutes each, so each runs in its own `timeout 240` command; Q: make it?; Rec: yes (70%); SWEEPS.md, Testing rules
-  - A (Ricky, 2026-12-13): yes
-- [ ] (C261213) docs: [fact] HANDOFF.md misses v218.5 and its Next step 1 is built: Done, add "v218.5 (published 2026-12-12 with the Publish button): `next` and five `Nightly-*` branches merged."; Next steps, drop 1 ("fix Terminal Velocity on Slopes", built on `Nightly-backlog` 2026-12-13); update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done and Next steps
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) gameplay-edges: Efficiency: a `paste(settings)` helper on the Rig test harness (fills Apply Pasted Settings, clicks it, waits for the rebuild), used by pasted_settings, ringlet_limits and the sweeps' probes in place of their own line; Q: make it?; Rec: yes (65%); tests/lib/rig.py
   - A (Ricky, 2026-12-13): yes

@@ -562,3 +562,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-13 11:15 | Nightly-tests | tests: sandbox 2/3; sped up stamp_ends (48 -> 17 s), target_push_out (39 -> 8 s), raised_goal (38 -> 9 s), same checks; 12 pass, 0 flaky, 0 failing; report sweep-reports/2026-12-13-1115-tests.md; 20 min, efficiency 78
 - 2026-12-13 17:57 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 1 answer (Gh_stF_ssil)
 - 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky)
+- 2026-12-13 23:45 | main (docs) | docs: applied Ricky's answers (2026-12-13 23:45 run): ARCHITECTURE release hook wording, CLAUDE.md size removed, HANDOFF v218.1 and v218.5
