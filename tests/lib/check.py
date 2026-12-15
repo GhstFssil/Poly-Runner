@@ -1,6 +1,6 @@
 # Shared pass/fail contract for every test: chk() prints a PASS/FAIL line, done() prints ALL PASS / SOME FAILED and exits 1 on any failure
 import sys
-__all__ = ['chk', 'done', 'passing', 'until', 'ready', 'pe_ready', 'ticks', 'frames', 'GAME_READY', 'PE_READY', 'page_errors', 'chk_errors']
+__all__ = ['chk', 'done', 'passing', 'until', 'ready', 'pe_ready', 'ticks', 'frames', 'GAME_READY', 'PE_READY', 'page_errors', 'chk_errors', 'hurt_flashes']
 _fails = []
 _n = 0
 
@@ -52,6 +52,10 @@ def ticks(pg, secs, ms=None):
     ok = until(pg, "a=>(window.__simT||0)>=a", ms or max(15000, int(secs * 8000)), t0 + secs)
     if not ok: print('WAIT TIMEOUT ticks(%s): the game was not running' % secs, flush=True)
     return ok
+
+def hurt_flashes(pg):
+    """Start counting the hurt flashes from 0: each one adds to window.__flashes."""
+    pg.evaluate("()=>{window.__flashes=0;if(window.__flashObs)return;var h=document.getElementById('hurt');window.__flashObs=new MutationObserver(function(){if(h.classList.contains('on'))__flashes++});__flashObs.observe(h,{attributes:true,attributeFilter:['class']})}")
 
 def frames(pg, n=2):
     """Wait for n drawn frames (after a change to the preview or the page, before reading pixels or layout)."""

@@ -54,8 +54,20 @@
     for (var i = 0; i < spawnMats.length; i++) spawnMats[i].m.opacity = spawnMats[i].o * a;
     spawnRed.opacity = r;
   }
-  function spawnAt(sx, sz, cpNo, msg, face) {
-    face = face || 0;
+  // ---- Level Intro: at an official level's start (and Restart) the camera sweeps from low in front of her round to its place while "3, 2, 1, Go!" counts down; she and the clock wait for Go! ----
+  var INTRO_SECS; if (INTRO_SECS === undefined) INTRO_SECS = 3;   // (the test copy sets 0: no intro)
+  var introT = 0, introGoT = 0, introEl = document.getElementById('intro');
+  function introStart() { introT = INTRO_SECS; introGoT = 0; introTick(0); }
+  function introStop() { introT = 0; introGoT = 0; introEl.hidden = true; }
+  function introEase() { var k = introT > 0 ? introT / INTRO_SECS : 0; return k * k * (3 - 2 * k); }   // 1 at the start of the sweep, 0 once the camera is in its place
+  function introTick(dt) {                                       // dt: 0 while the game is paused
+    if (introT > 0) { jumpBuf = 0; introT -= dt; if (introT <= 0) { introT = 0; introGoT = 0.8; } } else if (introGoT > 0) introGoT -= dt;
+    var txt = introT > 0 ? String(Math.ceil(introT * 3 / INTRO_SECS)) : introGoT > 0 ? 'Go!' : '';
+    introEl.hidden = !txt || !playing;
+    if (txt && introEl.textContent !== txt) { introEl.textContent = txt; introEl.style.animation = 'none'; void introEl.offsetWidth; introEl.style.animation = ''; }   // each one slashes in afresh
+  }
+  function spawnAt(sx, sz, cpNo, face) {
+    face = face || 0; introStop();
     spawn.x = sx; spawn.z = sz; spawn.cp = cpNo; spawn.yaw = face;
     timeLeft = (cpNo > 0 && cpTime[cpNo] !== undefined) ? cpTime[cpNo] : TIME_LIMIT; shownSec = -1; showTime();   // from a checkpoint the clock goes back to what it read when she reached it
     setBall(false, true); setPyr(false, true); clmLetGo(); fpOn = false; freeLook = false; lookBack = false;   // every spawn and reset ends Free Look: the camera starts behind her
@@ -75,6 +87,6 @@
 
   // Dying sends her back to the last checkpoint she reached (or the chosen start if she has reached none).
   function outOfHearts() {
-    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
+    spawnAt(spawn.x, spawn.z, spawn.cp, spawn.yaw);
   }
 

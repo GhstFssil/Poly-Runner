@@ -60,7 +60,7 @@
         for (k = 0; k < cnt; k++) {
           var r1 = rand01(i, k, 161), r2 = rand01(i, k, 162), r3 = rand01(i, k, 163), lx = (r1 * 2 - 1) * t.hw, lz = (rand01(i, k, 164) * 2 - 1) * t.hd;
           var bx = t.x + lx * Math.cos(t.th) - lz * Math.sin(t.th), bz = t.z + lx * Math.sin(t.th) + lz * Math.cos(t.th);
-          t.bub.push(L3_X + bx, (t.T !== undefined ? t.T : sbFoot(L3_X + bx, bz) + t.y) + 0.4, bz, 0.35 + 0.3 * r3, r2, 0.3 + 0.55 * rand01(i, k, 165), r1, rand01(i, k, 166));
+          t.bub.push(L3_X + bx, (t.T !== undefined ? t.T : sbObjFoot(L3_X + bx, bz) + t.y) + 0.4, bz, 0.35 + 0.3 * r3, r2, 0.3 + 0.55 * rand01(i, k, 165), r1, rand01(i, k, 166));
         }
       }
       for (k = 0; k < t.bub.length && n < CAP; k += 8) {
@@ -142,7 +142,7 @@
     var R = VIEW_AHEAD + 120;
     if (level === 3 && SB) for (var bk = 0; bk < SB.segs.length; bk++) {                  // the Sandbox's stamped Segs
       var bs = SB.segs[bk], bid = (bs.big ? 'big,sb' : 'sb,') + bk, bdx = L3_X + bs.x - px, bdz = bs.z - pz;
-      if (bdx * bdx + bdz * bdz < R * R && !segGot[bid] && segX.length < SEG_MAX) { segX.push(L3_X + bs.x); segY.push(bs.T !== undefined ? bs.T : sbFoot(L3_X + bs.x, bs.z) + (bs.big ? 2.5 : 1.7) + Math.max(-1, bs.h || 0)); segZ.push(bs.z); segId.push(bid); segAlive.push(true); }
+      if (bdx * bdx + bdz * bdz < R * R && !segGot[bid] && segX.length < SEG_MAX) { segX.push(L3_X + bs.x); segY.push(bs.T !== undefined ? bs.T : sbObjFoot(L3_X + bs.x, bs.z) + (bs.big ? 2.5 : 1.7) + Math.max(-1, bs.h || 0)); segZ.push(bs.z); segId.push(bid); segAlive.push(true); }
     }
   }
   // Spin the tokens and pick up any that she passed through since the last frame (checked along her path, so top speed can't skip one).
