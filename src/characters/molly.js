@@ -2,8 +2,8 @@
   // Everything shown is in Zips and Zips/s^2 (1 Zip = TILE units a second), and uses the game's own constants, so the tables cannot drift from the rules above.
   function moveVals(c) {
     function g(k, d) { return typeof c[k] === 'number' && isFinite(c[k]) ? c[k] : d; }
-    var top = Math.max(1, g('stat.top', dialDef('stat.top'))), aT = Math.max(0.5, g('stat.accelT', dialDef('stat.accelT')));
-    return { G: Math.max(1, g('stat.grav', dialDef('stat.grav'))), top: top, aT: aT, acc: top / aT, br: Math.max(0, g('stat.brake', dialDef('stat.brake'))), fr: Math.max(0, g('stat.fric', dialDef('stat.fric'))), grip: Math.max(0.5, g('stat.gripZ', dialDef('stat.gripZ'))), wg: Math.max(0, g('stat.wallGrip', dialDef('stat.wallGrip'))), fw: g('stat.fadeWall', dialDef('stat.fadeWall')) ? 1 : 0, fs: g('stat.fadeSlope', dialDef('stat.fadeSlope')) ? 1 : 0,
+    var top = Math.max(1, g('stat.top', dialDef('stat.top'))), aT = Math.max(0.5, g('stat.accelT', dialDef('stat.accelT'))), fr = Math.max(0, g('stat.fric', dialDef('stat.fric'))), od = g('stat.overDrag', dialDef('stat.overDrag'));
+    return { G: Math.max(1, g('stat.grav', dialDef('stat.grav'))), top: top, aT: aT, acc: top / aT, br: Math.max(0, g('stat.brake', dialDef('stat.brake'))), fr: fr, ov: od >= 0 ? od : fr, ovName: od >= 0 ? 'Overspeed Drag' : 'friction',   // ov: what slows her past top speed while driving grip: Math.max(0.5, g('stat.gripZ', dialDef('stat.gripZ'))), wg: Math.max(0, g('stat.wallGrip', dialDef('stat.wallGrip'))), fw: g('stat.fadeWall', dialDef('stat.fadeWall')) ? 1 : 0, fs: g('stat.fadeSlope', dialDef('stat.fadeSlope')) ? 1 : 0,
       flo: Math.max(0, g('stat.minUp', dialDef('stat.minUp'))), scrub: SCRUB, maxTurn: MAX_TURN, air: AIR_GRIP, dash: Math.max(0, g('stat.dashMax', dialDef('stat.dashMax'))), climb: Math.atan(CLIMB_SLOPE) * 57.29578, launch: LAUNCH_ANGLE * 57.29578 };
   }
   function msF(v, d) { if (!isFinite(v)) return '—'; var p = Math.pow(10, d === undefined ? 1 : d), r = Math.round(v * p) / p; return (r < 0 ? '−' : '') + Math.abs(r); }
@@ -24,22 +24,22 @@
       '<ul style="margin:4px 0 0;padding-left:16px">' +
       '<li><b>Gravity</b> is ' + msF(G) + ' Zips/s² straight down. On a slope the part that lies along the surface is ' + msF(G) + ' × sin(slope), pointing down the fall line.</li>' +
       '<li>The part of that <b>along her heading</b> speeds her up or slows her. The part <b>across her heading</b> turns her direction toward downhill (a vector sum of her velocity and the pull).</li>' +
-      '<li><b>Her drive</b> (' + msF(m.acc) + ' Zips/s²) works while W is held and she is below top speed. <b>Friction</b> (' + msF(m.fr) + ') acts whenever she is not driving: coasting, braking (× ' + msF(m.br) + '), or past top speed.</li>' +
+      '<li><b>Her drive</b> (' + msF(m.acc) + ' Zips/s²) works while W is held and she is below top speed. <b>Friction</b> (' + msF(m.fr) + ') acts whenever she is not driving: coasting, braking (× ' + msF(m.br) + ')' + (m.ovName === 'friction' ? ', or past top speed.' : '. Past top speed while driving, <b>Overspeed Drag</b> (' + msF(m.ov) + ') acts instead.') + '</li>' +
       '<li><b>Her grip</b> (' + msF(m.grip) + ' Zips/s²) is the most sideways acceleration her steering can make, so her turn radius is speed² ÷ grip.' + (m.fs ? ' On a slope it is her grip × the cosine of the slope ("Grip Fades on Slopes" is on).' : ' It is the same on any slope ("Grip Fades on Slopes" is off).') + '</li></ul></div>';
     // flat ground
     rows = [['0 to top speed (W held)', msS(m.acc), msF(m.aT) + ' s', msF(top * m.aT, 0)],
       ['Coasting, Top Speed to a Stop', msS(-m.fr), msF(top / m.fr) + ' s', msF(top * top / m.fr, 0)],
       ['Braking (S), Top Speed to a Stop', msS(-brk), msF(top / brk) + ' s', msF(top * top / brk, 0)],
-      ['Dodecadash (' + m.dash + ' Zips) back down to top speed', msS(-m.fr / 2), msF(Math.max(0, m.dash - top) / (m.fr / 2)) + ' s', msF(Math.max(0, m.dash * m.dash - top * top) / (m.fr / 2), 0)]];
+      ['Dodecadash (' + m.dash + ' Zips) back down to top speed', msS(-m.ov / 2), msF(Math.max(0, m.dash - top) / (m.ov / 2)) + ' s', msF(Math.max(0, m.dash * m.dash - top * top) / (m.ov / 2), 0)]];
     h += msTable('Flat Ground, Straight Line', ['', 'Zips/s²', 'Time', 'Units'], rows, 'In the Barrier her drive and her friction are both halved.');
     // straight down and straight up a slope
     rows = [5, 10, 15, 20, 30, 45, 60].map(function (a) {
-      var gs = G * Math.sin(a * D), dn = gs - m.fr, up = m.acc - gs, steep = a > m.climb;
+      var gs = G * Math.sin(a * D), dn = gs - m.ov, up = m.acc - gs, steep = a > m.climb;
       return [a + '°', msF(gs), dn > 0.05 ? msS(dn) : 'holds', msS(dn), steep ? '—' : up >= 0 ? msS(up) : msS(up) + ' ↓' + msF(Math.min(m.flo, top), 0), steep ? '—' : msS(-gs - m.fr)];
     });
-    var aGain = Math.asin(Math.min(1, m.fr / G)) / D, aHold = Math.asin(Math.min(1, m.acc / G)) / D;
+    var aGain = Math.asin(Math.min(1, m.fr / G)) / D, aHold = Math.asin(Math.min(1, m.acc / G)) / D, aOver = Math.asin(Math.min(1, m.ov / G)) / D;
     h += msTable('Slopes: Straight Down and Straight Up', ['Slope', 'Gravity Along It', 'Down, W Held', 'Down, Coasting', 'Up, W Held', 'Up, Coasting'], rows,
-      'How fast her speed changes, in Zips/s². <b>Down, W held</b> is at top speed: there her drive has stopped and friction takes its place, so only hills steeper than <b>' + msF(aGain) + '°</b> carry her past ' + msF(top, 0) + ' Zips ("holds" = she stays at top speed). Past that angle there is no upper limit: her speed builds for as long as the hill lasts. Below top speed she gains her drive + gravity. ' +
+      'How fast her speed changes, in Zips/s². <b>Down, W held</b> is at top speed: there her drive has stopped and ' + m.ovName + ' takes its place, so only hills steeper than <b>' + msF(aOver) + '°</b> carry her past ' + msF(top, 0) + ' Zips ("holds" = she stays at top speed). Past that angle there is no upper limit: her speed builds for as long as the hill lasts. Below top speed she gains her drive + gravity. ' +
       '<b>Down, coasting:</b> a minus means she slows to a stop, and from a standstill friction holds her on anything gentler than ' + msF(aGain) + '°. ' +
       '<b>Up, W held:</b> a plus is what she still gains on the way to top speed, which she reaches on climbs up to <b>' + msF(aHold) + '°</b>. Steeper than that she loses speed down to the ' + msF(m.flo, 0) + '-Zip floor (↓' + msF(m.flo, 0) + ') and no further. ' +
       'Ground steeper than ' + msF(m.climb) + '° stops her like a wall (—), and ground that steepens by more than ' + msF(m.launch, 0) + '° at once throws her into the air.');
@@ -76,7 +76,7 @@
     var gs = m.G * Math.sin(th), along = gs * Math.cos(ph0), across = gs * Math.sin(ph0), own, ownTxt, net, rule = '', gf = m.fs ? Math.cos(th) : 1, ge = m.grip * gf;   // gf: how much of her grip this slope leaves her (all of it unless "Grip Fades on Slopes" is on)
     function step(v, pull) {                                    // one frame of the game's own speed rule, in Zips
       var dt = 1 / 60, s0 = v;
-      if (mode === 'run') { v += pull * dt; if (v < m.top) v = Math.min(m.top, v + m.acc * dt); else v = Math.max(m.top, v - m.fr * dt); if (pull < 0) v = s0 >= m.flo ? Math.max(v, m.flo) : Math.max(v, s0); }
+      if (mode === 'run') { v += pull * dt; if (v < m.top) v = Math.min(m.top, v + m.acc * dt); else v = Math.max(m.top, v - m.ov * dt); if (pull < 0) v = s0 >= m.flo ? Math.max(v, m.flo) : Math.max(v, s0); }
       else v = Math.max(0, v + (pull - (mode === 'brake' ? m.fr * m.br : m.fr)) * dt);
       return v;
     }
@@ -97,9 +97,9 @@
         own = m.acc; ownTxt = 'her drive'; net = own + along;
         if (along < 0 && net < 0) { if (v0 > m.flo + 1e-6) rule = 'until the ' + msF(m.flo, 0) + '-Zip uphill floor'; else { net = 0; rule = v0 >= m.flo - 1e-6 ? 'held by the ' + msF(m.flo, 0) + '-Zip uphill floor' : 'below the ' + msF(m.flo, 0) + '-Zip floor she never loses ground while running'; } }
       } else if (v0 > m.top + 1e-6) {                           // past it: her drive is off and friction acts
-        own = -m.fr; ownTxt = 'friction (past top speed her drive has stopped)'; net = along + own; if (net < 0) rule = 'back down to top speed';
-      } else if (along > m.fr) { own = -m.fr; ownTxt = 'friction (at top speed her drive has stopped)'; net = along + own; }   // exactly at top speed
-      else if (along >= 0) { own = -along; ownTxt = along > 0.05 ? 'friction, as much of it as it takes to hold top speed' : 'nothing: at top speed her drive only holds her there'; net = 0; rule = along > 0.05 ? 'friction beats this slope: she holds top speed' : 'she holds top speed'; }
+        own = -m.ov; ownTxt = m.ovName + ' (past top speed her drive has stopped)'; net = along + own; if (net < 0) rule = 'back down to top speed';
+      } else if (along > m.ov) { own = -m.ov; ownTxt = m.ovName + ' (at top speed her drive has stopped)'; net = along + own; }   // exactly at top speed
+      else if (along >= 0) { own = -along; ownTxt = along > 0.05 ? m.ovName + ', as much of it as it takes to hold top speed' : 'nothing: at top speed her drive only holds her there'; net = 0; rule = along > 0.05 ? m.ovName + ' beats this slope: she holds top speed' : 'she holds top speed'; }
       else if (along >= -m.acc) { own = -along; ownTxt = 'her drive, as much of it as it takes to hold top speed'; net = 0; rule = 'her drive covers the climb: she holds top speed'; }
       else { own = m.acc; ownTxt = 'her drive'; net = along + own; rule = 'until the ' + msF(m.flo, 0) + '-Zip uphill floor'; }
     } else {
@@ -171,8 +171,6 @@
   var fpOn = false, fpSpeed = 0, fpHead = 0, fpBlend = 0, FP_MIN, FP_DECEL;   // FP_MIN, FP_DECEL: Faceplant stats (applyStats, from the rigRead above)
     // face-plant: leaving the Barrier at 60 Zips or more, she skids to a stop at 25 Zips a second, helpless until she does
   var ballIsSphere = false, dashNow = false, dashHold = 0, DASH_RATE, DASH_MAX;   // Dodecadash stats (applyStats)
-  ballGroup.add(new THREE.Mesh(new THREE.DodecahedronGeometry(BALL_R * 1.14, 0),
-    new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide })));
   // ---- Molly's model: a low-poly rigged runner (a .glb embedded in the page) whose clips are driven by what she is doing. ----
   var MOLLY_YAW = Math.PI, mollyOn = false, mollyMix = null, mollyAct = {}, mollyW = {}, mollyT = {}, mollyRunPh = 0, mollyPrevGround = true, mollyMesh = null, mollyV0 = 0;
   var MOLLY_CLIPS = ['Idle', 'Run_Slow', 'Run_Mid', 'Run_Fast', 'Jump', 'Slide', 'Faceplant', 'RunnersPose', 'Drift_L', 'Drift_R', 'Step_L', 'Step_R'];

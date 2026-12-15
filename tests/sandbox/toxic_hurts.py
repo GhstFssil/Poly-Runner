@@ -19,4 +19,8 @@ def hurt(x,z,secs):
     return hp[::3]
 a=hurt(-200,-60,4); chk('a Toxic Patch hurts her', min(a)<3, a)
 b=hurt(-60,-65,4); chk('a toxic ledge hurts her', min(b)<3, b)
+# at half a heart one toxic hit leaves her at 0, never below (read in the same call, before she is sent back)
+HALF = "([x,z])=>{ __sbStart(%s); __setHp(0.5); __put(x, __gH(x,z), z); __sbTick(0.016); return __dbg().hp; }" % json.dumps(J)
+for nm, x, z in [('Toxic Patch', X-200, -60), ('toxic ledge', X-60, -65)]:
+    h = pg.evaluate(HALF, [x, z]); chk('half a heart on a %s: health reads 0, not -0.5' % nm, h == 0, h)
 chk_errors(g); done(g)
