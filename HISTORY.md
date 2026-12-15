@@ -571,3 +571,14 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 00:14 | Nightly-backlog | backlog: missing test written, Mud ramp (tests/core/mud_ramp.py): stops, turns round and slides back down (C261204)
 - 2026-12-14 00:15 | Nightly-backlog | backlog: a stamp or paste placed onto a hidden or locked layer shows and unlocks it (C261208 path-editor-edges)
 - 2026-12-14 00:15 | Nightly-backlog | backlog: items C261204 mud ramp test, C261208 heading hook 2 and 3, wind bottom, plates, stamp layer; report sweep-reports/2026-12-14-0000-backlog.md; 15 min, efficiency 78
+- 2026-12-14 00:15 | Nightly-backlog | backlog: items C261204 mud ramp test, C261208 heading hook 2 and 3, wind bottom, plates, stamp layer; report sweep-reports/2026-12-14-0000-backlog.md; 15 min, efficiency 78
+- 2026-12-14 01:28 | Nightly-bugs | bugs: slice 12 (Rig Editor: hair locks, part builder, welded joints); Draw with ringlets on now fits the line the built lock follows (it kept wrapping under the head); report sweep-reports/2026-12-14-0115-bugs.md; 13 min, efficiency 66
+- 2026-12-14 02:48 | Nightly-perf | perf: slice 12; Rig Editor rebuild about 13% faster (face ray test, weld distance search, point ID lookup), same model; report sweep-reports/2026-12-14-0230-perf.md; 18 min, efficiency 72
+- 2026-12-14 04:19 | Nightly-gameplay-edges | gameplay-edges: slice 12 (Rig Editor model and poses); nothing found; report sweep-reports/2026-12-14-0345-gameplay-edges.md; 34 min, efficiency 62
+- 2026-12-14 05:02 | Nightly-path-editor-edges | path-editor-edges: slice 6 (desktop/, site/); the installer now stops if there is no game beside it, a stale page comment fixed; report sweep-reports/2026-12-14-0500-path-editor-edges.md; 2 min, efficiency 85
+- 2026-12-14 06:25 | Nightly-tests | tests: sandbox 3/3; 13 pass, nothing to fix; added grass_canyon_act1, sink_poison, crag_spikes; report sweep-reports/2026-12-14-0615-tests.md; 10 min, efficiency 75
+- 2026-12-14 11:41 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 13 answers (Gh_stF_ssil)
+- 2026-12-14 12:00 | main (docs) | SWEEPS.md: every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones before its own work (Ricky)
+- 2026-12-14 12:00 | main (docs) | HANDOFF.md: the sweeps' new own-entries-first rule
+- 2026-12-14 12:02 | main (docs) | sweep types on untagged BACKLOG.md entries (Ricky); SWEEPS.md, own entries first: the search finds split entries, Watch sections left alone
+- 2026-12-14 12:06 | main (docs) | backlog sweep: unassigned entries first, then its own oldest first; other sweeps' entries left to them (Ricky)
