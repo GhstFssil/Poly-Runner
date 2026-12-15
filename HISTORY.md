@@ -582,3 +582,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 22:58 | Nightly-gameplay-edges | gameplay-edges: slice 13 and 6 backlog entries (cave sky slits, Escape as Back, hearts wrap, recorder count, rig paste helper, numpy-free close-ups); fixed Esc in Add Lock and a preview tool restoring a pose the page lacks; report sweep-reports/2026-12-14-2230-gameplay-edges.md; 28 min, efficiency 65
 - 2026-12-14 23:46 | main (docs) | docs: applied Ricky's answers (nightly 2026-12-14 23:45): HANDOFF v218.8 and fixed slopes bug
 - 2026-12-14 23:49 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-14 23:45 run)
+- 2026-12-15 00:10 | Nightly-path-editor-edges | path-editor-edges: slice 7 (tools/, workflows) and own items; Width and text numbers from files, X/Z box limits, joined chains past 61, fonts in setup.sh, bake_models.py runs again; report sweep-reports/2026-12-15-0000-path-editor-edges.md; 9 min, efficiency 78

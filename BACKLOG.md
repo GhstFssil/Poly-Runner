@@ -17,14 +17,13 @@ Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets 
 - [ ] (C261213) tests: Efficiency: tests read only the __dbg() fields they check, not a copy of all of it (about 30 s); ARCHITECTURE.md, Run and test. answered 2026-12-13
 - [ ] (C261212) gameplay-edges: Efficiency: SWEEPS.md's Testing rules: every test command runs with the tool's own timeout raised to 250 seconds, so it stays in the foreground and needs no background wait loop; SWEEPS.md, Testing rules. answered 2026-12-12
   - Left for backlog (2026-12-14): it rewrites SWEEPS.md, which only the backlog sweep does.
-- [ ] (C261212) path-editor-edges: A layout file's Width is held to 2-40 on load, and a number given as text reads as 0, as the boxes do (Load From Box and the game); path-editor.html $('load').onclick ~1442, src/sandbox/sandbox.js ~135. answered 2026-12-12
 - [ ] (C261212) path-editor-edges: Efficiency: SWEEPS.md's Testing rules: run a newly written test alone (python3 tests/<area>/<name>.py) until it works before putting it in a run_area.py command, which re-runs a failure twice; SWEEPS.md, Testing rules. answered 2026-12-12
+  - Left for backlog (2026-12-15): it rewrites SWEEPS.md, which only the backlog sweep does.
 - [ ] (C261212) tests: Efficiency: the test hook __ray works with sprites in the scene (its Raycaster gets the camera), so tests can ray-cast the ground instead of reading mesh triangles; tests/mk_test.py, hooks (window.__ray). answered 2026-12-12
 - [ ] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick. answered 2026-12-12
 - [ ] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing; tests/lib, SWEEP-PERF.md The work. answered 2026-12-12
-- [ ] (C261212) path-editor-edges: A placed stamp's X and Z boxes are held to -99999 to 99999 like every other box; path-editor.html, applyOk (~1139). answered 2026-12-12
 - [ ] (C261212) path-editor-edges: Efficiency: SWEEPS.md's Testing rules write the run as `--only name,name` (comma-separated); SWEEPS.md, Testing rules. answered 2026-12-12
-- [ ] (C261210) path-editor-edges: Raise the joined-chain limit: "Add Next Piece (joined)" chains past 61 pieces lay out from the right place, in the editor and the game alike (both stop looking back after 60 joints today; keep a guard against loops); path-editor.html `base` ~484; src/sandbox/sandbox.js ~201. answered 2026-12-11
+  - Left for backlog (2026-12-15): it rewrites SWEEPS.md, which only the backlog sweep does.
 - [ ] (C261205) backlog: Auto-slab for the pillar (sandbox): a normal segment within reach of a 3D segment gets a Slab Thickness on its own, so it no longer makes a solid pillar she can be lifted onto (Y 238 to 1983 in one frame); workaround meanwhile: Slab Thickness (10) by hand; src/sandbox/sandbox.js, src/physics/ground.js. Waits on the One Surface Q1 below.
 - [ ] (C261211) backlog: **Q:** One Surface Q1, scope: the full plan in SURFACE-UNITE-PLAN.md now, or the auto-slab above first? Rec: the auto-slab now, the full plan when Ricky wants it (80%)
 - [ ] (C261211) backlog: **Q:** One Surface Q2, feel: re-record `physics_same` and the Test Track curves once, within a tolerance, since her movement on paths changes slightly? Rec: yes, every Test Track curve within 2% (75%)
@@ -87,18 +86,20 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261212) gameplay-edges: The Health card's hearts wrap to a second row after 4, so 6 or more hearts in a narrow window stay on screen; src/ui/page-head.html (#hp).; on Nightly-gameplay-edges
 - [x] (C261213) gameplay-edges: Efficiency: a `paste(settings)` helper on the Rig test harness, used by pasted_settings, ringlet_limits and the sweeps' probes; tests/lib/rig.py.; on Nightly-gameplay-edges
 - [x] (C261214) gameplay-edges: Efficiency: the Rig Editor close-up tools can't start on this server (numpy is missing and tests/lib/rig_visual.py imports it at the top); import it only inside greens(); tests/lib/rig_visual.py; on Nightly-gameplay-edges
+- [x] (C261212) path-editor-edges: A layout file's Width is held to 2-40 on load, and a number given as text reads as 0, as the boxes do (Load From Box and the game); path-editor.html $('load').onclick ~1442, src/sandbox/sandbox.js ~135. answered 2026-12-12; on Nightly-path-editor-edges
+- [x] (C261212) path-editor-edges: A placed stamp's X and Z boxes are held to -99999 to 99999 like every other box; path-editor.html, applyOk (~1139). answered 2026-12-12; on Nightly-path-editor-edges
+- [x] (C261210) path-editor-edges: Raise the joined-chain limit: "Add Next Piece (joined)" chains past 61 pieces lay out from the right place, in the editor and the game alike (both stop looking back after 60 joints today; keep a guard against loops); path-editor.html `base` ~484; src/sandbox/sandbox.js ~201. answered 2026-12-11; on Nightly-path-editor-edges
+- [x] (C261214) path-editor-edges: Efficiency: tests/setup.sh installs no fonts, so the release build cannot run in a sweep clone without hunting for them (tools/mk_electron.py expects /tmp/fx); have setup.sh put them there?; Q: make it?; Rec: yes (70%); tests/setup.sh; answered 2026-12-14; on Nightly-path-editor-edges
 
 ## Nightly Sweep Questions
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
   - A (Ricky, 2026-12-14): Yes
 - [ ] (C261214) perf: Efficiency: the test copy turns every part into text on each rebuild (about 28 ms) for the welds tests; do it only when a test asks, so rebuild timings are true; Q: make it?; Rec: yes (65%); tests/mk_test.py
   - A (Ricky, 2026-12-14): yes
-- [ ] (C261214) path-editor-edges: The desktop app always plays the update folder over its built-in game, so installing a newer app still shows the older game until she is updated by the button or Game > Use built-in version; should the newer of the two win?; Rec: yes, compare the version labels (55%); desktop/main.js gameDir
+- [x] (C261214) path-editor-edges: The desktop app always plays the update folder over its built-in game, so installing a newer app still shows the older game until she is updated by the button or Game > Use built-in version; should the newer of the two win?; Rec: yes, compare the version labels (55%); desktop/main.js gameDir; declined 2026-12-15
   - A (Ricky, 2026-12-14): No, leave it.
-- [ ] (C261214) path-editor-edges: The downloads page says to "paste its contents over ~/.config/PolyRunner/game", which with the unzipped download can give game/game and change nothing; reword to "paste what is inside the game folder over ..."?; Rec: yes (80%); site/index.html (and the release notes written by the server hook)
+- [x] (C261214) path-editor-edges: The downloads page says to "paste its contents over ~/.config/PolyRunner/game", which with the unzipped download can give game/game and change nothing; reword to "paste what is inside the game folder over ..."?; Rec: yes (80%); site/index.html (and the release notes written by the server hook); declined 2026-12-15
   - A (Ricky, 2026-12-14): No, leave it.
-- [ ] (C261214) path-editor-edges: Efficiency: tests/setup.sh installs no fonts, so the release build cannot run in a sweep clone without hunting for them (tools/mk_electron.py expects /tmp/fx); have setup.sh put them there?; Q: make it?; Rec: yes (70%); tests/setup.sh
-  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) tests: Efficiency: when a test part comes round again, reread only the tests added or changed since its last night (tonight 13 unchanged, sound tests were reread for nothing); Q: make it?; Rec: yes (60%); SWEEP-TESTS.md, The work, step 3
   - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) backlog: Level start animations: which of the two start animations (boxer hop, runner's pose) does each level get?; Rec: Grass Canyon boxer hop, Oceana Crags runner's pose, Sunset Hill boxer hop (40%); src/ui/screens.js bLevel1 to bLevel3; asked 2026-12-14
@@ -106,6 +107,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261214) backlog: Efficiency: a tools/rebuild.py that runs build.py, chk.py and mk_test.py and prints only failures, for the step after every edit; Q: make it?; Rec: yes (55%); tools/, SWEEPS.md Testing rules; asked 2026-12-14
 - [ ] (C261214) bugs: Efficiency: tests/fixtures/physics_same.json is split over several lines, so a search of tests/ doesn't print the whole file as one match; Q: make it?; Rec: yes (70%); tests/fixtures/physics_same.json, tests/core/physics_same.py
 - [ ] (C261214) docs: [fact] The Dials tab moved from the Docs page to Sweeps/Trends (Tavern landing v14.1): "Docs page, Dials tab" -> "Sweeps/Trends page, Dials tab" (SWEEPS.md, Dials; SWEEP-DIALS.md, intro); Q: make it?; Rec: yes (90%); SWEEPS.md, SWEEP-DIALS.md
+- [ ] (C261215) path-editor-edges: The three built-in models were baked 2026-12-01 and a fresh bake differs in the face mesh only (18 to 24 fewer points each; not compared by eye); bake them again?; Rec: yes (55%); tools/bake_models.py, src/data/*.glb
+- [ ] (C261215) path-editor-edges: tools/mk_electron.py and tools/package.py look replaced by build_release.py (package.py can also keep removed files in an old zip on a second run); delete both, and the font lines in tests/setup.sh?; Rec: yes (60%); tools/, tests/setup.sh, tests/core/repo_paths.py
 
 ## Nightly sweep suggestions
 
