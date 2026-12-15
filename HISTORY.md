@@ -619,3 +619,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-15 17:42 | Nightly-backlog | backlog: Efficiency (approved): start_level helper in tests/lib/rig.py, used by the level tests that repeated the clicks
 - 2026-12-15 17:46 | Nightly-backlog | backlog: Glance-off: run or held into a ledge face at a slant she now slides along it instead of staying pinned
 - 2026-12-15 17:46 | Nightly-backlog | backlog: Efficiency (approved): trace(pg, seconds) helper in tests/lib/check.py
+- 2026-12-15 17:30 | Nightly-backlog | backlog: 8 items (Runner's Pose level start, SWEEPS testing wording x3, start_level, rebuild.py, Glance-off, trace) and the frozen countdown animation; report sweep-reports/2026-12-15-1730-backlog.md; 16 min, efficiency 82
