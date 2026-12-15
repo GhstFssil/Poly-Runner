@@ -8,7 +8,7 @@ def touch(storage):
     g=Rig(w=480,h=320,draw=False,storage=storage); pg=g.pg
     pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
     pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 1.2)
-    pg.evaluate("()=>{window.__flashes=0;new MutationObserver(function(){if(document.getElementById('hurt').classList.contains('on'))__flashes++}).observe(document.getElementById('hurt'),{attributes:true,attributeFilter:['class']})}")
+    hurt_flashes(pg)
     pg.evaluate("()=>__setHp(3)")
     for i in range(10):                               # 2 s walking into it from its side
         pg.evaluate("()=>{var e=__ens().filter(function(m){return m.act&&m.sbp})[0];__put(e.x+0.6,e.fy,e.z)}"); ticks(pg, 0.2)

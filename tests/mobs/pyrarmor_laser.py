@@ -7,7 +7,7 @@ pg.evaluate("__setChar('brass')"); until(pg, "()=>__comet().char==='brass'", 100
 pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 J={'width':40,'pieces':[{'t':'straight','len':400}],'terrain':'','objects':[{'type':'gazer','id':12,'x':-20,'z':-100,'mode':'idle','height':9}]}
 pg.evaluate("j=>__sbStart(j)",J); ticks(pg, 1.5)
-pg.evaluate("()=>{window.__flashes=0;new MutationObserver(function(){if(document.getElementById('hurt').classList.contains('on'))__flashes++}).observe(document.getElementById('hurt'),{attributes:true,attributeFilter:['class']})}")
+hurt_flashes(pg)
 pg.evaluate("()=>{__put(-20,0,-60);__setHp(3);__setPower(10)}"); pg.keyboard.press('Digit2'); ticks(pg, 0.1)
 chk('Pyrarmor on', pg.evaluate("__brass().pyr"))
 pg.evaluate("()=>{__flashes=0}")

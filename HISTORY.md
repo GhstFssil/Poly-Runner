@@ -567,6 +567,8 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 00:15 | Nightly-backlog | backlog: items C261204 mud ramp test, C261208 heading hook 2 and 3, wind bottom, plates, stamp layer; report sweep-reports/2026-12-14-0000-backlog.md; 15 min, efficiency 78
 - 2026-12-14 01:28 | Nightly-bugs | bugs: slice 12 (Rig Editor: hair locks, part builder, welded joints); Draw with ringlets on now fits the line the built lock follows (it kept wrapping under the head); report sweep-reports/2026-12-14-0115-bugs.md; 13 min, efficiency 66
 - 2026-12-14 02:48 | Nightly-perf | perf: slice 12; Rig Editor rebuild about 13% faster (face ray test, weld distance search, point ID lookup), same model; report sweep-reports/2026-12-14-0230-perf.md; 18 min, efficiency 72
+- 2026-12-14 04:19 | Nightly-gameplay-edges | gameplay-edges: slice 12 (Rig Editor model and poses); nothing found; report sweep-reports/2026-12-14-0345-gameplay-edges.md; 34 min, efficiency 62
+- 2026-12-14 05:02 | Nightly-path-editor-edges | path-editor-edges: slice 6 (desktop/, site/); the installer now stops if there is no game beside it, a stale page comment fixed; report sweep-reports/2026-12-14-0500-path-editor-edges.md; 2 min, efficiency 85
 - 2026-12-14 00:02 | Nightly-backlog | backlog: the sandbox and ui tests set her heading through the working hook __setHd (heading hook part 2, C261208)
 - 2026-12-14 00:08 | Nightly-backlog | backlog: the characters and rig_editor tests set her heading through __setHd (heading hook part 3, C261208)
 - 2026-12-14 00:09 | Nightly-backlog | backlog: a wind's bottom is measured from the ground without moving platforms or doors (C261208 perf)
@@ -574,9 +576,9 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 00:14 | Nightly-backlog | backlog: missing test written, Mud ramp (tests/core/mud_ramp.py): stops, turns round and slides back down (C261204)
 - 2026-12-14 00:15 | Nightly-backlog | backlog: a stamp or paste placed onto a hidden or locked layer shows and unlocks it (C261208 path-editor-edges)
 - 2026-12-14 00:15 | Nightly-backlog | backlog: items C261204 mud ramp test, C261208 heading hook 2 and 3, wind bottom, plates, stamp layer; report sweep-reports/2026-12-14-0000-backlog.md; 15 min, efficiency 78
+- 2026-12-14 00:15 | Nightly-backlog | backlog: items C261204 mud ramp test, C261208 heading hook 2 and 3, wind bottom, plates, stamp layer; report sweep-reports/2026-12-14-0000-backlog.md; 15 min, efficiency 78
 - 2026-12-14 01:28 | Nightly-bugs | bugs: slice 12 (Rig Editor: hair locks, part builder, welded joints); Draw with ringlets on now fits the line the built lock follows (it kept wrapping under the head); report sweep-reports/2026-12-14-0115-bugs.md; 13 min, efficiency 66
 - 2026-12-14 02:48 | Nightly-perf | perf: slice 12; Rig Editor rebuild about 13% faster (face ray test, weld distance search, point ID lookup), same model; report sweep-reports/2026-12-14-0230-perf.md; 18 min, efficiency 72
-- 2026-12-14 04:19 | Nightly-gameplay-edges | gameplay-edges: slice 12 (Rig Editor model and poses); nothing found; report sweep-reports/2026-12-14-0345-gameplay-edges.md; 34 min, efficiency 62
 - 2026-12-14 04:19 | Nightly-gameplay-edges | gameplay-edges: slice 12 (Rig Editor model and poses); nothing found; report sweep-reports/2026-12-14-0345-gameplay-edges.md; 34 min, efficiency 62
 - 2026-12-14 05:02 | Nightly-path-editor-edges | path-editor-edges: slice 6 (desktop/, site/); the installer now stops if there is no game beside it, a stale page comment fixed; report sweep-reports/2026-12-14-0500-path-editor-edges.md; 2 min, efficiency 85
 - 2026-12-14 06:25 | Nightly-tests | tests: sandbox 3/3; 13 pass, nothing to fix; added grass_canyon_act1, sink_poison, crag_spikes; report sweep-reports/2026-12-14-0615-tests.md; 10 min, efficiency 75
@@ -589,3 +591,11 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 20:07 | main (Docs page) | Dials: backlog 6 to 8, edits:bugs any to 2, edits:perf any to 2, efficiency 1 to 0, questions 2 to 1 (Gh_stF_ssil)
 - 2026-12-14 20:09 | Nightly-bugs | bugs: slice 13 and nine own entries (raised goal bottom limit, Barrier glow, Overspeed Drag details, reached checkpoints, toxic clamp, reslice, run_area line, rig hook, Draw limit); fixed the Round the Head slider drag; report sweep-reports/2026-12-14-2000-bugs.md; 10 min, efficiency 80
 - 2026-12-14 21:15 | Nightly-perf | perf: slice 13 measured (nothing changed there); built two answered BACKLOG entries: Tavern Account library starts after the first frame, SWEEP-PERF A/B rule; report sweep-reports/2026-12-14-2115-perf.md; 7 min, efficiency 82
+- 2026-12-14 01:28 | Nightly-bugs | bugs: slice 12 (Rig Editor: hair locks, part builder, welded joints); Draw with ringlets on now fits the line the built lock follows (it kept wrapping under the head); report sweep-reports/2026-12-14-0115-bugs.md; 13 min, efficiency 66
+- 2026-12-14 18:48 | Nightly-backlog | backlog: a hit that would cost a heart into a ledge no higher than half her Collision Box Height now puts her on top in a Faceplant (Ricky's yes)
+- 2026-12-14 18:52 | Nightly-backlog | backlog: Level Intro, part 1 of the level start animations: camera sweep and 3, 2, 1, Go! at an official level's start and Restart
+- 2026-12-14 18:53 | Nightly-backlog | backlog: removed spawnAt's and spawnStart's unused message argument (Respawn messages, part 2)
+- 2026-12-14 18:56 | Nightly-backlog | backlog: winds, plates, targets, Segs, signs and toxic bubbles take their foot from the plain ground (sbObjFoot), not from Water Skim or a tunnel floor near her
+- 2026-12-14 18:59 | Nightly-backlog | backlog: held against a tunnel's end wall with the camera facing it, her speed stays 0 instead of building between each second's bump (Blocked run)
+- 2026-12-14 19:00 | Nightly-backlog | backlog: hurt_flashes(pg) test helper in tests/lib/check.py, used by the two mob hurt-flash tests
+- 2026-12-14 19:01 | Nightly-backlog | backlog: 6 items (low-ledge Faceplant, Level Intro, respawn message argument, object feet, Blocked run, hurt_flashes); report sweep-reports/2026-12-14-1845-backlog.md; 17 min, efficiency 80

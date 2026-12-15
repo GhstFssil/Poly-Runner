@@ -1,6 +1,15 @@
   // ---- Physics Engine, ground (phase 7b): her move along the ground in small sub-steps, moved here from loop.js unchanged. Each sub-step runs gravity in the air,
   // the wall check (Relative Slope Check), bumps, following the ground, launches off lips, losing her footing on ground too steep, and landing or the Barrier bounce.
   var BUMP_LOSS = 30 * TILE, BUMP_HURT = 50 * TILE, BUMP_COOL = 1;   // bumps (built-in dials): speed lost hitting a solid or a ledge face, the speed into it that costs a heart, seconds before the next can cost anything
+  function lowTop(x, z, fx, fz, feet) {   // the ledge or steep face she hit: [x, z, height] where it tops out, within 4 units ahead, on ground she can stand on no more than half her Collision Box Height above her feet; else null
+    var max = feet + PLAYER_H / 2, d, px, pz, h, h2;
+    for (d = 0; d <= 4; d += 0.25) {
+      px = x + fx * d; pz = z + fz * d; h = groundH(px, pz); if (h > max) return null;
+      h2 = groundH(px + fx, pz + fz);
+      if (h2 <= max && h2 - h <= CLIMB_SLOPE && !tooSteep(px, pz)) return [px, pz, h];
+    }
+    return null;
+  }
   function physMove(sdt, now, wSlow, cfac) {
     var fx = -Math.sin(heading), fz = -Math.cos(heading);
     var moveDist = speed * cfac * sdt;
@@ -43,7 +52,14 @@
             var cfx = -Math.sin(yaw), cfz = -Math.cos(yaw), sgn = (cfx * -bumpNZ + cfz * bumpNX) >= 0 ? 1 : -1;
             btx = -bumpNZ * sgn; btz = bumpNX * sgn; btl = 1;
           }
-          if (bdn < 0 && now >= bumpUntil && speed > 0.5) {   // only a real hit, heading into it, and at most once a second
+          var low = ledgeHit && bdn < 0 && now >= bumpUntil && speed * -bdn >= BUMP_HURT && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0 && lowTop(c0x, c0z, fx, fz, pp.y);
+          if (low) {   // Faceplant instead of damage: a hit that would cost a heart, on her lower half, trips her up onto it instead, keeping her speed and heading
+            if (hovOn) setHover(false, true);
+            fpOn = true; fpSpeed = speed; fpHead = heading; shake(0.5);
+            var drop = grounded ? 0 : Math.max(0, fallTop - low[2]);
+            pp.x = low[0]; pp.z = low[1]; pp.y = fallTop = low[2]; grounded = true; physVyTo(0); gradAt(pp.x, pp.z); sgx = ggx; sgz = ggz;
+            if (drop) landFall(drop);
+          } else if (bdn < 0 && now >= bumpUntil && speed > 0.5) {   // only a real hit, heading into it, and at most once a second
             btx /= btl; btz /= btl;
             if (!headOn) {
               fx = btx; fz = btz;
@@ -58,6 +74,8 @@
             if (wasFast && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28);
             stepLen = speed * cfac * hdt;
             if (speed <= 0.01) blocked = true;
+          } else if (ledgeHit && bdn < 0 && -Math.sin(yaw) * bumpNX - Math.cos(yaw) * bumpNZ < -0.954) {   // held against it, the camera within about 17 degrees of straight into the face: she stands there, her speed 0
+            physSpeedTo(0); stepLen = 0; blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
             fx = btx / btl; fz = btz / btl; physHeadingTo(Math.atan2(-fx, -fz)); stepLen = speed * cfac * hdt;
           } else if (ledgeHit) {                              // a ledge face that stopped the step but is not being run into (along it, or its sampled face points away): she cannot move, so her speed goes too, instead of staying on while she stands pinned
