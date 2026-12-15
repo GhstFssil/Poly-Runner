@@ -451,7 +451,9 @@
       S.forEach(function (f) { if (f.cov) sbAddC(B.caveCov, f.x, f.z, f); else if (f.fy < f.surf - 0.2) sbAddC(B.caveOpen, f.x, f.z, f); });
       var zin = {}; for (k = 0; k < S.length; k++) if (S[k].cov) { for (var zk = Math.max(0, k - 3); zk <= k; zk++) if (!S[zk].cov || zk === k) zin[zk] = 1; zin[k] = 1; if (k + 1 < S.length && !S[k + 1].cov) for (var zk2 = k + 1; zk2 <= Math.min(S.length - 1, k + 3); zk2++) if (!S[zk2].cov) zin[zk2] = 1; } for (var zz in zin) sbAddC(B.caveZone, S[zz].x, S[zz].z, S[zz]);   // the mouth: where the tunnel goes under the surface
       B.caveR = Math.max(B.caveR, hwMax + 6);
-      for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 }); k = e1; }
+      for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 });
+        for (var mk = 0; mk < S.length; mk++) if (mk >= k - 4 && mk <= k - 1) S[mk].mouth = S[Math.max(0, k - 1)]; else if (mk >= e1 + 1 && mk <= e1 + 4 && e1 < S.length - 1) S[mk].mouth = S[e1 + 1];   // where the tunnel's mesh starts, for the lining at its mouth
+        k = e1; }
       if (joined && pv0.lastRun) pv0.lastRun.endsCov = false;       // no end wall where another tunnel carries on
     }
     B.caves.forEach(doCave);
@@ -1721,6 +1723,37 @@
     var q = sbCaveQ(SB.caveZone, wx, wz, -0.1); if (!q) return false;   // a hair narrower than the tunnel, so the ground's cut edge tucks in behind its walls and no sky shows between them
     return y1 > q.fl + 0.25 && y0 < q.rf - 0.05;
   }
+  // The tunnel's lining at a cave's mouth: from every edge of the ground's cut to the nearest point of the tunnel's cross-section (a headwall above the roof, a ledge
+  // beside a wall), so no sky shows between the ground and the tunnel. Returned relative to the tile, both sides drawn.
+  function sbCaveLining(cut, x0, z0) {
+    var edges = new Map(), P = [], C = [], col = new THREE.Color().setHSL(0.08, 0.14, 0.37);
+    function id(p) { return p[0].toFixed(3) + ',' + p[1].toFixed(3) + ',' + p[2].toFixed(3); }
+    cut.forEach(function (tri) {
+      if (SB.shafts.length && sbShaftIn((tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][2] + tri[1][2] + tri[2][2]) / 3, -0.1)) return;   // a shaft has walls of its own
+      for (var i = 0; i < 3; i++) { var p = tri[i], q = tri[(i + 1) % 3], a = id(p), b = id(q), k = a < b ? a + '|' + b : b + '|' + a; edges.set(k, edges.has(k) ? null : [p, q]); }   // an edge two cut triangles share is inside the opening
+    });
+    function onto(p) {
+      var s = sbCaveQ(SB.caveZone, p[0], p[2], 1.5); p.side = p.lid = null; if (!s) return p;
+      var e = s.e, dx = p[0] - L3_X - e.x, dy = p[1] - e.y, dz = p[2] - e.z, l = dx * e.Lx + dz * e.Lz, v = dx * e.Nx + dy * e.Ny + dz * e.Nz;
+      var m = e.mouth, mr = m && polyRange(m.pts, Math.max(-m.hw, Math.min(m.hw, l)));   // an edge by the roof, outside the tunnel's mesh: the lining runs to where the roof starts
+      if (mr && v > mr[1] - 0.8) { var ml = Math.max(-m.hw, Math.min(m.hw, l)); p.lid = [L3_X + m.x + m.Lx * ml + m.Nx * mr[1], m.y + m.Ny * mr[1], m.z + m.Lz * ml + m.Nz * mr[1]]; }
+      if (Math.abs(l) >= e.hw - 0.7) { var k = Math.max(-e.hw, Math.min(e.hw, l)) - l, low = 1e9; e.pts.forEach(function (a) { low = Math.min(low, a[1]); }); p.side = [p[0] + e.Lx * k, Math.min(p[1], e.y + low / e.cp - e.tn * s.al), p[2] + e.Lz * k]; }   // beside a wall: the foot of the wall under this point
+      if (polySd(e.pts, l, v) <= 0) return p;
+      var best = 1e9, bl = l, bv = v;
+      e.pts.forEach(function (a, i) { var b = e.pts[(i + 1) % e.pts.length], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((l - a[0]) * ex + (v - a[1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(a[0] + ex * t - l, a[1] + ey * t - v); if (d < best) { best = d; bl = a[0] + ex * t; bv = a[1] + ey * t; } });
+      return [p[0] + e.Lx * (bl - l) + e.Nx * (bv - v), p[1] + e.Ny * (bv - v), p[2] + e.Lz * (bl - l) + e.Nz * (bv - v)];
+    }
+    function tri(a, b, c) { [a, b, c, a, c, b].forEach(function (v) { P.push(v[0] - x0, v[1], v[2] - z0); C.push(col.r, col.g, col.b); }); }
+    edges.forEach(function (e) {
+      if (!e) return; var p = e[0], q = e[1], p2 = onto(p), q2 = onto(q);
+      if (p.lid && q.lid) { p2 = p.lid; q2 = q.lid; }
+      else if (p.lid) tri(p, p2, p.lid); else if (q.lid) tri(q, q2, q.lid);   // the corner between a stretch that runs to the roof's start and one that doesn't
+      if (q2 !== q) tri(p, q, q2);
+      if (p2 !== p) tri(p, q2, p2);
+      if (p.side && q.side) { tri(p2, q2, q.side); tri(p2, q.side, p.side); }   // and down that wall, where the tunnel's slanted end leaves none
+    });
+    return { P: P, C: C };
+  }
   function chunkKey(ci, cj) { return cj * 4096 + ci + 2048; }
   // One 100 x 100 tile of the world. Every random value comes from the vertex's position in the whole world, so two tiles
   // that share an edge build identical vertices there and no seam shows.
@@ -1756,7 +1789,7 @@
     var tris = NX * NZ * 6;
     var pos = new Float32Array(tris * 9), col = new Float32Array(tris * 9);
     var color = new THREE.Color();
-    var t = 0, tOv = -1, riseOv = -1;
+    var t = 0, tOv = -1, riseOv = -1, cut = [];                              // cut: the triangles left out at a cave's mouth
     function emitSub(a, b, c, ha, hb, hc) {                                // a ground triangle near a cave's mouth is cut into 16 flat pieces first, so the opening follows the tunnel's outline closely and no wide sliver is left between them
       var n = 4, P = [], i, j, k = nv + 4, kinds = [vd[a], vd[b], vd[c]], K = vd[a], has = function (v) { return kinds.indexOf(v) >= 0; };
       K = has(4) ? 4 : has(7) ? 7 : has(8) ? 8 : has(9) ? 9 : has(6) ? 6 : has(5) ? 5 : has(1) ? 1 : (kinds[0] === 3 && kinds[1] === 3 && kinds[2] === 3) ? 3 : has(3) ? 1 : (kinds[0] === 2 && kinds[1] === 2 && kinds[2] === 2) ? 2 : 0;
@@ -1775,7 +1808,7 @@
     function emit(a, b, c, ha, hb, hc, face, sub) {
       if (!sub && !face && SB && ((SB.caveZone && sbCaveQ(SB.caveZone, x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, 4.5)) || (SB.shafts.length && sbShaftIn(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, 4.5)))) { emitSub(a, b, c, ha, hb, hc); return; }
       if ((t + 1) * 9 > pos.length) { var np = new Float32Array(pos.length * 2), nc = new Float32Array(pos.length * 2); np.set(pos); nc.set(col); pos = np; col = nc; }
-      if (!face && caveHole(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, Math.min(ha, hb, hc), Math.max(ha, hb, hc))) return;
+      if (!face && caveHole(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, Math.min(ha, hb, hc), Math.max(ha, hb, hc))) { cut.push([[x0 + vx[a], ha, z0 + vz[a]], [x0 + vx[b], hb, z0 + vz[b]], [x0 + vx[c], hc, z0 + vz[c]]]); return; }
       var o = t * 9;
       pos[o] = vx[a]; pos[o + 1] = ha; pos[o + 2] = vz[a]; pos[o + 3] = vx[b]; pos[o + 4] = hb; pos[o + 5] = vz[b]; pos[o + 6] = vx[c]; pos[o + 7] = hc; pos[o + 8] = vz[c];
       var cx = (pos[o] + pos[o + 3] + pos[o + 6]) / 3 + x0, cy = (pos[o + 1] + pos[o + 4] + pos[o + 7]) / 3;
@@ -1882,9 +1915,12 @@
         if (Math.abs(Ls - L) > 0.01) wallQuad(Cc, D, L, Ls, 0, 1);
       }
     }
+    var gp = pos.slice(0, t * 9), gc = col.slice(0, t * 9);
+    var ln = cut.length && SB.caveZone ? sbCaveLining(cut, x0, z0) : null;
+    if (ln && ln.P.length) { var gp2 = new Float32Array(gp.length + ln.P.length), gc2 = new Float32Array(gc.length + ln.C.length); gp2.set(gp); gp2.set(ln.P, gp.length); gc2.set(gc); gc2.set(ln.C, gc.length); gp = gp2; gc = gc2; }
     var geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, t * 9), 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(col.slice(0, t * 9), 3));
+    geo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(gc, 3));
     geo.computeVertexNormals();           // not indexed, so every facet keeps its own normal
     var mesh = new THREE.Mesh(geo, terrainMat);
     mesh.position.set(x0, 0, z0);
