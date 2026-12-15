@@ -21,6 +21,8 @@ pg.evaluate("__cfgSet('barrier.radius',1.76)"); ticks(pg, 0.1)
 pg.keyboard.press('Digit2'); until(pg, "()=>!__dbg().ballOn", 3000); ticks(pg, 0.2)
 chk('out of the Barrier: her stats radius (1) comes back', abs(R()-1)<1e-6, R())
 pg.evaluate("__cfgSet('stat.colW',1)"); ticks(pg, 0.1)
+glow=pg.evaluate("(()=>{var n=0;__T().scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0xff3a2a&&o.material.side===__T().THREE.BackSide)n++;});return n;})()")
+chk('one red shell round the Barrier (its Rig Editor glow), no second faint one', glow==1, glow)
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GPU stall' not in e]
 chk('no page errors', not errs, errs[:3])
 done()

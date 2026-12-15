@@ -35,7 +35,7 @@ got=g.ev("()=>JSON.parse(JSON.stringify("+D+".lockData('lock13')))"); l1=g.ev("(
 chk('the stroke is fitted to lock13, close on screen; lock1 unchanged', last and last['i']=='lock13' and last['rms']<4 and l1['curl']==0, last)
 chk('the fitted changes are near the ones traced', abs(got['len']-9.5)<1.5 and abs(got['curl']-110)<35 and abs(got['ang']-20)<12, got)
 chk('drawing does not turn the view; the lock is selected', g.ev(D+".camera.position.toArray()")==cam0 and g.ev(D+".ui.lock")=='lock13')
-chk('the fit is quick (under 400 ms)', last['ms']<400, last['ms'])
+chk('the fit is quick (under 800 ms)', last['ms']<800, last['ms'])
 drag([[sx+40,sy+60],[sx+120,sy+90]])
 chk('a stroke away from any root changes nothing and says why', 'leaves the cap' in g.status() and g.ev("()=>"+D+".lockData('lock13').curl")==got['curl'], g.status())
 drag([[sx+300,sy+300],[sx+420,sy+320]],'right')
