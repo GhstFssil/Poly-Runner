@@ -89,8 +89,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261214) gameplay-edges: Efficiency: the Rig Editor close-up tools can't start on this server (numpy is missing and tests/lib/rig_visual.py imports it at the top); import it only inside greens(); tests/lib/rig_visual.py; on Nightly-gameplay-edges
 
 ## Nightly Sweep Questions
-- [ ] (C261213) docs: [fact] HANDOFF.md misses v218.8 and still calls a fixed bug in progress: Done, add "v218.8 (published 2026-12-13 10:10 with the Publish button): `next` and four `Nightly-*` branches merged."; In progress, drop the Terminal Velocity on Slopes clause (fixed in v218.8), keeping the pillar one; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done and In progress; asked 2026-12-14
-  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
   - A (Ricky, 2026-12-14): Yes
 - [ ] (C261214) perf: Efficiency: the test copy turns every part into text on each rebuild (about 28 ms) for the welds tests; do it only when a test asks, so rebuild timings are true; Q: make it?; Rec: yes (65%); tests/mk_test.py
