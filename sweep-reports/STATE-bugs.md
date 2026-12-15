@@ -1,4 +1,4 @@
-Next slice: 13
+Next slice: 14
 
 ## Tests added by nights
 - (core) tests/core/sunset_hill_sky.py, the Sunset Hill sky still shows after Fog Distance is turned down mid-game (2026-12-04-bugs)
@@ -10,9 +10,12 @@ Next slice: 13
 - (mobs) tests/mobs/pyrarmor_laser.py, in Pyrarmor a Roost Gazer's half-heart laser does nothing and shows no hurt flash; out of it the same spot costs half a heart (2026-12-12-bugs)
 - (ui) tests/ui/clear_half_heart.py, the Level Cleared count with 2.5 hearts left draws 2 whole hearts and a half with a short multiplier (x5.66), the score never counts down; 3 hearts still draw x8 (2026-12-12-run2-bugs)
 - (rig_editor) tests/rig_editor/draw_ringlets.py, with Ringlet Turns on, the centre line Draw fits a stroke to runs along the built lock (2026-12-14-0115-bugs)
+- (ui) tests/ui/checkpoint_list.py, the pause menu lists only checkpoints reached this run, Developer Tools all of them (2026-12-14-2000-bugs)
+- (rig_editor) tests/rig_editor/lock_round_head.py, one drag of a hair lock's Round the Head slider follows the mouse (2026-12-14-2000-bugs)
 
 ## Time and efficiency by nights
 - 2026-12-12-bugs: 37 min, efficiency 78
 - 2026-12-12-run2-bugs: 6 min, efficiency 85
 - 2026-12-13-0430-bugs: 2 min, efficiency 82
 - 2026-12-14-0115-bugs: 13 min, efficiency 66
+- 2026-12-14-2000-bugs: 10 min, efficiency 80

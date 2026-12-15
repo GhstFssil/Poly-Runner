@@ -603,3 +603,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 18:59 | Nightly-backlog | backlog: held against a tunnel's end wall with the camera facing it, her speed stays 0 instead of building between each second's bump (Blocked run)
 - 2026-12-14 19:00 | Nightly-backlog | backlog: hurt_flashes(pg) test helper in tests/lib/check.py, used by the two mob hurt-flash tests
 - 2026-12-14 19:01 | Nightly-backlog | backlog: 6 items (low-ledge Faceplant, Level Intro, respawn message argument, object feet, Blocked run, hurt_flashes); report sweep-reports/2026-12-14-1845-backlog.md; 17 min, efficiency 80
+- 2026-12-14 20:09 | Nightly-bugs | bugs: slice 13 and nine own entries (raised goal bottom limit, Barrier glow, Overspeed Drag details, reached checkpoints, toxic clamp, reslice, run_area line, rig hook, Draw limit); fixed the Round the Head slider drag; report sweep-reports/2026-12-14-2000-bugs.md; 10 min, efficiency 80
