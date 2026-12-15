@@ -32,8 +32,13 @@
 - (sandbox) tests/sandbox/plate_speed.py, Plate speed: a radius-0.5 plate is pressed when one frame carries her over it; a jump from place to place presses nothing between (2026-12-14-0000-backlog)
 - (core) tests/core/mud_ramp.py, Mud ramp: at 5 Zips uphill she stops, turns round and slides back down (2026-12-14-0000-backlog)
 - (path_editor) tests/path_editor/stamp_layer.py, Stamp layer: a stamp or paste onto a hidden or locked layer shows and unlocks it (2026-12-14-0000-backlog)
+- (core) tests/core/faceplant_ledge.py, Faceplant instead of damage: a 1.5 ledge at 70 Zips trips her up onto it (no heart, speed kept); a 3 ledge bumps (2026-12-14-1845-backlog)
+- (core) tests/core/level_intro.py, Level Intro: countdown from 3, she and the clock wait, Go!, then she runs (2026-12-14-1845-backlog)
+- (sandbox) tests/sandbox/object_foot.py, Object foot: a wind first felt while Comet skims over it still starts at the lake bed (2026-12-14-1845-backlog)
+- (sandbox) tests/sandbox/blocked_run.py, Blocked run: held against a tunnel's end wall, her speed stays 0 (2026-12-14-1845-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-run2-backlog: 10 min, efficiency 82
 - 2026-12-13-0345-backlog: 15 min, efficiency 80
 - 2026-12-14-0000-backlog: 15 min, efficiency 78
+- 2026-12-14-1845-backlog: 17 min, efficiency 80

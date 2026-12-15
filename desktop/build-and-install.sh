@@ -16,6 +16,9 @@ if [ -s "$NVM_DIR/nvm.sh" ]; then
   set -e
 fi
 
+# Without the game beside it the app builds with no game inside and would replace a working one with a blank window.
+[ -f game/index.html ] || { echo "There is no game/index.html in this folder. Run this from the unzipped desktop app download, which has the game inside."; exit 1; }
+
 say() { printf '\n== %s\n' "$1"; }
 need() { command -v "$1" >/dev/null 2>&1 || { echo "Missing '$1'. $2"; exit 1; }; }
 need node "Install Node.js 22 first with nvm (see desktop/README.md)"

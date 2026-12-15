@@ -1077,7 +1077,8 @@
     F.m.geometry.attributes.position.needsUpdate = true; F.m.geometry.attributes.color.needsUpdate = true;
   }
   function sbFoot(wx, wz) { sbPyOv = null; var h = groundH(wx, wz); sbPyOv = undefined; return h; }
-  function sbWindFoot(wx, wz) { sbNoMoving = true; var h = sbFoot(wx, wz); sbNoMoving = false; return h; }   // a wind's ground: never a moving platform or door, which is only there for now
+  function sbObjFoot(wx, wz) { gPlain = true; var h = sbFoot(wx, wz); gPlain = false; return h; }   // an object's foot: the plain ground, whatever she is doing (skimming, in a tunnel)
+  function sbWindFoot(wx, wz) { sbNoMoving = true; var h = sbObjFoot(wx, wz); sbNoMoving = false; return h; }   // a wind's ground: never a moving platform or door, which is only there for now
   function sbMovPy(x, z) { if (sbPyOv !== undefined) return sbPyOv; var pp = player.position; return (x - pp.x < 8 && pp.x - x < 8 && z - pp.z < 8 && pp.z - z < 8) ? pp.y : null; }
   function sbMoverInit() { SB.movers.forEach(function (m) { m.base = l3Top(L3_X + m.pts[0][0], m.pts[0][1]); if (m.o && m.o.T !== undefined) m.base = m.door ? m.o.T : m.o.T - m.hgt; }); }   // a true Y: a platform's top (at its start), a door's foot
   function sbRampEnd(x, z) {                                     // on the last few units of a ramp: a jump from here is a Style Boost
@@ -1114,7 +1115,7 @@
     }
     var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; sbPlateTex[kind] = t; return t;
   }
-  function sbPlateY(pl, wx, wz) { return pl.T !== undefined ? pl.T : sbFoot(wx, wz) + pl.y; }
+  function sbPlateY(pl, wx, wz) { return pl.T !== undefined ? pl.T : sbObjFoot(wx, wz) + pl.y; }
   function sbTrigMeshes() {
     var B = SB; if (!B) return;
     B.plates.forEach(function (pl) {
@@ -1151,7 +1152,7 @@
     });
     var wood = new THREE.MeshLambertMaterial({ color: 0xc89a64 }), edge = new THREE.MeshLambertMaterial({ color: 0x8a5a33 }), red = new THREE.MeshLambertMaterial({ color: 0xd2232a, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), postM = new THREE.MeshLambertMaterial({ color: 0x6b4426 });
     B.targets.forEach(function (tg) {
-      var wx = L3_X + tg.x, fy = tg.T !== undefined ? tg.T : sbFoot(wx, tg.z) + tg.y, R = tg.size / 2, TK = Math.max(0.35, Math.min(1.2, tg.size * 0.1)), grp = new THREE.Group();
+      var wx = L3_X + tg.x, fy = tg.T !== undefined ? tg.T : sbObjFoot(wx, tg.z) + tg.y, R = tg.size / 2, TK = Math.max(0.35, Math.min(1.2, tg.size * 0.1)), grp = new THREE.Group();
       grp.position.set(wx, fy, tg.z); grp.rotation.y = -tg.th; tg.fy = fy; tg.TK = TK;
       if (tg.post && tg.h > 0) { tg.postM = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1, 0.9), postM); tg.postM.castShadow = true; grp.add(tg.postM); }
       tg.mv = new THREE.Group(); tg.mv.position.y = tg.h; grp.add(tg.mv);
@@ -1276,7 +1277,7 @@
       grp.position.set(wx, gy, g.z); grp.rotation.y = -g.th; scene.add(grp); B.meshes.push(grp); g.lit = false;
     });
     B.signs.forEach(function (sg) {                              // the same wooden exclamation-mark sign as the first two levels, facing back toward her as she comes along the path
-      var wx = L3_X + sg.x, parts = buildSign(wx, sg.T !== undefined ? sg.T : sbFoot(wx, sg.z) + sg.y, sg.z, Math.atan2(-Math.cos(sg.th), -Math.sin(sg.th)));
+      var wx = L3_X + sg.x, parts = buildSign(wx, sg.T !== undefined ? sg.T : sbObjFoot(wx, sg.z) + sg.y, sg.z, Math.atan2(-Math.cos(sg.th), -Math.sin(sg.th)));
       parts.forEach(function (m) { B.meshes.push(m); });
     });
     B.movers.forEach(function (m) {                              // platforms: a floating slab of stone with a top, sides and underside, its own thickness, and a gap below it
@@ -1417,7 +1418,7 @@
       var nu = Math.max(1, Math.ceil(t.hw * 2 / Math.max(2.5, t.hw * 2 / 64))), nv = Math.max(1, Math.ceil(t.hd * 2 / Math.max(2.5, t.hd * 2 / 64))), cs = Math.cos(t.th), sn = Math.sin(t.th), iu, iv, grid = [];
       for (iv = 0; iv <= nv; iv++) for (iu = 0; iu <= nu; iu++) {
         var lx = -t.hw + 2 * t.hw * iu / nu, lz = -t.hd + 2 * t.hd * iv / nv, wx = t.x + lx * cs - lz * sn, wz = t.z + lx * sn + lz * cs;
-        grid.push([L3_X + wx, (t.T !== undefined ? t.T : sbFoot(L3_X + wx, wz) + t.y) + 0.12, wz]);
+        grid.push([L3_X + wx, (t.T !== undefined ? t.T : sbObjFoot(L3_X + wx, wz) + t.y) + 0.12, wz]);
       }
       for (iv = 0; iv < nv; iv++) for (iu = 0; iu < nu; iu++) {
         var a = grid[iv * (nu + 1) + iu], b = grid[iv * (nu + 1) + iu + 1], c = grid[(iv + 1) * (nu + 1) + iu + 1], d = grid[(iv + 1) * (nu + 1) + iu];
@@ -1634,11 +1635,11 @@
     sbDispose(); SB = sbBuild(j); sbCaveInit(); sbMoverInit(); gcI = 1e9; gcJ = 1e9;
     for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }       // the ground is rebuilt for the new layout (its old tiles freed, as updateChunks does)
     level = 3; newRun(); TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; timeLeft = TIME_LIMIT; sbMakeMeshes(); sbRampInit(); sbBoostZones();   /* after the meshes: Oceana's slab of path is marked out while they are made, and a ramp's foot can stand on it */
-    spawnStart(''); begin();
+    spawnStart(); begin();
   }
-  function spawnStart(msg) {                                   // a layout's own Player start if it has one, else the beginning of the path
+  function spawnStart() {                                   // a layout's own Player start if it has one, else the beginning of the path
     var sp0 = level === 3 && SB && SB.startPt;
-    if (sp0) { spawnAt(L3_X + sp0.x, sp0.z, 0, msg || '', -sp0.th); if (sp0.T !== undefined) { player.position.y = sp0.T; fallTop = sp0.T; grounded = false; } } else spawnAt(level === 3 ? L3_X : 0, 0, 0, msg || '');
+    if (sp0) { spawnAt(L3_X + sp0.x, sp0.z, 0, -sp0.th); if (sp0.T !== undefined) { player.position.y = sp0.T; fallTop = sp0.T; grounded = false; } } else spawnAt(level === 3 ? L3_X : 0, 0, 0);
   }
   var wSt = 0, wPl = 0;    // set by worldH: 1 if this spot is bare rock, 1 if it is plateau grass
   // Full height of the world at a point on the mesh grid: rolling ground, ledges, floor lift, rock walls, plateau hills and

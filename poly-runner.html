@@ -239,6 +239,9 @@
     background: rgba(246, 236, 221, 0.95); color: var(--card-ink); font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
     box-shadow: 0 8px 24px rgba(43, 29, 20, 0.28); pointer-events: none; z-index: 2; }
   #toast[hidden] { display: none; }
+  #intro { position: absolute; left: 50%; top: 30%; transform: translateX(-50%) skewX(-12deg); z-index: 2; pointer-events: none; font: 900 96px/1 sans-serif; color: #fff; text-shadow: 4px 4px 0 #2a2419, -2px -2px 0 #2a2419; animation: introSlash .25s ease-out; }
+  #intro[hidden] { display: none; }
+  @keyframes introSlash { from { transform: translateX(60%) skewX(-35deg); opacity: 0; } }
   #clear { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: none; z-index: 3;
     background: radial-gradient(ellipse at center, rgba(246, 236, 221, 0.55), rgba(43, 29, 20, 0.35)); animation: clearin 0.5s ease-out; }
   #clear[hidden] { display: none; }
@@ -467,6 +470,7 @@
   </div>
 
   <div id="toast" hidden></div>
+  <div id="intro" hidden></div>
   <div id="hint" hidden role="status"></div>
   <div id="clear" hidden><div class="ctitle">Level Cleared!</div><div class="csub" id="clearsub"></div>
     <div id="scorebox" hidden>
@@ -8153,9 +8157,11 @@ function soupField(T,far){
   return function(px,py,pz){
     var ox=Math.max(b0[0]-px,0,px-b1[0]),oy=Math.max(b0[1]-py,0,py-b1[1]),oz=Math.max(b0[2]-pz,0,pz-b1[2]);
     if(ox*ox+oy*oy+oz*oz>far*far)return far+1;
-    var best=1e18,bside=0,bsign=1,o,k;
+    var best=1e18,sb=1e9,bside=0,bsign=1,o,k;   /* sb: the root of best */
     for(k=0;k<n;k++){o=k*16;
-      var ex=px-D[o+12],ey=py-D[o+13],ez=pz-D[o+14],rr=D[o+15],ce=Math.sqrt(ex*ex+ey*ey+ez*ez)-rr;
+      var ex=px-D[o+12],ey=py-D[o+13],ez=pz-D[o+14],rr=D[o+15],d2c=ex*ex+ey*ey+ez*ez,lim=rr+sb;
+      if(d2c>lim*lim*1.000000001)continue;   /* clearly too far to be the nearest: no root needed (the margin leaves close calls to the exact test below) */
+      var ce=Math.sqrt(d2c)-rr;
       if(ce>0&&ce*ce>best)continue;
       var ax=D[o],ay=D[o+1],az=D[o+2],abx=D[o+3],aby=D[o+4],abz=D[o+5],acx=D[o+6],acy=D[o+7],acz=D[o+8];
       var apx=px-ax,apy=py-ay,apz=pz-az,d1=abx*apx+aby*apy+abz*apz,d2=acx*apx+acy*apy+acz*apz,qx,qy,qz,v,w;
@@ -8172,7 +8178,7 @@ function soupField(T,far){
                 if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0){w=(d4-d3)/((d4-d3)+(d5-d6));qx=ax+abx+(acx-abx)*w;qy=ay+aby+(acy-aby)*w;qz=az+abz+(acz-abz)*w;}
                 else{var dn=1/(va+vb+vc);v=vb*dn;w=vc*dn;qx=ax+abx*v+acx*w;qy=ay+aby*v+acy*w;qz=az+abz*v+acz*w;}}}}}}
       var dx=px-qx,dy=py-qy,dz=pz-qz,dd=dx*dx+dy*dy+dz*dz,side=apx*D[o+9]+apy*D[o+10]+apz*D[o+11],as=side<0?-side:side;
-      if(dd<best-1e-13||(dd<best+1e-13&&as>bside)){best=dd;bside=as;bsign=side<0?-1:1;}   /* where two triangles are equally near (the point is off a shared edge or corner) the one it stands furthest off the plane of tells inside from outside */
+      if(dd<best-1e-13||(dd<best+1e-13&&as>bside)){best=dd;sb=Math.sqrt(dd);bside=as;bsign=side<0?-1:1;}   /* where two triangles are equally near (the point is off a shared edge or corner) the one it stands furthest off the plane of tells inside from outside */
     }
     return bsign*Math.sqrt(best);
   };
@@ -8441,13 +8447,14 @@ function rebuild(){bulgeMirSync();
     var start=pos.length/3,pv=PTV[seg.id]={};
     sidesOf(seg).forEach(function(s){
       var pr=byKey[(seg.of||seg.id)+s.s];if(!pr||!soups[seg.id+s.s])return;   /* a part that is not built (Ponytail off); the Hair is weighted and shaded as the Head it is built with */
-      var sseed=hashStr(seg.of||seg.id),wc={},slow=!!(pr.weld||pr.kidW),e8=[0,0,0,0,0,0,0,0];
+      var segOf=new Map(),sseed=hashStr(seg.of||seg.id),wc={},slow=!!(pr.weld||pr.kidW),e8=[0,0,0,0,0,0,0,0];
       soups[seg.id+s.s].forEach(function(t){
         var f=1+(shadeAt((t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3,(t[0][2]+t[1][2]+t[2][2])/3,sseed)-.5)*P.jit,c=pal[t[3]];
         for(var i=0;i<3;i++){var v=t[i],e=e8;
           if(slow){var k=wKey(v)+(v.wp?'p':'');e=wc[k];if(!e)e=wc[k]=vertW(pr,v,[0,0,0,0,0,0,0,0]);}else vertW(pr,v,e);
           si.push(e[0],e[1],e[2],e[3]);sw.push(e[4],e[5],e[6],e[7]);
-          var own=v.pid&&ptSegOf(v.pid)===seg.id?v.pid:null;PIDV.push(v.pid||null);if(own&&pv[own]===undefined)pv[own]=pos.length/3;   /* where each point is in the mesh (its dot); a weld's bridge carries the body's cut-edge points, which stay the body's */
+          var ps=v.pid?segOf.get(v.pid):null;if(ps===undefined)segOf.set(v.pid,ps=ptSegOf(v.pid));   /* each point ID is split up only once */
+          var own=ps===seg.id?v.pid:null;PIDV.push(v.pid||null);if(own&&pv[own]===undefined)pv[own]=pos.length/3;   /* where each point is in the mesh (its dot); a weld's bridge carries the body's cut-edge points, which stay the body's */
           pos.push(v[0],v[1],v[2]);
           col.push(Math.min(1,c[0]*f),Math.min(1,c[1]*f),Math.min(1,c[2]*f));
         }});
@@ -8488,11 +8495,13 @@ function buildFace(pr,soup,vertW){
   var fm=faceSheetPx(),cv=fm.cv,img=fm.img;
   var D=P['Head.dia']/100,L=P['Head.len']/100,sx=D/.172,sy=L/.235,NX=33,NY=33,i,j;
   var M=pr.M,dir=new THREE.Vector3(0,0,-1).transformDirection(M),tri=soup.filter(function(t){return t[3]==='skin';}),o=new THREE.Vector3(),
-    e1=new THREE.Vector3(),e2=new THREE.Vector3(),pv=new THREE.Vector3(),tv=new THREE.Vector3(),qv=new THREE.Vector3(),a=new THREE.Vector3();
+    e1=new THREE.Vector3(),e2=new THREE.Vector3(),pv=new THREE.Vector3(),a=new THREE.Vector3();
+  var TR=[];tri.forEach(function(t){a.fromArray(t[0]);e1.fromArray(t[1]).sub(a);e2.fromArray(t[2]).sub(a);pv.crossVectors(dir,e2);var det=e1.dot(pv);   /* every ray runs the same way, so a facet's share of the test is worked out once */
+    if(Math.abs(det)<1e-12)return;TR.push(a.x,a.y,a.z,e1.x,e1.y,e1.z,e2.x,e2.y,e2.z,pv.x,pv.y,pv.z,1/det);});
   function hit(x,y){   /* the nearest skin facet along the ray (Moller-Trumbore), or null */
-    o.set(x,y,.5).applyMatrix4(M);var best=1e9;
-    for(var n=0;n<tri.length;n++){var t=tri[n];a.fromArray(t[0]);e1.fromArray(t[1]).sub(a);e2.fromArray(t[2]).sub(a);pv.crossVectors(dir,e2);var det=e1.dot(pv);if(Math.abs(det)<1e-12)continue;
-      var inv=1/det;tv.subVectors(o,a);var u=tv.dot(pv)*inv;if(u<0||u>1)continue;qv.crossVectors(tv,e1);var v=dir.dot(qv)*inv;if(v<0||u+v>1)continue;var d=e2.dot(qv)*inv;if(d>0&&d<best)best=d;}
+    o.set(x,y,.5).applyMatrix4(M);var best=1e9,ox=o.x,oy=o.y,oz=o.z,dx=dir.x,dy=dir.y,dz=dir.z;
+    for(var n=0;n<TR.length;n+=13){var inv=TR[n+12],tx=ox-TR[n],ty=oy-TR[n+1],tz=oz-TR[n+2],u=(tx*TR[n+9]+ty*TR[n+10]+tz*TR[n+11])*inv;if(u<0||u>1)continue;
+      var ax=TR[n+3],ay=TR[n+4],az=TR[n+5],qx=ty*az-tz*ay,qy=tz*ax-tx*az,qz=tx*ay-ty*ax,v=(dx*qx+dy*qy+dz*qz)*inv;if(v<0||u+v>1)continue;var d=(TR[n+6]*qx+TR[n+7]*qy+TR[n+8]*qz)*inv;if(d>0&&d<best)best=d;}
     return best<1e9?o.clone().addScaledVector(dir,best-.002*sx):null;}
   var xs=.078*sx,y0=FACE_Y[0]/100*sy,y1=FACE_Y[1]/100*sy,G=[];
   for(j=0;j<NY;j++){var row=[],y=y0+(y1-y0)*j/(NY-1);for(i=0;i<NX;i++)row.push(hit(-xs+2*xs*i/(NX-1),y));
@@ -10054,6 +10063,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // ---- Physics Engine, ground (phase 7b): her move along the ground in small sub-steps, moved here from loop.js unchanged. Each sub-step runs gravity in the air,
   // the wall check (Relative Slope Check), bumps, following the ground, launches off lips, losing her footing on ground too steep, and landing or the Barrier bounce.
   var BUMP_LOSS = 30 * TILE, BUMP_HURT = 50 * TILE, BUMP_COOL = 1;   // bumps (built-in dials): speed lost hitting a solid or a ledge face, the speed into it that costs a heart, seconds before the next can cost anything
+  function lowTop(x, z, fx, fz, feet) {   // the ledge or steep face she hit: [x, z, height] where it tops out, within 4 units ahead, on ground she can stand on no more than half her Collision Box Height above her feet; else null
+    var max = feet + PLAYER_H / 2, d, px, pz, h, h2;
+    for (d = 0; d <= 4; d += 0.25) {
+      px = x + fx * d; pz = z + fz * d; h = groundH(px, pz); if (h > max) return null;
+      h2 = groundH(px + fx, pz + fz);
+      if (h2 <= max && h2 - h <= CLIMB_SLOPE && !tooSteep(px, pz)) return [px, pz, h];
+    }
+    return null;
+  }
   function physMove(sdt, now, wSlow, cfac) {
     var fx = -Math.sin(heading), fz = -Math.cos(heading);
     var moveDist = speed * cfac * sdt;
@@ -10096,7 +10114,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             var cfx = -Math.sin(yaw), cfz = -Math.cos(yaw), sgn = (cfx * -bumpNZ + cfz * bumpNX) >= 0 ? 1 : -1;
             btx = -bumpNZ * sgn; btz = bumpNX * sgn; btl = 1;
           }
-          if (bdn < 0 && now >= bumpUntil && speed > 0.5) {   // only a real hit, heading into it, and at most once a second
+          var low = ledgeHit && bdn < 0 && now >= bumpUntil && speed * -bdn >= BUMP_HURT && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0 && lowTop(c0x, c0z, fx, fz, pp.y);
+          if (low) {   // Faceplant instead of damage: a hit that would cost a heart, on her lower half, trips her up onto it instead, keeping her speed and heading
+            if (hovOn) setHover(false, true);
+            fpOn = true; fpSpeed = speed; fpHead = heading; shake(0.5);
+            var drop = grounded ? 0 : Math.max(0, fallTop - low[2]);
+            pp.x = low[0]; pp.z = low[1]; pp.y = fallTop = low[2]; grounded = true; physVyTo(0); gradAt(pp.x, pp.z); sgx = ggx; sgz = ggz;
+            if (drop) landFall(drop);
+          } else if (bdn < 0 && now >= bumpUntil && speed > 0.5) {   // only a real hit, heading into it, and at most once a second
             btx /= btl; btz /= btl;
             if (!headOn) {
               fx = btx; fz = btz;
@@ -10111,6 +10136,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             if (wasFast && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28);
             stepLen = speed * cfac * hdt;
             if (speed <= 0.01) blocked = true;
+          } else if (ledgeHit && bdn < 0 && -Math.sin(yaw) * bumpNX - Math.cos(yaw) * bumpNZ < -0.954) {   // held against it, the camera within about 17 degrees of straight into the face: she stands there, her speed 0
+            physSpeedTo(0); stepLen = 0; blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
             fx = btx / btl; fz = btz / btl; physHeadingTo(Math.atan2(-fx, -fz)); stepLen = speed * cfac * hdt;
           } else if (ledgeHit) {                              // a ledge face that stopped the step but is not being run into (along it, or its sampled face points away): she cannot move, so her speed goes too, instead of staying on while she stands pinned
@@ -11978,7 +12005,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     F.m.geometry.attributes.position.needsUpdate = true; F.m.geometry.attributes.color.needsUpdate = true;
   }
   function sbFoot(wx, wz) { sbPyOv = null; var h = groundH(wx, wz); sbPyOv = undefined; return h; }
-  function sbWindFoot(wx, wz) { sbNoMoving = true; var h = sbFoot(wx, wz); sbNoMoving = false; return h; }   // a wind's ground: never a moving platform or door, which is only there for now
+  function sbObjFoot(wx, wz) { gPlain = true; var h = sbFoot(wx, wz); gPlain = false; return h; }   // an object's foot: the plain ground, whatever she is doing (skimming, in a tunnel)
+  function sbWindFoot(wx, wz) { sbNoMoving = true; var h = sbObjFoot(wx, wz); sbNoMoving = false; return h; }   // a wind's ground: never a moving platform or door, which is only there for now
   function sbMovPy(x, z) { if (sbPyOv !== undefined) return sbPyOv; var pp = player.position; return (x - pp.x < 8 && pp.x - x < 8 && z - pp.z < 8 && pp.z - z < 8) ? pp.y : null; }
   function sbMoverInit() { SB.movers.forEach(function (m) { m.base = l3Top(L3_X + m.pts[0][0], m.pts[0][1]); if (m.o && m.o.T !== undefined) m.base = m.door ? m.o.T : m.o.T - m.hgt; }); }   // a true Y: a platform's top (at its start), a door's foot
   function sbRampEnd(x, z) {                                     // on the last few units of a ramp: a jump from here is a Style Boost
@@ -12015,7 +12043,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; sbPlateTex[kind] = t; return t;
   }
-  function sbPlateY(pl, wx, wz) { return pl.T !== undefined ? pl.T : sbFoot(wx, wz) + pl.y; }
+  function sbPlateY(pl, wx, wz) { return pl.T !== undefined ? pl.T : sbObjFoot(wx, wz) + pl.y; }
   function sbTrigMeshes() {
     var B = SB; if (!B) return;
     B.plates.forEach(function (pl) {
@@ -12052,7 +12080,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     var wood = new THREE.MeshLambertMaterial({ color: 0xc89a64 }), edge = new THREE.MeshLambertMaterial({ color: 0x8a5a33 }), red = new THREE.MeshLambertMaterial({ color: 0xd2232a, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), postM = new THREE.MeshLambertMaterial({ color: 0x6b4426 });
     B.targets.forEach(function (tg) {
-      var wx = L3_X + tg.x, fy = tg.T !== undefined ? tg.T : sbFoot(wx, tg.z) + tg.y, R = tg.size / 2, TK = Math.max(0.35, Math.min(1.2, tg.size * 0.1)), grp = new THREE.Group();
+      var wx = L3_X + tg.x, fy = tg.T !== undefined ? tg.T : sbObjFoot(wx, tg.z) + tg.y, R = tg.size / 2, TK = Math.max(0.35, Math.min(1.2, tg.size * 0.1)), grp = new THREE.Group();
       grp.position.set(wx, fy, tg.z); grp.rotation.y = -tg.th; tg.fy = fy; tg.TK = TK;
       if (tg.post && tg.h > 0) { tg.postM = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1, 0.9), postM); tg.postM.castShadow = true; grp.add(tg.postM); }
       tg.mv = new THREE.Group(); tg.mv.position.y = tg.h; grp.add(tg.mv);
@@ -12177,7 +12205,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       grp.position.set(wx, gy, g.z); grp.rotation.y = -g.th; scene.add(grp); B.meshes.push(grp); g.lit = false;
     });
     B.signs.forEach(function (sg) {                              // the same wooden exclamation-mark sign as the first two levels, facing back toward her as she comes along the path
-      var wx = L3_X + sg.x, parts = buildSign(wx, sg.T !== undefined ? sg.T : sbFoot(wx, sg.z) + sg.y, sg.z, Math.atan2(-Math.cos(sg.th), -Math.sin(sg.th)));
+      var wx = L3_X + sg.x, parts = buildSign(wx, sg.T !== undefined ? sg.T : sbObjFoot(wx, sg.z) + sg.y, sg.z, Math.atan2(-Math.cos(sg.th), -Math.sin(sg.th)));
       parts.forEach(function (m) { B.meshes.push(m); });
     });
     B.movers.forEach(function (m) {                              // platforms: a floating slab of stone with a top, sides and underside, its own thickness, and a gap below it
@@ -12318,7 +12346,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var nu = Math.max(1, Math.ceil(t.hw * 2 / Math.max(2.5, t.hw * 2 / 64))), nv = Math.max(1, Math.ceil(t.hd * 2 / Math.max(2.5, t.hd * 2 / 64))), cs = Math.cos(t.th), sn = Math.sin(t.th), iu, iv, grid = [];
       for (iv = 0; iv <= nv; iv++) for (iu = 0; iu <= nu; iu++) {
         var lx = -t.hw + 2 * t.hw * iu / nu, lz = -t.hd + 2 * t.hd * iv / nv, wx = t.x + lx * cs - lz * sn, wz = t.z + lx * sn + lz * cs;
-        grid.push([L3_X + wx, (t.T !== undefined ? t.T : sbFoot(L3_X + wx, wz) + t.y) + 0.12, wz]);
+        grid.push([L3_X + wx, (t.T !== undefined ? t.T : sbObjFoot(L3_X + wx, wz) + t.y) + 0.12, wz]);
       }
       for (iv = 0; iv < nv; iv++) for (iu = 0; iu < nu; iu++) {
         var a = grid[iv * (nu + 1) + iu], b = grid[iv * (nu + 1) + iu + 1], c = grid[(iv + 1) * (nu + 1) + iu + 1], d = grid[(iv + 1) * (nu + 1) + iu];
@@ -12535,11 +12563,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     sbDispose(); SB = sbBuild(j); sbCaveInit(); sbMoverInit(); gcI = 1e9; gcJ = 1e9;
     for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }       // the ground is rebuilt for the new layout (its old tiles freed, as updateChunks does)
     level = 3; newRun(); TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; timeLeft = TIME_LIMIT; sbMakeMeshes(); sbRampInit(); sbBoostZones();   /* after the meshes: Oceana's slab of path is marked out while they are made, and a ramp's foot can stand on it */
-    spawnStart(''); begin();
+    spawnStart(); begin();
   }
-  function spawnStart(msg) {                                   // a layout's own Player start if it has one, else the beginning of the path
+  function spawnStart() {                                   // a layout's own Player start if it has one, else the beginning of the path
     var sp0 = level === 3 && SB && SB.startPt;
-    if (sp0) { spawnAt(L3_X + sp0.x, sp0.z, 0, msg || '', -sp0.th); if (sp0.T !== undefined) { player.position.y = sp0.T; fallTop = sp0.T; grounded = false; } } else spawnAt(level === 3 ? L3_X : 0, 0, 0, msg || '');
+    if (sp0) { spawnAt(L3_X + sp0.x, sp0.z, 0, -sp0.th); if (sp0.T !== undefined) { player.position.y = sp0.T; fallTop = sp0.T; grounded = false; } } else spawnAt(level === 3 ? L3_X : 0, 0, 0);
   }
   var wSt = 0, wPl = 0;    // set by worldH: 1 if this spot is bare rock, 1 if it is plateau grass
   // Full height of the world at a point on the mesh grid: rolling ground, ledges, floor lift, rock walls, plateau hills and
@@ -13220,7 +13248,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         for (k = 0; k < cnt; k++) {
           var r1 = rand01(i, k, 161), r2 = rand01(i, k, 162), r3 = rand01(i, k, 163), lx = (r1 * 2 - 1) * t.hw, lz = (rand01(i, k, 164) * 2 - 1) * t.hd;
           var bx = t.x + lx * Math.cos(t.th) - lz * Math.sin(t.th), bz = t.z + lx * Math.sin(t.th) + lz * Math.cos(t.th);
-          t.bub.push(L3_X + bx, (t.T !== undefined ? t.T : sbFoot(L3_X + bx, bz) + t.y) + 0.4, bz, 0.35 + 0.3 * r3, r2, 0.3 + 0.55 * rand01(i, k, 165), r1, rand01(i, k, 166));
+          t.bub.push(L3_X + bx, (t.T !== undefined ? t.T : sbObjFoot(L3_X + bx, bz) + t.y) + 0.4, bz, 0.35 + 0.3 * r3, r2, 0.3 + 0.55 * rand01(i, k, 165), r1, rand01(i, k, 166));
         }
       }
       for (k = 0; k < t.bub.length && n < CAP; k += 8) {
@@ -13302,7 +13330,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var R = VIEW_AHEAD + 120;
     if (level === 3 && SB) for (var bk = 0; bk < SB.segs.length; bk++) {                  // the Sandbox's stamped Segs
       var bs = SB.segs[bk], bid = (bs.big ? 'big,sb' : 'sb,') + bk, bdx = L3_X + bs.x - px, bdz = bs.z - pz;
-      if (bdx * bdx + bdz * bdz < R * R && !segGot[bid] && segX.length < SEG_MAX) { segX.push(L3_X + bs.x); segY.push(bs.T !== undefined ? bs.T : sbFoot(L3_X + bs.x, bs.z) + (bs.big ? 2.5 : 1.7) + Math.max(-1, bs.h || 0)); segZ.push(bs.z); segId.push(bid); segAlive.push(true); }
+      if (bdx * bdx + bdz * bdz < R * R && !segGot[bid] && segX.length < SEG_MAX) { segX.push(L3_X + bs.x); segY.push(bs.T !== undefined ? bs.T : sbObjFoot(L3_X + bs.x, bs.z) + (bs.big ? 2.5 : 1.7) + Math.max(-1, bs.h || 0)); segZ.push(bs.z); segId.push(bid); segAlive.push(true); }
     }
   }
   // Spin the tokens and pick up any that she passed through since the last frame (checked along her path, so top speed can't skip one).
@@ -15037,8 +15065,20 @@ var CHANGELOG = [
     for (var i = 0; i < spawnMats.length; i++) spawnMats[i].m.opacity = spawnMats[i].o * a;
     spawnRed.opacity = r;
   }
-  function spawnAt(sx, sz, cpNo, msg, face) {
-    face = face || 0;
+  // ---- Level Intro: at an official level's start (and Restart) the camera sweeps from low in front of her round to its place while "3, 2, 1, Go!" counts down; she and the clock wait for Go! ----
+  var INTRO_SECS; if (INTRO_SECS === undefined) INTRO_SECS = 3;   // (the test copy sets 0: no intro)
+  var introT = 0, introGoT = 0, introEl = document.getElementById('intro');
+  function introStart() { introT = INTRO_SECS; introGoT = 0; introTick(0); }
+  function introStop() { introT = 0; introGoT = 0; introEl.hidden = true; }
+  function introEase() { var k = introT > 0 ? introT / INTRO_SECS : 0; return k * k * (3 - 2 * k); }   // 1 at the start of the sweep, 0 once the camera is in its place
+  function introTick(dt) {                                       // dt: 0 while the game is paused
+    if (introT > 0) { jumpBuf = 0; introT -= dt; if (introT <= 0) { introT = 0; introGoT = 0.8; } } else if (introGoT > 0) introGoT -= dt;
+    var txt = introT > 0 ? String(Math.ceil(introT * 3 / INTRO_SECS)) : introGoT > 0 ? 'Go!' : '';
+    introEl.hidden = !txt || !playing;
+    if (txt && introEl.textContent !== txt) { introEl.textContent = txt; introEl.style.animation = 'none'; void introEl.offsetWidth; introEl.style.animation = ''; }   // each one slashes in afresh
+  }
+  function spawnAt(sx, sz, cpNo, face) {
+    face = face || 0; introStop();
     spawn.x = sx; spawn.z = sz; spawn.cp = cpNo; spawn.yaw = face;
     timeLeft = (cpNo > 0 && cpTime[cpNo] !== undefined) ? cpTime[cpNo] : TIME_LIMIT; shownSec = -1; showTime();   // from a checkpoint the clock goes back to what it read when she reached it
     setBall(false, true); setPyr(false, true); clmLetGo(); fpOn = false; freeLook = false; lookBack = false;   // every spawn and reset ends Free Look: the camera starts behind her
@@ -15058,7 +15098,7 @@ var CHANGELOG = [
 
   // Dying sends her back to the last checkpoint she reached (or the chosen start if she has reached none).
   function outOfHearts() {
-    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
+    spawnAt(spawn.x, spawn.z, spawn.cp, spawn.yaw);
   }
 
 
@@ -15631,7 +15671,7 @@ var CHANGELOG = [
     if (document.pointerLockElement) document.exitPointerLock();
     v3CarryEnd(); V3.keys = {}; V3.marks.forEach(function (m) { m.visible = false; });
     player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix();
-    v3Layout(false); v3Where(false); if (SB && level === 3) { spawnStart(''); pause(); }   // she comes back at the start, paused
+    v3Layout(false); v3Where(false); if (SB && level === 3) { spawnStart(); pause(); }   // she comes back at the start, paused
   }
   function v3Build(j) {                                           // build the layout without spawning her or starting play
     sbDispose(); SB = sbBuild(j); sbCaveInit(); sbMoverInit(); gcI = 1e9; gcJ = 1e9;
@@ -15893,7 +15933,7 @@ var CHANGELOG = [
     dyn.innerHTML = ''; if (level !== 3 || !SB) return;
     SB.cps.forEach(function (cg) {
       var b = document.createElement('button'); b.className = 'go2'; b.type = 'button'; b.textContent = 'Start From Checkpoint ' + cg.n;
-      b.addEventListener('click', function () { spawnAt(L3_X + cg.x, cg.z, cg.n, 'Back at checkpoint ' + cg.n, -cg.th); begin(); });
+      b.addEventListener('click', function () { spawnAt(L3_X + cg.x, cg.z, cg.n, -cg.th); begin(); });
       dyn.appendChild(b);
     });
     if (!SB.cps.length) { var nb = document.createElement('div'); nb.textContent = 'This layout has no checkpoints.'; nb.style.cssText = 'text-align:center;padding:6px;font-size:13px;opacity:.7'; dyn.appendChild(nb); }
@@ -15921,7 +15961,7 @@ function showScreen(name) {                                // the menu shows one
     }
   }
   function begin() {
-    if (cleared) { newRun(); spawnStart(''); }                     // after a clear the main button starts the level over
+    if (cleared) { newRun(); spawnStart(); if (level === 3 && SB && SB.official) introStart(); }   // after a clear the main button starts the level over
     started = true;
     playing = true;
     startEl.hidden = true;
@@ -16092,16 +16132,16 @@ function showScreen(name) {                                // the menu shows one
   var f = document.querySelector('#pickCards .pickChar[data-last]'); if (f) f.focus(); }
   window.__pickChar = function (ch) { var go = pickGo; pickGo = null; setChar(ch); if (go) go(); };
   on('pcBack', function () { pickGo = null; showScreen(pickBack); });
-  on('bLevel1', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L1))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                      // Grass Canyon, Act 1: the layout built in the Path Editor, played on the Sandbox's engine                      // Grass Canyon, Act 1
-  on('bLevel2', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L2))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                  // Oceana Crags, Act 1
-  on('bLevel3', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L3))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                  // Sunset Hill, Act 1
+  on('bLevel1', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L1))); SB.official = true; introStart(); document.getElementById('bPE').hidden = true; }); });                      // Grass Canyon, Act 1: the layout built in the Path Editor, played on the Sandbox's engine                      // Grass Canyon, Act 1
+  on('bLevel2', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L2))); SB.official = true; introStart(); document.getElementById('bPE').hidden = true; }); });                  // Oceana Crags, Act 1
+  on('bLevel3', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L3))); SB.official = true; introStart(); document.getElementById('bPE').hidden = true; }); });                  // Sunset Hill, Act 1
   on('bResume', function () { begin(); });
   on('bCps', function () { showScreen('cps'); });
   on('bDev', function () { showScreen('dev'); });
   on('bTitle', function () { showScreen('main'); });                     // back to the title screen; Level Select there starts a fresh run
   on('bDevBack', function () { showScreen('pause'); });
   // Dev Mode: start from anywhere with a full clock, and top up the Power Line.
-  function devStart(k, x, z, face) { if (k === 0) newRun(); else { cpTime[k] = TIME_LIMIT; cpBest = Math.max(cpBest, k); } spawnAt(x, z, k, '', face); timeLeft = TIME_LIMIT; begin(); }
+  function devStart(k, x, z, face) { if (k === 0) newRun(); else { cpTime[k] = TIME_LIMIT; cpBest = Math.max(cpBest, k); } spawnAt(x, z, k, face); timeLeft = TIME_LIMIT; begin(); }
   on('dvstart', function () { devStart(0, L3_X, 0, 0); });
   on('dvpower', function () { setPower(POWER_MAX); var b = document.getElementById('dvpower'); b.textContent = 'Power Line full!'; setTimeout(function () { b.textContent = 'Fill Power Line'; }, 1200); });
   // Dev Mode: Molly's position (Oceana Crags counts x from its own start; on a built level Y is the editor's true Y, from where her feet are at the path's start), under the speedometer and on the Dev Mode card while paused
@@ -16236,7 +16276,7 @@ function showScreen(name) {                                // the menu shows one
   on('bMapL2', function () { showLevelMap(2); });
   on('bMapL3', function () { showLevelMap(3); });
   on('bLvMapBack', function () { showScreen('levels'); });
-  on('gostart', function () { newRun(); spawnStart('Back at the start'); begin(); });
+  on('gostart', function () { newRun(); spawnStart(); begin(); if (level === 3 && SB && SB.official) introStart(); });
   var scoreTimer = 0, scoreE = 0, scoreLast = 0, scoreDone = false, clearTimer = 0, scoreSpace = false, scoreSpaceWait = false, SCORE_SLOW = 5, SCORE_FAST_MS = 2000;   // the count runs 5 times slower than its timeline; holding Space plays the whole thing in about 2 seconds
   var RATINGS = [[800000, 'S', '#e8a400'], [720000, 'A', '#2e9b4b'], [640000, 'B', '#2b7fd0'], [560000, 'C', '#8a5ad0'], [480000, 'D', '#c9602b'], [0, 'E', '#7a6a5a']];
   function fmtScore(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -16295,7 +16335,7 @@ function showScreen(name) {                                // the menu shows one
   document.addEventListener('keyup', function (e) { if (e.code === 'Space') { scoreSpace = false; scoreSpaceWait = false; } });
   // ---- Input: keys (W A S D, Q / E, 2, Space, Escape), and the mouse modes (F4: locked, or locked with raw input; drag-to-look is only used while the in-game Path Editor is open) ----
   document.addEventListener('keydown', function (e) {
-    if (!e.repeat && playing && !fpOn && (e.code === 'Digit2' || e.code === 'Numpad2')) { if (isComet()) setHover(!hovOn); else if (isMolly()) setBall(!ballOn); else if (isBrass()) setPyr(!pyrOn); }
+    if (!e.repeat && playing && !fpOn && !(introT > 0) && (e.code === 'Digit2' || e.code === 'Numpad2')) { if (isComet()) setHover(!hovOn); else if (isMolly()) setBall(!ballOn); else if (isBrass()) setPyr(!pyrOn); }
     if (fpOn && (e.code === 'KeyW' || e.code === 'KeyS' || e.code === 'KeyA' || e.code === 'KeyD' || e.code === 'Space' || e.code === 'KeyQ' || e.code === 'KeyE')) { if (e.code === 'Space') e.preventDefault(); return; }   // flat on her face, she cannot be steered
     if (e.code === 'KeyW') keys.w = true;
     if (e.code === 'KeyS') keys.s = true;
@@ -16392,7 +16432,7 @@ function showScreen(name) {                                // the menu shows one
     timerEl.classList.toggle('low', sec <= 30);
   }
   function resetLevel() {
-    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
+    spawnAt(spawn.x, spawn.z, spawn.cp, spawn.yaw);
   }
   showTime();
 
@@ -16407,9 +16447,11 @@ function showScreen(name) {                                // the menu shows one
 
     // Speed climbs linearly while W is held and falls linearly at the same rate when released.
     // Holding S (without W) brakes twice as fast. Everything pauses with the game.
+    introTick(playing ? dt : 0);                                  // Level Intro (core/spawn.js): she and the clock wait for Go!
     var sdt = playing ? dt : 0;
+    var waiting = introT > 0; if (waiting) sdt = 0;
     window.__gt = (window.__gt || 0) + sdt;                       // test hook: game seconds played
-    if (playing) {
+    if (playing && !waiting) {
       if (level !== 3 || (SB && SB.timeLimit > 0)) timeLeft -= dt;
       if (timeLeft <= 0) resetLevel();
       showTime();
@@ -16625,10 +16667,11 @@ function showScreen(name) {                                // the menu shows one
 
     // Third-person camera orbiting the character. Its length is the wheel zoom, stretched a little with her speed.
     camPull += (1 + CAM_PULL * Math.min(1.5, Math.abs(speed) / RUN_SPEED) - camPull) * Math.min(1, dt * 2);
-    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var ie = introEase(), cyaw = yaw + Math.PI * ie, cpit = pitch + (-0.1 - pitch) * ie;   // Level Intro: the camera starts low, facing her, and sweeps round
+    var cp = Math.cos(cpit), sp = Math.sin(cpit);
     var csz = Math.max(1, mollyScale);                             // a runner bigger than Molly (Brass, at twice her size) gets a camera that much higher and farther back, so she fills the same share of the screen
     var focus = camFocus.set(player.position.x, player.position.y + (2.3 - 1.3 * slideBlend - 0.8 * rpBlend) * csz, player.position.z);
-    var bx = Math.sin(yaw) * cp, bz = Math.cos(yaw) * cp, boom = camZoom * camPull * csz;
+    var bx = Math.sin(cyaw) * cp, bz = Math.cos(cyaw) * cp, boom = camZoom * camPull * csz * (1 - 0.4 * ie);
     var camX = focus.x + bx * boom, camZ = focus.z + bz * boom;
     if (wallOn) { camX += wallNx * 3; camZ += wallNz * 3; }          // on a wall the camera stands a little out from its face
     camera.position.set(camX, focus.y + sp * boom, camZ);        // no ground check: the camera may clip into the ground

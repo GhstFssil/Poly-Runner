@@ -1,4 +1,4 @@
-Next slice: 12
+Next slice: 13
 
 ## Tests added by nights
 - (core) tests/core/seg_respawn.py, a respawn after losing all hearts picks up no Segs on the line back to the spawn (2026-12-05-gameplay-edges)
@@ -12,3 +12,4 @@ Next slice: 12
 - 2026-12-12-gameplay-edges: 13 min, efficiency 70
 - 2026-12-12-run2-gameplay-edges: 14 min, efficiency 72
 - 2026-12-13-0645-gameplay-edges: 8 min, efficiency 78
+- 2026-12-14-0345-gameplay-edges: 34 min, efficiency 62
