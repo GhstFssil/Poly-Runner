@@ -239,6 +239,9 @@
     background: rgba(246, 236, 221, 0.95); color: var(--card-ink); font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
     box-shadow: 0 8px 24px rgba(43, 29, 20, 0.28); pointer-events: none; z-index: 2; }
   #toast[hidden] { display: none; }
+  #intro { position: absolute; left: 50%; top: 30%; transform: translateX(-50%) skewX(-12deg); z-index: 2; pointer-events: none; font: 900 96px/1 sans-serif; color: #fff; text-shadow: 4px 4px 0 #2a2419, -2px -2px 0 #2a2419; animation: introSlash .25s ease-out; }
+  #intro[hidden] { display: none; }
+  @keyframes introSlash { from { transform: translateX(60%) skewX(-35deg); opacity: 0; } }
   #clear { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: none; z-index: 3;
     background: radial-gradient(ellipse at center, rgba(246, 236, 221, 0.55), rgba(43, 29, 20, 0.35)); animation: clearin 0.5s ease-out; }
   #clear[hidden] { display: none; }
@@ -467,6 +470,7 @@
   </div>
 
   <div id="toast" hidden></div>
+  <div id="intro" hidden></div>
   <div id="hint" hidden role="status"></div>
   <div id="clear" hidden><div class="ctitle">Level Cleared!</div><div class="csub" id="clearsub"></div>
     <div id="scorebox" hidden>
@@ -15058,8 +15062,20 @@ var CHANGELOG = [
     for (var i = 0; i < spawnMats.length; i++) spawnMats[i].m.opacity = spawnMats[i].o * a;
     spawnRed.opacity = r;
   }
+  // ---- Level Intro: at an official level's start (and Restart) the camera sweeps from low in front of her round to its place while "3, 2, 1, Go!" counts down; she and the clock wait for Go! ----
+  var INTRO_SECS; if (INTRO_SECS === undefined) INTRO_SECS = 3;   // (the test copy sets 0: no intro)
+  var introT = 0, introGoT = 0, introEl = document.getElementById('intro');
+  function introStart() { introT = INTRO_SECS; introGoT = 0; introTick(0); }
+  function introStop() { introT = 0; introGoT = 0; introEl.hidden = true; }
+  function introEase() { var k = introT > 0 ? introT / INTRO_SECS : 0; return k * k * (3 - 2 * k); }   // 1 at the start of the sweep, 0 once the camera is in its place
+  function introTick(dt) {                                       // dt: 0 while the game is paused
+    if (introT > 0) { jumpBuf = 0; introT -= dt; if (introT <= 0) { introT = 0; introGoT = 0.8; } } else if (introGoT > 0) introGoT -= dt;
+    var txt = introT > 0 ? String(Math.ceil(introT * 3 / INTRO_SECS)) : introGoT > 0 ? 'Go!' : '';
+    introEl.hidden = !txt || !playing;
+    if (txt && introEl.textContent !== txt) { introEl.textContent = txt; introEl.style.animation = 'none'; void introEl.offsetWidth; introEl.style.animation = ''; }   // each one slashes in afresh
+  }
   function spawnAt(sx, sz, cpNo, msg, face) {
-    face = face || 0;
+    face = face || 0; introStop();
     spawn.x = sx; spawn.z = sz; spawn.cp = cpNo; spawn.yaw = face;
     timeLeft = (cpNo > 0 && cpTime[cpNo] !== undefined) ? cpTime[cpNo] : TIME_LIMIT; shownSec = -1; showTime();   // from a checkpoint the clock goes back to what it read when she reached it
     setBall(false, true); setPyr(false, true); clmLetGo(); fpOn = false; freeLook = false; lookBack = false;   // every spawn and reset ends Free Look: the camera starts behind her
@@ -15942,7 +15958,7 @@ function showScreen(name) {                                // the menu shows one
     }
   }
   function begin() {
-    if (cleared) { newRun(); spawnStart(''); }                     // after a clear the main button starts the level over
+    if (cleared) { newRun(); spawnStart(''); if (level === 3 && SB && SB.official) introStart(); }   // after a clear the main button starts the level over
     started = true;
     playing = true;
     startEl.hidden = true;
@@ -16113,9 +16129,9 @@ function showScreen(name) {                                // the menu shows one
   var f = document.querySelector('#pickCards .pickChar[data-last]'); if (f) f.focus(); }
   window.__pickChar = function (ch) { var go = pickGo; pickGo = null; setChar(ch); if (go) go(); };
   on('pcBack', function () { pickGo = null; showScreen(pickBack); });
-  on('bLevel1', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L1))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                      // Grass Canyon, Act 1: the layout built in the Path Editor, played on the Sandbox's engine                      // Grass Canyon, Act 1
-  on('bLevel2', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L2))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                  // Oceana Crags, Act 1
-  on('bLevel3', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L3))); SB.official = true; document.getElementById('bPE').hidden = true; }); });                  // Sunset Hill, Act 1
+  on('bLevel1', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L1))); SB.official = true; introStart(); document.getElementById('bPE').hidden = true; }); });                      // Grass Canyon, Act 1: the layout built in the Path Editor, played on the Sandbox's engine                      // Grass Canyon, Act 1
+  on('bLevel2', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L2))); SB.official = true; introStart(); document.getElementById('bPE').hidden = true; }); });                  // Oceana Crags, Act 1
+  on('bLevel3', function () { pickThen(function () { startSandbox(JSON.parse(JSON.stringify(OFFICIAL_L3))); SB.official = true; introStart(); document.getElementById('bPE').hidden = true; }); });                  // Sunset Hill, Act 1
   on('bResume', function () { begin(); });
   on('bCps', function () { showScreen('cps'); });
   on('bDev', function () { showScreen('dev'); });
@@ -16257,7 +16273,7 @@ function showScreen(name) {                                // the menu shows one
   on('bMapL2', function () { showLevelMap(2); });
   on('bMapL3', function () { showLevelMap(3); });
   on('bLvMapBack', function () { showScreen('levels'); });
-  on('gostart', function () { newRun(); spawnStart('Back at the start'); begin(); });
+  on('gostart', function () { newRun(); spawnStart('Back at the start'); begin(); if (level === 3 && SB && SB.official) introStart(); });
   var scoreTimer = 0, scoreE = 0, scoreLast = 0, scoreDone = false, clearTimer = 0, scoreSpace = false, scoreSpaceWait = false, SCORE_SLOW = 5, SCORE_FAST_MS = 2000;   // the count runs 5 times slower than its timeline; holding Space plays the whole thing in about 2 seconds
   var RATINGS = [[800000, 'S', '#e8a400'], [720000, 'A', '#2e9b4b'], [640000, 'B', '#2b7fd0'], [560000, 'C', '#8a5ad0'], [480000, 'D', '#c9602b'], [0, 'E', '#7a6a5a']];
   function fmtScore(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -16316,7 +16332,7 @@ function showScreen(name) {                                // the menu shows one
   document.addEventListener('keyup', function (e) { if (e.code === 'Space') { scoreSpace = false; scoreSpaceWait = false; } });
   // ---- Input: keys (W A S D, Q / E, 2, Space, Escape), and the mouse modes (F4: locked, or locked with raw input; drag-to-look is only used while the in-game Path Editor is open) ----
   document.addEventListener('keydown', function (e) {
-    if (!e.repeat && playing && !fpOn && (e.code === 'Digit2' || e.code === 'Numpad2')) { if (isComet()) setHover(!hovOn); else if (isMolly()) setBall(!ballOn); else if (isBrass()) setPyr(!pyrOn); }
+    if (!e.repeat && playing && !fpOn && !(introT > 0) && (e.code === 'Digit2' || e.code === 'Numpad2')) { if (isComet()) setHover(!hovOn); else if (isMolly()) setBall(!ballOn); else if (isBrass()) setPyr(!pyrOn); }
     if (fpOn && (e.code === 'KeyW' || e.code === 'KeyS' || e.code === 'KeyA' || e.code === 'KeyD' || e.code === 'Space' || e.code === 'KeyQ' || e.code === 'KeyE')) { if (e.code === 'Space') e.preventDefault(); return; }   // flat on her face, she cannot be steered
     if (e.code === 'KeyW') keys.w = true;
     if (e.code === 'KeyS') keys.s = true;
@@ -16428,9 +16444,11 @@ function showScreen(name) {                                // the menu shows one
 
     // Speed climbs linearly while W is held and falls linearly at the same rate when released.
     // Holding S (without W) brakes twice as fast. Everything pauses with the game.
+    introTick(playing ? dt : 0);                                  // Level Intro (core/spawn.js): she and the clock wait for Go!
     var sdt = playing ? dt : 0;
+    var waiting = introT > 0; if (waiting) sdt = 0;
     window.__gt = (window.__gt || 0) + sdt;                       // test hook: game seconds played
-    if (playing) {
+    if (playing && !waiting) {
       if (level !== 3 || (SB && SB.timeLimit > 0)) timeLeft -= dt;
       if (timeLeft <= 0) resetLevel();
       showTime();
@@ -16646,10 +16664,11 @@ function showScreen(name) {                                // the menu shows one
 
     // Third-person camera orbiting the character. Its length is the wheel zoom, stretched a little with her speed.
     camPull += (1 + CAM_PULL * Math.min(1.5, Math.abs(speed) / RUN_SPEED) - camPull) * Math.min(1, dt * 2);
-    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var ie = introEase(), cyaw = yaw + Math.PI * ie, cpit = pitch + (-0.1 - pitch) * ie;   // Level Intro: the camera starts low, facing her, and sweeps round
+    var cp = Math.cos(cpit), sp = Math.sin(cpit);
     var csz = Math.max(1, mollyScale);                             // a runner bigger than Molly (Brass, at twice her size) gets a camera that much higher and farther back, so she fills the same share of the screen
     var focus = camFocus.set(player.position.x, player.position.y + (2.3 - 1.3 * slideBlend - 0.8 * rpBlend) * csz, player.position.z);
-    var bx = Math.sin(yaw) * cp, bz = Math.cos(yaw) * cp, boom = camZoom * camPull * csz;
+    var bx = Math.sin(cyaw) * cp, bz = Math.cos(cyaw) * cp, boom = camZoom * camPull * csz * (1 - 0.4 * ie);
     var camX = focus.x + bx * boom, camZ = focus.z + bz * boom;
     if (wallOn) { camX += wallNx * 3; camZ += wallNz * 3; }          // on a wall the camera stands a little out from its face
     camera.position.set(camX, focus.y + sp * boom, camZ);        // no ground check: the camera may clip into the ground

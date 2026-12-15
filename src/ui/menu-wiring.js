@@ -20,7 +20,7 @@ function showScreen(name) {                                // the menu shows one
     }
   }
   function begin() {
-    if (cleared) { newRun(); spawnStart(''); }                     // after a clear the main button starts the level over
+    if (cleared) { newRun(); spawnStart(''); if (level === 3 && SB && SB.official) introStart(); }   // after a clear the main button starts the level over
     started = true;
     playing = true;
     startEl.hidden = true;

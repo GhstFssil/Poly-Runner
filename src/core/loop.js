@@ -34,9 +34,11 @@
 
     // Speed climbs linearly while W is held and falls linearly at the same rate when released.
     // Holding S (without W) brakes twice as fast. Everything pauses with the game.
+    introTick(playing ? dt : 0);                                  // Level Intro (core/spawn.js): she and the clock wait for Go!
     var sdt = playing ? dt : 0;
+    var waiting = introT > 0; if (waiting) sdt = 0;
     window.__gt = (window.__gt || 0) + sdt;                       // test hook: game seconds played
-    if (playing) {
+    if (playing && !waiting) {
       if (level !== 3 || (SB && SB.timeLimit > 0)) timeLeft -= dt;
       if (timeLeft <= 0) resetLevel();
       showTime();
@@ -252,10 +254,11 @@
 
     // Third-person camera orbiting the character. Its length is the wheel zoom, stretched a little with her speed.
     camPull += (1 + CAM_PULL * Math.min(1.5, Math.abs(speed) / RUN_SPEED) - camPull) * Math.min(1, dt * 2);
-    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var ie = introEase(), cyaw = yaw + Math.PI * ie, cpit = pitch + (-0.1 - pitch) * ie;   // Level Intro: the camera starts low, facing her, and sweeps round
+    var cp = Math.cos(cpit), sp = Math.sin(cpit);
     var csz = Math.max(1, mollyScale);                             // a runner bigger than Molly (Brass, at twice her size) gets a camera that much higher and farther back, so she fills the same share of the screen
     var focus = camFocus.set(player.position.x, player.position.y + (2.3 - 1.3 * slideBlend - 0.8 * rpBlend) * csz, player.position.z);
-    var bx = Math.sin(yaw) * cp, bz = Math.cos(yaw) * cp, boom = camZoom * camPull * csz;
+    var bx = Math.sin(cyaw) * cp, bz = Math.cos(cyaw) * cp, boom = camZoom * camPull * csz * (1 - 0.4 * ie);
     var camX = focus.x + bx * boom, camZ = focus.z + bz * boom;
     if (wallOn) { camX += wallNx * 3; camZ += wallNz * 3; }          // on a wall the camera stands a little out from its face
     camera.position.set(camX, focus.y + sp * boom, camZ);        // no ground check: the camera may clip into the ground
