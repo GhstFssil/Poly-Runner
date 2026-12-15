@@ -5,7 +5,7 @@ from rig import *
 D="document.getElementById('rigHost').__rigdbg()"
 g=Rig(draw=False); g.open()
 def paste(o):
-    g.ev("(s)=>{var R=document.getElementById('rigHost').shadowRoot;R.querySelector('#json').value=s;R.querySelector('#applyJson').click()}", json.dumps(o))
+    g.paste(o, settle=False)
     return until(g.pg, "()=>!%s.isDirty()"%D, 20000)
 chk('Molly has hair locks to wind', g.ev("%s.P.locks.length"%D)>0)
 chk('a huge paste rebuilds in under 20 s', paste({'hair.ring':1e4,'hair.ringW':1e4}), g.mesh())

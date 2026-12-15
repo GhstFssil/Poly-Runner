@@ -199,7 +199,7 @@
   }
   #hp[hidden] { display: none; }
   #hp .hlabel { display: block; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.22em; color: var(--accent); margin-bottom: 3px; }
-  #hp .hearts { display: flex; gap: 5px; justify-content: center; }
+  #hp .hearts { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: 111px; margin: 0 auto; }   /* four to a row: 4 x 24px + 3 gaps */
   #hp svg { width: 24px; height: 22px; display: block; }
   #hp .heart-full { fill: #e0243a; stroke: #8f1424; stroke-width: 1.5; filter: drop-shadow(0 0 3px rgba(224, 36, 58, 0.55)); }
   #hp .heart-empty { fill: rgba(43, 29, 20, 0.12); stroke: rgba(43, 29, 20, 0.45); stroke-width: 1.5; }

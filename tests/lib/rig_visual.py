@@ -36,8 +36,8 @@ class V(Rig):
         if size:
             w,h=im.size; s=min(w,h); im=im.crop(((w-s)//2,(h-s)//2,(w-s)//2+s,(h-s)//2+s)).resize((size,size),Image.LANCZOS)
         return im
-import numpy as np
 def greens(im):
+    import numpy as np   # only the pixel count needs it: the close-ups run without it
     a=np.asarray(im).astype(int); return int(((a[:,:,1]>200)&(a[:,:,0]<90)&(a[:,:,2]<90)).sum())
 def sheet(items, cols, cell, path):
     rows=(len(items)+cols-1)//cols; S=Image.new('RGB',(cols*cell,rows*cell),(30,30,30)); dr=ImageDraw.Draw(S)
