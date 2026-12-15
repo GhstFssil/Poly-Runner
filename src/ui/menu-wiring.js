@@ -16,7 +16,7 @@ function showScreen(name) {                                // the menu shows one
     if (name === 'dev') { if (typeof updateCoords === 'function') updateCoords(); cpFill(document.getElementById('dvDyn')); }     // Oceana Crags has just the one checkpoint so far
     if (name === 'cps') {                                    // only checkpoints reached this run can be restarted from
       var dyn = document.getElementById('cpDyn'); dyn.innerHTML = '';
-      cpFill(dyn);
+      cpFill(dyn, true);
     }
   }
   function begin() {

@@ -1581,10 +1581,10 @@ function lockRows(xh){                                            /* Add Lock, a
   var rw0=document.createElement('div');rw0.className='row';rw0.appendChild(ad);
   var L=ui.lock!=null?lockData(ui.lock):null;
   if(!L){h.textContent='Locks';nt.textContent='Click a hair lock on the model to change it. Add Lock: click on the hair cap to place one (Esc stops). With Points on, drag a lock’s root dot (green) across the cap, wheel lifts or sinks it, Ctrl+Right-click on it deletes the lock.';xh.appendChild(rw0);return;}
-  var sd=lockSide(L),mc=L.mi&&lockData(L.mi);
   h.textContent='Lock '+L.id;
-  nt.textContent=(sd==='C'?'On the centre line. ':sd==='L'?'On her left. ':'On her right. ')+(L.solo?'Kept out of mirroring.':mc?'Its mirror copy is '+L.mi+'.':'No mirror copy yet (Ctrl+R / Ctrl+L makes one).');
-  function after(k){if(k==='a'||k==='b'){L.b=Math.round(L.b*10)/10;}dirty=true;save();if(k==='solo'||k==='b')renderPart();}
+  function note(){var sd=lockSide(L),mc=L.mi&&lockData(L.mi);nt.textContent=(sd==='C'?'On the centre line. ':sd==='L'?'On her left. ':'On her right. ')+(L.solo?'Kept out of mirroring.':mc?'Its mirror copy is '+L.mi+'.':'No mirror copy yet (Ctrl+R / Ctrl+L makes one).');}
+  note();
+  function after(k){if(k==='a'||k==='b'){L.b=Math.round(L.b*10)/10;}dirty=true;save();if(k==='solo')renderPart();else if(k==='b')note();}   /* Round the Head can change her side: only the note, the sliders stay (one is being dragged) */
   function hd(k,v){var lim={a:[0,180],b:[-720,720],up:[-20,20],len:[.2,200],thick:[.05,50],curl:[-720,720],ang:[-90,90]}[k];return lim?Math.max(lim[0],Math.min(lim[1],v)):v;}
   addRows(xh,[['len','Length','cm',.5,30,.1],['thick','Thickness','cm',.2,12,.05],['curl','Extra Curl','deg',-180,360,1],['ang','Angle (sweeps it sideways)','deg',-60,60,1],
     ['up','Lift (above 0: off the cap; below 0: sunk in)','cm',-3,3,.02],['a','Root: Down From the Crown','deg',0,170,.5],['b','Root: Round the Head (90 = front, 0 = her left)','deg',-180,270,.5],
