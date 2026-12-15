@@ -74,6 +74,8 @@
             if (wasFast && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28);
             stepLen = speed * cfac * hdt;
             if (speed <= 0.01) blocked = true;
+          } else if (ledgeHit && bdn < 0 && -Math.sin(yaw) * bumpNX - Math.cos(yaw) * bumpNZ < -0.954) {   // held against it, the camera within about 17 degrees of straight into the face: she stands there, her speed 0
+            physSpeedTo(0); stepLen = 0; blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
             fx = btx / btl; fz = btz / btl; physHeadingTo(Math.atan2(-fx, -fz)); stepLen = speed * cfac * hdt;
           } else if (ledgeHit) {                              // a ledge face that stopped the step but is not being run into (along it, or its sampled face points away): she cannot move, so her speed goes too, instead of staying on while she stands pinned
