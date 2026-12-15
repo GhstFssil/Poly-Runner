@@ -616,3 +616,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): SWEEPS.md, a new test is run alone before run_area.py
 - 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): SWEEPS.md writes --only name,name
 - 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): tools/rebuild.py runs the after-every-edit steps and prints only failures
+- 2026-12-15 17:42 | Nightly-backlog | backlog: Efficiency (approved): start_level helper in tests/lib/rig.py, used by the level tests that repeated the clicks
