@@ -579,3 +579,17 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 02:48 | Nightly-perf | perf: slice 12; Rig Editor rebuild about 13% faster (face ray test, weld distance search, point ID lookup), same model; report sweep-reports/2026-12-14-0230-perf.md; 18 min, efficiency 72
 - 2026-12-14 04:19 | Nightly-gameplay-edges | gameplay-edges: slice 12 (Rig Editor model and poses); nothing found; report sweep-reports/2026-12-14-0345-gameplay-edges.md; 34 min, efficiency 62
 - 2026-12-14 05:02 | Nightly-path-editor-edges | path-editor-edges: slice 6 (desktop/, site/); the installer now stops if there is no game beside it, a stale page comment fixed; report sweep-reports/2026-12-14-0500-path-editor-edges.md; 2 min, efficiency 85
+- 2026-12-14 05:02 | Nightly-path-editor-edges | path-editor-edges: slice 6 (desktop/, site/); the installer now stops if there is no game beside it, a stale page comment fixed; report sweep-reports/2026-12-14-0500-path-editor-edges.md; 2 min, efficiency 85
+- 2026-12-14 06:25 | Nightly-tests | tests: sandbox 3/3; 13 pass, nothing to fix; added grass_canyon_act1, sink_poison, crag_spikes; report sweep-reports/2026-12-14-0615-tests.md; 10 min, efficiency 75
+- 2026-12-14 11:41 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 13 answers (Gh_stF_ssil)
+- 2026-12-14 12:00 | main (docs) | SWEEPS.md: every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones before its own work (Ricky)
+- 2026-12-14 12:00 | main (docs) | HANDOFF.md: the sweeps' new own-entries-first rule
+- 2026-12-14 12:02 | main (docs) | sweep types on untagged BACKLOG.md entries (Ricky); SWEEPS.md, own entries first: the search finds split entries, Watch sections left alone
+- 2026-12-14 12:06 | main (docs) | backlog sweep: unassigned entries first, then its own oldest first; other sweeps' entries left to them (Ricky)
+- 2026-12-14 19:01 | Nightly-backlog | backlog: 6 items (low-ledge Faceplant, Level Intro, respawn message argument, object feet, Blocked run, hurt_flashes); report sweep-reports/2026-12-14-1845-backlog.md; 17 min, efficiency 80
+- 2026-12-14 20:07 | main (Docs page) | Dials: backlog 6 to 8, edits:bugs any to 2, edits:perf any to 2, efficiency 1 to 0, questions 2 to 1 (Gh_stF_ssil)
+- 2026-12-14 20:09 | Nightly-bugs | bugs: slice 13 and nine own entries (raised goal bottom limit, Barrier glow, Overspeed Drag details, reached checkpoints, toxic clamp, reslice, run_area line, rig hook, Draw limit); fixed the Round the Head slider drag; report sweep-reports/2026-12-14-2000-bugs.md; 10 min, efficiency 80
+- 2026-12-14 21:15 | Nightly-perf | perf: slice 13 measured (nothing changed there); built two answered BACKLOG entries: Tavern Account library starts after the first frame, SWEEP-PERF A/B rule; report sweep-reports/2026-12-14-2115-perf.md; 7 min, efficiency 82
+- 2026-12-14 22:58 | Nightly-gameplay-edges | gameplay-edges: slice 13 and 6 backlog entries (cave sky slits, Escape as Back, hearts wrap, recorder count, rig paste helper, numpy-free close-ups); fixed Esc in Add Lock and a preview tool restoring a pose the page lacks; report sweep-reports/2026-12-14-2230-gameplay-edges.md; 28 min, efficiency 65
+- 2026-12-14 23:46 | main (docs) | docs: applied Ricky's answers (nightly 2026-12-14 23:45): HANDOFF v218.8 and fixed slopes bug
+- 2026-12-14 23:49 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-14 23:45 run)
