@@ -105,6 +105,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261214) backlog: Level Intro: the 3, 2, 1, Go! countdown also plays on Restart (built that way); keep it?; Rec: yes (60%); src/ui/screens.js gostart; asked 2026-12-14
 - [ ] (C261214) backlog: Efficiency: a tools/rebuild.py that runs build.py, chk.py and mk_test.py and prints only failures, for the step after every edit; Q: make it?; Rec: yes (55%); tools/, SWEEPS.md Testing rules; asked 2026-12-14
 - [ ] (C261214) bugs: Efficiency: tests/fixtures/physics_same.json is split over several lines, so a search of tests/ doesn't print the whole file as one match; Q: make it?; Rec: yes (70%); tests/fixtures/physics_same.json, tests/core/physics_same.py
+- [ ] (C261214) docs: [fact] The Dials tab moved from the Docs page to Sweeps/Trends (Tavern landing v14.1): "Docs page, Dials tab" -> "Sweeps/Trends page, Dials tab" (SWEEPS.md, Dials; SWEEP-DIALS.md, intro); Q: make it?; Rec: yes (90%); SWEEPS.md, SWEEP-DIALS.md
 
 ## Nightly sweep suggestions
 
