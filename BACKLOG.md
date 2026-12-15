@@ -57,39 +57,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) backlog: Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261204) backlog: Missing test: mud ramp, she cannot grip, turns round and slides back down; tests/core/mud_ramp.py
-- [x] (C261208) backlog: Heading hook, part 2: the sandbox and ui tests set her heading with __setHd; tests/sandbox, tests/ui
-- [x] (C261208) backlog: Heading hook, part 3: the characters and rig_editor tests set her heading with __setHd; tests/characters, tests/rig_editor
-- [x] (C261208) backlog: A wind's bottom is measured from the ground without moving platforms or doors; tests/sandbox/wind_foot.py
-- [x] (C261208) backlog: Plates are checked along her path each frame; tests/sandbox/plate_speed.py
-- [x] (C261208) backlog: A stamp or paste placed onto a hidden or locked layer shows and unlocks it; tests/path_editor/stamp_layer.py
-- [x] (R261206) backlog: Faceplant instead of damage: a hit that would cost a heart into a ledge no higher than half her Collision Box Height trips her up onto it; tests/core/faceplant_ledge.py
-- [x] (R261206) backlog: Level start animations, part 1: camera sweep and 3, 2, 1, Go! at an official level's start and Restart; tests/core/level_intro.py
-- [x] (C261208) backlog: Respawn messages, part 2: the unused message argument is gone; tests/core/respawn_quiet.py
-- [x] (C261209) backlog: Objects' feet are measured on the plain ground; tests/sandbox/object_foot.py
-- [x] (C261210) backlog: Blocked run: held against a face, her speed reads 0; tests/sandbox/blocked_run.py
-- [x] (C261212) backlog: Efficiency: `hurt_flashes(pg)` in tests/lib; tests/mobs/pyrarmor_laser.py
-- [x] (C261213) bugs: Efficiency: the Rig Editor test hook (__rigdbg) also exposes hold, holdT, takeSettings and the Comet / Brass defaults (DEFC, DEFB); tests/mk_test.py; on Nightly-bugs
-- [x] (C261212) bugs: The pause menu's Checkpoints screen lists only the checkpoints reached this run; Dev Mode's list keeps them all; showScreen('cps') and cpFill, src/ui/menu-wiring.js; spawnAt, src/core/spawn.js; on Nightly-bugs
-- [x] (C261212) bugs: Efficiency: tools/reslice.py counts <style> blocks and plain markup at a fraction of their size, so a code slice holds more code; tools/reslice.py; on Nightly-bugs
-- [x] (C261212) bugs: Toxic ground's heart loss is clamped at 0 like the other damage paths, so at half a heart her health never reads -0.5 before she is sent back; src/sandbox/sandbox.js toxic ground (~1504, 1513, 1519); on Nightly-bugs
-- [x] (C261212) bugs: Efficiency: run_area.py shows the failing test's own file and line, not only Playwright's last line; tests/run_area.py failure summary; on Nightly-bugs
-- [x] (C261209) bugs: A raised goal or checkpoint (set at a true Y) only counts when she goes through it: the check gets a bottom limit as well as its top one, so running under it no longer counts; src/sandbox/sandbox.js, sbTick, the goal and checkpoint loops; on Nightly-bugs
-- [x] (C261210) bugs: Drop the Barrier's faint red outer glow (the fixed red shell 1.14x its size added once at load, lost on every Barrier rebuild); src/characters/molly.js, just after barrierBuild; on Nightly-bugs
-- [x] (C261210) bugs: Rig Editor Movement Details: Friction and Overspeed Drag are different stats; past top speed while driving (Dodecadash row, "Down, W Held", the calculator's past-top case) the details use and name Overspeed Drag where the game does (that stat 0 or more), Friction otherwise; src/characters/molly.js moveVals, __moveStatsHTML, __moveScenHTML; on Nightly-bugs
-- [x] (C261214) bugs: Efficiency: the Rig Editor Draw test's "fit under 400 ms" check fails on this server on the current and previous build alike (about 500 ms), so a night that touches Draw re-runs it for nothing; raised to 800 ms (your yes); tests/rig_editor/draw.py, last checks; on Nightly-bugs
-- [x] (C261212) perf: The Tavern Account's sign-in library starts just after the first frame (requestIdleCallback), not at start-up (about 28 ms before the first frame); the Tavern Account button appears a moment later; src/ui/tavern-account.js, the IIFE at the top. answered 2026-12-12; on Nightly-perf
-- [x] (C261212) perf: Efficiency: SWEEP-PERF.md says a speed-up is kept or dropped from an A/B of the real function in the before and after builds, never from a copy of the code timed on its own; SWEEP-PERF.md The work. answered 2026-12-12; on Nightly-perf
-- [x] (C261209) gameplay-edges: Sky slits at cave mouths (30 degrees: a band across the far lip; 45: slivers down both sides): the tunnel gives, its meshes meet the ground's cut so no sky shows; screenshots in sweep-reports/2026-12-09-gameplay-edges/ on Nightly-gameplay-edges; src/sandbox/sandbox.js caveHole/emitSub (~1685, ~1728) and the cave meshes.; on Nightly-gameplay-edges
-- [x] (C261212) gameplay-edges: The Physics Recorder's Export button refreshes its frame count about once a second while recording; src/ui/screens.js, physRecTick and setPhysRec.; on Nightly-gameplay-edges
-- [x] (C261212) gameplay-edges: Escape acts as each screen's Back button on the Characters, Changelog, Dev Tools, Saves, Physics and Pick a Character screens; src/core/input.js (Escape line), src/ui/menu-wiring.js.; on Nightly-gameplay-edges
-- [x] (C261212) gameplay-edges: The Health card's hearts wrap to a second row after 4, so 6 or more hearts in a narrow window stay on screen; src/ui/page-head.html (#hp).; on Nightly-gameplay-edges
-- [x] (C261213) gameplay-edges: Efficiency: a `paste(settings)` helper on the Rig test harness, used by pasted_settings, ringlet_limits and the sweeps' probes; tests/lib/rig.py.; on Nightly-gameplay-edges
-- [x] (C261214) gameplay-edges: Efficiency: the Rig Editor close-up tools can't start on this server (numpy is missing and tests/lib/rig_visual.py imports it at the top); import it only inside greens(); tests/lib/rig_visual.py; on Nightly-gameplay-edges
-- [x] (C261212) path-editor-edges: A layout file's Width is held to 2-40 on load, and a number given as text reads as 0, as the boxes do (Load From Box and the game); path-editor.html $('load').onclick ~1442, src/sandbox/sandbox.js ~135. answered 2026-12-12; on Nightly-path-editor-edges
-- [x] (C261212) path-editor-edges: A placed stamp's X and Z boxes are held to -99999 to 99999 like every other box; path-editor.html, applyOk (~1139). answered 2026-12-12; on Nightly-path-editor-edges
-- [x] (C261210) path-editor-edges: Raise the joined-chain limit: "Add Next Piece (joined)" chains past 61 pieces lay out from the right place, in the editor and the game alike (both stop looking back after 60 joints today; keep a guard against loops); path-editor.html `base` ~484; src/sandbox/sandbox.js ~201. answered 2026-12-11; on Nightly-path-editor-edges
-- [x] (C261214) path-editor-edges: Efficiency: tests/setup.sh installs no fonts, so the release build cannot run in a sweep clone without hunting for them (tools/mk_electron.py expects /tmp/fx); have setup.sh put them there?; Q: make it?; Rec: yes (70%); tests/setup.sh; answered 2026-12-14; on Nightly-path-editor-edges
 
 ## Nightly Sweep Questions
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild

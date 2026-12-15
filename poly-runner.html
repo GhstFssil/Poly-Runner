@@ -284,7 +284,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v218.8</div>
+    <div class="ver">v218.12</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -14259,6 +14259,38 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v218.12', d: 'Dec 15, 2026', t: 'Nightly fixes', g: [
+    ['Changed', [
+      'Backlog sweep 2026-12-14 18:45: report',
+      'Test helper hurt_flashes',
+      'Blocked run: speed stays 0 while held against a face',
+      'Objects\' feet are measured on the plain ground',
+      'Respawn messages part 2: drop the unused message argument',
+      'Level Intro: camera sweep and countdown at an official level\'s start',
+      'Faceplant instead of damage into a low ledge or steep face',
+      'Nightly 2026-12-14-0615-tests: correct the report\'s counts',
+      'Nightly 2026-12-14-0615-tests: sandbox 3/3, three missing tests added',
+      'Nightly 2026-12-14-0500-path-editor-edges: installer stops with no game beside it; stale downloads page comment',
+      'Nightly 2026-12-14-0345-gameplay-edges: slice 12, nothing found, report',
+      'Nightly 2026-12-14-0230-perf: Rig Editor rebuild speed-ups (same output), report',
+      'Nightly 2026-12-14-0115-bugs: Draw fits ringlets to the line the built lock follows',
+      'Nightly 2026-12-14-0000-backlog: report',
+      'Path Editor: placing onto a hidden or locked layer shows it',
+      'Test: Mud ramp, she stops, turns round and slides back down',
+      'Plates are checked along her path each frame',
+      'Wind bottoms ignore moving platforms and doors',
+      'Heading hook part 3: characters and rig_editor tests use __setHd',
+      'Heading hook part 2: sandbox and ui tests use __setHd',
+      'Nightly 2026-12-13-1115-tests: sandbox 2/3, three slow tests sped up',
+      'Nightly 2026-12-14-2000-bugs: nine backlog entries, Round the Head slider drag',
+      'Nightly 2026-12-14-2230-gameplay-edges: cave mouth sky slits, Escape as Back, hearts wrap, recorder count, rig tool fixes',
+      'Nightly 2026-12-14-2115-perf: report, state, history',
+      'perf: the Tavern Account sign-in library starts after the first frame (about 11 ms off start-up); SWEEP-PERF: judge a speed-up by the real function',
+      'Nightly 2026-12-15 00:00 path-editor-edges: report, state, history',
+      'tools: bake_models.py imports the harness where it now lives; setup.sh pins the release\'s font version',
+      'path-editor-edges: hold a file\'s Width to 2-40 and read text numbers like the boxes; clamp X/Z boxes; follow joined chains to 1000; setup.sh installs the desktop build\'s fonts'
+    ]]
+  ] },
   { v: 'v218.8', d: 'Dec 13, 2026', t: 'Nightly fixes', g: [
     ['Changed', [
       'Nightly 2026-12-13-0345-backlog: report counts',
