@@ -10,7 +10,7 @@
     if (!e.repeat && e.code === 'KeyQ') { if (isComet()) starPress('KeyQ'); else if (isBrass()) punchPress('KeyQ'); else strafe(-1); }
     if (e.code === 'Space' && playing) { e.preventDefault(); if (!e.repeat) { jumpBuf = 0.15; spaceDown = true; } }
     if (e.code === 'Escape' && playing) pause();
-    else if (e.code === 'Escape' && !startEl.hidden) { if (screenNow === 'controls') showScreen(controlsBack); else if (screenNow === 'levels') showScreen('main'); else if (screenNow === 'settings') showScreen(settingsBack); else if (screenNow === 'cps' || screenNow === 'map' || screenNow === 'dev') showScreen('pause'); else if (screenNow === 'lvmap') showScreen('levels'); }
+    else if (e.code === 'Escape' && !startEl.hidden) { if (screenNow === 'controls') showScreen(controlsBack); else if (screenNow === 'levels') showScreen('main'); else if (screenNow === 'settings') showScreen(settingsBack); else if (screenNow === 'cps' || screenNow === 'map' || screenNow === 'dev') showScreen('pause'); else if (screenNow === 'lvmap') showScreen('levels'); else { var bk = { chars: 'chBack', clog: 'clBack', devt: 'dtBack', saves: 'svBack', phys: 'physBack', pickchar: 'pcBack' }[screenNow]; if (bk && !(rigHost && !rigHost.hidden)) document.getElementById(bk).click(); } }
   });
   document.addEventListener('keyup', function (e) {
     if (starCharging && e.code === starKey) starRelease();

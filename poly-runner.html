@@ -199,7 +199,7 @@
   }
   #hp[hidden] { display: none; }
   #hp .hlabel { display: block; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.22em; color: var(--accent); margin-bottom: 3px; }
-  #hp .hearts { display: flex; gap: 5px; justify-content: center; }
+  #hp .hearts { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: 111px; margin: 0 auto; }   /* four to a row: 4 x 24px + 3 gaps */
   #hp svg { width: 24px; height: 22px; display: block; }
   #hp .heart-full { fill: #e0243a; stroke: #8f1424; stroke-width: 1.5; filter: drop-shadow(0 0 3px rgba(224, 36, 58, 0.55)); }
   #hp .heart-empty { fill: rgba(43, 29, 20, 0.12); stroke: rgba(43, 29, 20, 0.45); stroke-width: 1.5; }
@@ -284,7 +284,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v218.8</div>
+    <div class="ver">v218.12</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -1217,8 +1217,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var nextId = 1, clock = null;
   function ensureIds() { var m = 0; S.objs.forEach(function (o) { if (o.id !== undefined) m = Math.max(m, o.id); }); nextId = m + 1; S.objs.forEach(function (o) { if (o.id === undefined) o.id = nextId++; }); }
   function byId(id) { for (var i = 0; i < S.objs.length; i++) if (S.objs[i].id === id) return S.objs[i]; return null; }
+  var JOINS = 1000;                                          // how far back a joined chain is followed (a guard against loops)
   function base(o, depth) {                                // where a strip starts: its own spot, or the end of the piece it is joined to
-    if (o.after !== undefined && depth < 60) { var t = byId(o.after); if (t && t !== o) { var e = t.t === 'cave' ? caveEnd(t) : shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
+    if (o.after !== undefined && depth < JOINS) { var t = byId(o.after); if (t && t !== o) { var e = t.t === 'cave' ? caveEnd(t) : shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
     return { x: o.x || 0, z: o.z || 0, th: (o.th || 0) * Math.PI / 180 };
   }
   function shapeAt(o, d, depth) {                          // a point d units along a strip: on the path, or on its own line / arc
@@ -1864,10 +1865,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (isFinite(lo) && v < lo) v = lo; if (isFinite(hi) && v > hi) v = hi; return v;
   }
   function applyOk(o, k, t, ghost) {                             // set one inspector field (key k, control t) on one stamp
-    if (k === 'X' || k === 'Z') { var p = pos(o), x = k === 'X' ? parseFloat(t.value) || 0 : p.x, z = k === 'Z' ? parseFloat(t.value) || 0 : p.z; place2(o, x, z); }
+    if (k === 'X' || k === 'Z') { var p = pos(o), x = k === 'X' ? boxNum(t) : p.x, z = k === 'Z' ? boxNum(t) : p.z; place2(o, x, z); }
     else if (k === 'after') {
       if (t.value === '') { if (o.after !== undefined) { var b0 = base(o, 0); o.x = b0.x; o.z = b0.z; o.th = b0.th * 180 / Math.PI; delete o.after; o.turn = 0; o.follow = false; } }
-      else { var tid = +t.value, cyc = false, w = byId(tid), g = 0; while (w && g++ < 60) { if (w === o) cyc = true; w = w.after !== undefined ? byId(w.after) : null; } if (!cyc) { o.after = tid; o.turn = 0; o.follow = false; } }
+      else { var tid = +t.value, cyc = false, w = byId(tid), g = 0; while (w && g++ < JOINS) { if (w === o) cyc = true; w = w.after !== undefined ? byId(w.after) : null; } if (!cyc) { o.after = tid; o.turn = 0; o.follow = false; } }
     }
     else if (k === 'follow') {
       if (t.value === '0' && o.follow !== false) {        // cut loose: keep the shape it has now, then it can be edited
@@ -2166,11 +2167,13 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     r.onerror = function () { $('msg').textContent = 'Could not read that file.'; };
     r.readAsText(f);
   };
+  var FILE_NUMS = 'rot y s u x z width size length open closed phase speed shutTiltX shutTiltZ openTiltX openTiltZ height slope boost radius breakSpeed tilt spin hitbox sideTravel sidePeriod upTravel upPeriod thickness thick travel period group blowAngle upAngle strength topSpeed onTime offTime slowdown heading bend id layer turn after trunkHeight trunkWidth canopyHeight canopyWidth count seed baseRadius baseRadiusVar heightVar spacing spacingVar soften depth angle curvature carve roll waterAdjust every max linger above below rise arc number'.split(' ');
+  function fileNums(r) { if (r) FILE_NUMS.forEach(function (k) { if (typeof r[k] === 'string') r[k] = parseFloat(r[k]) || 0; }); return r; }   // a number a file gives as text reads as the boxes read it: not a number is 0
   $('load').onclick = function () {
     var S0 = S, snapped = false, unk = 0;                        // unk: stamps of a type the editor doesn't know, left out
     try {
       var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap(); snapped = true;
-      S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: j.width || 9, pieces: j.pieces, terrain: j.terrain || '', timeLimit: j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).filter(function (r) { if (r && Object.prototype.hasOwnProperty.call(NAMES, r.type)) return true; unk++; return false; }).map(function (r) {
+      S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { fileNums(m); return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: Math.max(2, Math.min(40, +j.width || 9)), pieces: j.pieces, terrain: j.terrain || '', timeLimit: +j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).map(fileNums).filter(function (r) { if (r && Object.prototype.hasOwnProperty.call(NAMES, r.type)) return true; unk++; return false; }).map(function (r) {
         var o = { t: r.type, rot: r.rot || 0, y: r.y || 0 }; if (typeof r.yAbs === 'number') o.ya = r.yAbs; if (r.noAttach) o.noat = true; if (r.s !== undefined) { o.s = r.s; o.u = r.u || 0; } else { o.x = r.x || 0; o.z = r.z || 0; }   // a file missing Across, X or Z: 0, as a reopened save reads it (not NaN)
         if (r.type === 'toxic') { o.w = r.width || r.size || 12; o.d = r.length || r.size || 12; }
         if (r.type === 'door') {
@@ -2210,7 +2213,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         return o; }) };
       var capped = 0; for (var ck = 0; ck <= S.more.length; ck++) if (capPath(ck)) capped++;
       S.objs.forEach(function (o) {                              // a file whose joined pieces loop round (A starts from B, B from A) would crash the editor on every redraw: the piece that closes the loop stands on its own instead
-        var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < 100) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
+        var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < JOINS) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
       setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = (unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.') + (capped ? ' ' + (capped === 1 ? 'A path was' : capped + ' paths were') + ' longer than ' + STRIDE + ': stopped at that length.' : '');
@@ -8731,7 +8734,7 @@ function toolsInit(stage){
     if(!ui.adding||e.button!==0||ui.mode==='barrier'||PAGE==='mobs')return;var d0=scr(e);e.stopPropagation();
     function up(ev){window.removeEventListener('pointerup',up);var d1=scr(ev);if(Math.hypot(d1[0]-d0[0],d1[1]-d0[1])<=5)lockPlace(d1);}
     window.addEventListener('pointerup',up);},true);
-  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.adding&&!HOST.hidden){lockAdding(false);}});
+  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.adding&&!HOST.hidden){lockAdding(false);}},true);   /* capture: the editor stops its keys on the way up */
   stage.addEventListener('pointerdown',function(e){                /* capture: ahead of the view's own drag */
     if(ui.adding)return;
     if(tool!=='draw'||e.button!==0||ui.mode==='barrier'||PAGE==='mobs')return;
@@ -9088,10 +9091,10 @@ function lockRows(xh){                                            /* Add Lock, a
   var rw0=document.createElement('div');rw0.className='row';rw0.appendChild(ad);
   var L=ui.lock!=null?lockData(ui.lock):null;
   if(!L){h.textContent='Locks';nt.textContent='Click a hair lock on the model to change it. Add Lock: click on the hair cap to place one (Esc stops). With Points on, drag a lock’s root dot (green) across the cap, wheel lifts or sinks it, Ctrl+Right-click on it deletes the lock.';xh.appendChild(rw0);return;}
-  var sd=lockSide(L),mc=L.mi&&lockData(L.mi);
   h.textContent='Lock '+L.id;
-  nt.textContent=(sd==='C'?'On the centre line. ':sd==='L'?'On her left. ':'On her right. ')+(L.solo?'Kept out of mirroring.':mc?'Its mirror copy is '+L.mi+'.':'No mirror copy yet (Ctrl+R / Ctrl+L makes one).');
-  function after(k){if(k==='a'||k==='b'){L.b=Math.round(L.b*10)/10;}dirty=true;save();if(k==='solo'||k==='b')renderPart();}
+  function note(){var sd=lockSide(L),mc=L.mi&&lockData(L.mi);nt.textContent=(sd==='C'?'On the centre line. ':sd==='L'?'On her left. ':'On her right. ')+(L.solo?'Kept out of mirroring.':mc?'Its mirror copy is '+L.mi+'.':'No mirror copy yet (Ctrl+R / Ctrl+L makes one).');}
+  note();
+  function after(k){if(k==='a'||k==='b'){L.b=Math.round(L.b*10)/10;}dirty=true;save();if(k==='solo')renderPart();else if(k==='b')note();}   /* Round the Head can change her side: only the note, the sliders stay (one is being dragged) */
   function hd(k,v){var lim={a:[0,180],b:[-720,720],up:[-20,20],len:[.2,200],thick:[.05,50],curl:[-720,720],ang:[-90,90]}[k];return lim?Math.max(lim[0],Math.min(lim[1],v)):v;}
   addRows(xh,[['len','Length','cm',.5,30,.1],['thick','Thickness','cm',.2,12,.05],['curl','Extra Curl','deg',-180,360,1],['ang','Angle (sweeps it sideways)','deg',-60,60,1],
     ['up','Lift (above 0: off the cap; below 0: sunk in)','cm',-3,3,.02],['a','Root: Down From the Crown','deg',0,170,.5],['b','Root: Round the Head (90 = front, 0 = her left)','deg',-180,270,.5],
@@ -9205,10 +9208,9 @@ function setPage(pg){
   if(pg==='mobs'&&tool)toolSet(null);
   SR.querySelectorAll('#pages button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pg===pg));});
   $('#rigH1').textContent=pg==='mobs'?'Mobs':CHARNAME[c]+': Rig Editor';
-  if(pg==='comet'&&ui.mode==='barrier')setMode('run');
-  if(pg==='brass'&&/^(barrier|set|step)$/.test(ui.mode))setMode('run');   /* Brass has no Barrier, Runner's Pose or Strafe */
-  if(pg!=='comet'&&/^c[A-Z]/.test(ui.mode))setMode('run');
-  if(pg!=='brass'&&/^b[A-Z]/.test(ui.mode))setMode('run');
+  var lacks=function(m){return pg==='comet'&&m==='barrier'||pg==='brass'&&/^(barrier|set|step)$/.test(m)||pg!=='comet'&&/^c[A-Z]/.test(m)||pg!=='brass'&&/^b[A-Z]/.test(m);};   /* a pose this page has no button for (Brass has no Barrier, Runner's Pose or Strafe) */
+  if(lacks(ui.mode))setMode('run');
+  if(toolPrev&&lacks(toolPrev))toolPrev='run';   /* and the one a preview tool would put back */
   if(pg==='mobs'){minDirty=true;try{renderMinions();}catch(e){}}
   try{renderComet();renderBrass();statCardRefresh();}catch(e){}
 }
@@ -11062,11 +11064,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var ce = Math.cos(pa * Math.PI / 180);
     done({ x: sm[sm.length - 1].x, y: sm[sm.length - 1].y, z: sm[sm.length - 1].z, th: ce < 0 ? th + Math.PI : th, th3: th, s: s });   // the next segment carries on the way it ends up facing (upside down: the other way); another 3D segment carries on its yaw as it is (th3)
   }
+  var SB_FILE_NUMS = 'rot y s u x z width size length open closed phase speed shutTiltX shutTiltZ openTiltX openTiltZ height slope boost radius breakSpeed tilt spin hitbox sideTravel sidePeriod upTravel upPeriod thickness thick travel period group blowAngle upAngle strength topSpeed onTime offTime slowdown heading bend id layer turn after trunkHeight trunkWidth canopyHeight canopyWidth count seed baseRadius baseRadiusVar heightVar spacing spacingVar soften depth angle curvature carve roll waterAdjust every max linger above below rise arc number'.split(' ');
+  function sbFileNums(r) { if (r) SB_FILE_NUMS.forEach(function (k) { if (typeof r[k] === 'string') r[k] = parseFloat(r[k]) || 0; }); return r; }   // a number a layout gives as text reads as the Path Editor's boxes read it: not a number is 0
   function sbBuild(j) {
     j = j || {};
-    var B = { winds: [], windP: [], windH: null, discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
+    var B = { winds: [], windP: [], windH: null, discs: [], width: Math.max(2, Math.min(40, +j.width || 9)), terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
     var sm = B.samples, x = 0, z = 0, th = 0, s = 0, y0b = (deckGround(j.terrain) ? L2_Y : 0), y = y0b, STEP = 4;      // Oceana Crags' path runs at 40
-    var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
+    var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { sbFileNums(e); return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
     B.pathStart = []; B.pathEnd = [];
     PATHS.forEach(function (pth, pk) {                             // each path is its own chain; its distances along it count from pk * 100000, so a stamp's "along" says which path it is on
       x = pth.x; z = pth.z; th = pth.th; s = pk * 100000; y = y0b + pth.y; var rl = 0, wd = B.width, sg0 = pth.pieces.length ? sbSeg(pth.pieces[0]) : null;
@@ -11130,7 +11134,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     var byId = {};
     function base(o, depth) {
-      if (o.after !== undefined && depth < 60) { var t = byId[o.after]; if (t && t !== o) { var e = shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
+      if (o.after !== undefined && depth < 1000) { var t = byId[o.after]; if (t && t !== o) { var e = shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
       return { x: o.x || 0, z: o.z || 0, th: (o.th || 0) * Math.PI / 180 };
     }
     function shapeAt(o, d, depth) {
@@ -11149,6 +11153,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     // the objects
     (j.objects || []).forEach(function (r) {
+      sbFileNums(r);
       var o = { t: r.type, rot: r.rot || 0, id: r.id, y: r.y || 0, ind: r.heightMode === 'independent', sup: r.heightMode === 'supersede' && (r.type === 'hill' || r.type === 'crag' || r.type === 'ledge'), ya: typeof r.yAbs === 'number' ? r.yAbs : undefined, yc: r.yFrom && r.yFrom.length === 2 ? r.yFrom : null };   // ya: a true Y typed in the editor (measured from where her feet are at the start of the path); without one a stamp sits on the ground
       if (r.s !== undefined) { o.s = r.s; o.u = r.u; } else { o.x = r.x; o.z = r.z; }
       if (r.type === 'tree' && r.exact) { o.ex = true; o.tH = r.trunkHeight || 15.5; o.tW = r.trunkWidth || 1.6; o.cH = r.canopyHeight || 14.9; o.cW = r.canopyWidth || 7.4; }
@@ -11379,7 +11384,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       S.forEach(function (f) { if (f.cov) sbAddC(B.caveCov, f.x, f.z, f); else if (f.fy < f.surf - 0.2) sbAddC(B.caveOpen, f.x, f.z, f); });
       var zin = {}; for (k = 0; k < S.length; k++) if (S[k].cov) { for (var zk = Math.max(0, k - 3); zk <= k; zk++) if (!S[zk].cov || zk === k) zin[zk] = 1; zin[k] = 1; if (k + 1 < S.length && !S[k + 1].cov) for (var zk2 = k + 1; zk2 <= Math.min(S.length - 1, k + 3); zk2++) if (!S[zk2].cov) zin[zk2] = 1; } for (var zz in zin) sbAddC(B.caveZone, S[zz].x, S[zz].z, S[zz]);   // the mouth: where the tunnel goes under the surface
       B.caveR = Math.max(B.caveR, hwMax + 6);
-      for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 }); k = e1; }
+      for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 });
+        for (var mk = 0; mk < S.length; mk++) if (mk >= k - 4 && mk <= k - 1) S[mk].mouth = S[Math.max(0, k - 1)]; else if (mk >= e1 + 1 && mk <= e1 + 4 && e1 < S.length - 1) S[mk].mouth = S[e1 + 1];   // where the tunnel's mesh starts, for the lining at its mouth
+        k = e1; }
       if (joined && pv0.lastRun) pv0.lastRun.endsCov = false;       // no end wall where another tunnel carries on
     }
     B.caves.forEach(doCave);
@@ -12447,7 +12454,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var tlh = sbLedge(pp.x, pp.z);
       if (ledTox && Math.abs(tlh) > 0.4) { var tgl = groundH(pp.x, pp.z); if (pp.y < tgl + 2.2 && pp.y > tgl - 3) onTox = true; }
     }
-    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) { toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
+    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) { toxUntil = toxClock + 1000; hp = Math.max(0, hp - 1); drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
     if (hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) {
       var tcd = sbToxAt(B, ex, ez) || [];
       for (i = 0; i < tcd.length; i++) {
@@ -12456,13 +12463,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var tsf = Math.max(l3Top(pp.x, pp.z), sbSlabTop(pp.x, pp.z, pp.y));      // the surface the patch lies on (not a cave floor or a slab beneath it)
         var tsy = t.T !== undefined ? t.T : tsf + t.y;
         if (Math.abs(lx) <= t.hw && Math.abs(lz) <= t.hd && pp.y < tsy + 2.2 && pp.y > tsy - 3) {
-          toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); break;
+          toxUntil = toxClock + 1000; hp = Math.max(0, hp - 1); drawHearts(); flashHurt(); shake(0.3); break;
         }
       }
     }
     if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
       var tgy = level3H(pp.x, pp.z);
-      if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
+      if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = toxClock + 1000; hp = Math.max(0, hp - 1); drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
     }
     for (i = 0; i < B.tips.length; i++) {
       var tp = B.tips[i]; if (B.tipDone[i]) continue; var inside;
@@ -12475,12 +12482,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       for (i = 0; i < B.goals.length; i++) {
         var g = B.goals[i], hit = sbCross(B, g, ex, ez, pp.y); if (!hit) continue;
         var gy = g.T !== undefined ? g.T : groundH(L3_X + g.x, g.z) + g.y, ok;   // a true Y: the goal stands at that height, where it is drawn
-        if (g.style === 'ring') ok = Math.hypot(hit.lat, hit.yy + 1.8 - g.cy) < g.R + 1.2; else ok = Math.abs(hit.lat) < g.w / 2 && hit.yy < gy + 14;
+        if (g.style === 'ring') ok = Math.hypot(hit.lat, hit.yy + 1.8 - g.cy) < g.R + 1.2; else ok = Math.abs(hit.lat) < g.w / 2 && hit.yy < gy + 14 && (g.T === undefined || hit.yy + PLAYER_H > gy);   // a raised one: through it, not under it
         if (ok) { levelClear(g.kind === 'bonus' ? 'Bonus Goal Reached!' : 'Level Cleared!'); break; }
       }
       for (i = 0; i < B.cps.length; i++) {
         var cg = B.cps[i]; if (cg.lit) continue; var ch = sbCross(B, cg, ex, ez, pp.y);
-        if (ch && Math.abs(ch.lat) < cg.hw + 3 && ch.yy < (cg.T !== undefined ? cg.T : sbFoot(L3_X + cg.x, cg.z) + cg.y) + 14) {
+        if (ch && Math.abs(ch.lat) < cg.hw + 3 && ch.yy < (cg.T !== undefined ? cg.T : sbFoot(L3_X + cg.x, cg.z) + cg.y) + 14 && (cg.T === undefined || ch.yy + PLAYER_H > cg.T)) {
           cg.lit = true; cg.mat.color.setHex(0xffc533); cpTime[cg.n] = timeLeft; cpBest = Math.max(cpBest, cg.n);
           if (spawn.cp < cg.n) { spawn.x = L3_X + cg.x; spawn.z = cg.z; spawn.cp = cg.n; spawn.yaw = -cg.th; }
         }
@@ -12649,6 +12656,37 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var q = sbCaveQ(SB.caveZone, wx, wz, -0.1); if (!q) return false;   // a hair narrower than the tunnel, so the ground's cut edge tucks in behind its walls and no sky shows between them
     return y1 > q.fl + 0.25 && y0 < q.rf - 0.05;
   }
+  // The tunnel's lining at a cave's mouth: from every edge of the ground's cut to the nearest point of the tunnel's cross-section (a headwall above the roof, a ledge
+  // beside a wall), so no sky shows between the ground and the tunnel. Returned relative to the tile, both sides drawn.
+  function sbCaveLining(cut, x0, z0) {
+    var edges = new Map(), P = [], C = [], col = new THREE.Color().setHSL(0.08, 0.14, 0.37);
+    function id(p) { return p[0].toFixed(3) + ',' + p[1].toFixed(3) + ',' + p[2].toFixed(3); }
+    cut.forEach(function (tri) {
+      if (SB.shafts.length && sbShaftIn((tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][2] + tri[1][2] + tri[2][2]) / 3, -0.1)) return;   // a shaft has walls of its own
+      for (var i = 0; i < 3; i++) { var p = tri[i], q = tri[(i + 1) % 3], a = id(p), b = id(q), k = a < b ? a + '|' + b : b + '|' + a; edges.set(k, edges.has(k) ? null : [p, q]); }   // an edge two cut triangles share is inside the opening
+    });
+    function onto(p) {
+      var s = sbCaveQ(SB.caveZone, p[0], p[2], 1.5); p.side = p.lid = null; if (!s) return p;
+      var e = s.e, dx = p[0] - L3_X - e.x, dy = p[1] - e.y, dz = p[2] - e.z, l = dx * e.Lx + dz * e.Lz, v = dx * e.Nx + dy * e.Ny + dz * e.Nz;
+      var m = e.mouth, mr = m && polyRange(m.pts, Math.max(-m.hw, Math.min(m.hw, l)));   // an edge by the roof, outside the tunnel's mesh: the lining runs to where the roof starts
+      if (mr && v > mr[1] - 0.8) { var ml = Math.max(-m.hw, Math.min(m.hw, l)); p.lid = [L3_X + m.x + m.Lx * ml + m.Nx * mr[1], m.y + m.Ny * mr[1], m.z + m.Lz * ml + m.Nz * mr[1]]; }
+      if (Math.abs(l) >= e.hw - 0.7) { var k = Math.max(-e.hw, Math.min(e.hw, l)) - l, low = 1e9; e.pts.forEach(function (a) { low = Math.min(low, a[1]); }); p.side = [p[0] + e.Lx * k, Math.min(p[1], e.y + low / e.cp - e.tn * s.al), p[2] + e.Lz * k]; }   // beside a wall: the foot of the wall under this point
+      if (polySd(e.pts, l, v) <= 0) return p;
+      var best = 1e9, bl = l, bv = v;
+      e.pts.forEach(function (a, i) { var b = e.pts[(i + 1) % e.pts.length], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((l - a[0]) * ex + (v - a[1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(a[0] + ex * t - l, a[1] + ey * t - v); if (d < best) { best = d; bl = a[0] + ex * t; bv = a[1] + ey * t; } });
+      return [p[0] + e.Lx * (bl - l) + e.Nx * (bv - v), p[1] + e.Ny * (bv - v), p[2] + e.Lz * (bl - l) + e.Nz * (bv - v)];
+    }
+    function tri(a, b, c) { [a, b, c, a, c, b].forEach(function (v) { P.push(v[0] - x0, v[1], v[2] - z0); C.push(col.r, col.g, col.b); }); }
+    edges.forEach(function (e) {
+      if (!e) return; var p = e[0], q = e[1], p2 = onto(p), q2 = onto(q);
+      if (p.lid && q.lid) { p2 = p.lid; q2 = q.lid; }
+      else if (p.lid) tri(p, p2, p.lid); else if (q.lid) tri(q, q2, q.lid);   // the corner between a stretch that runs to the roof's start and one that doesn't
+      if (q2 !== q) tri(p, q, q2);
+      if (p2 !== p) tri(p, q2, p2);
+      if (p.side && q.side) { tri(p2, q2, q.side); tri(p2, q.side, p.side); }   // and down that wall, where the tunnel's slanted end leaves none
+    });
+    return { P: P, C: C };
+  }
   function chunkKey(ci, cj) { return cj * 4096 + ci + 2048; }
   // One 100 x 100 tile of the world. Every random value comes from the vertex's position in the whole world, so two tiles
   // that share an edge build identical vertices there and no seam shows.
@@ -12684,7 +12722,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var tris = NX * NZ * 6;
     var pos = new Float32Array(tris * 9), col = new Float32Array(tris * 9);
     var color = new THREE.Color();
-    var t = 0, tOv = -1, riseOv = -1;
+    var t = 0, tOv = -1, riseOv = -1, cut = [];                              // cut: the triangles left out at a cave's mouth
     function emitSub(a, b, c, ha, hb, hc) {                                // a ground triangle near a cave's mouth is cut into 16 flat pieces first, so the opening follows the tunnel's outline closely and no wide sliver is left between them
       var n = 4, P = [], i, j, k = nv + 4, kinds = [vd[a], vd[b], vd[c]], K = vd[a], has = function (v) { return kinds.indexOf(v) >= 0; };
       K = has(4) ? 4 : has(7) ? 7 : has(8) ? 8 : has(9) ? 9 : has(6) ? 6 : has(5) ? 5 : has(1) ? 1 : (kinds[0] === 3 && kinds[1] === 3 && kinds[2] === 3) ? 3 : has(3) ? 1 : (kinds[0] === 2 && kinds[1] === 2 && kinds[2] === 2) ? 2 : 0;
@@ -12703,7 +12741,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     function emit(a, b, c, ha, hb, hc, face, sub) {
       if (!sub && !face && SB && ((SB.caveZone && sbCaveQ(SB.caveZone, x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, 4.5)) || (SB.shafts.length && sbShaftIn(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, 4.5)))) { emitSub(a, b, c, ha, hb, hc); return; }
       if ((t + 1) * 9 > pos.length) { var np = new Float32Array(pos.length * 2), nc = new Float32Array(pos.length * 2); np.set(pos); nc.set(col); pos = np; col = nc; }
-      if (!face && caveHole(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, Math.min(ha, hb, hc), Math.max(ha, hb, hc))) return;
+      if (!face && caveHole(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, Math.min(ha, hb, hc), Math.max(ha, hb, hc))) { cut.push([[x0 + vx[a], ha, z0 + vz[a]], [x0 + vx[b], hb, z0 + vz[b]], [x0 + vx[c], hc, z0 + vz[c]]]); return; }
       var o = t * 9;
       pos[o] = vx[a]; pos[o + 1] = ha; pos[o + 2] = vz[a]; pos[o + 3] = vx[b]; pos[o + 4] = hb; pos[o + 5] = vz[b]; pos[o + 6] = vx[c]; pos[o + 7] = hc; pos[o + 8] = vz[c];
       var cx = (pos[o] + pos[o + 3] + pos[o + 6]) / 3 + x0, cy = (pos[o + 1] + pos[o + 4] + pos[o + 7]) / 3;
@@ -12810,9 +12848,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (Math.abs(Ls - L) > 0.01) wallQuad(Cc, D, L, Ls, 0, 1);
       }
     }
+    var gp = pos.slice(0, t * 9), gc = col.slice(0, t * 9);
+    var ln = cut.length && SB.caveZone ? sbCaveLining(cut, x0, z0) : null;
+    if (ln && ln.P.length) { var gp2 = new Float32Array(gp.length + ln.P.length), gc2 = new Float32Array(gc.length + ln.C.length); gp2.set(gp); gp2.set(ln.P, gp.length); gc2.set(gc); gc2.set(ln.C, gc.length); gp = gp2; gc = gc2; }
     var geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, t * 9), 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(col.slice(0, t * 9), 3));
+    geo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(gc, 3));
     geo.computeVertexNormals();           // not indexed, so every facet keeps its own normal
     var mesh = new THREE.Mesh(geo, terrainMat);
     mesh.position.set(x0, 0, z0);
@@ -13408,8 +13449,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   // Everything shown is in Zips and Zips/s^2 (1 Zip = TILE units a second), and uses the game's own constants, so the tables cannot drift from the rules above.
   function moveVals(c) {
     function g(k, d) { return typeof c[k] === 'number' && isFinite(c[k]) ? c[k] : d; }
-    var top = Math.max(1, g('stat.top', dialDef('stat.top'))), aT = Math.max(0.5, g('stat.accelT', dialDef('stat.accelT')));
-    return { G: Math.max(1, g('stat.grav', dialDef('stat.grav'))), top: top, aT: aT, acc: top / aT, br: Math.max(0, g('stat.brake', dialDef('stat.brake'))), fr: Math.max(0, g('stat.fric', dialDef('stat.fric'))), grip: Math.max(0.5, g('stat.gripZ', dialDef('stat.gripZ'))), wg: Math.max(0, g('stat.wallGrip', dialDef('stat.wallGrip'))), fw: g('stat.fadeWall', dialDef('stat.fadeWall')) ? 1 : 0, fs: g('stat.fadeSlope', dialDef('stat.fadeSlope')) ? 1 : 0,
+    var top = Math.max(1, g('stat.top', dialDef('stat.top'))), aT = Math.max(0.5, g('stat.accelT', dialDef('stat.accelT'))), fr = Math.max(0, g('stat.fric', dialDef('stat.fric'))), od = g('stat.overDrag', dialDef('stat.overDrag'));
+    return { G: Math.max(1, g('stat.grav', dialDef('stat.grav'))), top: top, aT: aT, acc: top / aT, br: Math.max(0, g('stat.brake', dialDef('stat.brake'))), fr: fr, ov: od >= 0 ? od : fr, ovName: od >= 0 ? 'Overspeed Drag' : 'friction',   // ov: what slows her past top speed while driving grip: Math.max(0.5, g('stat.gripZ', dialDef('stat.gripZ'))), wg: Math.max(0, g('stat.wallGrip', dialDef('stat.wallGrip'))), fw: g('stat.fadeWall', dialDef('stat.fadeWall')) ? 1 : 0, fs: g('stat.fadeSlope', dialDef('stat.fadeSlope')) ? 1 : 0,
       flo: Math.max(0, g('stat.minUp', dialDef('stat.minUp'))), scrub: SCRUB, maxTurn: MAX_TURN, air: AIR_GRIP, dash: Math.max(0, g('stat.dashMax', dialDef('stat.dashMax'))), climb: Math.atan(CLIMB_SLOPE) * 57.29578, launch: LAUNCH_ANGLE * 57.29578 };
   }
   function msF(v, d) { if (!isFinite(v)) return '—'; var p = Math.pow(10, d === undefined ? 1 : d), r = Math.round(v * p) / p; return (r < 0 ? '−' : '') + Math.abs(r); }
@@ -13430,22 +13471,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<ul style="margin:4px 0 0;padding-left:16px">' +
       '<li><b>Gravity</b> is ' + msF(G) + ' Zips/s² straight down. On a slope the part that lies along the surface is ' + msF(G) + ' × sin(slope), pointing down the fall line.</li>' +
       '<li>The part of that <b>along her heading</b> speeds her up or slows her. The part <b>across her heading</b> turns her direction toward downhill (a vector sum of her velocity and the pull).</li>' +
-      '<li><b>Her drive</b> (' + msF(m.acc) + ' Zips/s²) works while W is held and she is below top speed. <b>Friction</b> (' + msF(m.fr) + ') acts whenever she is not driving: coasting, braking (× ' + msF(m.br) + '), or past top speed.</li>' +
+      '<li><b>Her drive</b> (' + msF(m.acc) + ' Zips/s²) works while W is held and she is below top speed. <b>Friction</b> (' + msF(m.fr) + ') acts whenever she is not driving: coasting, braking (× ' + msF(m.br) + ')' + (m.ovName === 'friction' ? ', or past top speed.' : '. Past top speed while driving, <b>Overspeed Drag</b> (' + msF(m.ov) + ') acts instead.') + '</li>' +
       '<li><b>Her grip</b> (' + msF(m.grip) + ' Zips/s²) is the most sideways acceleration her steering can make, so her turn radius is speed² ÷ grip.' + (m.fs ? ' On a slope it is her grip × the cosine of the slope ("Grip Fades on Slopes" is on).' : ' It is the same on any slope ("Grip Fades on Slopes" is off).') + '</li></ul></div>';
     // flat ground
     rows = [['0 to top speed (W held)', msS(m.acc), msF(m.aT) + ' s', msF(top * m.aT, 0)],
       ['Coasting, Top Speed to a Stop', msS(-m.fr), msF(top / m.fr) + ' s', msF(top * top / m.fr, 0)],
       ['Braking (S), Top Speed to a Stop', msS(-brk), msF(top / brk) + ' s', msF(top * top / brk, 0)],
-      ['Dodecadash (' + m.dash + ' Zips) back down to top speed', msS(-m.fr / 2), msF(Math.max(0, m.dash - top) / (m.fr / 2)) + ' s', msF(Math.max(0, m.dash * m.dash - top * top) / (m.fr / 2), 0)]];
+      ['Dodecadash (' + m.dash + ' Zips) back down to top speed', msS(-m.ov / 2), msF(Math.max(0, m.dash - top) / (m.ov / 2)) + ' s', msF(Math.max(0, m.dash * m.dash - top * top) / (m.ov / 2), 0)]];
     h += msTable('Flat Ground, Straight Line', ['', 'Zips/s²', 'Time', 'Units'], rows, 'In the Barrier her drive and her friction are both halved.');
     // straight down and straight up a slope
     rows = [5, 10, 15, 20, 30, 45, 60].map(function (a) {
-      var gs = G * Math.sin(a * D), dn = gs - m.fr, up = m.acc - gs, steep = a > m.climb;
+      var gs = G * Math.sin(a * D), dn = gs - m.ov, up = m.acc - gs, steep = a > m.climb;
       return [a + '°', msF(gs), dn > 0.05 ? msS(dn) : 'holds', msS(dn), steep ? '—' : up >= 0 ? msS(up) : msS(up) + ' ↓' + msF(Math.min(m.flo, top), 0), steep ? '—' : msS(-gs - m.fr)];
     });
-    var aGain = Math.asin(Math.min(1, m.fr / G)) / D, aHold = Math.asin(Math.min(1, m.acc / G)) / D;
+    var aGain = Math.asin(Math.min(1, m.fr / G)) / D, aHold = Math.asin(Math.min(1, m.acc / G)) / D, aOver = Math.asin(Math.min(1, m.ov / G)) / D;
     h += msTable('Slopes: Straight Down and Straight Up', ['Slope', 'Gravity Along It', 'Down, W Held', 'Down, Coasting', 'Up, W Held', 'Up, Coasting'], rows,
-      'How fast her speed changes, in Zips/s². <b>Down, W held</b> is at top speed: there her drive has stopped and friction takes its place, so only hills steeper than <b>' + msF(aGain) + '°</b> carry her past ' + msF(top, 0) + ' Zips ("holds" = she stays at top speed). Past that angle there is no upper limit: her speed builds for as long as the hill lasts. Below top speed she gains her drive + gravity. ' +
+      'How fast her speed changes, in Zips/s². <b>Down, W held</b> is at top speed: there her drive has stopped and ' + m.ovName + ' takes its place, so only hills steeper than <b>' + msF(aOver) + '°</b> carry her past ' + msF(top, 0) + ' Zips ("holds" = she stays at top speed). Past that angle there is no upper limit: her speed builds for as long as the hill lasts. Below top speed she gains her drive + gravity. ' +
       '<b>Down, coasting:</b> a minus means she slows to a stop, and from a standstill friction holds her on anything gentler than ' + msF(aGain) + '°. ' +
       '<b>Up, W held:</b> a plus is what she still gains on the way to top speed, which she reaches on climbs up to <b>' + msF(aHold) + '°</b>. Steeper than that she loses speed down to the ' + msF(m.flo, 0) + '-Zip floor (↓' + msF(m.flo, 0) + ') and no further. ' +
       'Ground steeper than ' + msF(m.climb) + '° stops her like a wall (—), and ground that steepens by more than ' + msF(m.launch, 0) + '° at once throws her into the air.');
@@ -13482,7 +13523,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var gs = m.G * Math.sin(th), along = gs * Math.cos(ph0), across = gs * Math.sin(ph0), own, ownTxt, net, rule = '', gf = m.fs ? Math.cos(th) : 1, ge = m.grip * gf;   // gf: how much of her grip this slope leaves her (all of it unless "Grip Fades on Slopes" is on)
     function step(v, pull) {                                    // one frame of the game's own speed rule, in Zips
       var dt = 1 / 60, s0 = v;
-      if (mode === 'run') { v += pull * dt; if (v < m.top) v = Math.min(m.top, v + m.acc * dt); else v = Math.max(m.top, v - m.fr * dt); if (pull < 0) v = s0 >= m.flo ? Math.max(v, m.flo) : Math.max(v, s0); }
+      if (mode === 'run') { v += pull * dt; if (v < m.top) v = Math.min(m.top, v + m.acc * dt); else v = Math.max(m.top, v - m.ov * dt); if (pull < 0) v = s0 >= m.flo ? Math.max(v, m.flo) : Math.max(v, s0); }
       else v = Math.max(0, v + (pull - (mode === 'brake' ? m.fr * m.br : m.fr)) * dt);
       return v;
     }
@@ -13503,9 +13544,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         own = m.acc; ownTxt = 'her drive'; net = own + along;
         if (along < 0 && net < 0) { if (v0 > m.flo + 1e-6) rule = 'until the ' + msF(m.flo, 0) + '-Zip uphill floor'; else { net = 0; rule = v0 >= m.flo - 1e-6 ? 'held by the ' + msF(m.flo, 0) + '-Zip uphill floor' : 'below the ' + msF(m.flo, 0) + '-Zip floor she never loses ground while running'; } }
       } else if (v0 > m.top + 1e-6) {                           // past it: her drive is off and friction acts
-        own = -m.fr; ownTxt = 'friction (past top speed her drive has stopped)'; net = along + own; if (net < 0) rule = 'back down to top speed';
-      } else if (along > m.fr) { own = -m.fr; ownTxt = 'friction (at top speed her drive has stopped)'; net = along + own; }   // exactly at top speed
-      else if (along >= 0) { own = -along; ownTxt = along > 0.05 ? 'friction, as much of it as it takes to hold top speed' : 'nothing: at top speed her drive only holds her there'; net = 0; rule = along > 0.05 ? 'friction beats this slope: she holds top speed' : 'she holds top speed'; }
+        own = -m.ov; ownTxt = m.ovName + ' (past top speed her drive has stopped)'; net = along + own; if (net < 0) rule = 'back down to top speed';
+      } else if (along > m.ov) { own = -m.ov; ownTxt = m.ovName + ' (at top speed her drive has stopped)'; net = along + own; }   // exactly at top speed
+      else if (along >= 0) { own = -along; ownTxt = along > 0.05 ? m.ovName + ', as much of it as it takes to hold top speed' : 'nothing: at top speed her drive only holds her there'; net = 0; rule = along > 0.05 ? m.ovName + ' beats this slope: she holds top speed' : 'she holds top speed'; }
       else if (along >= -m.acc) { own = -along; ownTxt = 'her drive, as much of it as it takes to hold top speed'; net = 0; rule = 'her drive covers the climb: she holds top speed'; }
       else { own = m.acc; ownTxt = 'her drive'; net = along + own; rule = 'until the ' + msF(m.flo, 0) + '-Zip uphill floor'; }
     } else {
@@ -13577,8 +13618,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var fpOn = false, fpSpeed = 0, fpHead = 0, fpBlend = 0, FP_MIN, FP_DECEL;   // FP_MIN, FP_DECEL: Faceplant stats (applyStats, from the rigRead above)
     // face-plant: leaving the Barrier at 60 Zips or more, she skids to a stop at 25 Zips a second, helpless until she does
   var ballIsSphere = false, dashNow = false, dashHold = 0, DASH_RATE, DASH_MAX;   // Dodecadash stats (applyStats)
-  ballGroup.add(new THREE.Mesh(new THREE.DodecahedronGeometry(BALL_R * 1.14, 0),
-    new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide })));
   // ---- Molly's model: a low-poly rigged runner (a .glb embedded in the page) whose clips are driven by what she is doing. ----
   var MOLLY_YAW = Math.PI, mollyOn = false, mollyMix = null, mollyAct = {}, mollyW = {}, mollyT = {}, mollyRunPh = 0, mollyPrevGround = true, mollyMesh = null, mollyV0 = 0;
   var MOLLY_CLIPS = ['Idle', 'Run_Slow', 'Run_Mid', 'Run_Fast', 'Jump', 'Slide', 'Faceplant', 'RunnersPose', 'Drift_L', 'Drift_R', 'Step_L', 'Step_R'];
@@ -14220,6 +14259,38 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v218.12', d: 'Dec 15, 2026', t: 'Nightly fixes', g: [
+    ['Changed', [
+      'Backlog sweep 2026-12-14 18:45: report',
+      'Test helper hurt_flashes',
+      'Blocked run: speed stays 0 while held against a face',
+      'Objects\' feet are measured on the plain ground',
+      'Respawn messages part 2: drop the unused message argument',
+      'Level Intro: camera sweep and countdown at an official level\'s start',
+      'Faceplant instead of damage into a low ledge or steep face',
+      'Nightly 2026-12-14-0615-tests: correct the report\'s counts',
+      'Nightly 2026-12-14-0615-tests: sandbox 3/3, three missing tests added',
+      'Nightly 2026-12-14-0500-path-editor-edges: installer stops with no game beside it; stale downloads page comment',
+      'Nightly 2026-12-14-0345-gameplay-edges: slice 12, nothing found, report',
+      'Nightly 2026-12-14-0230-perf: Rig Editor rebuild speed-ups (same output), report',
+      'Nightly 2026-12-14-0115-bugs: Draw fits ringlets to the line the built lock follows',
+      'Nightly 2026-12-14-0000-backlog: report',
+      'Path Editor: placing onto a hidden or locked layer shows it',
+      'Test: Mud ramp, she stops, turns round and slides back down',
+      'Plates are checked along her path each frame',
+      'Wind bottoms ignore moving platforms and doors',
+      'Heading hook part 3: characters and rig_editor tests use __setHd',
+      'Heading hook part 2: sandbox and ui tests use __setHd',
+      'Nightly 2026-12-13-1115-tests: sandbox 2/3, three slow tests sped up',
+      'Nightly 2026-12-14-2000-bugs: nine backlog entries, Round the Head slider drag',
+      'Nightly 2026-12-14-2230-gameplay-edges: cave mouth sky slits, Escape as Back, hearts wrap, recorder count, rig tool fixes',
+      'Nightly 2026-12-14-2115-perf: report, state, history',
+      'perf: the Tavern Account sign-in library starts after the first frame (about 11 ms off start-up); SWEEP-PERF: judge a speed-up by the real function',
+      'Nightly 2026-12-15 00:00 path-editor-edges: report, state, history',
+      'tools: bake_models.py imports the harness where it now lives; setup.sh pins the release\'s font version',
+      'path-editor-edges: hold a file\'s Width to 2-40 and read text numbers like the boxes; clamp X/Z boxes; follow joined chains to 1000; setup.sh installs the desktop build\'s fonts'
+    ]]
+  ] },
   { v: 'v218.8', d: 'Dec 13, 2026', t: 'Nightly fixes', g: [
     ['Changed', [
       'Nightly 2026-12-13-0345-backlog: report counts',
@@ -15929,14 +16000,15 @@ var CHANGELOG = [
   // ---- Input ----
   var startBtn = document.getElementById('gostart');
   var resumeBtn = document.getElementById('bResume'), screenNow = 'main', controlsBack = 'main';
-    function cpFill(dyn) {                                   // the Sandbox: every checkpoint in the layout, in order, to start from
+    function cpFill(dyn, reachedOnly) {                      // the Sandbox: the layout's checkpoints, in order, to start from (reachedOnly: just those she has reached this run)
     dyn.innerHTML = ''; if (level !== 3 || !SB) return;
-    SB.cps.forEach(function (cg) {
+    var list = SB.cps.filter(function (cg) { return !reachedOnly || cpTime[cg.n] !== undefined; });
+    list.forEach(function (cg) {
       var b = document.createElement('button'); b.className = 'go2'; b.type = 'button'; b.textContent = 'Start From Checkpoint ' + cg.n;
       b.addEventListener('click', function () { spawnAt(L3_X + cg.x, cg.z, cg.n, -cg.th); begin(); });
       dyn.appendChild(b);
     });
-    if (!SB.cps.length) { var nb = document.createElement('div'); nb.textContent = 'This layout has no checkpoints.'; nb.style.cssText = 'text-align:center;padding:6px;font-size:13px;opacity:.7'; dyn.appendChild(nb); }
+    if (!list.length) { var nb = document.createElement('div'); nb.textContent = SB.cps.length ? 'No checkpoints reached yet.' : 'This layout has no checkpoints.'; nb.style.cssText = 'text-align:center;padding:6px;font-size:13px;opacity:.7'; dyn.appendChild(nb); }
   }
 
 (function () {
@@ -15957,7 +16029,7 @@ function showScreen(name) {                                // the menu shows one
     if (name === 'dev') { if (typeof updateCoords === 'function') updateCoords(); cpFill(document.getElementById('dvDyn')); }     // Oceana Crags has just the one checkpoint so far
     if (name === 'cps') {                                    // only checkpoints reached this run can be restarted from
       var dyn = document.getElementById('cpDyn'); dyn.innerHTML = '';
-      cpFill(dyn);
+      cpFill(dyn, true);
     }
   }
   function begin() {
@@ -16066,7 +16138,7 @@ function showScreen(name) {                                // the menu shows one
   // The Tavern project: its URL and PUBLISHABLE key only (never the secret key). While either is '', the Tavern Account button stays hidden and the library never runs.
   var TAVERN_URL = 'https://gncvcjotrtwegrxtsttu.supabase.co', TAVERN_KEY = 'sb_publishable_JxtoBDCEOfYSvXPBTphyvw_sYFiLMUY';
   var tavern = { sb: null, user: null, busy: false, back: 'main' };
-  (function () {
+  function tavernStart() {
     var bM = document.getElementById('bAcct'), bP = document.getElementById('bPAcct');
     var ok = false; try { ok = !!TAVERN_KEY && new URL(TAVERN_URL).protocol === 'https:'; } catch (e) { ok = false; }
     if (!ok) return;                                          // locked: the menus look exactly as before
@@ -16126,7 +16198,9 @@ function showScreen(name) {                                // the menu shows one
       if (r.data && r.data.session) tavern.user = await loadUser(r.data.session.user);
       show();
     }, function () { show(); });
-  })();
+  }
+  // just after the first frame, so the sign-in library does not hold that frame back; the button appears then
+  requestAnimationFrame(function () { if (window.requestIdleCallback) requestIdleCallback(tavernStart, { timeout: 500 }); else setTimeout(tavernStart, 0); });
   var pickGo = null, pickBack = 'levels';                                            // Character Select: after a level is chosen, who runs it (the last pick is ready on the first button)
   function pickThen(go, back) { pickGo = go; pickBack = back || 'levels'; showScreen('pickchar');   // back: the screen Back returns to
   var f = document.querySelector('#pickCards .pickChar[data-last]'); if (f) f.focus(); }
@@ -16174,7 +16248,7 @@ function showScreen(name) {                                // the menu shows one
   });
   // Dev Mode: the Physics Recorder: while on, every frame of play is logged (time, speed, vy, the Velocity Parts, slope, pull, friction, the limit holding her, keys, position),
   // the last 10 seconds drawn as a live graph above the Physics Readout; Export Recording saves the log as JSON. Turning it on starts a fresh log.
-  var physRec = { on: false, graph: false, t: 0, rows: [], MAX: 36000 }, recCv = document.getElementById('physGraph'), recCx = recCv ? recCv.getContext('2d') : null;
+  var physRec = { on: false, graph: false, t: 0, rows: [], MAX: 36000, shown: 0 }, recCv = document.getElementById('physGraph'), recCx = recCv ? recCv.getContext('2d') : null;
   var REC_LINES = [['speed', '#3b2a1e', 2.5, 'Speed'], ['vDrive', '#257de0', 1.5, 'Drive'], ['vGrav', '#f47230', 1.5, 'Gravity'], ['vPush', '#00b894', 1.5, 'Pushes'], ['vy', '#6a4ce2', 1.5, 'vy']];   // speed in the card's ink, the parts and vy in a colour-blind-safe order
   function physRecTick(sdt) {
     if (!physRec.on || !(sdt > 0)) return;
@@ -16183,6 +16257,7 @@ function showScreen(name) {                                // the menu shows one
       slope: L.slope, pull: L.pull, fric: L.fric, drive: L.drive, lim: L.lim, grounded: L.grounded, ramp: L.grounded ? L.rampG : L.rampA,
       keys: (keys.w ? 'W' : '') + (keys.a ? 'A' : '') + (keys.s ? 'S' : '') + (keys.d ? 'D' : ''), x: p.x, y: p.y, z: p.z });
     if (physRec.rows.length > physRec.MAX) physRec.rows.splice(0, physRec.rows.length - physRec.MAX);
+    if (physRec.t - physRec.shown >= 1) { physRec.shown = physRec.t; physRecCount(); }   // the Export button's count, about once a second
     drawRecGraph();
   }
   function drawRecGraph() {                                      // the last 10 seconds: speed (thick), drive, gravity and pushes along her heading, and vy, in Zips
@@ -16202,12 +16277,13 @@ function showScreen(name) {                                // the menu shows one
     var lx = 44; REC_LINES.forEach(function (ln) { recCx.fillStyle = ln[1]; recCx.fillRect(lx, H - 8, 8, 4); recCx.fillStyle = '#3b2a1e'; recCx.fillText(ln[3], lx + 10, H - 2); lx += 16 + recCx.measureText(ln[3]).width; });   // the legend: a swatch and a name for each line
   }
   function setPhysRec(on) {
-    physRec.on = physRec.graph = on; if (on) { physRec.rows = []; physRec.t = 0; }
+    physRec.on = physRec.graph = on; if (on) { physRec.rows = []; physRec.t = physRec.shown = 0; }
     if (recCv) recCv.hidden = !on;
     document.getElementById('dvrecBtn').textContent = 'Physics Recorder: ' + (on ? 'On' : 'Off');
-    document.getElementById('dvrecExp').textContent = 'Export Recording (' + physRec.rows.length + ' frames)';
+    physRecCount();
     if (on) drawRecGraph();
   }
+  function physRecCount() { document.getElementById('dvrecExp').textContent = 'Export Recording (' + physRec.rows.length + ' frames)'; }
   on('dvrecBtn', function () { setPhysRec(!physRec.on); });
   on('dvrecExp', function () {
     if (!physRec.rows.length) return;
@@ -16345,7 +16421,7 @@ function showScreen(name) {                                // the menu shows one
     if (!e.repeat && e.code === 'KeyQ') { if (isComet()) starPress('KeyQ'); else if (isBrass()) punchPress('KeyQ'); else strafe(-1); }
     if (e.code === 'Space' && playing) { e.preventDefault(); if (!e.repeat) { jumpBuf = 0.15; spaceDown = true; } }
     if (e.code === 'Escape' && playing) pause();
-    else if (e.code === 'Escape' && !startEl.hidden) { if (screenNow === 'controls') showScreen(controlsBack); else if (screenNow === 'levels') showScreen('main'); else if (screenNow === 'settings') showScreen(settingsBack); else if (screenNow === 'cps' || screenNow === 'map' || screenNow === 'dev') showScreen('pause'); else if (screenNow === 'lvmap') showScreen('levels'); }
+    else if (e.code === 'Escape' && !startEl.hidden) { if (screenNow === 'controls') showScreen(controlsBack); else if (screenNow === 'levels') showScreen('main'); else if (screenNow === 'settings') showScreen(settingsBack); else if (screenNow === 'cps' || screenNow === 'map' || screenNow === 'dev') showScreen('pause'); else if (screenNow === 'lvmap') showScreen('levels'); else { var bk = { chars: 'chBack', clog: 'clBack', devt: 'dtBack', saves: 'svBack', phys: 'physBack', pickchar: 'pcBack' }[screenNow]; if (bk && !(rigHost && !rigHost.hidden)) document.getElementById(bk).click(); } }
   });
   document.addEventListener('keyup', function (e) {
     if (starCharging && e.code === starKey) starRelease();

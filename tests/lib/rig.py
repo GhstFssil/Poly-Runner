@@ -57,6 +57,10 @@ class Rig:
     def P(self, key): return self.ev("k=>document.getElementById('rigHost').__rigdbg().P[k]", key)
     def mesh(self):
         return self.ev("""()=>{var d=document.getElementById('rigHost').__rigdbg(),m=d.sk;if(!m)return {none:1,dirty:d.isDirty()};var a=m.geometry.attributes.position.array,w=m.geometry.attributes.skinWeight.array,nan=0,wn=0,mx=0,i;for(i=0;i<a.length;i++){if(!isFinite(a[i]))nan++;else if(Math.abs(a[i])>mx)mx=Math.abs(a[i]);}for(i=0;i<w.length;i++)if(!isFinite(w[i]))wn++;return {tris:a.length/9,nan:nan,wnan:wn,max:+mx.toFixed(2),ms:Math.round(d.rebuildMs()),dirty:d.isDirty()}}""")
+    def paste(self, o, settle=True):
+        """Apply Pasted Settings; o is the settings (a dict) or the box's text."""
+        self.ev("(s)=>{var R=document.getElementById('rigHost').shadowRoot;R.querySelector('#json').value=s;R.querySelector('#applyJson').click()}", o if isinstance(o,str) else json.dumps(o))
+        if settle: self.settle()
     def status(self): return self.ev(self.q('#status')+".textContent")
     def shot(self, name, sel=None):
         p='/tmp/polyrun-work/shots/%s.png'%name

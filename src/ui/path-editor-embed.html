@@ -479,8 +479,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var nextId = 1, clock = null;
   function ensureIds() { var m = 0; S.objs.forEach(function (o) { if (o.id !== undefined) m = Math.max(m, o.id); }); nextId = m + 1; S.objs.forEach(function (o) { if (o.id === undefined) o.id = nextId++; }); }
   function byId(id) { for (var i = 0; i < S.objs.length; i++) if (S.objs[i].id === id) return S.objs[i]; return null; }
+  var JOINS = 1000;                                          // how far back a joined chain is followed (a guard against loops)
   function base(o, depth) {                                // where a strip starts: its own spot, or the end of the piece it is joined to
-    if (o.after !== undefined && depth < 60) { var t = byId(o.after); if (t && t !== o) { var e = t.t === 'cave' ? caveEnd(t) : shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
+    if (o.after !== undefined && depth < JOINS) { var t = byId(o.after); if (t && t !== o) { var e = t.t === 'cave' ? caveEnd(t) : shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
     return { x: o.x || 0, z: o.z || 0, th: (o.th || 0) * Math.PI / 180 };
   }
   function shapeAt(o, d, depth) {                          // a point d units along a strip: on the path, or on its own line / arc
@@ -1126,10 +1127,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (isFinite(lo) && v < lo) v = lo; if (isFinite(hi) && v > hi) v = hi; return v;
   }
   function applyOk(o, k, t, ghost) {                             // set one inspector field (key k, control t) on one stamp
-    if (k === 'X' || k === 'Z') { var p = pos(o), x = k === 'X' ? parseFloat(t.value) || 0 : p.x, z = k === 'Z' ? parseFloat(t.value) || 0 : p.z; place2(o, x, z); }
+    if (k === 'X' || k === 'Z') { var p = pos(o), x = k === 'X' ? boxNum(t) : p.x, z = k === 'Z' ? boxNum(t) : p.z; place2(o, x, z); }
     else if (k === 'after') {
       if (t.value === '') { if (o.after !== undefined) { var b0 = base(o, 0); o.x = b0.x; o.z = b0.z; o.th = b0.th * 180 / Math.PI; delete o.after; o.turn = 0; o.follow = false; } }
-      else { var tid = +t.value, cyc = false, w = byId(tid), g = 0; while (w && g++ < 60) { if (w === o) cyc = true; w = w.after !== undefined ? byId(w.after) : null; } if (!cyc) { o.after = tid; o.turn = 0; o.follow = false; } }
+      else { var tid = +t.value, cyc = false, w = byId(tid), g = 0; while (w && g++ < JOINS) { if (w === o) cyc = true; w = w.after !== undefined ? byId(w.after) : null; } if (!cyc) { o.after = tid; o.turn = 0; o.follow = false; } }
     }
     else if (k === 'follow') {
       if (t.value === '0' && o.follow !== false) {        // cut loose: keep the shape it has now, then it can be edited
@@ -1428,11 +1429,13 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     r.onerror = function () { $('msg').textContent = 'Could not read that file.'; };
     r.readAsText(f);
   };
+  var FILE_NUMS = 'rot y s u x z width size length open closed phase speed shutTiltX shutTiltZ openTiltX openTiltZ height slope boost radius breakSpeed tilt spin hitbox sideTravel sidePeriod upTravel upPeriod thickness thick travel period group blowAngle upAngle strength topSpeed onTime offTime slowdown heading bend id layer turn after trunkHeight trunkWidth canopyHeight canopyWidth count seed baseRadius baseRadiusVar heightVar spacing spacingVar soften depth angle curvature carve roll waterAdjust every max linger above below rise arc number'.split(' ');
+  function fileNums(r) { if (r) FILE_NUMS.forEach(function (k) { if (typeof r[k] === 'string') r[k] = parseFloat(r[k]) || 0; }); return r; }   // a number a file gives as text reads as the boxes read it: not a number is 0
   $('load').onclick = function () {
     var S0 = S, snapped = false, unk = 0;                        // unk: stamps of a type the editor doesn't know, left out
     try {
       var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap(); snapped = true;
-      S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: j.width || 9, pieces: j.pieces, terrain: j.terrain || '', timeLimit: j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).filter(function (r) { if (r && Object.prototype.hasOwnProperty.call(NAMES, r.type)) return true; unk++; return false; }).map(function (r) {
+      S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { fileNums(m); return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: Math.max(2, Math.min(40, +j.width || 9)), pieces: j.pieces, terrain: j.terrain || '', timeLimit: +j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).map(fileNums).filter(function (r) { if (r && Object.prototype.hasOwnProperty.call(NAMES, r.type)) return true; unk++; return false; }).map(function (r) {
         var o = { t: r.type, rot: r.rot || 0, y: r.y || 0 }; if (typeof r.yAbs === 'number') o.ya = r.yAbs; if (r.noAttach) o.noat = true; if (r.s !== undefined) { o.s = r.s; o.u = r.u || 0; } else { o.x = r.x || 0; o.z = r.z || 0; }   // a file missing Across, X or Z: 0, as a reopened save reads it (not NaN)
         if (r.type === 'toxic') { o.w = r.width || r.size || 12; o.d = r.length || r.size || 12; }
         if (r.type === 'door') {
@@ -1472,7 +1475,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         return o; }) };
       var capped = 0; for (var ck = 0; ck <= S.more.length; ck++) if (capPath(ck)) capped++;
       S.objs.forEach(function (o) {                              // a file whose joined pieces loop round (A starts from B, B from A) would crash the editor on every redraw: the piece that closes the loop stands on its own instead
-        var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < 100) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
+        var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < JOINS) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
       setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = (unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.') + (capped ? ' ' + (capped === 1 ? 'A path was' : capped + ' paths were') + ' longer than ' + STRIDE + ': stopped at that length.' : '');

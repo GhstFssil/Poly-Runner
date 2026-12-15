@@ -1,10 +1,11 @@
 # Handoff
-Last updated 2026-12-14 12:06 (docs: the backlog sweep's new order; other sweeps' entries left to them).
+Last updated 2026-12-14 23:45 (docs: v218.8 listed, the fixed slopes bug dropped).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Done
+- v218.8 (published 2026-12-13 10:10 with the Publish button): `next` and four `Nightly-*` branches merged.
 - v218.5 (published 2026-12-12 with the Publish button): `next` and five `Nightly-*` branches merged. v218.1 (published 2026-12-11): the six `Nightly-*` branches merged. 2026-12-14 (Ricky): every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones first (SWEEPS.md, Your own entries first).
 - Plans (docs, Ricky asked, 2026-12-11): SURFACE-UNITE-PLAN.md (every path a slab on Surface Run, the height map terrain only; fixes the 3D-wall pillar) and PROGRESSION-PLAN.md (one character per level, locks, best rank, high score, bonus goals, Dev Mode switches). Their phases, the auto-slab and their questions (with Recs) are in BACKLOG Planned; nothing is built.
 - Sweeps write missing tests (Ricky asked, 2026-12-09; suggestions were piling up, 32 of 60 were missing tests): the tests sweep writes them for its area, at most 3 tests added/edited/deleted a night (SWEEP-TESTS.md); the backlog sweep may spend 2 of its 4 items on `Missing test:` / `No test:` entries (SWEEP-BACKLOG.md). Watch whether the suggestions count drops.
@@ -12,12 +13,11 @@ Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 - Backlog sweep (SWEEP-BACKLOG.md, Ricky asked): up to four items a night (was two), ten questions (was five); split only past two areas or ~400 `src/` lines (was one, ~200). An item that grows mid-build runs to the end (Ricky: fine).
 - v217.1 (published 2026-12-08): all six `Nightly-*` branches merged (target push-out, Path Editor fixes, Ground Chunks, faster lookups, tests). Full suite: 160 pass, 3 flaky (doors, pyrarmor, barrier_damage_tiers). `ui/update_button` fixed for decimal labels.
 - Physics Engine phases 2 to 7 (v216, published).
-- v217 (published): Physics Panel Copy Settings (`physCopy`, `physSettingsText`, test `ui/copy_settings`); in the air gravity cancels an upward push before Terminal Velocity holds her fall (`physAir`; `core/terminal_velocity` updated). ui 9 pass; core 32 pass, `gravity_ramp` flaky once (ran beside a crashed browser), passes alone twice.
-- BACKLOG: Rise field for 3D segments (Ricky's idea).
+- v217 (published): Physics Panel Copy Settings (`physCopy`, `physSettingsText`, test `ui/copy_settings`); in the air gravity cancels an upward push before Terminal Velocity holds her fall (`physAir`; `core/terminal_velocity` updated). ui 9 pass; core 32 pass, `gravity_ramp` flaky once (ran beside a crashed browser), passes alone twice. BACKLOG: Rise field for 3D segments (Ricky's idea).
 - 2026-12-06/07 docs (Ricky approved, docs benchmark): BACKLOG uses `(XYYMMDD)`; CLAUDE.md trimmed (testing details to ARCHITECTURE.md), publish wording shared with the other repos; test names need not be GLOSSARY terms.
 
 ## In progress
-- Ricky's bug reports (BACKLOG): Terminal Velocity on Slopes holds a climb's loss too (endless climbs); the "launch" to Y 2000 is a teleport: a height-map segment above a 3D wall makes a solid pillar, and leaving the wall lifts her to its top (workaround: Slab Thickness).
+- Ricky's bug reports (BACKLOG): the "launch" to Y 2000 is a teleport: a height-map segment above a 3D wall makes a solid pillar, and leaving the wall lifts her to its top (workaround: Slab Thickness).
 
 ## Decisions
 - Ricky (2026-12-13): items that need a session are parked until Friday 2026-12-18 (Tavern-Manager's BACKLOG.md, Parked).

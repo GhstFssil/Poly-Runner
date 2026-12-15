@@ -134,11 +134,13 @@
     var ce = Math.cos(pa * Math.PI / 180);
     done({ x: sm[sm.length - 1].x, y: sm[sm.length - 1].y, z: sm[sm.length - 1].z, th: ce < 0 ? th + Math.PI : th, th3: th, s: s });   // the next segment carries on the way it ends up facing (upside down: the other way); another 3D segment carries on its yaw as it is (th3)
   }
+  var SB_FILE_NUMS = 'rot y s u x z width size length open closed phase speed shutTiltX shutTiltZ openTiltX openTiltZ height slope boost radius breakSpeed tilt spin hitbox sideTravel sidePeriod upTravel upPeriod thickness thick travel period group blowAngle upAngle strength topSpeed onTime offTime slowdown heading bend id layer turn after trunkHeight trunkWidth canopyHeight canopyWidth count seed baseRadius baseRadiusVar heightVar spacing spacingVar soften depth angle curvature carve roll waterAdjust every max linger above below rise arc number'.split(' ');
+  function sbFileNums(r) { if (r) SB_FILE_NUMS.forEach(function (k) { if (typeof r[k] === 'string') r[k] = parseFloat(r[k]) || 0; }); return r; }   // a number a layout gives as text reads as the Path Editor's boxes read it: not a number is 0
   function sbBuild(j) {
     j = j || {};
-    var B = { winds: [], windP: [], windH: null, discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
+    var B = { winds: [], windP: [], windH: null, discs: [], width: Math.max(2, Math.min(40, +j.width || 9)), terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
     var sm = B.samples, x = 0, z = 0, th = 0, s = 0, y0b = (deckGround(j.terrain) ? L2_Y : 0), y = y0b, STEP = 4;      // Oceana Crags' path runs at 40
-    var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
+    var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { sbFileNums(e); return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
     B.pathStart = []; B.pathEnd = [];
     PATHS.forEach(function (pth, pk) {                             // each path is its own chain; its distances along it count from pk * 100000, so a stamp's "along" says which path it is on
       x = pth.x; z = pth.z; th = pth.th; s = pk * 100000; y = y0b + pth.y; var rl = 0, wd = B.width, sg0 = pth.pieces.length ? sbSeg(pth.pieces[0]) : null;
@@ -202,7 +204,7 @@
     }
     var byId = {};
     function base(o, depth) {
-      if (o.after !== undefined && depth < 60) { var t = byId[o.after]; if (t && t !== o) { var e = shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
+      if (o.after !== undefined && depth < 1000) { var t = byId[o.after]; if (t && t !== o) { var e = shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
       return { x: o.x || 0, z: o.z || 0, th: (o.th || 0) * Math.PI / 180 };
     }
     function shapeAt(o, d, depth) {
@@ -221,6 +223,7 @@
     }
     // the objects
     (j.objects || []).forEach(function (r) {
+      sbFileNums(r);
       var o = { t: r.type, rot: r.rot || 0, id: r.id, y: r.y || 0, ind: r.heightMode === 'independent', sup: r.heightMode === 'supersede' && (r.type === 'hill' || r.type === 'crag' || r.type === 'ledge'), ya: typeof r.yAbs === 'number' ? r.yAbs : undefined, yc: r.yFrom && r.yFrom.length === 2 ? r.yFrom : null };   // ya: a true Y typed in the editor (measured from where her feet are at the start of the path); without one a stamp sits on the ground
       if (r.s !== undefined) { o.s = r.s; o.u = r.u; } else { o.x = r.x; o.z = r.z; }
       if (r.type === 'tree' && r.exact) { o.ex = true; o.tH = r.trunkHeight || 15.5; o.tW = r.trunkWidth || 1.6; o.cH = r.canopyHeight || 14.9; o.cW = r.canopyWidth || 7.4; }
@@ -451,7 +454,9 @@
       S.forEach(function (f) { if (f.cov) sbAddC(B.caveCov, f.x, f.z, f); else if (f.fy < f.surf - 0.2) sbAddC(B.caveOpen, f.x, f.z, f); });
       var zin = {}; for (k = 0; k < S.length; k++) if (S[k].cov) { for (var zk = Math.max(0, k - 3); zk <= k; zk++) if (!S[zk].cov || zk === k) zin[zk] = 1; zin[k] = 1; if (k + 1 < S.length && !S[k + 1].cov) for (var zk2 = k + 1; zk2 <= Math.min(S.length - 1, k + 3); zk2++) if (!S[zk2].cov) zin[zk2] = 1; } for (var zz in zin) sbAddC(B.caveZone, S[zz].x, S[zz].z, S[zz]);   // the mouth: where the tunnel goes under the surface
       B.caveR = Math.max(B.caveR, hwMax + 6);
-      for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 }); k = e1; }
+      for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 });
+        for (var mk = 0; mk < S.length; mk++) if (mk >= k - 4 && mk <= k - 1) S[mk].mouth = S[Math.max(0, k - 1)]; else if (mk >= e1 + 1 && mk <= e1 + 4 && e1 < S.length - 1) S[mk].mouth = S[e1 + 1];   // where the tunnel's mesh starts, for the lining at its mouth
+        k = e1; }
       if (joined && pv0.lastRun) pv0.lastRun.endsCov = false;       // no end wall where another tunnel carries on
     }
     B.caves.forEach(doCave);
@@ -1519,7 +1524,7 @@
       var tlh = sbLedge(pp.x, pp.z);
       if (ledTox && Math.abs(tlh) > 0.4) { var tgl = groundH(pp.x, pp.z); if (pp.y < tgl + 2.2 && pp.y > tgl - 3) onTox = true; }
     }
-    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) { toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
+    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) { toxUntil = toxClock + 1000; hp = Math.max(0, hp - 1); drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
     if (hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) {
       var tcd = sbToxAt(B, ex, ez) || [];
       for (i = 0; i < tcd.length; i++) {
@@ -1528,13 +1533,13 @@
         var tsf = Math.max(l3Top(pp.x, pp.z), sbSlabTop(pp.x, pp.z, pp.y));      // the surface the patch lies on (not a cave floor or a slab beneath it)
         var tsy = t.T !== undefined ? t.T : tsf + t.y;
         if (Math.abs(lx) <= t.hw && Math.abs(lz) <= t.hd && pp.y < tsy + 2.2 && pp.y > tsy - 3) {
-          toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); break;
+          toxUntil = toxClock + 1000; hp = Math.max(0, hp - 1); drawHearts(); flashHurt(); shake(0.3); break;
         }
       }
     }
     if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
       var tgy = level3H(pp.x, pp.z);
-      if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
+      if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = toxClock + 1000; hp = Math.max(0, hp - 1); drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
     }
     for (i = 0; i < B.tips.length; i++) {
       var tp = B.tips[i]; if (B.tipDone[i]) continue; var inside;
@@ -1547,12 +1552,12 @@
       for (i = 0; i < B.goals.length; i++) {
         var g = B.goals[i], hit = sbCross(B, g, ex, ez, pp.y); if (!hit) continue;
         var gy = g.T !== undefined ? g.T : groundH(L3_X + g.x, g.z) + g.y, ok;   // a true Y: the goal stands at that height, where it is drawn
-        if (g.style === 'ring') ok = Math.hypot(hit.lat, hit.yy + 1.8 - g.cy) < g.R + 1.2; else ok = Math.abs(hit.lat) < g.w / 2 && hit.yy < gy + 14;
+        if (g.style === 'ring') ok = Math.hypot(hit.lat, hit.yy + 1.8 - g.cy) < g.R + 1.2; else ok = Math.abs(hit.lat) < g.w / 2 && hit.yy < gy + 14 && (g.T === undefined || hit.yy + PLAYER_H > gy);   // a raised one: through it, not under it
         if (ok) { levelClear(g.kind === 'bonus' ? 'Bonus Goal Reached!' : 'Level Cleared!'); break; }
       }
       for (i = 0; i < B.cps.length; i++) {
         var cg = B.cps[i]; if (cg.lit) continue; var ch = sbCross(B, cg, ex, ez, pp.y);
-        if (ch && Math.abs(ch.lat) < cg.hw + 3 && ch.yy < (cg.T !== undefined ? cg.T : sbFoot(L3_X + cg.x, cg.z) + cg.y) + 14) {
+        if (ch && Math.abs(ch.lat) < cg.hw + 3 && ch.yy < (cg.T !== undefined ? cg.T : sbFoot(L3_X + cg.x, cg.z) + cg.y) + 14 && (cg.T === undefined || ch.yy + PLAYER_H > cg.T)) {
           cg.lit = true; cg.mat.color.setHex(0xffc533); cpTime[cg.n] = timeLeft; cpBest = Math.max(cpBest, cg.n);
           if (spawn.cp < cg.n) { spawn.x = L3_X + cg.x; spawn.z = cg.z; spawn.cp = cg.n; spawn.yaw = -cg.th; }
         }
@@ -1721,6 +1726,37 @@
     var q = sbCaveQ(SB.caveZone, wx, wz, -0.1); if (!q) return false;   // a hair narrower than the tunnel, so the ground's cut edge tucks in behind its walls and no sky shows between them
     return y1 > q.fl + 0.25 && y0 < q.rf - 0.05;
   }
+  // The tunnel's lining at a cave's mouth: from every edge of the ground's cut to the nearest point of the tunnel's cross-section (a headwall above the roof, a ledge
+  // beside a wall), so no sky shows between the ground and the tunnel. Returned relative to the tile, both sides drawn.
+  function sbCaveLining(cut, x0, z0) {
+    var edges = new Map(), P = [], C = [], col = new THREE.Color().setHSL(0.08, 0.14, 0.37);
+    function id(p) { return p[0].toFixed(3) + ',' + p[1].toFixed(3) + ',' + p[2].toFixed(3); }
+    cut.forEach(function (tri) {
+      if (SB.shafts.length && sbShaftIn((tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][2] + tri[1][2] + tri[2][2]) / 3, -0.1)) return;   // a shaft has walls of its own
+      for (var i = 0; i < 3; i++) { var p = tri[i], q = tri[(i + 1) % 3], a = id(p), b = id(q), k = a < b ? a + '|' + b : b + '|' + a; edges.set(k, edges.has(k) ? null : [p, q]); }   // an edge two cut triangles share is inside the opening
+    });
+    function onto(p) {
+      var s = sbCaveQ(SB.caveZone, p[0], p[2], 1.5); p.side = p.lid = null; if (!s) return p;
+      var e = s.e, dx = p[0] - L3_X - e.x, dy = p[1] - e.y, dz = p[2] - e.z, l = dx * e.Lx + dz * e.Lz, v = dx * e.Nx + dy * e.Ny + dz * e.Nz;
+      var m = e.mouth, mr = m && polyRange(m.pts, Math.max(-m.hw, Math.min(m.hw, l)));   // an edge by the roof, outside the tunnel's mesh: the lining runs to where the roof starts
+      if (mr && v > mr[1] - 0.8) { var ml = Math.max(-m.hw, Math.min(m.hw, l)); p.lid = [L3_X + m.x + m.Lx * ml + m.Nx * mr[1], m.y + m.Ny * mr[1], m.z + m.Lz * ml + m.Nz * mr[1]]; }
+      if (Math.abs(l) >= e.hw - 0.7) { var k = Math.max(-e.hw, Math.min(e.hw, l)) - l, low = 1e9; e.pts.forEach(function (a) { low = Math.min(low, a[1]); }); p.side = [p[0] + e.Lx * k, Math.min(p[1], e.y + low / e.cp - e.tn * s.al), p[2] + e.Lz * k]; }   // beside a wall: the foot of the wall under this point
+      if (polySd(e.pts, l, v) <= 0) return p;
+      var best = 1e9, bl = l, bv = v;
+      e.pts.forEach(function (a, i) { var b = e.pts[(i + 1) % e.pts.length], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((l - a[0]) * ex + (v - a[1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(a[0] + ex * t - l, a[1] + ey * t - v); if (d < best) { best = d; bl = a[0] + ex * t; bv = a[1] + ey * t; } });
+      return [p[0] + e.Lx * (bl - l) + e.Nx * (bv - v), p[1] + e.Ny * (bv - v), p[2] + e.Lz * (bl - l) + e.Nz * (bv - v)];
+    }
+    function tri(a, b, c) { [a, b, c, a, c, b].forEach(function (v) { P.push(v[0] - x0, v[1], v[2] - z0); C.push(col.r, col.g, col.b); }); }
+    edges.forEach(function (e) {
+      if (!e) return; var p = e[0], q = e[1], p2 = onto(p), q2 = onto(q);
+      if (p.lid && q.lid) { p2 = p.lid; q2 = q.lid; }
+      else if (p.lid) tri(p, p2, p.lid); else if (q.lid) tri(q, q2, q.lid);   // the corner between a stretch that runs to the roof's start and one that doesn't
+      if (q2 !== q) tri(p, q, q2);
+      if (p2 !== p) tri(p, q2, p2);
+      if (p.side && q.side) { tri(p2, q2, q.side); tri(p2, q.side, p.side); }   // and down that wall, where the tunnel's slanted end leaves none
+    });
+    return { P: P, C: C };
+  }
   function chunkKey(ci, cj) { return cj * 4096 + ci + 2048; }
   // One 100 x 100 tile of the world. Every random value comes from the vertex's position in the whole world, so two tiles
   // that share an edge build identical vertices there and no seam shows.
@@ -1756,7 +1792,7 @@
     var tris = NX * NZ * 6;
     var pos = new Float32Array(tris * 9), col = new Float32Array(tris * 9);
     var color = new THREE.Color();
-    var t = 0, tOv = -1, riseOv = -1;
+    var t = 0, tOv = -1, riseOv = -1, cut = [];                              // cut: the triangles left out at a cave's mouth
     function emitSub(a, b, c, ha, hb, hc) {                                // a ground triangle near a cave's mouth is cut into 16 flat pieces first, so the opening follows the tunnel's outline closely and no wide sliver is left between them
       var n = 4, P = [], i, j, k = nv + 4, kinds = [vd[a], vd[b], vd[c]], K = vd[a], has = function (v) { return kinds.indexOf(v) >= 0; };
       K = has(4) ? 4 : has(7) ? 7 : has(8) ? 8 : has(9) ? 9 : has(6) ? 6 : has(5) ? 5 : has(1) ? 1 : (kinds[0] === 3 && kinds[1] === 3 && kinds[2] === 3) ? 3 : has(3) ? 1 : (kinds[0] === 2 && kinds[1] === 2 && kinds[2] === 2) ? 2 : 0;
@@ -1775,7 +1811,7 @@
     function emit(a, b, c, ha, hb, hc, face, sub) {
       if (!sub && !face && SB && ((SB.caveZone && sbCaveQ(SB.caveZone, x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, 4.5)) || (SB.shafts.length && sbShaftIn(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, 4.5)))) { emitSub(a, b, c, ha, hb, hc); return; }
       if ((t + 1) * 9 > pos.length) { var np = new Float32Array(pos.length * 2), nc = new Float32Array(pos.length * 2); np.set(pos); nc.set(col); pos = np; col = nc; }
-      if (!face && caveHole(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, Math.min(ha, hb, hc), Math.max(ha, hb, hc))) return;
+      if (!face && caveHole(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, Math.min(ha, hb, hc), Math.max(ha, hb, hc))) { cut.push([[x0 + vx[a], ha, z0 + vz[a]], [x0 + vx[b], hb, z0 + vz[b]], [x0 + vx[c], hc, z0 + vz[c]]]); return; }
       var o = t * 9;
       pos[o] = vx[a]; pos[o + 1] = ha; pos[o + 2] = vz[a]; pos[o + 3] = vx[b]; pos[o + 4] = hb; pos[o + 5] = vz[b]; pos[o + 6] = vx[c]; pos[o + 7] = hc; pos[o + 8] = vz[c];
       var cx = (pos[o] + pos[o + 3] + pos[o + 6]) / 3 + x0, cy = (pos[o + 1] + pos[o + 4] + pos[o + 7]) / 3;
@@ -1882,9 +1918,12 @@
         if (Math.abs(Ls - L) > 0.01) wallQuad(Cc, D, L, Ls, 0, 1);
       }
     }
+    var gp = pos.slice(0, t * 9), gc = col.slice(0, t * 9);
+    var ln = cut.length && SB.caveZone ? sbCaveLining(cut, x0, z0) : null;
+    if (ln && ln.P.length) { var gp2 = new Float32Array(gp.length + ln.P.length), gc2 = new Float32Array(gc.length + ln.C.length); gp2.set(gp); gp2.set(ln.P, gp.length); gc2.set(gc); gc2.set(ln.C, gc.length); gp = gp2; gc = gc2; }
     var geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, t * 9), 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(col.slice(0, t * 9), 3));
+    geo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(gc, 3));
     geo.computeVertexNormals();           // not indexed, so every facet keeps its own normal
     var mesh = new THREE.Mesh(geo, terrainMat);
     mesh.position.set(x0, 0, z0);

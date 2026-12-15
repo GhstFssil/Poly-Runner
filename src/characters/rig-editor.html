@@ -1224,7 +1224,7 @@ function toolsInit(stage){
     if(!ui.adding||e.button!==0||ui.mode==='barrier'||PAGE==='mobs')return;var d0=scr(e);e.stopPropagation();
     function up(ev){window.removeEventListener('pointerup',up);var d1=scr(ev);if(Math.hypot(d1[0]-d0[0],d1[1]-d0[1])<=5)lockPlace(d1);}
     window.addEventListener('pointerup',up);},true);
-  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.adding&&!HOST.hidden){lockAdding(false);}});
+  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.adding&&!HOST.hidden){lockAdding(false);}},true);   /* capture: the editor stops its keys on the way up */
   stage.addEventListener('pointerdown',function(e){                /* capture: ahead of the view's own drag */
     if(ui.adding)return;
     if(tool!=='draw'||e.button!==0||ui.mode==='barrier'||PAGE==='mobs')return;
@@ -1581,10 +1581,10 @@ function lockRows(xh){                                            /* Add Lock, a
   var rw0=document.createElement('div');rw0.className='row';rw0.appendChild(ad);
   var L=ui.lock!=null?lockData(ui.lock):null;
   if(!L){h.textContent='Locks';nt.textContent='Click a hair lock on the model to change it. Add Lock: click on the hair cap to place one (Esc stops). With Points on, drag a lock’s root dot (green) across the cap, wheel lifts or sinks it, Ctrl+Right-click on it deletes the lock.';xh.appendChild(rw0);return;}
-  var sd=lockSide(L),mc=L.mi&&lockData(L.mi);
   h.textContent='Lock '+L.id;
-  nt.textContent=(sd==='C'?'On the centre line. ':sd==='L'?'On her left. ':'On her right. ')+(L.solo?'Kept out of mirroring.':mc?'Its mirror copy is '+L.mi+'.':'No mirror copy yet (Ctrl+R / Ctrl+L makes one).');
-  function after(k){if(k==='a'||k==='b'){L.b=Math.round(L.b*10)/10;}dirty=true;save();if(k==='solo'||k==='b')renderPart();}
+  function note(){var sd=lockSide(L),mc=L.mi&&lockData(L.mi);nt.textContent=(sd==='C'?'On the centre line. ':sd==='L'?'On her left. ':'On her right. ')+(L.solo?'Kept out of mirroring.':mc?'Its mirror copy is '+L.mi+'.':'No mirror copy yet (Ctrl+R / Ctrl+L makes one).');}
+  note();
+  function after(k){if(k==='a'||k==='b'){L.b=Math.round(L.b*10)/10;}dirty=true;save();if(k==='solo')renderPart();else if(k==='b')note();}   /* Round the Head can change her side: only the note, the sliders stay (one is being dragged) */
   function hd(k,v){var lim={a:[0,180],b:[-720,720],up:[-20,20],len:[.2,200],thick:[.05,50],curl:[-720,720],ang:[-90,90]}[k];return lim?Math.max(lim[0],Math.min(lim[1],v)):v;}
   addRows(xh,[['len','Length','cm',.5,30,.1],['thick','Thickness','cm',.2,12,.05],['curl','Extra Curl','deg',-180,360,1],['ang','Angle (sweeps it sideways)','deg',-60,60,1],
     ['up','Lift (above 0: off the cap; below 0: sunk in)','cm',-3,3,.02],['a','Root: Down From the Crown','deg',0,170,.5],['b','Root: Round the Head (90 = front, 0 = her left)','deg',-180,270,.5],
@@ -1698,10 +1698,9 @@ function setPage(pg){
   if(pg==='mobs'&&tool)toolSet(null);
   SR.querySelectorAll('#pages button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pg===pg));});
   $('#rigH1').textContent=pg==='mobs'?'Mobs':CHARNAME[c]+': Rig Editor';
-  if(pg==='comet'&&ui.mode==='barrier')setMode('run');
-  if(pg==='brass'&&/^(barrier|set|step)$/.test(ui.mode))setMode('run');   /* Brass has no Barrier, Runner's Pose or Strafe */
-  if(pg!=='comet'&&/^c[A-Z]/.test(ui.mode))setMode('run');
-  if(pg!=='brass'&&/^b[A-Z]/.test(ui.mode))setMode('run');
+  var lacks=function(m){return pg==='comet'&&m==='barrier'||pg==='brass'&&/^(barrier|set|step)$/.test(m)||pg!=='comet'&&/^c[A-Z]/.test(m)||pg!=='brass'&&/^b[A-Z]/.test(m);};   /* a pose this page has no button for (Brass has no Barrier, Runner's Pose or Strafe) */
+  if(lacks(ui.mode))setMode('run');
+  if(toolPrev&&lacks(toolPrev))toolPrev='run';   /* and the one a preview tool would put back */
   if(pg==='mobs'){minDirty=true;try{renderMinions();}catch(e){}}
   try{renderComet();renderBrass();statCardRefresh();}catch(e){}
 }
