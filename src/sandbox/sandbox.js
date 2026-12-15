@@ -134,11 +134,13 @@
     var ce = Math.cos(pa * Math.PI / 180);
     done({ x: sm[sm.length - 1].x, y: sm[sm.length - 1].y, z: sm[sm.length - 1].z, th: ce < 0 ? th + Math.PI : th, th3: th, s: s });   // the next segment carries on the way it ends up facing (upside down: the other way); another 3D segment carries on its yaw as it is (th3)
   }
+  var SB_FILE_NUMS = 'rot y s u x z width size length open closed phase speed shutTiltX shutTiltZ openTiltX openTiltZ height slope boost radius breakSpeed tilt spin hitbox sideTravel sidePeriod upTravel upPeriod thickness thick travel period group blowAngle upAngle strength topSpeed onTime offTime slowdown heading bend id layer turn after trunkHeight trunkWidth canopyHeight canopyWidth count seed baseRadius baseRadiusVar heightVar spacing spacingVar soften depth angle curvature carve roll waterAdjust every max linger above below rise arc number'.split(' ');
+  function sbFileNums(r) { if (r) SB_FILE_NUMS.forEach(function (k) { if (typeof r[k] === 'string') r[k] = parseFloat(r[k]) || 0; }); return r; }   // a number a layout gives as text reads as the Path Editor's boxes read it: not a number is 0
   function sbBuild(j) {
     j = j || {};
-    var B = { winds: [], windP: [], windH: null, discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
+    var B = { winds: [], windP: [], windH: null, discs: [], width: Math.max(2, Math.min(40, +j.width || 9)), terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
     var sm = B.samples, x = 0, z = 0, th = 0, s = 0, y0b = (deckGround(j.terrain) ? L2_Y : 0), y = y0b, STEP = 4;      // Oceana Crags' path runs at 40
-    var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
+    var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { sbFileNums(e); return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
     B.pathStart = []; B.pathEnd = [];
     PATHS.forEach(function (pth, pk) {                             // each path is its own chain; its distances along it count from pk * 100000, so a stamp's "along" says which path it is on
       x = pth.x; z = pth.z; th = pth.th; s = pk * 100000; y = y0b + pth.y; var rl = 0, wd = B.width, sg0 = pth.pieces.length ? sbSeg(pth.pieces[0]) : null;
@@ -202,7 +204,7 @@
     }
     var byId = {};
     function base(o, depth) {
-      if (o.after !== undefined && depth < 60) { var t = byId[o.after]; if (t && t !== o) { var e = shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
+      if (o.after !== undefined && depth < 1000) { var t = byId[o.after]; if (t && t !== o) { var e = shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
       return { x: o.x || 0, z: o.z || 0, th: (o.th || 0) * Math.PI / 180 };
     }
     function shapeAt(o, d, depth) {
@@ -221,6 +223,7 @@
     }
     // the objects
     (j.objects || []).forEach(function (r) {
+      sbFileNums(r);
       var o = { t: r.type, rot: r.rot || 0, id: r.id, y: r.y || 0, ind: r.heightMode === 'independent', sup: r.heightMode === 'supersede' && (r.type === 'hill' || r.type === 'crag' || r.type === 'ledge'), ya: typeof r.yAbs === 'number' ? r.yAbs : undefined, yc: r.yFrom && r.yFrom.length === 2 ? r.yFrom : null };   // ya: a true Y typed in the editor (measured from where her feet are at the start of the path); without one a stamp sits on the ground
       if (r.s !== undefined) { o.s = r.s; o.u = r.u; } else { o.x = r.x; o.z = r.z; }
       if (r.type === 'tree' && r.exact) { o.ex = true; o.tH = r.trunkHeight || 15.5; o.tW = r.trunkWidth || 1.6; o.cH = r.canopyHeight || 14.9; o.cW = r.canopyWidth || 7.4; }
