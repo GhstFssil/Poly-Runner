@@ -66,7 +66,7 @@
     introEl.hidden = !txt || !playing;
     if (txt && introEl.textContent !== txt) { introEl.textContent = txt; introEl.style.animation = 'none'; void introEl.offsetWidth; introEl.style.animation = ''; }   // each one slashes in afresh
   }
-  function spawnAt(sx, sz, cpNo, msg, face) {
+  function spawnAt(sx, sz, cpNo, face) {
     face = face || 0; introStop();
     spawn.x = sx; spawn.z = sz; spawn.cp = cpNo; spawn.yaw = face;
     timeLeft = (cpNo > 0 && cpTime[cpNo] !== undefined) ? cpTime[cpNo] : TIME_LIMIT; shownSec = -1; showTime();   // from a checkpoint the clock goes back to what it read when she reached it
@@ -87,6 +87,6 @@
 
   // Dying sends her back to the last checkpoint she reached (or the chosen start if she has reached none).
   function outOfHearts() {
-    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
+    spawnAt(spawn.x, spawn.z, spawn.cp, spawn.yaw);
   }
 

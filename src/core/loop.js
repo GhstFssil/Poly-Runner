@@ -19,7 +19,7 @@
     timerEl.classList.toggle('low', sec <= 30);
   }
   function resetLevel() {
-    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
+    spawnAt(spawn.x, spawn.z, spawn.cp, spawn.yaw);
   }
   showTime();
 

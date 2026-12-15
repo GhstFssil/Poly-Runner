@@ -61,7 +61,7 @@
     if (document.pointerLockElement) document.exitPointerLock();
     v3CarryEnd(); V3.keys = {}; V3.marks.forEach(function (m) { m.visible = false; });
     player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix();
-    v3Layout(false); v3Where(false); if (SB && level === 3) { spawnStart(''); pause(); }   // she comes back at the start, paused
+    v3Layout(false); v3Where(false); if (SB && level === 3) { spawnStart(); pause(); }   // she comes back at the start, paused
   }
   function v3Build(j) {                                           // build the layout without spawning her or starting play
     sbDispose(); SB = sbBuild(j); sbCaveInit(); sbMoverInit(); gcI = 1e9; gcJ = 1e9;

@@ -590,3 +590,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 01:28 | Nightly-bugs | bugs: slice 12 (Rig Editor: hair locks, part builder, welded joints); Draw with ringlets on now fits the line the built lock follows (it kept wrapping under the head); report sweep-reports/2026-12-14-0115-bugs.md; 13 min, efficiency 66
 - 2026-12-14 18:48 | Nightly-backlog | backlog: a hit that would cost a heart into a ledge no higher than half her Collision Box Height now puts her on top in a Faceplant (Ricky's yes)
 - 2026-12-14 18:52 | Nightly-backlog | backlog: Level Intro, part 1 of the level start animations: camera sweep and 3, 2, 1, Go! at an official level's start and Restart
+- 2026-12-14 18:53 | Nightly-backlog | backlog: removed spawnAt's and spawnStart's unused message argument (Respawn messages, part 2)

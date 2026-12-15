@@ -12,7 +12,7 @@
   on('bTitle', function () { showScreen('main'); });                     // back to the title screen; Level Select there starts a fresh run
   on('bDevBack', function () { showScreen('pause'); });
   // Dev Mode: start from anywhere with a full clock, and top up the Power Line.
-  function devStart(k, x, z, face) { if (k === 0) newRun(); else { cpTime[k] = TIME_LIMIT; cpBest = Math.max(cpBest, k); } spawnAt(x, z, k, '', face); timeLeft = TIME_LIMIT; begin(); }
+  function devStart(k, x, z, face) { if (k === 0) newRun(); else { cpTime[k] = TIME_LIMIT; cpBest = Math.max(cpBest, k); } spawnAt(x, z, k, face); timeLeft = TIME_LIMIT; begin(); }
   on('dvstart', function () { devStart(0, L3_X, 0, 0); });
   on('dvpower', function () { setPower(POWER_MAX); var b = document.getElementById('dvpower'); b.textContent = 'Power Line full!'; setTimeout(function () { b.textContent = 'Fill Power Line'; }, 1200); });
   // Dev Mode: Molly's position (Oceana Crags counts x from its own start; on a built level Y is the editor's true Y, from where her feet are at the path's start), under the speedometer and on the Dev Mode card while paused
@@ -147,7 +147,7 @@
   on('bMapL2', function () { showLevelMap(2); });
   on('bMapL3', function () { showLevelMap(3); });
   on('bLvMapBack', function () { showScreen('levels'); });
-  on('gostart', function () { newRun(); spawnStart('Back at the start'); begin(); if (level === 3 && SB && SB.official) introStart(); });
+  on('gostart', function () { newRun(); spawnStart(); begin(); if (level === 3 && SB && SB.official) introStart(); });
   var scoreTimer = 0, scoreE = 0, scoreLast = 0, scoreDone = false, clearTimer = 0, scoreSpace = false, scoreSpaceWait = false, SCORE_SLOW = 5, SCORE_FAST_MS = 2000;   // the count runs 5 times slower than its timeline; holding Space plays the whole thing in about 2 seconds
   var RATINGS = [[800000, 'S', '#e8a400'], [720000, 'A', '#2e9b4b'], [640000, 'B', '#2b7fd0'], [560000, 'C', '#8a5ad0'], [480000, 'D', '#c9602b'], [0, 'E', '#7a6a5a']];
   function fmtScore(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }

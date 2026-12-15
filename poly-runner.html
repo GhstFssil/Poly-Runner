@@ -12560,11 +12560,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     sbDispose(); SB = sbBuild(j); sbCaveInit(); sbMoverInit(); gcI = 1e9; gcJ = 1e9;
     for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }       // the ground is rebuilt for the new layout (its old tiles freed, as updateChunks does)
     level = 3; newRun(); TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; timeLeft = TIME_LIMIT; sbMakeMeshes(); sbRampInit(); sbBoostZones();   /* after the meshes: Oceana's slab of path is marked out while they are made, and a ramp's foot can stand on it */
-    spawnStart(''); begin();
+    spawnStart(); begin();
   }
-  function spawnStart(msg) {                                   // a layout's own Player start if it has one, else the beginning of the path
+  function spawnStart() {                                   // a layout's own Player start if it has one, else the beginning of the path
     var sp0 = level === 3 && SB && SB.startPt;
-    if (sp0) { spawnAt(L3_X + sp0.x, sp0.z, 0, msg || '', -sp0.th); if (sp0.T !== undefined) { player.position.y = sp0.T; fallTop = sp0.T; grounded = false; } } else spawnAt(level === 3 ? L3_X : 0, 0, 0, msg || '');
+    if (sp0) { spawnAt(L3_X + sp0.x, sp0.z, 0, -sp0.th); if (sp0.T !== undefined) { player.position.y = sp0.T; fallTop = sp0.T; grounded = false; } } else spawnAt(level === 3 ? L3_X : 0, 0, 0);
   }
   var wSt = 0, wPl = 0;    // set by worldH: 1 if this spot is bare rock, 1 if it is plateau grass
   // Full height of the world at a point on the mesh grid: rolling ground, ledges, floor lift, rock walls, plateau hills and
@@ -15074,7 +15074,7 @@ var CHANGELOG = [
     introEl.hidden = !txt || !playing;
     if (txt && introEl.textContent !== txt) { introEl.textContent = txt; introEl.style.animation = 'none'; void introEl.offsetWidth; introEl.style.animation = ''; }   // each one slashes in afresh
   }
-  function spawnAt(sx, sz, cpNo, msg, face) {
+  function spawnAt(sx, sz, cpNo, face) {
     face = face || 0; introStop();
     spawn.x = sx; spawn.z = sz; spawn.cp = cpNo; spawn.yaw = face;
     timeLeft = (cpNo > 0 && cpTime[cpNo] !== undefined) ? cpTime[cpNo] : TIME_LIMIT; shownSec = -1; showTime();   // from a checkpoint the clock goes back to what it read when she reached it
@@ -15095,7 +15095,7 @@ var CHANGELOG = [
 
   // Dying sends her back to the last checkpoint she reached (or the chosen start if she has reached none).
   function outOfHearts() {
-    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
+    spawnAt(spawn.x, spawn.z, spawn.cp, spawn.yaw);
   }
 
 
@@ -15668,7 +15668,7 @@ var CHANGELOG = [
     if (document.pointerLockElement) document.exitPointerLock();
     v3CarryEnd(); V3.keys = {}; V3.marks.forEach(function (m) { m.visible = false; });
     player.visible = true; VIEW_AHEAD = 680 * GFX.fog; camera.far = 700 * GFX.fog; camera.updateProjectionMatrix();
-    v3Layout(false); v3Where(false); if (SB && level === 3) { spawnStart(''); pause(); }   // she comes back at the start, paused
+    v3Layout(false); v3Where(false); if (SB && level === 3) { spawnStart(); pause(); }   // she comes back at the start, paused
   }
   function v3Build(j) {                                           // build the layout without spawning her or starting play
     sbDispose(); SB = sbBuild(j); sbCaveInit(); sbMoverInit(); gcI = 1e9; gcJ = 1e9;
@@ -15930,7 +15930,7 @@ var CHANGELOG = [
     dyn.innerHTML = ''; if (level !== 3 || !SB) return;
     SB.cps.forEach(function (cg) {
       var b = document.createElement('button'); b.className = 'go2'; b.type = 'button'; b.textContent = 'Start From Checkpoint ' + cg.n;
-      b.addEventListener('click', function () { spawnAt(L3_X + cg.x, cg.z, cg.n, 'Back at checkpoint ' + cg.n, -cg.th); begin(); });
+      b.addEventListener('click', function () { spawnAt(L3_X + cg.x, cg.z, cg.n, -cg.th); begin(); });
       dyn.appendChild(b);
     });
     if (!SB.cps.length) { var nb = document.createElement('div'); nb.textContent = 'This layout has no checkpoints.'; nb.style.cssText = 'text-align:center;padding:6px;font-size:13px;opacity:.7'; dyn.appendChild(nb); }
@@ -15958,7 +15958,7 @@ function showScreen(name) {                                // the menu shows one
     }
   }
   function begin() {
-    if (cleared) { newRun(); spawnStart(''); if (level === 3 && SB && SB.official) introStart(); }   // after a clear the main button starts the level over
+    if (cleared) { newRun(); spawnStart(); if (level === 3 && SB && SB.official) introStart(); }   // after a clear the main button starts the level over
     started = true;
     playing = true;
     startEl.hidden = true;
@@ -16138,7 +16138,7 @@ function showScreen(name) {                                // the menu shows one
   on('bTitle', function () { showScreen('main'); });                     // back to the title screen; Level Select there starts a fresh run
   on('bDevBack', function () { showScreen('pause'); });
   // Dev Mode: start from anywhere with a full clock, and top up the Power Line.
-  function devStart(k, x, z, face) { if (k === 0) newRun(); else { cpTime[k] = TIME_LIMIT; cpBest = Math.max(cpBest, k); } spawnAt(x, z, k, '', face); timeLeft = TIME_LIMIT; begin(); }
+  function devStart(k, x, z, face) { if (k === 0) newRun(); else { cpTime[k] = TIME_LIMIT; cpBest = Math.max(cpBest, k); } spawnAt(x, z, k, face); timeLeft = TIME_LIMIT; begin(); }
   on('dvstart', function () { devStart(0, L3_X, 0, 0); });
   on('dvpower', function () { setPower(POWER_MAX); var b = document.getElementById('dvpower'); b.textContent = 'Power Line full!'; setTimeout(function () { b.textContent = 'Fill Power Line'; }, 1200); });
   // Dev Mode: Molly's position (Oceana Crags counts x from its own start; on a built level Y is the editor's true Y, from where her feet are at the path's start), under the speedometer and on the Dev Mode card while paused
@@ -16273,7 +16273,7 @@ function showScreen(name) {                                // the menu shows one
   on('bMapL2', function () { showLevelMap(2); });
   on('bMapL3', function () { showLevelMap(3); });
   on('bLvMapBack', function () { showScreen('levels'); });
-  on('gostart', function () { newRun(); spawnStart('Back at the start'); begin(); if (level === 3 && SB && SB.official) introStart(); });
+  on('gostart', function () { newRun(); spawnStart(); begin(); if (level === 3 && SB && SB.official) introStart(); });
   var scoreTimer = 0, scoreE = 0, scoreLast = 0, scoreDone = false, clearTimer = 0, scoreSpace = false, scoreSpaceWait = false, SCORE_SLOW = 5, SCORE_FAST_MS = 2000;   // the count runs 5 times slower than its timeline; holding Space plays the whole thing in about 2 seconds
   var RATINGS = [[800000, 'S', '#e8a400'], [720000, 'A', '#2e9b4b'], [640000, 'B', '#2b7fd0'], [560000, 'C', '#8a5ad0'], [480000, 'D', '#c9602b'], [0, 'E', '#7a6a5a']];
   function fmtScore(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -16429,7 +16429,7 @@ function showScreen(name) {                                // the menu shows one
     timerEl.classList.toggle('low', sec <= 30);
   }
   function resetLevel() {
-    spawnAt(spawn.x, spawn.z, spawn.cp, '', spawn.yaw);
+    spawnAt(spawn.x, spawn.z, spawn.cp, spawn.yaw);
   }
   showTime();
 
