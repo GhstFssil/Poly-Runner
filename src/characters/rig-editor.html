@@ -1224,7 +1224,7 @@ function toolsInit(stage){
     if(!ui.adding||e.button!==0||ui.mode==='barrier'||PAGE==='mobs')return;var d0=scr(e);e.stopPropagation();
     function up(ev){window.removeEventListener('pointerup',up);var d1=scr(ev);if(Math.hypot(d1[0]-d0[0],d1[1]-d0[1])<=5)lockPlace(d1);}
     window.addEventListener('pointerup',up);},true);
-  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.adding&&!HOST.hidden){lockAdding(false);}});
+  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.adding&&!HOST.hidden){lockAdding(false);}},true);   /* capture: the editor stops its keys on the way up */
   stage.addEventListener('pointerdown',function(e){                /* capture: ahead of the view's own drag */
     if(ui.adding)return;
     if(tool!=='draw'||e.button!==0||ui.mode==='barrier'||PAGE==='mobs')return;
@@ -1698,10 +1698,9 @@ function setPage(pg){
   if(pg==='mobs'&&tool)toolSet(null);
   SR.querySelectorAll('#pages button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pg===pg));});
   $('#rigH1').textContent=pg==='mobs'?'Mobs':CHARNAME[c]+': Rig Editor';
-  if(pg==='comet'&&ui.mode==='barrier')setMode('run');
-  if(pg==='brass'&&/^(barrier|set|step)$/.test(ui.mode))setMode('run');   /* Brass has no Barrier, Runner's Pose or Strafe */
-  if(pg!=='comet'&&/^c[A-Z]/.test(ui.mode))setMode('run');
-  if(pg!=='brass'&&/^b[A-Z]/.test(ui.mode))setMode('run');
+  var lacks=function(m){return pg==='comet'&&m==='barrier'||pg==='brass'&&/^(barrier|set|step)$/.test(m)||pg!=='comet'&&/^c[A-Z]/.test(m)||pg!=='brass'&&/^b[A-Z]/.test(m);};   /* a pose this page has no button for (Brass has no Barrier, Runner's Pose or Strafe) */
+  if(lacks(ui.mode))setMode('run');
+  if(toolPrev&&lacks(toolPrev))toolPrev='run';   /* and the one a preview tool would put back */
   if(pg==='mobs'){minDirty=true;try{renderMinions();}catch(e){}}
   try{renderComet();renderBrass();statCardRefresh();}catch(e){}
 }

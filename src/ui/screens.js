@@ -45,7 +45,7 @@
   });
   // Dev Mode: the Physics Recorder: while on, every frame of play is logged (time, speed, vy, the Velocity Parts, slope, pull, friction, the limit holding her, keys, position),
   // the last 10 seconds drawn as a live graph above the Physics Readout; Export Recording saves the log as JSON. Turning it on starts a fresh log.
-  var physRec = { on: false, graph: false, t: 0, rows: [], MAX: 36000 }, recCv = document.getElementById('physGraph'), recCx = recCv ? recCv.getContext('2d') : null;
+  var physRec = { on: false, graph: false, t: 0, rows: [], MAX: 36000, shown: 0 }, recCv = document.getElementById('physGraph'), recCx = recCv ? recCv.getContext('2d') : null;
   var REC_LINES = [['speed', '#3b2a1e', 2.5, 'Speed'], ['vDrive', '#257de0', 1.5, 'Drive'], ['vGrav', '#f47230', 1.5, 'Gravity'], ['vPush', '#00b894', 1.5, 'Pushes'], ['vy', '#6a4ce2', 1.5, 'vy']];   // speed in the card's ink, the parts and vy in a colour-blind-safe order
   function physRecTick(sdt) {
     if (!physRec.on || !(sdt > 0)) return;
@@ -54,6 +54,7 @@
       slope: L.slope, pull: L.pull, fric: L.fric, drive: L.drive, lim: L.lim, grounded: L.grounded, ramp: L.grounded ? L.rampG : L.rampA,
       keys: (keys.w ? 'W' : '') + (keys.a ? 'A' : '') + (keys.s ? 'S' : '') + (keys.d ? 'D' : ''), x: p.x, y: p.y, z: p.z });
     if (physRec.rows.length > physRec.MAX) physRec.rows.splice(0, physRec.rows.length - physRec.MAX);
+    if (physRec.t - physRec.shown >= 1) { physRec.shown = physRec.t; physRecCount(); }   // the Export button's count, about once a second
     drawRecGraph();
   }
   function drawRecGraph() {                                      // the last 10 seconds: speed (thick), drive, gravity and pushes along her heading, and vy, in Zips
@@ -73,12 +74,13 @@
     var lx = 44; REC_LINES.forEach(function (ln) { recCx.fillStyle = ln[1]; recCx.fillRect(lx, H - 8, 8, 4); recCx.fillStyle = '#3b2a1e'; recCx.fillText(ln[3], lx + 10, H - 2); lx += 16 + recCx.measureText(ln[3]).width; });   // the legend: a swatch and a name for each line
   }
   function setPhysRec(on) {
-    physRec.on = physRec.graph = on; if (on) { physRec.rows = []; physRec.t = 0; }
+    physRec.on = physRec.graph = on; if (on) { physRec.rows = []; physRec.t = physRec.shown = 0; }
     if (recCv) recCv.hidden = !on;
     document.getElementById('dvrecBtn').textContent = 'Physics Recorder: ' + (on ? 'On' : 'Off');
-    document.getElementById('dvrecExp').textContent = 'Export Recording (' + physRec.rows.length + ' frames)';
+    physRecCount();
     if (on) drawRecGraph();
   }
+  function physRecCount() { document.getElementById('dvrecExp').textContent = 'Export Recording (' + physRec.rows.length + ' frames)'; }
   on('dvrecBtn', function () { setPhysRec(!physRec.on); });
   on('dvrecExp', function () {
     if (!physRec.rows.length) return;
