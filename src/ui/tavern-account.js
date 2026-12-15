@@ -2,7 +2,7 @@
   // The Tavern project: its URL and PUBLISHABLE key only (never the secret key). While either is '', the Tavern Account button stays hidden and the library never runs.
   var TAVERN_URL = 'https://gncvcjotrtwegrxtsttu.supabase.co', TAVERN_KEY = 'sb_publishable_JxtoBDCEOfYSvXPBTphyvw_sYFiLMUY';
   var tavern = { sb: null, user: null, busy: false, back: 'main' };
-  (function () {
+  function tavernStart() {
     var bM = document.getElementById('bAcct'), bP = document.getElementById('bPAcct');
     var ok = false; try { ok = !!TAVERN_KEY && new URL(TAVERN_URL).protocol === 'https:'; } catch (e) { ok = false; }
     if (!ok) return;                                          // locked: the menus look exactly as before
@@ -62,4 +62,6 @@
       if (r.data && r.data.session) tavern.user = await loadUser(r.data.session.user);
       show();
     }, function () { show(); });
-  })();
+  }
+  // just after the first frame, so the sign-in library does not hold that frame back; the button appears then
+  requestAnimationFrame(function () { if (window.requestIdleCallback) requestIdleCallback(tavernStart, { timeout: 500 }); else setTimeout(tavernStart, 0); });
