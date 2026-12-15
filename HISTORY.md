@@ -584,3 +584,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 23:49 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-14 23:45 run)
 - 2026-12-15 00:10 | Nightly-path-editor-edges | path-editor-edges: slice 7 (tools/, workflows) and own items; Width and text numbers from files, X/Z box limits, joined chains past 61, fonts in setup.sh, bake_models.py runs again; report sweep-reports/2026-12-15-0000-path-editor-edges.md; 9 min, efficiency 78
 - 2026-12-15 01:15 | Nightly-tests | tests: characters 1/2; 7 pass, added strafe_streaks test (+__streaks hook); report sweep-reports/2026-12-15-0115-tests.md; 9 min, efficiency 85
+- 2026-12-15 09:09 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 7 answers (Gh_stF_ssil)
