@@ -576,3 +576,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 12:02 | main (docs) | sweep types on untagged BACKLOG.md entries (Ricky); SWEEPS.md, own entries first: the search finds split entries, Watch sections left alone
 - 2026-12-14 12:06 | main (docs) | backlog sweep: unassigned entries first, then its own oldest first; other sweeps' entries left to them (Ricky)
 - 2026-12-14 19:01 | Nightly-backlog | backlog: 6 items (low-ledge Faceplant, Level Intro, respawn message argument, object feet, Blocked run, hurt_flashes); report sweep-reports/2026-12-14-1845-backlog.md; 17 min, efficiency 80
+- 2026-12-14 20:07 | main (Docs page) | Dials: backlog 6 to 8, edits:bugs any to 2, edits:perf any to 2, efficiency 1 to 0, questions 2 to 1 (Gh_stF_ssil)
