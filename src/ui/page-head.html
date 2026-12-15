@@ -239,6 +239,9 @@
     background: rgba(246, 236, 221, 0.95); color: var(--card-ink); font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
     box-shadow: 0 8px 24px rgba(43, 29, 20, 0.28); pointer-events: none; z-index: 2; }
   #toast[hidden] { display: none; }
+  #intro { position: absolute; left: 50%; top: 30%; transform: translateX(-50%) skewX(-12deg); z-index: 2; pointer-events: none; font: 900 96px/1 sans-serif; color: #fff; text-shadow: 4px 4px 0 #2a2419, -2px -2px 0 #2a2419; animation: introSlash .25s ease-out; }
+  #intro[hidden] { display: none; }
+  @keyframes introSlash { from { transform: translateX(60%) skewX(-35deg); opacity: 0; } }
   #clear { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: none; z-index: 3;
     background: radial-gradient(ellipse at center, rgba(246, 236, 221, 0.55), rgba(43, 29, 20, 0.35)); animation: clearin 0.5s ease-out; }
   #clear[hidden] { display: none; }
