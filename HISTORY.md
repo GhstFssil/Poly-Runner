@@ -582,3 +582,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 12:00 | main (docs) | HANDOFF.md: the sweeps' new own-entries-first rule
 - 2026-12-14 12:02 | main (docs) | sweep types on untagged BACKLOG.md entries (Ricky); SWEEPS.md, own entries first: the search finds split entries, Watch sections left alone
 - 2026-12-14 12:06 | main (docs) | backlog sweep: unassigned entries first, then its own oldest first; other sweeps' entries left to them (Ricky)
+- 2026-12-14 01:28 | Nightly-bugs | bugs: slice 12 (Rig Editor: hair locks, part builder, welded joints); Draw with ringlets on now fits the line the built lock follows (it kept wrapping under the head); report sweep-reports/2026-12-14-0115-bugs.md; 13 min, efficiency 66

@@ -383,12 +383,13 @@ function hairLocks(Pt,mp,cen,rd,S){
       var la=Math.hypot.apply(null,Ea(a,b))||1e-6,lb=Math.hypot.apply(null,Eb(a,b))||1e-6;
       a=Math.min(Math.PI-.05,Math.max(.05,a+dm*ds/la));b-=dt*ds/lb;off+=dn*ds;path.push([a,b,off]);}
     var P3=path.map(function(q){var e=E(q[0],q[1]),m=N(q[0],q[1]);return [e[0]+m[0]*q[2],e[1]+m[1]*q[2],e[2]+m[2]*q[2]];});
+    if(RT>0)for(j=1;j<=K;j++)if(path[j-1][0]>=Math.PI/2)P3[j]=[P3[j-1][0],P3[j-1][1]-ds,P3[j-1][2]];   /* ringlets hang: past the head's widest line a lock falls straight down instead of wrapping under */
     if(o)return P3;
     var w0=Lk.thick/U,tp=P['hair.taper'],rings=[],tip=null;void a0;
     function frame(j,Q){var q=path[j],T=nrm(sub(Q[Math.min(K,j+1)],Q[Math.max(0,j-1)])),Lb=nrm(Eb(q[0],q[1])),d=dot(Lb,T);
       var Lt=nrm([Lb[0]-T[0]*d,Lb[1]-T[1]*d,Lb[2]-T[2]*d]),Uv=nrm(cross(T,Lt));if(dot(Uv,N(q[0],q[1]))<0)Uv=[-Uv[0],-Uv[1],-Uv[2]];return [T,Lt,Uv];}
     var C3=P3;
-    if(RT>0){for(j=1;j<=K;j++)if(path[j-1][0]>=Math.PI/2)P3[j]=[P3[j-1][0],P3[j-1][1]-ds,P3[j-1][2]];   /* ringlets hang: past the head's widest line a lock falls straight down instead of wrapping under */
+    if(RT>0){
       var Rw=P['hair.ringW']*w0,solo=Math.abs(Math.cos(b0))<1e-9;   /* a lock on the centre line (front or back) is its own mirror image, and a corkscrew never is: it waves to and fro in the centre plane instead, so it stays its own mirror image */
       C3=P3.map(function(c,j){var s3=j/K,f=frame(j,P3),ph2=2*Math.PI*RT*s3,r=Rw*smooth(Math.min(1,s3*3))*(1-.5*tp*s3);if(solo){r*=Math.sin(ph2)*1.4;ph2=Math.PI/2;}   /* ringlet: the strand winds round the lock's centre line, starting at the root */
       return [c[0]+r*(Math.cos(ph2)*f[1][0]+Math.sin(ph2)*f[2][0]),c[1]+r*(Math.cos(ph2)*f[1][1]+Math.sin(ph2)*f[2][1]),c[2]+r*(Math.cos(ph2)*f[1][2]+Math.sin(ph2)*f[2][2])];});
