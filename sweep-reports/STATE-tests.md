@@ -1,4 +1,4 @@
-Next part: sandbox 2/3
+Next part: characters 1/2
 
 ## Tests added by nights
 - (core) tests/core/sidestep.py, left / right button walks her sideways at the Sidestep speed, Step clips show, the run wins over them; now waits for her heading to settle after the spawn (2026-12-06-tests)
@@ -12,7 +12,12 @@ Next part: sandbox 2/3
 - (sandbox) tests/sandbox/height_modes.py, an Additive hill stacks on the hill it crosses (heights add), an Independent one shows the taller of the two; Additive Crags stand on a hill, Independent ones lower than it leave it unchanged (2026-12-12-run2-tests)
 - (sandbox) tests/sandbox/cave_mouth.py, where a cave goes into a hill no Ground Chunk triangles are left across its opening (28 without the cave), and she runs 30 into the tunnel under its roof (2026-12-12-run2-tests)
 - (sandbox) tests/sandbox/chunk_streaming.py, moved far off, Ground Chunks build one a frame, hers first then nearest first; those round the start drop out; two chunks across a hill share their edge heights (2026-12-12-run2-tests)
+- (sandbox) tests/levels/grass_canyon_act1.py, Grass Canyon Act 1 starts from Levels as the official layout, she runs, its Map draws (2026-12-14-0615-tests)
+- (sandbox) tests/sandbox/sink_poison.py, in the Sink she loses a heart a second and is sent back; the rock outside does not hurt (2026-12-14-0615-tests)
+- (sandbox) tests/sandbox/crag_spikes.py, Oceana Crags' level2 ground is the shelf plus tall spikes (2026-12-14-0615-tests)
 
 ## Time and efficiency by nights
 - 2026-12-12-tests: 32 min, efficiency 80
 - 2026-12-12-run2-tests: 15 min, efficiency 74
+- 2026-12-13-1115-tests: 20 min, efficiency 78
+- 2026-12-14-0615-tests: 10 min, efficiency 75

@@ -14,7 +14,7 @@ def to_top():
     pg.evaluate("window.__unhold && __unhold()"); pg.evaluate("j=>__sbStart(j)", LEVEL); ticks(pg, 1.2); pg.evaluate("document.getElementById('dvinvBtn').click()")   # a fresh start each run (a fall can leave her face down)
     pg.evaluate("a=>{__st({speed:0});__vy(0);__fstep(1,1000/60,a)}", NK)
     y = pg.evaluate("a=>__gH(a[0],a[1])", [X, -(L0 - 60)])
-    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__hd(a[3]);__yaw(a[3]);__st({speed:a[4],ballOn:false,segs:100});}", [X, y, -(L0 - 60), H0, 140])
+    pg.evaluate("a=>{__put(a[0],a[1],a[2]);__setHd(a[3]);__yaw(a[3]);__st({speed:a[4],ballOn:false,segs:100});}", [X, y, -(L0 - 60), H0, 140])
     kk = dict(NK); kk['w'] = True; best = None
     for i in range(240):
         pg.evaluate("a=>__fstep(a[0],1000/60,a[1])", [1, kk]); kk = None

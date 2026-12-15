@@ -30,10 +30,16 @@ def centre(x,z,h,bend,L):
     return pts
 def ref(pts,half,m,sq,L,px,pz):
     # returns (inside, margin) where margin = signed distance-ish to the boundary (>0 inside)
-    best=None
-    for (x,z,t,d) in pts:
-        dist=math.hypot(px-x,pz-z)
-        if best is None or dist<best[0]: best=(dist,x,z,t,d)
+    # nearest centre point, first one wins a tie. Same result, faster: the points (0.05 apart) go in blocks of 20, each
+    # within 0.51 of its middle point; no point is nearer than the nearest middle point, so a block whose middle is
+    # over that + 0.51 away is skipped
+    mids=[math.hypot(px-pts[min(b0+10,len(pts)-1)][0],pz-pts[min(b0+10,len(pts)-1)][1]) for b0 in range(0,len(pts),20)]
+    cap=min(mids)+0.51; best=None
+    for k,b0 in enumerate(range(0,len(pts),20)):
+        if mids[k]>cap: continue
+        for (x,z,t,d) in pts[b0:b0+20]:
+            dist=math.hypot(px-x,pz-z)
+            if best is None or dist<best[0]: best=(dist,x,z,t,d)
     dist,x,z,t,d=best
     if not sq: return half-dist
     fx,fz=math.sin(t),-math.cos(t); dx,dz=px-x,pz-z

@@ -786,10 +786,12 @@
     }
     return null;
   }
+  var sbNoMoving = false;                                        // set while measuring a wind's ground (sbWindFoot)
   function sbMoverTop(x, z, py) {                                // the top of whichever platform is under (x, z) right now that she is on or above (py = her feet; null: any), or a very low number
     var B = SB, ex = x - L3_X, top = -1e9;
     for (var i = 0; i < B.movers.length; i++) {
       var m = B.movers[i], t;
+      if (sbNoMoving && (m.door || m.o.move !== 'none')) continue;
       if (m.door) { var ds = sbMovInside(m, ex, z); if (!ds) continue; t = ds.hi; if (t <= top || (py !== null && py < t - 1.2)) continue; top = t; continue; }
       t = m.base + m.hgt + m.dy; if (t <= top || (py !== null && py < t - 1.2)) continue;
       if (sbMovInside(m, ex, z)) top = t;
@@ -997,7 +999,7 @@
   var WIND = { dx: 0, dy: 0, dz: 0, acc: 0, top: 0 };
   function sbWindOn(o, t) { if (!o.cyc) return true; var P = Math.max(0.1, o.on + o.off), u = (((t + o.phase) % P) + P) % P; return u < o.on; }
   function sbWindLift(W) {                                       // a wind with a true Y: its bottom keeps the ground's shape, lifted so it is at that Y where the strip starts (like a ledge); otherwise 0 (on the ground)
-    if (W.lift === undefined) { var o = W.o; W.lift = o.T !== undefined && o.ax !== undefined ? o.T - sbFoot(o.ax + L3_X, o.az) : 0; }
+    if (W.lift === undefined) { var o = W.o; W.lift = o.T !== undefined && o.ax !== undefined ? o.T - sbWindFoot(o.ax + L3_X, o.az) : 0; }
     return W.lift;
   }
   var WIND_WIDE = 60;                                             // winds wider than this go in a coarser grid of their own
@@ -1029,8 +1031,8 @@
           var dx = ex - e.x, dz = wz - e.z; if (!(Math.abs(dx * e.c + dz * e.s) <= e.half && Math.abs(dx * e.s - dz * e.c) <= e.hl)) continue;
         } else if (!sbIn(e, ex, wz, 0)) continue;
         if (!sbWindOn(e.W.o, B.T || 0)) continue;
-        if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
-        if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
+        if (e.gy === undefined) e.gy = sbWindFoot(e.x + L3_X, e.z) + sbWindLift(e.W);   // the bottom of this piece (once): the ground under it, lifted for a true Y
+        if (e.W.o.tg && e.gs === undefined) e.gs = Math.atan2(sbWindFoot(e.x + L3_X + e.dx, e.z + e.dz) - sbWindFoot(e.x + L3_X - e.dx, e.z - e.dz), 2);   // Tilt With the Ground: the ground's slope the way it blows (once)
         if (wy < e.gy - 1 || wy > e.gy + e.W.o.hgt) continue;
         best = e;
       }
@@ -1064,7 +1066,7 @@
       if (t.age < t.life) { t.x += t.dx * t.v * dt; t.y += t.dy * t.v * dt; t.z += t.dz * t.v * dt; if (!sbWindAt(t.x, t.y, t.z)) t.age = t.life; }
       if (t.age >= t.life && tries > 0) {                          // a new streak somewhere near her, if that spot is in a wind
         tries--; var e = F.near[Math.floor(Math.random() * F.near.length)], ca = Math.cos(e.th), sa = Math.sin(e.th), ac = (Math.random() * 2 - 1) * e.half, al = (Math.random() * 2 - 1) * e.hl;
-        if (e.gy === undefined) e.gy = sbFoot(e.x + L3_X, e.z) + sbWindLift(e.W);
+        if (e.gy === undefined) e.gy = sbWindFoot(e.x + L3_X, e.z) + sbWindLift(e.W);
         var x = L3_X + e.x + ac * ca + al * sa, z = e.z + ac * sa - al * ca, y = e.gy - 0.5 + Math.random() * (e.W.o.hgt + 0.5), w = sbWindAt(x, y, z);
         if (w) { var dd = Math.hypot(x - pp.x, z - pp.z); t.x = x; t.y = y; t.z = z; t.dx = w.dx; t.dy = w.dy; t.dz = w.dz; t.v = Math.max(12, w.top * 0.6); t.L = (1.5 + Math.random() * 2.5) * (1 + dd / 40); t.life = 0.6 + Math.random() * 0.8; t.age = 0; }
       }
@@ -1075,6 +1077,8 @@
     F.m.geometry.attributes.position.needsUpdate = true; F.m.geometry.attributes.color.needsUpdate = true;
   }
   function sbFoot(wx, wz) { sbPyOv = null; var h = groundH(wx, wz); sbPyOv = undefined; return h; }
+  function sbObjFoot(wx, wz) { gPlain = true; var h = sbFoot(wx, wz); gPlain = false; return h; }   // an object's foot: the plain ground, whatever she is doing (skimming, in a tunnel)
+  function sbWindFoot(wx, wz) { sbNoMoving = true; var h = sbObjFoot(wx, wz); sbNoMoving = false; return h; }   // a wind's ground: never a moving platform or door, which is only there for now
   function sbMovPy(x, z) { if (sbPyOv !== undefined) return sbPyOv; var pp = player.position; return (x - pp.x < 8 && pp.x - x < 8 && z - pp.z < 8 && pp.z - z < 8) ? pp.y : null; }
   function sbMoverInit() { SB.movers.forEach(function (m) { m.base = l3Top(L3_X + m.pts[0][0], m.pts[0][1]); if (m.o && m.o.T !== undefined) m.base = m.door ? m.o.T : m.o.T - m.hgt; }); }   // a true Y: a platform's top (at its start), a door's foot
   function sbRampEnd(x, z) {                                     // on the last few units of a ramp: a jump from here is a Style Boost
@@ -1111,7 +1115,7 @@
     }
     var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; sbPlateTex[kind] = t; return t;
   }
-  function sbPlateY(pl, wx, wz) { return pl.T !== undefined ? pl.T : sbFoot(wx, wz) + pl.y; }
+  function sbPlateY(pl, wx, wz) { return pl.T !== undefined ? pl.T : sbObjFoot(wx, wz) + pl.y; }
   function sbTrigMeshes() {
     var B = SB; if (!B) return;
     B.plates.forEach(function (pl) {
@@ -1148,7 +1152,7 @@
     });
     var wood = new THREE.MeshLambertMaterial({ color: 0xc89a64 }), edge = new THREE.MeshLambertMaterial({ color: 0x8a5a33 }), red = new THREE.MeshLambertMaterial({ color: 0xd2232a, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), postM = new THREE.MeshLambertMaterial({ color: 0x6b4426 });
     B.targets.forEach(function (tg) {
-      var wx = L3_X + tg.x, fy = tg.T !== undefined ? tg.T : sbFoot(wx, tg.z) + tg.y, R = tg.size / 2, TK = Math.max(0.35, Math.min(1.2, tg.size * 0.1)), grp = new THREE.Group();
+      var wx = L3_X + tg.x, fy = tg.T !== undefined ? tg.T : sbObjFoot(wx, tg.z) + tg.y, R = tg.size / 2, TK = Math.max(0.35, Math.min(1.2, tg.size * 0.1)), grp = new THREE.Group();
       grp.position.set(wx, fy, tg.z); grp.rotation.y = -tg.th; tg.fy = fy; tg.TK = TK;
       if (tg.post && tg.h > 0) { tg.postM = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1, 0.9), postM); tg.postM.castShadow = true; grp.add(tg.postM); }
       tg.mv = new THREE.Group(); tg.mv.position.y = tg.h; grp.add(tg.mv);
@@ -1220,13 +1224,17 @@
   function sbTrigTick(dt, now) {                                 // plates: pressed while she stands on one (or for good, unless set to only while she stands); targets: move, are solid, and break at speed
     var B = SB, pp = player.position, ex = pp.x - L3_X, ez = pp.z, i;
     if (!B.movers.length) B.T += dt;                             // the level clock (the platforms' block keeps it when there are any)
+    var mx = B.prevOK ? ex - B.px : 0, mz = B.prevOK ? ez - B.pz : 0, md = Math.hypot(mx, mz), pn = 1;
+    if (md <= Math.abs(speed) * dt * 1.5 + 1) pn = Math.max(1, Math.ceil(md / 0.4)); else mx = mz = 0;   // plates are checked all along her way since last frame, so speed cannot carry her over one (farther than she runs is a jump from place to place: only where she is)
     for (i = 0; i < B.plates.length; i++) {
-      var pl = B.plates[i], on = false, dx = ex - pl.x, dz = ez - pl.z;
-      if (Math.abs(dx) <= pl.rr && Math.abs(dz) <= pl.rr && grounded && !hovOn) {
+      var pl = B.plates[i], on = false;
+      if (grounded && !hovOn) for (var k = pn; k >= 1 && !on; k--) {
+        var back = 1 - k / pn, qx = ex - mx * back, qz = ez - mz * back, qy = back ? pp.y - (pp.y - B.py) * back : pp.y, dx = qx - pl.x, dz = qz - pl.z;
+        if (Math.abs(dx) > pl.rr || Math.abs(dz) > pl.rr) continue;
         var c = Math.cos(-pl.th), sn = Math.sin(-pl.th), lx = dx * c - dz * sn, lz = dx * sn + dz * c;
         if (pl.circ ? Math.hypot(lx, lz) <= pl.r : Math.abs(lx) <= pl.hw && Math.abs(lz) <= pl.hd) {
-          var sy = pl.T !== undefined ? pl.T : Math.max(l3Top(pp.x, pp.z), sbSlabTop(pp.x, pp.z, pp.y)) + pl.y;
-          on = pp.y < sy + 0.7 && pp.y > sy - 1.5;
+          var sy = pl.T !== undefined ? pl.T : Math.max(l3Top(L3_X + qx, qz), sbSlabTop(L3_X + qx, qz, qy)) + pl.y;
+          on = qy < sy + 0.7 && qy > sy - 1.5;
         }
       }
       pl.now = on; if (on) pl.on = true; else if (pl.whl) pl.on = false;
@@ -1269,7 +1277,7 @@
       grp.position.set(wx, gy, g.z); grp.rotation.y = -g.th; scene.add(grp); B.meshes.push(grp); g.lit = false;
     });
     B.signs.forEach(function (sg) {                              // the same wooden exclamation-mark sign as the first two levels, facing back toward her as she comes along the path
-      var wx = L3_X + sg.x, parts = buildSign(wx, sg.T !== undefined ? sg.T : sbFoot(wx, sg.z) + sg.y, sg.z, Math.atan2(-Math.cos(sg.th), -Math.sin(sg.th)));
+      var wx = L3_X + sg.x, parts = buildSign(wx, sg.T !== undefined ? sg.T : sbObjFoot(wx, sg.z) + sg.y, sg.z, Math.atan2(-Math.cos(sg.th), -Math.sin(sg.th)));
       parts.forEach(function (m) { B.meshes.push(m); });
     });
     B.movers.forEach(function (m) {                              // platforms: a floating slab of stone with a top, sides and underside, its own thickness, and a gap below it
@@ -1410,7 +1418,7 @@
       var nu = Math.max(1, Math.ceil(t.hw * 2 / Math.max(2.5, t.hw * 2 / 64))), nv = Math.max(1, Math.ceil(t.hd * 2 / Math.max(2.5, t.hd * 2 / 64))), cs = Math.cos(t.th), sn = Math.sin(t.th), iu, iv, grid = [];
       for (iv = 0; iv <= nv; iv++) for (iu = 0; iu <= nu; iu++) {
         var lx = -t.hw + 2 * t.hw * iu / nu, lz = -t.hd + 2 * t.hd * iv / nv, wx = t.x + lx * cs - lz * sn, wz = t.z + lx * sn + lz * cs;
-        grid.push([L3_X + wx, (t.T !== undefined ? t.T : sbFoot(L3_X + wx, wz) + t.y) + 0.12, wz]);
+        grid.push([L3_X + wx, (t.T !== undefined ? t.T : sbObjFoot(L3_X + wx, wz) + t.y) + 0.12, wz]);
       }
       for (iv = 0; iv < nv; iv++) for (iu = 0; iu < nu; iu++) {
         var a = grid[iv * (nu + 1) + iu], b = grid[iv * (nu + 1) + iu + 1], c = grid[(iv + 1) * (nu + 1) + iu + 1], d = grid[(iv + 1) * (nu + 1) + iu];
@@ -1627,11 +1635,11 @@
     sbDispose(); SB = sbBuild(j); sbCaveInit(); sbMoverInit(); gcI = 1e9; gcJ = 1e9;
     for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }       // the ground is rebuilt for the new layout (its old tiles freed, as updateChunks does)
     level = 3; newRun(); TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; timeLeft = TIME_LIMIT; sbMakeMeshes(); sbRampInit(); sbBoostZones();   /* after the meshes: Oceana's slab of path is marked out while they are made, and a ramp's foot can stand on it */
-    spawnStart(''); begin();
+    spawnStart(); begin();
   }
-  function spawnStart(msg) {                                   // a layout's own Player start if it has one, else the beginning of the path
+  function spawnStart() {                                   // a layout's own Player start if it has one, else the beginning of the path
     var sp0 = level === 3 && SB && SB.startPt;
-    if (sp0) { spawnAt(L3_X + sp0.x, sp0.z, 0, msg || '', -sp0.th); if (sp0.T !== undefined) { player.position.y = sp0.T; fallTop = sp0.T; grounded = false; } } else spawnAt(level === 3 ? L3_X : 0, 0, 0, msg || '');
+    if (sp0) { spawnAt(L3_X + sp0.x, sp0.z, 0, -sp0.th); if (sp0.T !== undefined) { player.position.y = sp0.T; fallTop = sp0.T; grounded = false; } } else spawnAt(level === 3 ? L3_X : 0, 0, 0);
   }
   var wSt = 0, wPl = 0;    // set by worldH: 1 if this spot is bare rock, 1 if it is plateau grass
   // Full height of the world at a point on the mesh grid: rolling ground, ledges, floor lift, rock walls, plateau hills and
