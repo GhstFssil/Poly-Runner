@@ -591,3 +591,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 18:48 | Nightly-backlog | backlog: a hit that would cost a heart into a ledge no higher than half her Collision Box Height now puts her on top in a Faceplant (Ricky's yes)
 - 2026-12-14 18:52 | Nightly-backlog | backlog: Level Intro, part 1 of the level start animations: camera sweep and 3, 2, 1, Go! at an official level's start and Restart
 - 2026-12-14 18:53 | Nightly-backlog | backlog: removed spawnAt's and spawnStart's unused message argument (Respawn messages, part 2)
+- 2026-12-14 18:56 | Nightly-backlog | backlog: winds, plates, targets, Segs, signs and toxic bubbles take their foot from the plain ground (sbObjFoot), not from Water Skim or a tunnel floor near her
