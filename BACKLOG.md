@@ -103,12 +103,19 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261214) tests: Efficiency: when a test part comes round again, reread only the tests added or changed since its last night (tonight 13 unchanged, sound tests were reread for nothing); Q: make it?; Rec: yes (60%); SWEEP-TESTS.md, The work, step 3
   - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) backlog: Level start animations: which of the two start animations (boxer hop, runner's pose) does each level get?; Rec: Grass Canyon boxer hop, Oceana Crags runner's pose, Sunset Hill boxer hop (40%); src/ui/screens.js bLevel1 to bLevel3; asked 2026-12-14
+  - A (Ricky, 2026-12-15): Let me choose in path editor
 - [ ] (C261214) backlog: Level Intro: the 3, 2, 1, Go! countdown also plays on Restart (built that way); keep it?; Rec: yes (60%); src/ui/screens.js gostart; asked 2026-12-14
+  - A (Ricky, 2026-12-15): Yes
 - [ ] (C261214) backlog: Efficiency: a tools/rebuild.py that runs build.py, chk.py and mk_test.py and prints only failures, for the step after every edit; Q: make it?; Rec: yes (55%); tools/, SWEEPS.md Testing rules; asked 2026-12-14
+  - A (Ricky, 2026-12-15): Yes
 - [ ] (C261214) bugs: Efficiency: tests/fixtures/physics_same.json is split over several lines, so a search of tests/ doesn't print the whole file as one match; Q: make it?; Rec: yes (70%); tests/fixtures/physics_same.json, tests/core/physics_same.py
+  - A (Ricky, 2026-12-15): yes
 - [ ] (C261214) docs: [fact] The Dials tab moved from the Docs page to Sweeps/Trends (Tavern landing v14.1): "Docs page, Dials tab" -> "Sweeps/Trends page, Dials tab" (SWEEPS.md, Dials; SWEEP-DIALS.md, intro); Q: make it?; Rec: yes (90%); SWEEPS.md, SWEEP-DIALS.md
+  - A (Ricky, 2026-12-15): yes
 - [ ] (C261215) path-editor-edges: The three built-in models were baked 2026-12-01 and a fresh bake differs in the face mesh only (18 to 24 fewer points each; not compared by eye); bake them again?; Rec: yes (55%); tools/bake_models.py, src/data/*.glb
+  - A (Ricky, 2026-12-15): no
 - [ ] (C261215) path-editor-edges: tools/mk_electron.py and tools/package.py look replaced by build_release.py (package.py can also keep removed files in an old zip on a second run); delete both, and the font lines in tests/setup.sh?; Rec: yes (60%); tools/, tests/setup.sh, tests/core/repo_paths.py
+  - A (Ricky, 2026-12-15): yes
 
 ## Nightly sweep suggestions
 
