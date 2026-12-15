@@ -1519,7 +1519,7 @@
       var tlh = sbLedge(pp.x, pp.z);
       if (ledTox && Math.abs(tlh) > 0.4) { var tgl = groundH(pp.x, pp.z); if (pp.y < tgl + 2.2 && pp.y > tgl - 3) onTox = true; }
     }
-    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) { toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
+    if (onTox && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) { toxUntil = toxClock + 1000; hp = Math.max(0, hp - 1); drawHearts(); flashHurt(); shake(0.3); }   // standing on a toxic platform or ledge: a heart a second, as on a toxic patch
     if (hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) {
       var tcd = sbToxAt(B, ex, ez) || [];
       for (i = 0; i < tcd.length; i++) {
@@ -1528,13 +1528,13 @@
         var tsf = Math.max(l3Top(pp.x, pp.z), sbSlabTop(pp.x, pp.z, pp.y));      // the surface the patch lies on (not a cave floor or a slab beneath it)
         var tsy = t.T !== undefined ? t.T : tsf + t.y;
         if (Math.abs(lx) <= t.hw && Math.abs(lz) <= t.hd && pp.y < tsy + 2.2 && pp.y > tsy - 3) {
-          toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); break;
+          toxUntil = toxClock + 1000; hp = Math.max(0, hp - 1); drawHearts(); flashHurt(); shake(0.3); break;
         }
       }
     }
     if ((B.terrain === 'level2' || B.patches.length) && hp > 0 && !ballOn && !hovOn && !pyrOn && !invulnMode && toxClock >= toxUntil) {      // poisoned ground (the Sink's own, or a toxic terrain patch): a heart a second to stand on it
       var tgy = level3H(pp.x, pp.z);
-      if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = toxClock + 1000; hp -= 1; drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
+      if (wL2 === 3 && pp.y < tgy + 2.2 && pp.y > tgy - 3 && sbDeckTop(pp.x, pp.z, pp.y) < pp.y - 0.5) { toxUntil = toxClock + 1000; hp = Math.max(0, hp - 1); drawHearts(); flashHurt(); shake(0.3); }   // (not while she is up on a path deck over it)
     }
     for (i = 0; i < B.tips.length; i++) {
       var tp = B.tips[i]; if (B.tipDone[i]) continue; var inside;
@@ -1547,12 +1547,12 @@
       for (i = 0; i < B.goals.length; i++) {
         var g = B.goals[i], hit = sbCross(B, g, ex, ez, pp.y); if (!hit) continue;
         var gy = g.T !== undefined ? g.T : groundH(L3_X + g.x, g.z) + g.y, ok;   // a true Y: the goal stands at that height, where it is drawn
-        if (g.style === 'ring') ok = Math.hypot(hit.lat, hit.yy + 1.8 - g.cy) < g.R + 1.2; else ok = Math.abs(hit.lat) < g.w / 2 && hit.yy < gy + 14;
+        if (g.style === 'ring') ok = Math.hypot(hit.lat, hit.yy + 1.8 - g.cy) < g.R + 1.2; else ok = Math.abs(hit.lat) < g.w / 2 && hit.yy < gy + 14 && (g.T === undefined || hit.yy + PLAYER_H > gy);   // a raised one: through it, not under it
         if (ok) { levelClear(g.kind === 'bonus' ? 'Bonus Goal Reached!' : 'Level Cleared!'); break; }
       }
       for (i = 0; i < B.cps.length; i++) {
         var cg = B.cps[i]; if (cg.lit) continue; var ch = sbCross(B, cg, ex, ez, pp.y);
-        if (ch && Math.abs(ch.lat) < cg.hw + 3 && ch.yy < (cg.T !== undefined ? cg.T : sbFoot(L3_X + cg.x, cg.z) + cg.y) + 14) {
+        if (ch && Math.abs(ch.lat) < cg.hw + 3 && ch.yy < (cg.T !== undefined ? cg.T : sbFoot(L3_X + cg.x, cg.z) + cg.y) + 14 && (cg.T === undefined || ch.yy + PLAYER_H > cg.T)) {
           cg.lit = true; cg.mat.color.setHex(0xffc533); cpTime[cg.n] = timeLeft; cpBest = Math.max(cpBest, cg.n);
           if (spawn.cp < cg.n) { spawn.x = L3_X + cg.x; spawn.z = cg.z; spawn.cp = cg.n; spawn.yaw = -cg.th; }
         }

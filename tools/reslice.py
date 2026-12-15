@@ -3,6 +3,7 @@
 Counted: the source parts in src/manifest.json (data files and the generated Path Editor embed left out) and path-editor.html,
 in area order (core, level1, level2, sandbox, characters, mobs, ui; the Rig Editor's files after them,
 the Path Editor last), weighed in bytes, so a slice is about the same amount of code whatever the line lengths.
+<style> blocks and plain markup (an .html file's lines outside <script>) count at a quarter of their size, so a code slice holds more code.
 Each slice is whole files where it can be: a cut falls at a file's start when that keeps the slice near its share; a big file is cut
 inside, at section comments (`// ---- name`), <script>/<template>/<style> tags, top-level functions or top-level statements,
 never inside a function.
@@ -16,6 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PE_FILES = ['path-editor.html', 'src/ui/path-editor-host.js']
 SKIP = {'src/ui/path-editor-embed.html'}             # generated from path-editor.html
 AREAS = ['core', 'level1', 'level2', 'sandbox', 'characters', 'mobs', 'ui']   # slice order: by area, then the Rig Editor, then the Path Editor
+MARKUP = 0.25                                        # what a line of markup or style weighs against a line of code
 SETS = {'all': 20, 'gameplay': 15, 'path_editor': 5}
 
 def files(which):
@@ -41,12 +43,19 @@ def load(which):
     units = []   # (file, lineno, bytes, boundary, file_start, section_or_function)
     for f in files(which):
         L = open(os.path.join(ROOT, f), encoding='utf-8').read().split('\n')
+        html = f.endswith('.html')
+        opens = [i for i, l in enumerate(L) if re.match(r'\s*<script\b', l)]; closes = [i for i, l in enumerate(L) if '</script>' in l]
+        code = not html or bool(closes) and (not opens or closes[0] < opens[0])   # a part that starts inside a script opened by an earlier one
         for i, l in enumerate(L, 1):
+            if html and re.match(r'\s*<script\b', l) and '</script>' not in l: code = True
+            elif html and '</script>' in l: code = False
+            size = len(l.encode('utf-8')) + 1
+            if not code: size *= MARKUP
             sec = None
             m = SEC.match(l)
             if m: sec = m.group(1).strip()[:60]
             fn = FN.match(l)
-            units.append((f, i, len(l.encode('utf-8')) + 1, i == 1 or bool(sec) or bool(BND.match(l)), i == 1, sec or (fn and fn.group(1) + '()')))
+            units.append((f, i, size, i == 1 or bool(sec) or bool(BND.match(l)), i == 1, sec or (fn and fn.group(1) + '()')))
     return units
 
 def cut(units, n):

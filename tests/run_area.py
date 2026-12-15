@@ -3,7 +3,7 @@
 #   python3 tests/run_area.py <area> --only name,name  just those tests
 #   python3 tests/run_area.py <area> --prev v213        run against an older build (from its tag) instead of the current one
 # A test passes when it exits 0 and prints ALL PASS (tests/lib/check.py). One browser test at a time: each peaks at about 2.3 GB.
-import sys, os, subprocess, time, glob
+import sys, os, re, subprocess, time, glob
 T = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(T)
 AREAS = ['core', 'sandbox', 'characters', 'mobs', 'ui', 'levels', 'path_editor', 'rig_editor']
 LAST = {'path_editor/fuzz.py'}                     # slow: run last
@@ -28,9 +28,20 @@ def run(f, env):
     ok = code == 0 and 'ALL PASS' in out
     return ok, out, time.time() - t0
 
+def where(out):
+    """The deepest traceback line in the test's own file (not a tests/lib helper), with its code: Playwright's last line alone doesn't say which wait failed."""
+    L, at = out.split('\n'), None
+    for i, l in enumerate(L):
+        m = re.match(r'\s*File "(.*)", line (\d+)', l)
+        if m and m.group(1).startswith(T + os.sep) and not m.group(1).startswith(os.path.join(T, 'lib') + os.sep):
+            at = 'at tests/%s:%s: %s' % (os.path.relpath(m.group(1), T), m.group(2), L[i + 1].strip() if i + 1 < len(L) else '')
+    return at
+
 def tail(out, n=12):
     L = [l for l in out.strip().split('\n') if l.startswith('FAIL') or 'Error' in l or 'Traceback' in l or 'TIMEOUT' in l]
-    return '\n'.join(('      ' + l[:220]) for l in (L or out.strip().split('\n'))[-n:])
+    L = (L or out.strip().split('\n'))[-n:]
+    at = where(out)
+    return '\n'.join(('      ' + l[:220]) for l in L + ([at] if at else []))
 
 def main(argv):
     only, prev, areas = None, None, []
