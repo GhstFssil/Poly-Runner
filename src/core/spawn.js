@@ -57,11 +57,16 @@
   // ---- Level Intro: at an official level's start (and Restart) the camera sweeps from low in front of her round to its place while "3, 2, 1, Go!" counts down; she and the clock wait for Go! ----
   var INTRO_SECS; if (INTRO_SECS === undefined) INTRO_SECS = 3;   // (the test copy sets 0: no intro)
   var introT = 0, introGoT = 0, introEl = document.getElementById('intro');
-  function introStart() { introT = INTRO_SECS; introGoT = 0; introTick(0); }
-  function introStop() { introT = 0; introGoT = 0; introEl.hidden = true; }
+  var introRun = false;   // a Runner's Pose start (the layout's Start Animation; Molly only, as the pose is hers): she waits in the pose and leaves it at Runner's Pose speed on Go!
+  function introStart() {
+    introT = INTRO_SECS; introGoT = 0; introRun = introT > 0 && isMolly() && SB.startAnim === 'runner';
+    if (introRun) rpBlend = 1;                                   // in the pose from the first frame
+    introTick(0);
+  }
+  function introStop() { introT = 0; introGoT = 0; introRun = false; introEl.hidden = true; }
   function introEase() { var k = introT > 0 ? introT / INTRO_SECS : 0; return k * k * (3 - 2 * k); }   // 1 at the start of the sweep, 0 once the camera is in its place
   function introTick(dt) {                                       // dt: 0 while the game is paused
-    if (introT > 0) { jumpBuf = 0; introT -= dt; if (introT <= 0) { introT = 0; introGoT = 0.8; } } else if (introGoT > 0) introGoT -= dt;
+    if (introT > 0) { jumpBuf = 0; introT -= dt; if (introT <= 0) { introT = 0; introGoT = 0.8; if (introRun) { introRun = false; physSpeedTo(RP_SPEED); } } } else if (introGoT > 0) introGoT -= dt;
     var txt = introT > 0 ? String(Math.ceil(introT * 3 / INTRO_SECS)) : introGoT > 0 ? 'Go!' : '';
     introEl.hidden = !txt || !playing;
     if (txt && introEl.textContent !== txt) { introEl.textContent = txt; introEl.style.animation = 'none'; void introEl.offsetWidth; introEl.style.animation = ''; }   // each one slashes in afresh
