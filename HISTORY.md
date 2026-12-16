@@ -638,3 +638,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-16 09:14 | v218.15 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests; version 218.13 to 218.15; no SQL change
 - 2026-12-16 12:02 | main (docs) | backlog sweep: with no unassigned or own entry to build, it takes other sweeps' open tasks, oldest first, before the test sweep (Ricky)
 - 2026-12-16 12:30 | main (docs) | SWEEPS.md: the usage line says when a run is on credits (Ricky)
+- 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)
