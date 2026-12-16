@@ -19,6 +19,7 @@ hooks=r"""
   window.__ens = function () { return MOBS.map(function (e, i) { return { i: i, x: e.x, z: e.z, fy: e.fy, H: e.H, R: e.R, sc: e.sc, dead: e.dead, act: e.act, hearts: e.hearts, big: e.big, sbp: !!e.sbp, top: e.c.top, stomp: e.c.stomp, vis: e.g.visible, gz: !!e.gz, ay: e.ay, gm: e.gm, vx: e.vx, vz: e.vz }; }); };
   window.__vy = function (v) { if (v !== undefined) { vy = v; grounded = false; } return vy; };
   window.__ball = function () { return ballOn; };
+  window.__bodyFwd = function () { player.updateMatrixWorld(true); var v = new THREE.Vector3(0, 0, -1).applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())); return [v.x, v.y, v.z]; };   // (tests: which way her frame points, so Pitch shows as y)
   window.__spd = function (v) { if (v !== undefined) speed = v; return speed; };
   window.__setHd = function (v) { heading = v; yaw = v; return heading; };   // her heading (and the camera's): the game's own __hd() is a reader and replaces any __hd set here
   window.__yaw = function (v, p) { yaw = v; if (p !== undefined) pitch = p; return yaw; };   // the camera only (she keeps her heading while moving)
