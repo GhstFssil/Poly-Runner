@@ -630,3 +630,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-15 22:07 | main (docs) | rules (Ricky): sweeps also check Planned and Built before asking; the other-session check no longer goes by file age; docs benchmark applies recommended answers and no-branch questions go to BACKLOG.md where those rules apply
 - 2026-12-15 22:11 | main (docs) | CLAUDE.md: delete stale information when updating HANDOFF.md (Ricky)
 - 2026-12-15 22:16 | main (Docs page) | Dials: edits:bugs 2 to 3, edits:gameplay-edges any to 3, edits:path-editor-edges any to 3, edits:perf 2 to 3, efficiency 0 to 1, questions 1 to 2 (Gh_stF_ssil)
+- 2026-12-16 00:20 | Nightly-bugs | bugs: slice 14; physics fixture one sample a line; Save to Game no longer saves the preview's drift lean or armor; Undo refreshes the Mobs, Comet and Brass rows; report sweep-reports/2026-12-16-0000-bugs.md; 20 min, efficiency 76
