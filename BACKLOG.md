@@ -47,6 +47,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261213) perf: Efficiency: a Rig Editor rebuild timer, tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes); tests/tools, SWEEP-PERF.md The work.; on Nightly-perf
 - [x] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick.; on Nightly-perf
 - [x] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing; tests/lib, SWEEP-PERF.md The work.; on Nightly-perf
+- [x] (C261214) gameplay-edges: Sky slivers on the trench floor in front of a cave mouth, mostly closed (a missing triangle in the lining; the slit left over is asked below); on Nightly-gameplay-edges
 
 ## Nightly Sweep Questions
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
@@ -74,6 +75,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261216) bugs: In the Rig Editor, Reset Part puts back a part's numbers but keeps the points you moved by hand (only hair locks' points are cleared); should it clear that part's moved points too (Undo would bring them back)?; Rec: yes (55%); src/characters/rig-editor.html #resetPart
 - [ ] (C261216) bugs: Efficiency: save_to_game, comet_modes and pages in tests/rig_editor take 2 to 3 minutes each; open the Rig Editor tests that read no pixels with draw=False (not timed with it yet); Q: make it?; Rec: yes (65%); tests/rig_editor, tests/lib/rig.py Rig
 - [ ] (C261216) perf: Efficiency: when your own entries fill the night's changes, skip reading that night's slice and keep "Next slice" where it is (tonight 55 KB was read with no change left to make); Q: make it?; Rec: yes (70%); SWEEPS.md, Your own entries first
+- [ ] (C261216) gameplay-edges: A thin sky slit is still there low beside a cave mouth, mostly seen from low on the far side; closing it needs a new backing wall behind the trench sides; Q: build it in a session?; Rec: yes (55%); src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes
+- [ ] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page also resets every mob's stats, though the Mobs page has its own reset; Q: should Reset All leave the mobs alone?; Rec: yes (55%); src/characters/rig-editor.html, resetAll
+- [ ] (C261216) gameplay-edges: Efficiency: a shared tests/lib probe that renders a view with magenta sky and counts the holes, so seam and gap checks are not rewritten each night; Q: make it?; Rec: yes (60%); tests/lib, tests/sandbox/cave_sky.py
 
 ## Nightly sweep suggestions
 
@@ -101,4 +105,3 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261209) tests: Missing test: Paste after a reload, Ctrl+V pastes what was copied before the page was reloaded (the copy is kept in browser storage, polyrunner-pe-clip); path-editor.html copySel / pasteClip.
 - [ ] (C261214) tests: Missing test: Jumping Ramp, running off it launches her and a jump in its checkered last stretch gives a Style Boost; src/sandbox/sandbox.js ramps
 - [ ] (C261214) tests: Missing test: a sign stamp stands in the game as a post and board carrying its text; src/sandbox/sandbox.js "Signs"
-- [ ] (C261214) gameplay-edges: Small sky slivers can still show on the trench floor in front of a cave mouth, seen from high up or from the side (15 to 45 degrees); src/sandbox/sandbox.js sbCaveLining and the lip floor in sbCaveMeshes
