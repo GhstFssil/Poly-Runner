@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-15 22:00 (sweep rules: answered questions become Planned tasks).
+Last updated 2026-12-15 22:07 (rules: no repeat questions, session check, sweep doc fixes).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
