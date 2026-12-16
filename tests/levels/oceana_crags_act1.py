@@ -5,7 +5,7 @@ import sys,json
 
 from rig import *
 g=Rig(w=480,h=320,draw=False); pg=g.pg
-pg.evaluate("(ids)=>ids.forEach(function(i){var e=document.getElementById(i);if(e)e.click()})",['bTitle','bLevels','bLevel2','pcLast']); until(pg, "()=>__dbg().playing", 30000); ticks(pg, 1)
+start_level(pg, 2); ticks(pg, 1)
 st=lambda: pg.evaluate("(function(){var d=__dbg(),s=__state();return {level:d.level,playing:d.playing,hp:d.hp,x:+d.x.toFixed(1),y:+d.y.toFixed(2),ground:+d.ground.toFixed(2),speed:+s.speed.toFixed(1),grounded:s.grounded}})()")
 a=st(); pg.keyboard.down('KeyW'); until(pg, "()=>__state().speed>10&&__state().grounded", 8000); b=st(); pg.keyboard.up('KeyW')   # running (over 5 Zips) and on the ground
 chk('Act 1 starts: playing, on the ground', a['playing'] and a['grounded'] and abs(a['y']-a['ground'])<0.1, a)

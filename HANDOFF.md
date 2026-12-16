@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-14 23:45 (docs: v218.8 listed, the fixed slopes bug dropped).
+Last updated 2026-12-15 22:11 (rules: delete stale handoff information).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.

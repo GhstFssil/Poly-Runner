@@ -1,6 +1,6 @@
 # Shared pass/fail contract for every test: chk() prints a PASS/FAIL line, done() prints ALL PASS / SOME FAILED and exits 1 on any failure
 import sys
-__all__ = ['chk', 'done', 'passing', 'until', 'ready', 'pe_ready', 'ticks', 'frames', 'GAME_READY', 'PE_READY', 'page_errors', 'chk_errors', 'hurt_flashes']
+__all__ = ['chk', 'done', 'passing', 'until', 'ready', 'pe_ready', 'ticks', 'frames', 'GAME_READY', 'PE_READY', 'page_errors', 'chk_errors', 'hurt_flashes', 'trace']
 _fails = []
 _n = 0
 
@@ -52,6 +52,12 @@ def ticks(pg, secs, ms=None):
     ok = until(pg, "a=>(window.__simT||0)>=a", ms or max(15000, int(secs * 8000)), t0 + secs)
     if not ok: print('WAIT TIMEOUT ticks(%s): the game was not running' % secs, flush=True)
     return ok
+
+def trace(pg, secs, ms=None):
+    """Play secs of game time, sampling her state every frame: a list of __state() dicts, each with t (seconds of game time since the call)."""
+    out = pg.evaluate("""([secs,cap])=>new Promise(function(done){var t0=window.__simT||0,w=performance.now(),out=[];(function f(){var s=__state();s.t=(window.__simT||0)-t0;out.push(s);if(s.t<secs&&performance.now()-w<cap)requestAnimationFrame(f);else done(out)})()})""", [secs, ms or max(15000, int(secs * 8000))])
+    if out[-1]['t'] < secs: print('WAIT TIMEOUT trace(%s): the game was not running' % secs, flush=True)
+    return out
 
 def hurt_flashes(pg):
     """Start counting the hurt flashes from 0: each one adds to window.__flashes."""

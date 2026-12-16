@@ -7,23 +7,9 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (R261206) backlog: Level start animations, part 2 (split 2026-12-14 18:45): a boxer-hop animation (jumping back and forth) in the Rig Editor, played during the Level Intro countdown; the animation is set per level. answered 2026-12-14
-- [ ] (R261206) backlog: Level start animations, part 3 (split 2026-12-14 18:45): a runner's-pose start animation in the Rig Editor; on a level that uses it she starts at 50 Zips on Go!; the animation is set per level. answered 2026-12-14
-- [ ] (C261214) backlog: Glance-off: hitting a Sandbox ledge used as a wall at a slant slides her along its face instead of leaving her stuck on it (0 Zips at 45 degrees even with W held); src/physics/ground.js physMove, the ledge-face branches after a bump (the camera-straight-in case there keeps speed 0: Blocked run). answered 2026-12-14
-- [ ] (C261214) backlog: Efficiency: a `trace(pg, seconds)` helper in tests/lib samples her state every frame, so probes and tests stop writing their own frame loop; tests/lib/check.py. answered 2026-12-14
-- [ ] (C261213) backlog: Efficiency: a `start_level(pg, n)` helper in tests/lib (the Title, Levels, Level N and last-character clicks, then the wait for play), used by the level tests that repeat it; tests/lib/rig.py. answered 2026-12-13
-- [ ] (C261213) perf: Efficiency: a Rig Editor rebuild timer, tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes); tests/tools, SWEEP-PERF.md The work. answered 2026-12-13
 - [ ] (C261213) perf: Efficiency: SWEEPS.md notes that rig_editor tests take about 3 minutes each, so each runs in its own `timeout 240` command; SWEEPS.md, Testing rules. answered 2026-12-13
 - [ ] (C261213) tests: Efficiency: tests read only the __dbg() fields they check, not a copy of all of it (about 30 s); ARCHITECTURE.md, Run and test. answered 2026-12-13
-- [ ] (C261212) gameplay-edges: Efficiency: SWEEPS.md's Testing rules: every test command runs with the tool's own timeout raised to 250 seconds, so it stays in the foreground and needs no background wait loop; SWEEPS.md, Testing rules. answered 2026-12-12
-  - Left for backlog (2026-12-14): it rewrites SWEEPS.md, which only the backlog sweep does.
-- [ ] (C261212) path-editor-edges: Efficiency: SWEEPS.md's Testing rules: run a newly written test alone (python3 tests/<area>/<name>.py) until it works before putting it in a run_area.py command, which re-runs a failure twice; SWEEPS.md, Testing rules. answered 2026-12-12
-  - Left for backlog (2026-12-15): it rewrites SWEEPS.md, which only the backlog sweep does.
 - [ ] (C261212) tests: Efficiency: the test hook __ray works with sprites in the scene (its Raycaster gets the camera), so tests can ray-cast the ground instead of reading mesh triangles; tests/mk_test.py, hooks (window.__ray). answered 2026-12-12
-- [ ] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick. answered 2026-12-12
-- [ ] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing; tests/lib, SWEEP-PERF.md The work. answered 2026-12-12
-- [ ] (C261212) path-editor-edges: Efficiency: SWEEPS.md's Testing rules write the run as `--only name,name` (comma-separated); SWEEPS.md, Testing rules. answered 2026-12-12
-  - Left for backlog (2026-12-15): it rewrites SWEEPS.md, which only the backlog sweep does.
 - [ ] (C261205) backlog: Auto-slab for the pillar (sandbox): a normal segment within reach of a 3D segment gets a Slab Thickness on its own, so it no longer makes a solid pillar she can be lifted onto (Y 238 to 1983 in one frame); workaround meanwhile: Slab Thickness (10) by hand; src/sandbox/sandbox.js, src/physics/ground.js. Waits on the One Surface Q1 below.
 - [ ] (C261211) backlog: **Q:** One Surface Q1, scope: the full plan in SURFACE-UNITE-PLAN.md now, or the auto-slab above first? Rec: the auto-slab now, the full plan when Ricky wants it (80%)
 - [ ] (C261211) backlog: **Q:** One Surface Q2, feel: re-record `physics_same` and the Test Track curves once, within a tolerance, since her movement on paths changes slightly? Rec: yes, every Test Track curve within 2% (75%)
@@ -57,39 +43,12 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) backlog: Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261204) backlog: Missing test: mud ramp, she cannot grip, turns round and slides back down; tests/core/mud_ramp.py
-- [x] (C261208) backlog: Heading hook, part 2: the sandbox and ui tests set her heading with __setHd; tests/sandbox, tests/ui
-- [x] (C261208) backlog: Heading hook, part 3: the characters and rig_editor tests set her heading with __setHd; tests/characters, tests/rig_editor
-- [x] (C261208) backlog: A wind's bottom is measured from the ground without moving platforms or doors; tests/sandbox/wind_foot.py
-- [x] (C261208) backlog: Plates are checked along her path each frame; tests/sandbox/plate_speed.py
-- [x] (C261208) backlog: A stamp or paste placed onto a hidden or locked layer shows and unlocks it; tests/path_editor/stamp_layer.py
-- [x] (R261206) backlog: Faceplant instead of damage: a hit that would cost a heart into a ledge no higher than half her Collision Box Height trips her up onto it; tests/core/faceplant_ledge.py
-- [x] (R261206) backlog: Level start animations, part 1: camera sweep and 3, 2, 1, Go! at an official level's start and Restart; tests/core/level_intro.py
-- [x] (C261208) backlog: Respawn messages, part 2: the unused message argument is gone; tests/core/respawn_quiet.py
-- [x] (C261209) backlog: Objects' feet are measured on the plain ground; tests/sandbox/object_foot.py
-- [x] (C261210) backlog: Blocked run: held against a face, her speed reads 0; tests/sandbox/blocked_run.py
-- [x] (C261212) backlog: Efficiency: `hurt_flashes(pg)` in tests/lib; tests/mobs/pyrarmor_laser.py
-- [x] (C261213) bugs: Efficiency: the Rig Editor test hook (__rigdbg) also exposes hold, holdT, takeSettings and the Comet / Brass defaults (DEFC, DEFB); tests/mk_test.py; on Nightly-bugs
-- [x] (C261212) bugs: The pause menu's Checkpoints screen lists only the checkpoints reached this run; Dev Mode's list keeps them all; showScreen('cps') and cpFill, src/ui/menu-wiring.js; spawnAt, src/core/spawn.js; on Nightly-bugs
-- [x] (C261212) bugs: Efficiency: tools/reslice.py counts <style> blocks and plain markup at a fraction of their size, so a code slice holds more code; tools/reslice.py; on Nightly-bugs
-- [x] (C261212) bugs: Toxic ground's heart loss is clamped at 0 like the other damage paths, so at half a heart her health never reads -0.5 before she is sent back; src/sandbox/sandbox.js toxic ground (~1504, 1513, 1519); on Nightly-bugs
-- [x] (C261212) bugs: Efficiency: run_area.py shows the failing test's own file and line, not only Playwright's last line; tests/run_area.py failure summary; on Nightly-bugs
-- [x] (C261209) bugs: A raised goal or checkpoint (set at a true Y) only counts when she goes through it: the check gets a bottom limit as well as its top one, so running under it no longer counts; src/sandbox/sandbox.js, sbTick, the goal and checkpoint loops; on Nightly-bugs
-- [x] (C261210) bugs: Drop the Barrier's faint red outer glow (the fixed red shell 1.14x its size added once at load, lost on every Barrier rebuild); src/characters/molly.js, just after barrierBuild; on Nightly-bugs
-- [x] (C261210) bugs: Rig Editor Movement Details: Friction and Overspeed Drag are different stats; past top speed while driving (Dodecadash row, "Down, W Held", the calculator's past-top case) the details use and name Overspeed Drag where the game does (that stat 0 or more), Friction otherwise; src/characters/molly.js moveVals, __moveStatsHTML, __moveScenHTML; on Nightly-bugs
-- [x] (C261214) bugs: Efficiency: the Rig Editor Draw test's "fit under 400 ms" check fails on this server on the current and previous build alike (about 500 ms), so a night that touches Draw re-runs it for nothing; raised to 800 ms (your yes); tests/rig_editor/draw.py, last checks; on Nightly-bugs
-- [x] (C261212) perf: The Tavern Account's sign-in library starts just after the first frame (requestIdleCallback), not at start-up (about 28 ms before the first frame); the Tavern Account button appears a moment later; src/ui/tavern-account.js, the IIFE at the top. answered 2026-12-12; on Nightly-perf
-- [x] (C261212) perf: Efficiency: SWEEP-PERF.md says a speed-up is kept or dropped from an A/B of the real function in the before and after builds, never from a copy of the code timed on its own; SWEEP-PERF.md The work. answered 2026-12-12; on Nightly-perf
-- [x] (C261209) gameplay-edges: Sky slits at cave mouths (30 degrees: a band across the far lip; 45: slivers down both sides): the tunnel gives, its meshes meet the ground's cut so no sky shows; screenshots in sweep-reports/2026-12-09-gameplay-edges/ on Nightly-gameplay-edges; src/sandbox/sandbox.js caveHole/emitSub (~1685, ~1728) and the cave meshes.; on Nightly-gameplay-edges
-- [x] (C261212) gameplay-edges: The Physics Recorder's Export button refreshes its frame count about once a second while recording; src/ui/screens.js, physRecTick and setPhysRec.; on Nightly-gameplay-edges
-- [x] (C261212) gameplay-edges: Escape acts as each screen's Back button on the Characters, Changelog, Dev Tools, Saves, Physics and Pick a Character screens; src/core/input.js (Escape line), src/ui/menu-wiring.js.; on Nightly-gameplay-edges
-- [x] (C261212) gameplay-edges: The Health card's hearts wrap to a second row after 4, so 6 or more hearts in a narrow window stay on screen; src/ui/page-head.html (#hp).; on Nightly-gameplay-edges
-- [x] (C261213) gameplay-edges: Efficiency: a `paste(settings)` helper on the Rig test harness, used by pasted_settings, ringlet_limits and the sweeps' probes; tests/lib/rig.py.; on Nightly-gameplay-edges
-- [x] (C261214) gameplay-edges: Efficiency: the Rig Editor close-up tools can't start on this server (numpy is missing and tests/lib/rig_visual.py imports it at the top); import it only inside greens(); tests/lib/rig_visual.py; on Nightly-gameplay-edges
-- [x] (C261212) path-editor-edges: A layout file's Width is held to 2-40 on load, and a number given as text reads as 0, as the boxes do (Load From Box and the game); path-editor.html $('load').onclick ~1442, src/sandbox/sandbox.js ~135. answered 2026-12-12; on Nightly-path-editor-edges
-- [x] (C261212) path-editor-edges: A placed stamp's X and Z boxes are held to -99999 to 99999 like every other box; path-editor.html, applyOk (~1139). answered 2026-12-12; on Nightly-path-editor-edges
-- [x] (C261210) path-editor-edges: Raise the joined-chain limit: "Add Next Piece (joined)" chains past 61 pieces lay out from the right place, in the editor and the game alike (both stop looking back after 60 joints today; keep a guard against loops); path-editor.html `base` ~484; src/sandbox/sandbox.js ~201. answered 2026-12-11; on Nightly-path-editor-edges
-- [x] (C261214) path-editor-edges: Efficiency: tests/setup.sh installs no fonts, so the release build cannot run in a sweep clone without hunting for them (tools/mk_electron.py expects /tmp/fx); have setup.sh put them there?; Q: make it?; Rec: yes (70%); tests/setup.sh; answered 2026-12-14; on Nightly-path-editor-edges
+- [x] (C261214) bugs: Efficiency: tests/fixtures/physics_same.json is one sample a line, so a search of tests/ no longer prints the whole file; on Nightly-bugs
+- [x] (C261213) perf: Efficiency: a Rig Editor rebuild timer, tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes); tests/tools, SWEEP-PERF.md The work.; on Nightly-perf
+- [x] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick.; on Nightly-perf
+- [x] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing; tests/lib, SWEEP-PERF.md The work.; on Nightly-perf
+- [x] (C261214) gameplay-edges: Sky slivers on the trench floor in front of a cave mouth, mostly closed (a missing triangle in the lining; the slit left over is asked below); on Nightly-gameplay-edges
+- [x] (C261215) path-editor-edges: Old build tools tools/mk_electron.py and tools/package.py deleted, with their font lines in tests/setup.sh; on Nightly-path-editor-edges
 
 ## Nightly Sweep Questions
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
@@ -102,13 +61,23 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-14): No, leave it.
 - [ ] (C261214) tests: Efficiency: when a test part comes round again, reread only the tests added or changed since its last night (tonight 13 unchanged, sound tests were reread for nothing); Q: make it?; Rec: yes (60%); SWEEP-TESTS.md, The work, step 3
   - A (Ricky, 2026-12-14): yes
-- [ ] (C261214) backlog: Level start animations: which of the two start animations (boxer hop, runner's pose) does each level get?; Rec: Grass Canyon boxer hop, Oceana Crags runner's pose, Sunset Hill boxer hop (40%); src/ui/screens.js bLevel1 to bLevel3; asked 2026-12-14
-- [ ] (C261214) backlog: Level Intro: the 3, 2, 1, Go! countdown also plays on Restart (built that way); keep it?; Rec: yes (60%); src/ui/screens.js gostart; asked 2026-12-14
-- [ ] (C261214) backlog: Efficiency: a tools/rebuild.py that runs build.py, chk.py and mk_test.py and prints only failures, for the step after every edit; Q: make it?; Rec: yes (55%); tools/, SWEEPS.md Testing rules; asked 2026-12-14
-- [ ] (C261214) bugs: Efficiency: tests/fixtures/physics_same.json is split over several lines, so a search of tests/ doesn't print the whole file as one match; Q: make it?; Rec: yes (70%); tests/fixtures/physics_same.json, tests/core/physics_same.py
-- [ ] (C261214) docs: [fact] The Dials tab moved from the Docs page to Sweeps/Trends (Tavern landing v14.1): "Docs page, Dials tab" -> "Sweeps/Trends page, Dials tab" (SWEEPS.md, Dials; SWEEP-DIALS.md, intro); Q: make it?; Rec: yes (90%); SWEEPS.md, SWEEP-DIALS.md
-- [ ] (C261215) path-editor-edges: The three built-in models were baked 2026-12-01 and a fresh bake differs in the face mesh only (18 to 24 fewer points each; not compared by eye); bake them again?; Rec: yes (55%); tools/bake_models.py, src/data/*.glb
-- [ ] (C261215) path-editor-edges: tools/mk_electron.py and tools/package.py look replaced by build_release.py (package.py can also keep removed files in an old zip on a second run); delete both, and the font lines in tests/setup.sh?; Rec: yes (60%); tools/, tests/setup.sh, tests/core/repo_paths.py
+- [x] (C261215) path-editor-edges: The three built-in models were baked 2026-12-01 and a fresh bake differs in the face mesh only (18 to 24 fewer points each; not compared by eye); bake them again?; Rec: yes (55%); tools/bake_models.py, src/data/*.glb; declined 2026-12-16
+  - A (Ricky, 2026-12-15): no
+- [ ] (R261206) backlog: Level start animations, part 2, the boxer hop (jumping back and forth, chosen per level in the Path Editor's Start Animation): the built-in models only get a new animation by baking them again into src/data/, which sweeps may not change; build it in a session you start?; Rec: yes (60%); src/characters/rig-editor.html, tools/bake_models.py; asked 2026-12-15
+  - A (Ricky, 2026-12-15): no
+- [ ] (C261215) backlog: Glance-off: while she is held into a wall at a slant, the once-a-second bump still takes 30 Zips and shakes the camera, so she slides slowly; exempt an unbroken slide along the face?; Rec: yes (65%); src/physics/ground.js physMove bumps; asked 2026-12-15
+  - A (Ricky, 2026-12-15): yes
+- [ ] (C261215) backlog: tests/chk.py exits 0 even when a check fails, so the commands chained after it still run; make it exit 1?; Rec: yes (85%); tests/chk.py; asked 2026-12-15
+  - A (Ricky, 2026-12-15): yes
+- [ ] (C261215) docs: [fact] HANDOFF.md stops at v218.8: at the end of the first Done bullet add "2026-12-15: v218.12 (11:36; `next` and five `Nightly-*` branches) and v218.13 (18:51; `next`, `Nightly-backlog`) published with the Publish button."; keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done
+  - A (Ricky, 2026-12-15): yes
+- [ ] (C261216) bugs: In the Rig Editor, Reset Part puts back a part's numbers but keeps the points you moved by hand (only hair locks' points are cleared); should it clear that part's moved points too (Undo would bring them back)?; Rec: yes (55%); src/characters/rig-editor.html #resetPart
+- [ ] (C261216) bugs: Efficiency: save_to_game, comet_modes and pages in tests/rig_editor take 2 to 3 minutes each; open the Rig Editor tests that read no pixels with draw=False (not timed with it yet); Q: make it?; Rec: yes (65%); tests/rig_editor, tests/lib/rig.py Rig
+- [ ] (C261216) perf: Efficiency: when your own entries fill the night's changes, skip reading that night's slice and keep "Next slice" where it is (tonight 55 KB was read with no change left to make); Q: make it?; Rec: yes (70%); SWEEPS.md, Your own entries first
+- [ ] (C261216) gameplay-edges: A thin sky slit is still there low beside a cave mouth, mostly seen from low on the far side; closing it needs a new backing wall behind the trench sides; Q: build it in a session?; Rec: yes (55%); src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes
+- [ ] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page also resets every mob's stats, though the Mobs page has its own reset; Q: should Reset All leave the mobs alone?; Rec: yes (55%); src/characters/rig-editor.html, resetAll
+- [ ] (C261216) gameplay-edges: Efficiency: a shared tests/lib probe that renders a view with magenta sky and counts the holes, so seam and gap checks are not rewritten each night; Q: make it?; Rec: yes (60%); tests/lib, tests/sandbox/cave_sky.py
+- [ ] (C261216) path-editor-edges: Efficiency: the sweep file still names the deleted tools/mk_electron.py and calls one-line level files possibly empty; point it at build_release.py and say level files are one line; Q: make it?; Rec: yes (85%); SWEEP-PATH-EDITOR-EDGES.md, slices 6 to 8
 
 ## Nightly sweep suggestions
 
@@ -117,7 +86,6 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261204) tests: Missing test: Pitch, her frame tilts nose up rising and nose down falling; src/core/loop.js "Pitch".
 - [ ] (C261204) tests: Missing test: Drift crouch shows while drifting; src/core/loop.js "Drift".
 - [ ] (C261205) tests: No test: View 3D picking (tests/path_editor/view3d_picking.py deleted by the path-editor-edges sweep: Shift+click add / remove in the 3D View failed 2 of 4 runs after one fix attempt; may be a real intermittent fault)
-- [ ] (C261206) tests: Missing test: Strafe streaks, would check the light lines appear during a sidestep and are gone 0.3 s after; src/characters/strafe-streaks.js
 - [ ] (C261207) tests: Missing test: minion chase, within 100 units a minion chases her and tops out at 10 Zips, an idle one only turns to face her; src/mobs/mobs.js (updateMobs, chase)
 - [ ] (C261207) tests: Missing test: touch damage, a minion touched from the side without the Barrier costs a heart, then the hit cooldown, its head is harmless; src/mobs/mobs.js (touch rules)
 - [ ] (C261207) tests: Missing test: Power refill, beating a minion adds 5 to the Power Line, a Big Minion 20; src/mobs/mobs.js (killMob)
@@ -137,4 +105,4 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261209) tests: Missing test: Paste after a reload, Ctrl+V pastes what was copied before the page was reloaded (the copy is kept in browser storage, polyrunner-pe-clip); path-editor.html copySel / pasteClip.
 - [ ] (C261214) tests: Missing test: Jumping Ramp, running off it launches her and a jump in its checkered last stretch gives a Style Boost; src/sandbox/sandbox.js ramps
 - [ ] (C261214) tests: Missing test: a sign stamp stands in the game as a post and board carrying its text; src/sandbox/sandbox.js "Signs"
-- [ ] (C261214) gameplay-edges: Small sky slivers can still show on the trench floor in front of a cave mouth, seen from high up or from the side (15 to 45 degrees); src/sandbox/sandbox.js sbCaveLining and the lip floor in sbCaveMeshes
+- [ ] (C261216) path-editor-edges: Missing test: each shipped level file opens in the Path Editor and saves back with nothing lost beyond heading becoming rot and the ignored trapped; tests/path_editor, src/data/*.json
