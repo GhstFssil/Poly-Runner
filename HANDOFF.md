@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-15 18:48 (docs: sweep reports give weekly and five-hour usage).
+Last updated 2026-12-15 22:00 (sweep rules: answered questions become Planned tasks).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
