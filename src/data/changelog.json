@@ -1,5 +1,22 @@
 [
   {
+    "v": "v218.13",
+    "d": "Dec 15, 2026",
+    "t": "Nightly fixes",
+    "g": [
+      [
+        "Changed",
+        [
+          "Nightly 2026-12-15-1730-backlog: report and state",
+          "Physics: Glance-off, a ledge face at a slant slides her along it; tests: trace(pg, seconds)",
+          "Tests: start_level(pg, n) helper",
+          "Efficiency: tools/rebuild.py; SWEEPS.md testing rules (timeout, new test alone, --only syntax)",
+          "Level Intro: Start Animation setting with Runner's Pose; she animates through the countdown"
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v218.12",
     "d": "Dec 15, 2026",
     "t": "Nightly fixes",

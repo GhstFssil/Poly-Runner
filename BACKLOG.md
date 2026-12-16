@@ -46,14 +46,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) backlog: Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (R261206) backlog: Level start animations, part 3: Path Editor Start Animation setting with Runner's Pose; Molly leaves at 50 Zips on Go!; tests/core/level_start_pose.py
-- [x] (C261212) gameplay-edges: Efficiency: SWEEPS.md, test commands run with the tool's 250 s timeout; on Nightly-backlog
-- [x] (C261212) path-editor-edges: Efficiency: SWEEPS.md, a new test is run alone before run_area.py; on Nightly-backlog
-- [x] (C261212) path-editor-edges: Efficiency: SWEEPS.md writes `--only name,name`; on Nightly-backlog
-- [x] (C261213) backlog: Efficiency: `start_level(pg, n)` helper in tests/lib/rig.py; tests/levels/grass_canyon_act1.py
-- [x] (C261214) backlog: Efficiency: tools/rebuild.py for the step after every edit; tests/core/repo_paths.py
-- [x] (C261214) backlog: Glance-off: a ledge face at a slant slides her along it; tests/sandbox/glance_off.py
-- [x] (C261214) backlog: Efficiency: `trace(pg, seconds)` helper in tests/lib/check.py; tests/sandbox/glance_off.py
 
 ## Nightly Sweep Questions
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
