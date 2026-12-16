@@ -46,6 +46,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) backlog: Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
+- [x] (C261214) bugs: Efficiency: tests/fixtures/physics_same.json is one sample a line, so a search of tests/ no longer prints the whole file; on Nightly-bugs
 
 ## Nightly Sweep Questions
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
@@ -58,8 +59,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-14): No, leave it.
 - [ ] (C261214) tests: Efficiency: when a test part comes round again, reread only the tests added or changed since its last night (tonight 13 unchanged, sound tests were reread for nothing); Q: make it?; Rec: yes (60%); SWEEP-TESTS.md, The work, step 3
   - A (Ricky, 2026-12-14): yes
-- [ ] (C261214) bugs: Efficiency: tests/fixtures/physics_same.json is split over several lines, so a search of tests/ doesn't print the whole file as one match; Q: make it?; Rec: yes (70%); tests/fixtures/physics_same.json, tests/core/physics_same.py
-  - A (Ricky, 2026-12-15): yes
 - [ ] (C261215) path-editor-edges: The three built-in models were baked 2026-12-01 and a fresh bake differs in the face mesh only (18 to 24 fewer points each; not compared by eye); bake them again?; Rec: yes (55%); tools/bake_models.py, src/data/*.glb
   - A (Ricky, 2026-12-15): no
 - [ ] (C261215) path-editor-edges: tools/mk_electron.py and tools/package.py look replaced by build_release.py (package.py can also keep removed files in an old zip on a second run); delete both, and the font lines in tests/setup.sh?; Rec: yes (60%); tools/, tests/setup.sh, tests/core/repo_paths.py
@@ -72,6 +71,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-15): yes
 - [ ] (C261215) docs: [fact] HANDOFF.md stops at v218.8: at the end of the first Done bullet add "2026-12-15: v218.12 (11:36; `next` and five `Nightly-*` branches) and v218.13 (18:51; `next`, `Nightly-backlog`) published with the Publish button."; keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done
   - A (Ricky, 2026-12-15): yes
+- [ ] (C261216) bugs: In the Rig Editor, Reset Part puts back a part's numbers but keeps the points you moved by hand (only hair locks' points are cleared); should it clear that part's moved points too (Undo would bring them back)?; Rec: yes (55%); src/characters/rig-editor.html #resetPart
+- [ ] (C261216) bugs: Efficiency: save_to_game, comet_modes and pages in tests/rig_editor take 2 to 3 minutes each; open the Rig Editor tests that read no pixels with draw=False (not timed with it yet); Q: make it?; Rec: yes (65%); tests/rig_editor, tests/lib/rig.py Rig
 
 ## Nightly sweep suggestions
 
