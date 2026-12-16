@@ -7583,7 +7583,9 @@ function orderTimes(){Object.keys(MOVEX).forEach(function(name){var n=MOVEX[name
 function ptsClean(o){var r={},k,e;if(o&&typeof o==='object')for(k in o){e=o[k];if(Array.isArray(e)&&e.length===3&&e.every(function(x){return typeof x==='number'&&isFinite(x);})&&(e[0]||e[1]||e[2]))r[k]=e.map(function(x){return Math.max(-400,Math.min(400,x));});}return r;}   /* point edits as saved: only well-formed, moved ones */
 function ptOpsClean(a){var S=function(x){return typeof x==='string'&&x.length<80&&x.indexOf(':')>0;},N=function(x){return typeof x==='number'&&isFinite(x);};   /* added and deleted points as saved: only well-formed ones */
   return Array.isArray(a)?a.filter(function(o){return o&&S(o.id)&&(o.k==='d'||o.k==='e'&&S(o.a)&&S(o.b)&&N(o.f)||o.k==='f'&&Array.isArray(o.c)&&o.c.length===3&&o.c.every(S)&&Array.isArray(o.w)&&o.w.length===3&&o.w.every(N));}).map(function(o){return JSON.parse(JSON.stringify(o));}):[];}
-function takeSettings(o){var n=0,key;o=upgrade(o);if(o.pts!==undefined){P.pts=ptsClean(o.pts);n++;}if(o.locks!==undefined){P.locks=locksClean(o.locks);n++;}if(o.ptOps!==undefined){P.ptOps=ptOpsClean(o.ptOps);n++;}for(key in DEF){if(key!=='pts'&&key!=='ptOps'&&key!=='locks'&&o[key]!==undefined&&typeof o[key]===typeof DEF[key]){P[key]=hold(key,o[key]);n++;}}
+var LISTS={pts:ptsClean,locks:locksClean,ptOps:ptOpsClean};   /* the stats that are not one number or colour (point edits, hair locks): each has its own clean-up, never hold() */
+function takeLists(into,o){var n=0,k;for(k in LISTS)if(o[k]!==undefined){into[k]=LISTS[k](o[k]);n++;}return n;}
+function takeSettings(o){var n,key;o=upgrade(o);n=takeLists(P,o);for(key in DEF){if(!LISTS[key]&&o[key]!==undefined&&typeof o[key]===typeof DEF[key]){P[key]=hold(key,o[key]);n++;}}
   if(o['UpperArm.bandA']!==undefined||o['UpperArm.bandL']!==undefined)bandOld=!(o.fmt>=2);   /* arm band numbers from a build up to v173: changed to where that build drew the band */
   if(bandOld&&bandReady){bandFix();bandOld=false;}
   P.fmt=2;orderTimes();return n;}   /* settings from outside (this browser's saved stats, pasted JSON): only the stats that exist, each held to a working value */
@@ -9202,7 +9204,7 @@ function loadChar(c){CHAR=c;HOST.__char=c;DEF=defOf(c);P=JSON.parse(JSON.stringi
 function pageOf(c){   /* a runner's stats as they stand: the page open now, or that runner's defaults with what this browser saved */
   if(c===CHAR)return JSON.parse(JSON.stringify(P));
   var d=defOf(c),o=JSON.parse(JSON.stringify(d)),sv=null,k;try{sv=upgrade(JSON.parse(localStorage.getItem(CHARKEY[c])||'null'));}catch(e){}
-  if(sv)for(k in d)if(sv[k]!==undefined&&typeof sv[k]===typeof d[k])o[k]=hold(k,sv[k]);return o;}
+  if(sv){takeLists(o,sv);for(k in d)if(!LISTS[k]&&sv[k]!==undefined&&typeof sv[k]===typeof d[k])o[k]=hold(k,sv[k]);}return o;}
 function setPage(pg){
   var c=pg==='comet'||pg==='brass'?pg:'molly';
   if(c!==CHAR){save();loadChar(c);syncAll();dirty=true;try{setView(ui.view||'front');}catch(e){}}
@@ -9237,7 +9239,7 @@ function settingsJson(){   /* all four pages in one block: Molly, Comet, Brass a
   var m=pageOf('molly'),c=noMobs(pageOf('comet')),b=noMobs(pageOf('brass')),mob={},k;for(k in m)if(k.indexOf('mn.')===0){mob[k]=m[k];delete m[k];}
   return JSON.stringify({'Poly Runner rig settings':2,molly:m,comet:c,brass:b,mobs:mob},null,1);}
 function applyAll(o){   /* a block with molly / comet / brass / mobs parts: each goes back to its own page */
-  var n=0,put=function(c,part,extra){if(!part&&!extra)return;var cur=pageOf(c),k;[part,extra].forEach(function(src){if(!src)return;src=upgrade(src);for(k in src){if(cur[k]!==undefined&&typeof src[k]===typeof cur[k]){cur[k]=hold(k,src[k]);n++;}}});
+  var n=0,put=function(c,part,extra){if(!part&&!extra)return;var cur=pageOf(c),k;[part,extra].forEach(function(src){if(!src)return;src=upgrade(src);n+=takeLists(cur,src);for(k in src){if(!LISTS[k]&&cur[k]!==undefined&&typeof src[k]===typeof cur[k]){cur[k]=hold(k,src[k]);n++;}}});
     try{localStorage.setItem(CHARKEY[c],JSON.stringify(c!=='molly'?noMobs(cur):cur));}catch(e){}};
   put('molly',o.molly,o.mobs);put('comet',o.comet?noMobs(o.comet):null);put('brass',o.brass?noMobs(o.brass):null);loadChar(CHAR);return n;}
 $('#copyJson').addEventListener('click',function(){
@@ -9403,7 +9405,7 @@ function renderBrass(){if(PAGE!=='brass')return;['#bPun','#bPyr','#bClm','#bCols
   addRows($('#bPun'),BRASS_PUN,{anim:1,stat:1});addRows($('#bPyr'),BRASS_PYR,{anim:1,stat:1});addRows($('#bClm'),BRASS_CLM,{anim:1});
   [['brass.cTheme','Her Colour (Power Line, Segs, spawn glow)'],['brass.cArmor','Armor']].forEach(function(c){var l=document.createElement('label');l.innerHTML='<input type="color" value="'+P[c[0]]+'"><span>'+c[1]+'</span>';$('#bCols').appendChild(l);l.querySelector('input').addEventListener('input',function(){P[c[0]]=this.value;save();});});}
 $('#resetBrass').addEventListener('click',function(){var d=defOf('brass');for(var k in d)if(k.indexOf('brass.')===0)P[k]=d[k];save();renderBrass();try{if(/^b[A-Z]/.test(ui.mode))renderAnim();}catch(e){}statCardRefresh();status("Brass's moves reset.");});
-$('#resetComet').addEventListener('click',function(){for(var k in DEF)if(k.indexOf('comet.')===0)P[k]=DEF[k];save();renderComet();status("Comet's moves reset.");});
+$('#resetComet').addEventListener('click',function(){for(var k in DEF)if(k.indexOf('comet.')===0)P[k]=DEF[k];save();renderComet();try{if(/^c[A-Z]/.test(ui.mode))renderAnim();}catch(e){}status("Comet's moves reset.");});
 try{SR.querySelector('#moveBox').addEventListener('toggle',function(){moveScenBuild();moveRefresh();});}catch(e){}
 $('#resetStats').addEventListener('click',function(){STAT_ROWS.forEach(function(c){P[c[0]]=DEF[c[0]];});save();renderStats();status('Stats reset.');});
 /* ================= Minions panel: one kind at a time, with its own preview ================= */
@@ -12689,7 +12691,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       else if (p.lid) tri(p, p2, p.lid); else if (q.lid) tri(q, q2, q.lid);   // the corner between a stretch that runs to the roof's start and one that doesn't
       if (q2 !== q) tri(p, q, q2);
       if (p2 !== p) tri(p, q2, p2);
-      if (p.side && q.side) { tri(p2, q2, q.side); tri(p2, q.side, p.side); }   // and down that wall, where the tunnel's slanted end leaves none
+      if (p.side && q.side) { tri(p2, q2, q.side); tri(p2, q.side, p.side); }
+      else if (p.side) tri(p2, q2, p.side); else if (q.side) tri(p2, q2, q.side);   // and down that wall, where the tunnel's slanted end leaves none
     });
     return { P: P, C: C };
   }
@@ -15653,9 +15656,19 @@ var CHANGELOG = [
     return n;
   }
   var DL_X = 0, DL_Z = 0, DL_H = 0;                              // where the line is and which way it runs (over the ground)
+  var DL_KEPT = false, DL_AT = [0, 0, 0, 0, false];             // the dots as laid are kept while she stands and faces the same way (where she stood: x, y, z, heading, on a wall)
+  function dashLineMoving() {                                    // is a platform or door within the line's reach? Then the ground under it can change, so it is laid again every frame
+    if (level !== 3 || !SB) return false;
+    var ex = player.position.x - L3_X, z = player.position.z, R = DASH_LINE_LEN + 40;
+    for (var i = 0; i < SB.movers.length; i++) { var m = SB.movers[i]; if (ex + R >= m.minx + m.off[0] && ex - R <= m.maxx + m.off[0] && z + R >= m.minz + m.off[1] && z - R <= m.maxz + m.off[1]) return true; }
+    return false;
+  }
   function dashLineTick(on) {                                   // called every frame from loop.js with dashNow
     dashLine.visible = !!on;
-    if (!on) return;
+    if (!on) { DL_KEPT = false; return; }                       // every new charge (and every return from a menu) lays it afresh
+    var p = player.position, a = DL_AT;
+    if (DL_KEPT && p.x === a[0] && p.y === a[1] && p.z === a[2] && heading === a[3] && wallOn === a[4]) return;
+    a[0] = p.x; a[1] = p.y; a[2] = p.z; a[3] = heading; a[4] = wallOn; DL_KEPT = !dashLineMoving();
     var walls = level === 3 && SB && SB.wallH, n = 0, k = 0, ny = 1;
     DL_X = player.position.x; DL_Z = player.position.z; DL_H = heading;
     if (walls && wallOn) { var w0 = srFind(DL_X - L3_X, DL_Z, player.position.y); if (w0) n = dashLineWall(w0, 0, false); }
