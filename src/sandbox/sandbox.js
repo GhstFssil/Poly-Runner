@@ -138,7 +138,7 @@
   function sbFileNums(r) { if (r) SB_FILE_NUMS.forEach(function (k) { if (typeof r[k] === 'string') r[k] = parseFloat(r[k]) || 0; }); return r; }   // a number a layout gives as text reads as the Path Editor's boxes read it: not a number is 0
   function sbBuild(j) {
     j = j || {};
-    var B = { winds: [], windP: [], windH: null, discs: [], width: Math.max(2, Math.min(40, +j.width || 9)), terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
+    var B = { winds: [], windP: [], windH: null, discs: [], width: Math.max(2, Math.min(40, +j.width || 9)), terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), startAnim: j.startAnim === 'runner' ? 'runner' : '', ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
     var sm = B.samples, x = 0, z = 0, th = 0, s = 0, y0b = (deckGround(j.terrain) ? L2_Y : 0), y = y0b, STEP = 4;      // Oceana Crags' path runs at 40
     var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { sbFileNums(e); return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
     B.pathStart = []; B.pathEnd = [];
@@ -1641,6 +1641,7 @@
     for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }       // the ground is rebuilt for the new layout (its old tiles freed, as updateChunks does)
     level = 3; newRun(); TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; timeLeft = TIME_LIMIT; sbMakeMeshes(); sbRampInit(); sbBoostZones();   /* after the meshes: Oceana's slab of path is marked out while they are made, and a ramp's foot can stand on it */
     spawnStart(); begin();
+    if (SB.startAnim) introStart();                              // a layout with a Start Animation has the Level Intro, official or not
   }
   function spawnStart() {                                   // a layout's own Player start if it has one, else the beginning of the path
     var sp0 = level === 3 && SB && SB.startPt;

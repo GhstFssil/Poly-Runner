@@ -9,6 +9,10 @@ R="document.getElementById('rigHost').shadowRoot"
 BUILT="()=>{var h=document.getElementById('rigHost');if(!h||h.hidden||!h.__rigdbg)return false;var d=h.__rigdbg();return !!d.sk&&!d.isDirty()}"
 # nothing left to rebuild (true when the editor is closed)
 SETTLED="()=>{var h=document.getElementById('rigHost');if(!h||h.hidden||!h.__rigdbg)return true;return !h.__rigdbg().isDirty()}"
+def start_level(pg, n, ms=30000):
+    """From any menu: Title, Levels, Level n and the last-played character, then the wait for play."""
+    pg.evaluate("(ids)=>ids.forEach(function(i){var e=document.getElementById(i);if(e)e.click()})", ['bTitle', 'bLevels', 'bLevel%d' % n, 'pcLast'])
+    return until(pg, "()=>__dbg().playing", ms)
 class Rig:
     def __init__(self, w=1280, h=900, html=None, dark=False, draw=True, storage=None):
         self.pw=sync_playwright().start()

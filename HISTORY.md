@@ -594,6 +594,9 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 22:58 | Nightly-gameplay-edges | gameplay-edges: slice 13 and 6 backlog entries (cave sky slits, Escape as Back, hearts wrap, recorder count, rig paste helper, numpy-free close-ups); fixed Esc in Add Lock and a preview tool restoring a pose the page lacks; report sweep-reports/2026-12-14-2230-gameplay-edges.md; 28 min, efficiency 65
 - 2026-12-14 23:46 | main (docs) | docs: applied Ricky's answers (nightly 2026-12-14 23:45): HANDOFF v218.8 and fixed slopes bug
 - 2026-12-14 23:49 | main (docs) | docs: 1 docs question(s) added to BACKLOG.md (2026-12-14 23:45 run)
+- 2026-12-15 00:10 | Nightly-path-editor-edges | path-editor-edges: slice 7 (tools/, workflows) and own items; Width and text numbers from files, X/Z box limits, joined chains past 61, fonts in setup.sh, bake_models.py runs again; report sweep-reports/2026-12-15-0000-path-editor-edges.md; 9 min, efficiency 78
+- 2026-12-15 01:15 | Nightly-tests | tests: characters 1/2; 7 pass, added strafe_streaks test (+__streaks hook); report sweep-reports/2026-12-15-0115-tests.md; 9 min, efficiency 85
+- 2026-12-15 09:09 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 7 answers (Gh_stF_ssil)
 - 2026-12-14 01:28 | Nightly-bugs | bugs: slice 12 (Rig Editor: hair locks, part builder, welded joints); Draw with ringlets on now fits the line the built lock follows (it kept wrapping under the head); report sweep-reports/2026-12-14-0115-bugs.md; 13 min, efficiency 66
 - 2026-12-14 18:48 | Nightly-backlog | backlog: a hit that would cost a heart into a ledge no higher than half her Collision Box Height now puts her on top in a Faceplant (Ricky's yes)
 - 2026-12-14 18:52 | Nightly-backlog | backlog: Level Intro, part 1 of the level start animations: camera sweep and 3, 2, 1, Go! at an official level's start and Restart
@@ -606,3 +609,27 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-14 21:15 | Nightly-perf | perf: slice 13 measured (nothing changed there); built two answered BACKLOG entries: Tavern Account library starts after the first frame, SWEEP-PERF A/B rule; report sweep-reports/2026-12-14-2115-perf.md; 7 min, efficiency 82
 - 2026-12-14 22:58 | Nightly-gameplay-edges | gameplay-edges: slice 13 and 6 backlog entries (cave sky slits, Escape as Back, hearts wrap, recorder count, rig paste helper, numpy-free close-ups); fixed Esc in Add Lock and a preview tool restoring a pose the page lacks; report sweep-reports/2026-12-14-2230-gameplay-edges.md; 28 min, efficiency 65
 - 2026-12-15 00:09 | Nightly-path-editor-edges | path-editor-edges: slice 7 (tools/, workflows) and own items; Width and text numbers from files, X/Z box limits, joined chains past 61, fonts in setup.sh, bake_models.py runs again; report sweep-reports/2026-12-15-0000-path-editor-edges.md; 9 min, efficiency 78
+- 2026-12-15 01:15 | Nightly-tests | tests: characters 1/2; 7 pass, added strafe_streaks test (+__streaks hook); report sweep-reports/2026-12-15-0115-tests.md; 9 min, efficiency 85
+- 2026-12-15 11:36 | v218.12 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests; version 218.8 to 218.12; 33 parked BACKLOG entries deleted; no SQL change
+- 2026-12-15 17:30 | Nightly-backlog | backlog: 8 items (Runner's Pose level start, SWEEPS testing wording x3, start_level, rebuild.py, Glance-off, trace) and the frozen countdown animation; report sweep-reports/2026-12-15-1730-backlog.md; 16 min, efficiency 82
+- 2026-12-15 18:48 | main (docs) | SWEEPS.md: every sweep report and message gives both usage readings, weekly and five-hour / 12 (Ricky)
+- 2026-12-15 17:38 | Nightly-backlog | backlog: Level start animations, part 3: Path Editor Start Animation setting with Runner's Pose (Molly leaves at Runner's Pose speed on Go!); she animates during the countdown
+- 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): SWEEPS.md, test commands run with the tool's 250 s timeout, in the foreground
+- 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): SWEEPS.md, a new test is run alone before run_area.py
+- 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): SWEEPS.md writes --only name,name
+- 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): tools/rebuild.py runs the after-every-edit steps and prints only failures
+- 2026-12-15 17:42 | Nightly-backlog | backlog: Efficiency (approved): start_level helper in tests/lib/rig.py, used by the level tests that repeated the clicks
+- 2026-12-15 17:46 | Nightly-backlog | backlog: Glance-off: run or held into a ledge face at a slant she now slides along it instead of staying pinned
+- 2026-12-15 17:46 | Nightly-backlog | backlog: Efficiency (approved): trace(pg, seconds) helper in tests/lib/check.py
+- 2026-12-15 17:30 | Nightly-backlog | backlog: 8 items (Runner's Pose level start, SWEEPS testing wording x3, start_level, rebuild.py, Glance-off, trace) and the frozen countdown animation; report sweep-reports/2026-12-15-1730-backlog.md; 16 min, efficiency 82
+- 2026-12-15 18:51 | v218.13 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 218.12 to 218.13; 8 parked BACKLOG entries deleted; no SQL change
+- 2026-12-15 20:00 | main (docs) | docs: applied Ricky's answers (2026-12-15 20:00): SWEEPS.md and SWEEP-DIALS.md say the Dials tab is on Sweeps/Trends
+- 2026-12-15 20:03 | main (docs) | docs: 1 question for Ricky in BACKLOG.md (HANDOFF.md behind a publish); benchmark 2026-12-15 20:00
+- 2026-12-15 21:03 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
+- 2026-12-15 22:00 | main (docs) | sweep rules: the backlog sweep turns each answered question into an open task and moves it from the questions section to Planned (Ricky)
+- 2026-12-15 22:07 | main (docs) | rules (Ricky): sweeps also check Planned and Built before asking; the other-session check no longer goes by file age; docs benchmark applies recommended answers and no-branch questions go to BACKLOG.md where those rules apply
+- 2026-12-15 22:11 | main (docs) | CLAUDE.md: delete stale information when updating HANDOFF.md (Ricky)
+- 2026-12-15 22:16 | main (Docs page) | Dials: edits:bugs 2 to 3, edits:gameplay-edges any to 3, edits:path-editor-edges any to 3, edits:perf 2 to 3, efficiency 0 to 1, questions 1 to 2 (Gh_stF_ssil)
+- 2026-12-16 00:20 | Nightly-bugs | bugs: slice 14; physics fixture one sample a line; Save to Game no longer saves the preview's drift lean or armor; Undo refreshes the Mobs, Comet and Brass rows; report sweep-reports/2026-12-16-0000-bugs.md; 20 min, efficiency 76
+- 2026-12-16 01:20 | Nightly-perf | perf: slice 14; built three of its own BACKLOG entries (Dash Line kept while she stands, a hooked-copy test helper, a Rig Editor rebuild timer), nothing found in the slice; report sweep-reports/2026-12-16-0115-perf.md; 5 min, efficiency 80
+- 2026-12-16 02:44 | Nightly-gameplay-edges | gameplay-edges: slice 14 and the cave slivers; fixed most sky slivers at cave mouths, Copy/Apply Settings losing point edits and hair locks, stale Comet sliders after reset; report sweep-reports/2026-12-16-0230-gameplay-edges.md; 15 min, efficiency 70

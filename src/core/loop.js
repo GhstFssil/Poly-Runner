@@ -223,7 +223,7 @@
       body.position.y += (0.12 - body.position.y) * sb;
     }
     // Runner's Pose: a sprinter's crouch (the body lowers and tips; the clip folds the limbs).
-    rpBlend += ((rpHold > 0.05 ? 1 : 0) - rpBlend) * Math.min(1, dt * 9);
+    rpBlend += ((rpHold > 0.05 || introRun ? 1 : 0) - rpBlend) * Math.min(1, dt * 9);
     if (rpBlend > 0.001) {
       var rb = rpBlend;
       body.rotation.x += (-0.85 - body.rotation.x) * rb;
@@ -241,7 +241,7 @@
       var db = driftBlend;
       body.position.y += (-0.32 - body.position.y) * db * 0.6;
     }
-    if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(sdt, Math.abs(speed) / TILE); }
+    if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(waiting && playing ? dt : sdt, Math.abs(speed) / TILE); }   // (through the Level Intro she stands and breathes, or takes her start pose)
     cometPose(sdt); brassPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply
     // Pitch with her travel up and down (not over the special poses, which set their own body angle)
     var pk = pitchLean * (1 - Math.max(slideBlend, rpBlend, fpBlend));
