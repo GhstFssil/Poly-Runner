@@ -65,9 +65,13 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261215) path-editor-edges: tools/mk_electron.py and tools/package.py look replaced by build_release.py (package.py can also keep removed files in an old zip on a second run); delete both, and the font lines in tests/setup.sh?; Rec: yes (60%); tools/, tests/setup.sh, tests/core/repo_paths.py
   - A (Ricky, 2026-12-15): yes
 - [ ] (R261206) backlog: Level start animations, part 2, the boxer hop (jumping back and forth, chosen per level in the Path Editor's Start Animation): the built-in models only get a new animation by baking them again into src/data/, which sweeps may not change; build it in a session you start?; Rec: yes (60%); src/characters/rig-editor.html, tools/bake_models.py; asked 2026-12-15
+  - A (Ricky, 2026-12-15): no
 - [ ] (C261215) backlog: Glance-off: while she is held into a wall at a slant, the once-a-second bump still takes 30 Zips and shakes the camera, so she slides slowly; exempt an unbroken slide along the face?; Rec: yes (65%); src/physics/ground.js physMove bumps; asked 2026-12-15
+  - A (Ricky, 2026-12-15): yes
 - [ ] (C261215) backlog: tests/chk.py exits 0 even when a check fails, so the commands chained after it still run; make it exit 1?; Rec: yes (85%); tests/chk.py; asked 2026-12-15
+  - A (Ricky, 2026-12-15): yes
 - [ ] (C261215) docs: [fact] HANDOFF.md stops at v218.8: at the end of the first Done bullet add "2026-12-15: v218.12 (11:36; `next` and five `Nightly-*` branches) and v218.13 (18:51; `next`, `Nightly-backlog`) published with the Publish button."; keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done
+  - A (Ricky, 2026-12-15): yes
 
 ## Nightly sweep suggestions
 
