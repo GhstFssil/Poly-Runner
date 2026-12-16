@@ -9,6 +9,10 @@ R="document.getElementById('rigHost').shadowRoot"
 BUILT="()=>{var h=document.getElementById('rigHost');if(!h||h.hidden||!h.__rigdbg)return false;var d=h.__rigdbg();return !!d.sk&&!d.isDirty()}"
 # nothing left to rebuild (true when the editor is closed)
 SETTLED="()=>{var h=document.getElementById('rigHost');if(!h||h.hidden||!h.__rigdbg)return true;return !h.__rigdbg().isDirty()}"
+def start_level(pg, n, ms=30000):
+    """From any menu: Title, Levels, Level n and the last-played character, then the wait for play."""
+    pg.evaluate("(ids)=>ids.forEach(function(i){var e=document.getElementById(i);if(e)e.click()})", ['bTitle', 'bLevels', 'bLevel%d' % n, 'pcLast'])
+    return until(pg, "()=>__dbg().playing", ms)
 class Rig:
     def __init__(self, w=1280, h=900, html=None, dark=False, draw=True, storage=None):
         self.pw=sync_playwright().start()
@@ -57,6 +61,10 @@ class Rig:
     def P(self, key): return self.ev("k=>document.getElementById('rigHost').__rigdbg().P[k]", key)
     def mesh(self):
         return self.ev("""()=>{var d=document.getElementById('rigHost').__rigdbg(),m=d.sk;if(!m)return {none:1,dirty:d.isDirty()};var a=m.geometry.attributes.position.array,w=m.geometry.attributes.skinWeight.array,nan=0,wn=0,mx=0,i;for(i=0;i<a.length;i++){if(!isFinite(a[i]))nan++;else if(Math.abs(a[i])>mx)mx=Math.abs(a[i]);}for(i=0;i<w.length;i++)if(!isFinite(w[i]))wn++;return {tris:a.length/9,nan:nan,wnan:wn,max:+mx.toFixed(2),ms:Math.round(d.rebuildMs()),dirty:d.isDirty()}}""")
+    def paste(self, o, settle=True):
+        """Apply Pasted Settings; o is the settings (a dict) or the box's text."""
+        self.ev("(s)=>{var R=document.getElementById('rigHost').shadowRoot;R.querySelector('#json').value=s;R.querySelector('#applyJson').click()}", o if isinstance(o,str) else json.dumps(o))
+        if settle: self.settle()
     def status(self): return self.ev(self.q('#status')+".textContent")
     def shot(self, name, sel=None):
         p='/tmp/polyrun-work/shots/%s.png'%name

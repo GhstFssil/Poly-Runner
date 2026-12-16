@@ -6,7 +6,7 @@ D="document.getElementById('rigHost').__rigdbg()"
 g=Rig(draw=False); g.open()
 DEF=json.loads(g.ev("JSON.stringify(%s.DEF)"%D))
 bad={'Shin.len':0,'sides':1e9,'m.jump.3.t':0.05,'m.jump.5.t':0.02,'cSuit':'banana','stat.grip':-4,'runF.dur':-2,'nonsense':5}
-g.ev("(s)=>{var R=document.getElementById('rigHost').shadowRoot;R.querySelector('#json').value=s;R.querySelector('#applyJson').click()}", json.dumps(bad))
+g.paste(bad, settle=False)
 chk('the paste is applied', until(g.pg, "()=>/^Applied \\d+ settings to Molly/.test(%s.textContent)"%g.q('#status'), 5000), g.status())
 chk('7 of the 8 keys count', g.status().startswith('Applied 7 settings'), g.status())
 held={'Shin.len':0.5,'sides':48,'cSuit':DEF['cSuit'],'runF.dur':0.05,'nonsense':None,'stat.grip':None}   # v213's limits
