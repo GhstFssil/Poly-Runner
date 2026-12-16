@@ -48,6 +48,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick.; on Nightly-perf
 - [x] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing; tests/lib, SWEEP-PERF.md The work.; on Nightly-perf
 - [x] (C261214) gameplay-edges: Sky slivers on the trench floor in front of a cave mouth, mostly closed (a missing triangle in the lining; the slit left over is asked below); on Nightly-gameplay-edges
+- [x] (C261215) path-editor-edges: Old build tools tools/mk_electron.py and tools/package.py deleted, with their font lines in tests/setup.sh; on Nightly-path-editor-edges
 
 ## Nightly Sweep Questions
 - [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
@@ -60,10 +61,8 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-14): No, leave it.
 - [ ] (C261214) tests: Efficiency: when a test part comes round again, reread only the tests added or changed since its last night (tonight 13 unchanged, sound tests were reread for nothing); Q: make it?; Rec: yes (60%); SWEEP-TESTS.md, The work, step 3
   - A (Ricky, 2026-12-14): yes
-- [ ] (C261215) path-editor-edges: The three built-in models were baked 2026-12-01 and a fresh bake differs in the face mesh only (18 to 24 fewer points each; not compared by eye); bake them again?; Rec: yes (55%); tools/bake_models.py, src/data/*.glb
+- [x] (C261215) path-editor-edges: The three built-in models were baked 2026-12-01 and a fresh bake differs in the face mesh only (18 to 24 fewer points each; not compared by eye); bake them again?; Rec: yes (55%); tools/bake_models.py, src/data/*.glb; declined 2026-12-16
   - A (Ricky, 2026-12-15): no
-- [ ] (C261215) path-editor-edges: tools/mk_electron.py and tools/package.py look replaced by build_release.py (package.py can also keep removed files in an old zip on a second run); delete both, and the font lines in tests/setup.sh?; Rec: yes (60%); tools/, tests/setup.sh, tests/core/repo_paths.py
-  - A (Ricky, 2026-12-15): yes
 - [ ] (R261206) backlog: Level start animations, part 2, the boxer hop (jumping back and forth, chosen per level in the Path Editor's Start Animation): the built-in models only get a new animation by baking them again into src/data/, which sweeps may not change; build it in a session you start?; Rec: yes (60%); src/characters/rig-editor.html, tools/bake_models.py; asked 2026-12-15
   - A (Ricky, 2026-12-15): no
 - [ ] (C261215) backlog: Glance-off: while she is held into a wall at a slant, the once-a-second bump still takes 30 Zips and shakes the camera, so she slides slowly; exempt an unbroken slide along the face?; Rec: yes (65%); src/physics/ground.js physMove bumps; asked 2026-12-15
@@ -78,6 +77,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261216) gameplay-edges: A thin sky slit is still there low beside a cave mouth, mostly seen from low on the far side; closing it needs a new backing wall behind the trench sides; Q: build it in a session?; Rec: yes (55%); src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes
 - [ ] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page also resets every mob's stats, though the Mobs page has its own reset; Q: should Reset All leave the mobs alone?; Rec: yes (55%); src/characters/rig-editor.html, resetAll
 - [ ] (C261216) gameplay-edges: Efficiency: a shared tests/lib probe that renders a view with magenta sky and counts the holes, so seam and gap checks are not rewritten each night; Q: make it?; Rec: yes (60%); tests/lib, tests/sandbox/cave_sky.py
+- [ ] (C261216) path-editor-edges: Efficiency: the sweep file still names the deleted tools/mk_electron.py and calls one-line level files possibly empty; point it at build_release.py and say level files are one line; Q: make it?; Rec: yes (85%); SWEEP-PATH-EDITOR-EDGES.md, slices 6 to 8
 
 ## Nightly sweep suggestions
 
@@ -105,3 +105,4 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261209) tests: Missing test: Paste after a reload, Ctrl+V pastes what was copied before the page was reloaded (the copy is kept in browser storage, polyrunner-pe-clip); path-editor.html copySel / pasteClip.
 - [ ] (C261214) tests: Missing test: Jumping Ramp, running off it launches her and a jump in its checkered last stretch gives a Style Boost; src/sandbox/sandbox.js ramps
 - [ ] (C261214) tests: Missing test: a sign stamp stands in the game as a post and board carrying its text; src/sandbox/sandbox.js "Signs"
+- [ ] (C261216) path-editor-edges: Missing test: each shipped level file opens in the Path Editor and saves back with nothing lost beyond heading becoming rot and the ignored trapped; tests/path_editor, src/data/*.json
