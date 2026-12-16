@@ -613,3 +613,12 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-15 11:36 | v218.12 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests; version 218.8 to 218.12; 33 parked BACKLOG entries deleted; no SQL change
 - 2026-12-15 17:30 | Nightly-backlog | backlog: 8 items (Runner's Pose level start, SWEEPS testing wording x3, start_level, rebuild.py, Glance-off, trace) and the frozen countdown animation; report sweep-reports/2026-12-15-1730-backlog.md; 16 min, efficiency 82
 - 2026-12-15 18:48 | main (docs) | SWEEPS.md: every sweep report and message gives both usage readings, weekly and five-hour / 12 (Ricky)
+- 2026-12-15 17:38 | Nightly-backlog | backlog: Level start animations, part 3: Path Editor Start Animation setting with Runner's Pose (Molly leaves at Runner's Pose speed on Go!); she animates during the countdown
+- 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): SWEEPS.md, test commands run with the tool's 250 s timeout, in the foreground
+- 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): SWEEPS.md, a new test is run alone before run_area.py
+- 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): SWEEPS.md writes --only name,name
+- 2026-12-15 17:38 | Nightly-backlog | backlog: Efficiency (approved): tools/rebuild.py runs the after-every-edit steps and prints only failures
+- 2026-12-15 17:42 | Nightly-backlog | backlog: Efficiency (approved): start_level helper in tests/lib/rig.py, used by the level tests that repeated the clicks
+- 2026-12-15 17:46 | Nightly-backlog | backlog: Glance-off: run or held into a ledge face at a slant she now slides along it instead of staying pinned
+- 2026-12-15 17:46 | Nightly-backlog | backlog: Efficiency (approved): trace(pg, seconds) helper in tests/lib/check.py
+- 2026-12-15 17:30 | Nightly-backlog | backlog: 8 items (Runner's Pose level start, SWEEPS testing wording x3, start_level, rebuild.py, Glance-off, trace) and the frozen countdown animation; report sweep-reports/2026-12-15-1730-backlog.md; 16 min, efficiency 82

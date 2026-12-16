@@ -831,6 +831,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     </div>
     <label class="f">Ground<select id="terrain"><option value="">Flat Patchy Grass</option><option value="level1">Grass Canyon's Generated Terrain</option><option value="level2">Oceana Crags Act 1's Generated Terrain</option><option value="crags2">Oceana Crags Act 2's Generated Terrain (endless rock to a shore at Z +100, then sea)</option><option value="grass">Bumpy Grass (Grass Canyon's rolling ground only)</option><option value="ocean">Open Ocean (Oceana Crags' sea only)</option><option value="crags">Crags (the jagged rock of Oceana Crags only)</option><option value="giant">Giant Hill (one enormous hill, for Sunset Hill)</option><option value="sunset">Sunset Hill (the hill with wandering slopes, ravines and trees, under a sunset sky)</option></select></label>
     <div id="lvset" style="display:flex;flex-direction:column;gap:6px">
+      <label class="f" title="During the 3, 2, 1 countdown. Runner's Pose: Molly waits crouched and leaves at Runner's Pose speed on Go!">Start Animation<select id="lvstart"><option value="">None</option><option value="runner">Runner's Pose</option></select></label>
       <label class="f">Time Limit (seconds; 0 = no clock)<input id="tlim" type="number" min="0" max="36000" step="1" value="0"></label>
       <div class="f" style="gap:4px"><span>Score Needed for Each Rank (E is anything below D)</span>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
@@ -1955,13 +1956,13 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
 
   function afterEdit(rerender) {
     ensureLayers(); ensureIds();
-    build(); $('terrain').value = S.terrain || ''; $('tlim').value = S.timeLimit || 0; ['S', 'A', 'B', 'C', 'D'].forEach(function (k) { $('rk' + k).value = S.ranks && S.ranks[k] !== undefined ? S.ranks[k] : DEFR[k]; }); if (rerender) { renderPieces(); $('width').value = S.width; }
+    build(); $('terrain').value = S.terrain || ''; $('tlim').value = S.timeLimit || 0; $('lvstart').value = S.startAnim || ''; ['S', 'A', 'B', 'C', 'D'].forEach(function (k) { $('rk' + k).value = S.ranks && S.ranks[k] !== undefined ? S.ranks[k] : DEFR[k]; }); if (rerender) { renderPieces(); $('width').value = S.width; }
     var e = samples[PEND.length ? samples.length - 1 : 0] || { x: 0, z: 0, y: 0 }, e0 = samples.filter(function (q) { return q.s < STRIDE; }).pop() || e;
     $('stats').textContent = 'Path 1: length ' + Math.round(e0.s) + ', ends at X ' + Math.round(e0.x) + ', Z ' + Math.round(e0.z) + ', rise ' + Math.round(e0.y) + (PEND.length > 1 ? '   (' + PEND.length + ' paths in all)' : '');
     var c = {}; S.objs.forEach(function (o) { c[o.t] = (c[o.t] || 0) + 1; });
     $('counts').textContent = Object.keys(NAMES).filter(function (k) { return c[k]; }).map(function (k) { return c[k] + ' ' + NAMES[k].toLowerCase() + (c[k] > 1 && k !== 'tip' ? 's' : ''); }).join(' · ') || 'No stamps yet';
     var R = function (v) { return Math.round(v * 10) / 10; };
-    $('json').value = JSON.stringify({ version: 2, width: S.width, terrain: S.terrain || undefined, timeLimit: S.timeLimit || undefined, ranks: S.ranks && Object.keys(DEFR).some(function (k) { return S.ranks[k] !== undefined && S.ranks[k] !== DEFR[k]; }) ? S.ranks : undefined, pieces: S.pieces, extraPaths: S.more && S.more.length ? S.more.map(function (m) { return { x: m.x || 0, z: m.z || 0, heading: m.th || 0, rise: m.y || 0, layer: m.layer !== undefined && m.layer !== S.layers[0].id ? m.layer : undefined, pieces: m.pieces }; }) : undefined, layers: S.layers.length > 1 || S.layers[0].name !== 'Layer 1' || S.layers[0].vis === false || S.layers[0].lock ? S.layers.map(function (l) { return { id: l.id, name: l.name, visible: l.vis !== false, locked: !!l.lock }; }) : undefined, pathLayer: S.pathLayer !== undefined && S.pathLayer !== S.layers[0].id ? S.pathLayer : undefined, motion: { clock: 'the level\'s own clock, never time since a platform loaded', offset: 'travel / 2 * sin(2 * pi * (T + phase) / period)' }, objects: S.objs.map(function (o) {
+    $('json').value = JSON.stringify({ version: 2, width: S.width, terrain: S.terrain || undefined, timeLimit: S.timeLimit || undefined, startAnim: S.startAnim || undefined, ranks: S.ranks && Object.keys(DEFR).some(function (k) { return S.ranks[k] !== undefined && S.ranks[k] !== DEFR[k]; }) ? S.ranks : undefined, pieces: S.pieces, extraPaths: S.more && S.more.length ? S.more.map(function (m) { return { x: m.x || 0, z: m.z || 0, heading: m.th || 0, rise: m.y || 0, layer: m.layer !== undefined && m.layer !== S.layers[0].id ? m.layer : undefined, pieces: m.pieces }; }) : undefined, layers: S.layers.length > 1 || S.layers[0].name !== 'Layer 1' || S.layers[0].vis === false || S.layers[0].lock ? S.layers.map(function (l) { return { id: l.id, name: l.name, visible: l.vis !== false, locked: !!l.lock }; }) : undefined, pathLayer: S.pathLayer !== undefined && S.pathLayer !== S.layers[0].id ? S.pathLayer : undefined, motion: { clock: 'the level\'s own clock, never time since a platform loaded', offset: 'travel / 2 * sin(2 * pi * (T + phase) / period)' }, objects: S.objs.map(function (o) {
       var r = { type: o.t, id: o.id }; if (o.hm === 'ind' && (o.t === 'ledge' || o.t === 'hill' || o.t === 'crag')) r.heightMode = 'independent'; else if (o.hm === 'sup' && (o.t === 'ledge' || o.t === 'hill' || o.t === 'crag')) r.heightMode = 'supersede'; else if (o.hm === 'add' && o.t === 'patch') r.heightMode = 'additive'; if (o.layer !== undefined && o.layer !== S.layers[0].id) r.layer = o.layer; if (o.s !== undefined) { r.s = R(o.s); r.u = R(o.u); } else { r.x = R(o.x); r.z = R(o.z); }
       if (o.rot) r.rot = o.rot; if (o.y) r.y = o.y; if (o.ya !== undefined) r.yAbs = o.ya; if (o.noat) r.noAttach = true;
       if (o.t === 'tree' && o.ex) { r.exact = true; r.trunkHeight = o.tH; r.trunkWidth = o.tW; r.canopyHeight = o.cH; r.canopyWidth = o.cW; }
@@ -2116,6 +2117,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var DEFR = { S: 800000, A: 720000, B: 640000, C: 560000, D: 480000 };
   $('tlim').onchange = function () { snap(); S.timeLimit = Math.max(0, parseFloat(this.value) || 0); afterEdit(false); };
   ['S', 'A', 'B', 'C', 'D'].forEach(function (k) { $('rk' + k).onchange = function () { snap(); S.ranks = S.ranks || {}; ['S', 'A', 'B', 'C', 'D'].forEach(function (q) { S.ranks[q] = S.ranks[q] === undefined ? DEFR[q] : S.ranks[q]; }); S.ranks[k] = Math.max(0, parseFloat(this.value) || 0); afterEdit(false); }; });
+  $('lvstart').onchange = function () { snap(); S.startAnim = this.value; afterEdit(false); };
   $('terrain').onchange = function () { snap(); S.terrain = this.value; afterEdit(false); };
   $('undo').onclick = undo;
   var raf = 0, t0 = 0;
@@ -2173,7 +2175,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     var S0 = S, snapped = false, unk = 0;                        // unk: stamps of a type the editor doesn't know, left out
     try {
       var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap(); snapped = true;
-      S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { fileNums(m); return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: Math.max(2, Math.min(40, +j.width || 9)), pieces: j.pieces, terrain: j.terrain || '', timeLimit: +j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).map(fileNums).filter(function (r) { if (r && Object.prototype.hasOwnProperty.call(NAMES, r.type)) return true; unk++; return false; }).map(function (r) {
+      S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { fileNums(m); return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: Math.max(2, Math.min(40, +j.width || 9)), pieces: j.pieces, terrain: j.terrain || '', timeLimit: +j.timeLimit || 0, startAnim: j.startAnim === 'runner' ? 'runner' : '', ranks: j.ranks || null, objs: (j.objects || []).map(fileNums).filter(function (r) { if (r && Object.prototype.hasOwnProperty.call(NAMES, r.type)) return true; unk++; return false; }).map(function (r) {
         var o = { t: r.type, rot: r.rot || 0, y: r.y || 0 }; if (typeof r.yAbs === 'number') o.ya = r.yAbs; if (r.noAttach) o.noat = true; if (r.s !== undefined) { o.s = r.s; o.u = r.u || 0; } else { o.x = r.x || 0; o.z = r.z || 0; }   // a file missing Across, X or Z: 0, as a reopened save reads it (not NaN)
         if (r.type === 'toxic') { o.w = r.width || r.size || 12; o.d = r.length || r.size || 12; }
         if (r.type === 'door') {
@@ -10142,6 +10144,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             physSpeedTo(0); stepLen = 0; blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
             fx = btx / btl; fz = btz / btl; physHeadingTo(Math.atan2(-fx, -fz)); stepLen = speed * cfac * hdt;
+            var ax = ox + fx * stepLen + bumpNX * 0.02, az = oz + fz * stepLen + bumpNZ * 0.02;   // and this step is taken along it: held at a slant, every step runs into the face, so turning her alone left her pinned there
+            if (groundH(ax, az) <= pp.y + CLIMB_SLOPE * stepLen + 0.03) { pp.x = ax; pp.z = az; collide(); }
           } else if (ledgeHit) {                              // a ledge face that stopped the step but is not being run into (along it, or its sampled face points away): she cannot move, so her speed goes too, instead of staying on while she stands pinned
             physSpeedTo(0); stepLen = 0; blocked = true;
           }
@@ -11068,7 +11072,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function sbFileNums(r) { if (r) SB_FILE_NUMS.forEach(function (k) { if (typeof r[k] === 'string') r[k] = parseFloat(r[k]) || 0; }); return r; }   // a number a layout gives as text reads as the Path Editor's boxes read it: not a number is 0
   function sbBuild(j) {
     j = j || {};
-    var B = { winds: [], windP: [], windH: null, discs: [], width: Math.max(2, Math.min(40, +j.width || 9)), terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
+    var B = { winds: [], windP: [], windH: null, discs: [], width: Math.max(2, Math.min(40, +j.width || 9)), terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), startAnim: j.startAnim === 'runner' ? 'runner' : '', ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
     var sm = B.samples, x = 0, z = 0, th = 0, s = 0, y0b = (deckGround(j.terrain) ? L2_Y : 0), y = y0b, STEP = 4;      // Oceana Crags' path runs at 40
     var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { sbFileNums(e); return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
     B.pathStart = []; B.pathEnd = [];
@@ -12571,6 +12575,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }       // the ground is rebuilt for the new layout (its old tiles freed, as updateChunks does)
     level = 3; newRun(); TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; timeLeft = TIME_LIMIT; sbMakeMeshes(); sbRampInit(); sbBoostZones();   /* after the meshes: Oceana's slab of path is marked out while they are made, and a ramp's foot can stand on it */
     spawnStart(); begin();
+    if (SB.startAnim) introStart();                              // a layout with a Start Animation has the Level Intro, official or not
   }
   function spawnStart() {                                   // a layout's own Player start if it has one, else the beginning of the path
     var sp0 = level === 3 && SB && SB.startPt;
@@ -15139,11 +15144,16 @@ var CHANGELOG = [
   // ---- Level Intro: at an official level's start (and Restart) the camera sweeps from low in front of her round to its place while "3, 2, 1, Go!" counts down; she and the clock wait for Go! ----
   var INTRO_SECS; if (INTRO_SECS === undefined) INTRO_SECS = 3;   // (the test copy sets 0: no intro)
   var introT = 0, introGoT = 0, introEl = document.getElementById('intro');
-  function introStart() { introT = INTRO_SECS; introGoT = 0; introTick(0); }
-  function introStop() { introT = 0; introGoT = 0; introEl.hidden = true; }
+  var introRun = false;   // a Runner's Pose start (the layout's Start Animation; Molly only, as the pose is hers): she waits in the pose and leaves it at Runner's Pose speed on Go!
+  function introStart() {
+    introT = INTRO_SECS; introGoT = 0; introRun = introT > 0 && isMolly() && SB.startAnim === 'runner';
+    if (introRun) rpBlend = 1;                                   // in the pose from the first frame
+    introTick(0);
+  }
+  function introStop() { introT = 0; introGoT = 0; introRun = false; introEl.hidden = true; }
   function introEase() { var k = introT > 0 ? introT / INTRO_SECS : 0; return k * k * (3 - 2 * k); }   // 1 at the start of the sweep, 0 once the camera is in its place
   function introTick(dt) {                                       // dt: 0 while the game is paused
-    if (introT > 0) { jumpBuf = 0; introT -= dt; if (introT <= 0) { introT = 0; introGoT = 0.8; } } else if (introGoT > 0) introGoT -= dt;
+    if (introT > 0) { jumpBuf = 0; introT -= dt; if (introT <= 0) { introT = 0; introGoT = 0.8; if (introRun) { introRun = false; physSpeedTo(RP_SPEED); } } } else if (introGoT > 0) introGoT -= dt;
     var txt = introT > 0 ? String(Math.ceil(introT * 3 / INTRO_SECS)) : introGoT > 0 ? 'Go!' : '';
     introEl.hidden = !txt || !playing;
     if (txt && introEl.textContent !== txt) { introEl.textContent = txt; introEl.style.animation = 'none'; void introEl.offsetWidth; introEl.style.animation = ''; }   // each one slashes in afresh
@@ -16352,7 +16362,7 @@ function showScreen(name) {                                // the menu shows one
   on('bMapL2', function () { showLevelMap(2); });
   on('bMapL3', function () { showLevelMap(3); });
   on('bLvMapBack', function () { showScreen('levels'); });
-  on('gostart', function () { newRun(); spawnStart(); begin(); if (level === 3 && SB && SB.official) introStart(); });
+  on('gostart', function () { newRun(); spawnStart(); begin(); if (level === 3 && SB && (SB.official || SB.startAnim)) introStart(); });
   var scoreTimer = 0, scoreE = 0, scoreLast = 0, scoreDone = false, clearTimer = 0, scoreSpace = false, scoreSpaceWait = false, SCORE_SLOW = 5, SCORE_FAST_MS = 2000;   // the count runs 5 times slower than its timeline; holding Space plays the whole thing in about 2 seconds
   var RATINGS = [[800000, 'S', '#e8a400'], [720000, 'A', '#2e9b4b'], [640000, 'B', '#2b7fd0'], [560000, 'C', '#8a5ad0'], [480000, 'D', '#c9602b'], [0, 'E', '#7a6a5a']];
   function fmtScore(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -16712,7 +16722,7 @@ function showScreen(name) {                                // the menu shows one
       body.position.y += (0.12 - body.position.y) * sb;
     }
     // Runner's Pose: a sprinter's crouch (the body lowers and tips; the clip folds the limbs).
-    rpBlend += ((rpHold > 0.05 ? 1 : 0) - rpBlend) * Math.min(1, dt * 9);
+    rpBlend += ((rpHold > 0.05 || introRun ? 1 : 0) - rpBlend) * Math.min(1, dt * 9);
     if (rpBlend > 0.001) {
       var rb = rpBlend;
       body.rotation.x += (-0.85 - body.rotation.x) * rb;
@@ -16730,7 +16740,7 @@ function showScreen(name) {                                // the menu shows one
       var db = driftBlend;
       body.position.y += (-0.32 - body.position.y) * db * 0.6;
     }
-    if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(sdt, Math.abs(speed) / TILE); }
+    if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(waiting && playing ? dt : sdt, Math.abs(speed) / TILE); }   // (through the Level Intro she stands and breathes, or takes her start pose)
     cometPose(sdt); brassPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply
     // Pitch with her travel up and down (not over the special poses, which set their own body angle)
     var pk = pitchLean * (1 - Math.max(slideBlend, rpBlend, fpBlend));

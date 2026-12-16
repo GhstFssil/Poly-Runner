@@ -78,6 +78,8 @@
             physSpeedTo(0); stepLen = 0; blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
             fx = btx / btl; fz = btz / btl; physHeadingTo(Math.atan2(-fx, -fz)); stepLen = speed * cfac * hdt;
+            var ax = ox + fx * stepLen + bumpNX * 0.02, az = oz + fz * stepLen + bumpNZ * 0.02;   // and this step is taken along it: held at a slant, every step runs into the face, so turning her alone left her pinned there
+            if (groundH(ax, az) <= pp.y + CLIMB_SLOPE * stepLen + 0.03) { pp.x = ax; pp.z = az; collide(); }
           } else if (ledgeHit) {                              // a ledge face that stopped the step but is not being run into (along it, or its sampled face points away): she cannot move, so her speed goes too, instead of staying on while she stands pinned
             physSpeedTo(0); stepLen = 0; blocked = true;
           }

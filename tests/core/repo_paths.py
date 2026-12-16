@@ -3,7 +3,7 @@ import os, sys, shutil, subprocess, re
 T = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); REPO = os.path.dirname(T)
 sys.path.insert(0, os.path.join(T, 'lib')); from check import chk, done
 
-SCRIPTS = ['tests/setup.sh', 'tests/chk.py', 'tests/mk_test.py', 'tools/mk_pe_embed.py', 'tools/mk_electron.py', 'tools/package.py', 'tools/build.py']
+SCRIPTS = ['tests/setup.sh', 'tests/chk.py', 'tests/mk_test.py', 'tools/mk_pe_embed.py', 'tools/mk_electron.py', 'tools/package.py', 'tools/build.py', 'tools/rebuild.py']
 for f in SCRIPTS:
     s = open(os.path.join(REPO, f)).read()
     chk('no fixed home folder in ' + f, not re.search(r'/home/\w+', s))

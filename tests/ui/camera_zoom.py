@@ -4,7 +4,7 @@ from check import *
 from rig import *
 g = Rig(w=320, h=200, draw=False); pg = g.pg
 def play():
-    pg.evaluate("(ids)=>ids.forEach(function(i){var e=document.getElementById(i);if(e)e.click()})", ['bLevels', 'bLevel1', 'pcLast']); until(pg, "()=>__dbg().playing", 30000); ticks(pg, 0.5)
+    start_level(pg, 1); ticks(pg, 0.5)
 def z(): return pg.evaluate("__state().camZoom")
 def saved(): return pg.evaluate("localStorage.getItem('pr_camzoom')")
 def wheel(dy, n=1): pg.evaluate("a=>{for(var i=0;i<a[1];i++)window.dispatchEvent(new WheelEvent('wheel',{deltaY:a[0],cancelable:true}))}", [dy, n])
