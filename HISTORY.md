@@ -612,3 +612,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-15 01:15 | Nightly-tests | tests: characters 1/2; 7 pass, added strafe_streaks test (+__streaks hook); report sweep-reports/2026-12-15-0115-tests.md; 9 min, efficiency 85
 - 2026-12-15 11:36 | v218.12 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests; version 218.8 to 218.12; 33 parked BACKLOG entries deleted; no SQL change
 - 2026-12-15 17:30 | Nightly-backlog | backlog: 8 items (Runner's Pose level start, SWEEPS testing wording x3, start_level, rebuild.py, Glance-off, trace) and the frozen countdown animation; report sweep-reports/2026-12-15-1730-backlog.md; 16 min, efficiency 82
+- 2026-12-15 18:48 | main (docs) | SWEEPS.md: every sweep report and message gives both usage readings, weekly and five-hour / 12 (Ricky)
