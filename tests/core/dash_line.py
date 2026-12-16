@@ -6,7 +6,7 @@ from rig import *
 import sys, math
 html = sys.argv[1] if len(sys.argv) > 1 else HTML
 g = Rig(w=320, h=200, draw=False, html=html); pg = g.pg
-pg.evaluate("(ids)=>ids.forEach(function(i){var e=document.getElementById(i);if(e)e.click()})", ['bLevels', 'bLevel1', 'pcLast']); until(pg, "()=>__dbg().playing", 30000); ticks(pg, 1)
+start_level(pg, 1); ticks(pg, 1)
 chk('hidden before charging', not pg.evaluate("__dashLine()[0]"))
 pg.evaluate("__st({segs:100,ballOn:true,speed:0})"); ticks(pg, 0.3)
 pg.evaluate("__keys({s:true,w:false})"); ticks(pg, 1.2)

@@ -36,9 +36,13 @@
 - (core) tests/core/level_intro.py, Level Intro: countdown from 3, she and the clock wait, Go!, then she runs (2026-12-14-1845-backlog)
 - (sandbox) tests/sandbox/object_foot.py, Object foot: a wind first felt while Comet skims over it still starts at the lake bed (2026-12-14-1845-backlog)
 - (sandbox) tests/sandbox/blocked_run.py, Blocked run: held against a tunnel's end wall, her speed stays 0 (2026-12-14-1845-backlog)
+- (core) tests/core/level_start_pose.py, a Runner's Pose start animation (2026-12-15 17:30)
+- (path_editor) tests/path_editor/start_animation.py, the Start Animation setting (2026-12-15 17:30)
+- (sandbox) tests/sandbox/glance_off.py, sliding along a ledge face at a slant (2026-12-15 17:30)
 
 ## Time and efficiency by nights
 - 2026-12-12-run2-backlog: 10 min, efficiency 82
 - 2026-12-13-0345-backlog: 15 min, efficiency 80
 - 2026-12-14-0000-backlog: 15 min, efficiency 78
 - 2026-12-14-1845-backlog: 17 min, efficiency 80
+- 2026-12-15-1730-backlog: 16 min, efficiency 82

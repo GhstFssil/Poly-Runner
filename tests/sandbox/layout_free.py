@@ -4,7 +4,7 @@ from check import *
 from rig import *
 J = {'width': 9, 'pieces': [{'t': 'straight', 'len': 200}], 'objects': []}
 g = Rig(w=480, h=320, draw=False); pg = g.pg
-pg.evaluate("(ids)=>ids.forEach(function(i){var e=document.getElementById(i);if(e)e.click()})", ['bTitle', 'bLevels', 'bLevel2', 'pcLast']); until(pg, "()=>__dbg().playing", 60000); frames(pg, 3)
+start_level(pg, 2, 60000); frames(pg, 3)
 n = pg.evaluate("""(function(){var SB=__dbg().SB,own=new Set(),rest=new Set(),mine=[];
   SB.meshes.forEach(function(m){m.traverse(function(o){if(o.geometry)own.add(o.geometry)})});
   var inSB=new Set();SB.meshes.forEach(function(m){m.traverse(function(o){inSB.add(o)})});
