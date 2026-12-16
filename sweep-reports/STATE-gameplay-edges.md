@@ -1,4 +1,4 @@
-Next slice: 13
+Next slice: 14
 
 ## Tests added by nights
 - (core) tests/core/seg_respawn.py, a respawn after losing all hearts picks up no Segs on the line back to the spawn (2026-12-05-gameplay-edges)
@@ -7,9 +7,15 @@ Next slice: 13
 - (characters) tests/characters/barrier_width.py, Molly's collision width is 1.6 in the Barrier (even after a stat change there) and her stats' width again once it ends (2026-12-11-gameplay-edges)
 - (ui) tests/ui/clear_escape.py, Escape during a second Level Cleared headline in one session keeps the clear screen up and the count running, no pause menu (2026-12-12-run2-gameplay-edges)
 - (rig_editor) tests/rig_editor/ringlet_limits.py, a pasted Ringlet Turns or Ringlet Width far past its slider is held (24 / 20x, least 0 / 0.05) and the model rebuilds in seconds, sound (2026-12-13-0645-gameplay-edges)
+- (sandbox) tests/sandbox/cave_sky.py, no sky shows through a cave's mouth (2026-12-14-2230-gameplay-edges)
+- (ui) tests/ui/escape_back.py, Escape acts as Back on the menu screens (2026-12-14-2230-gameplay-edges)
+- (ui) tests/ui/heart_rows.py, hearts wrap after four (2026-12-14-2230-gameplay-edges)
+- (ui) tests/ui/recorder_count.py, the Physics Recorder's Export count keeps up (2026-12-14-2230-gameplay-edges)
+- (rig_editor) tests/rig_editor/tool_keys.py, Esc stops Add Lock; a preview tool never restores a pose the page lacks (2026-12-14-2230-gameplay-edges)
 
 ## Time and efficiency by nights
 - 2026-12-12-gameplay-edges: 13 min, efficiency 70
 - 2026-12-12-run2-gameplay-edges: 14 min, efficiency 72
 - 2026-12-13-0645-gameplay-edges: 8 min, efficiency 78
 - 2026-12-14-0345-gameplay-edges: 34 min, efficiency 62
+- 2026-12-14-2230-gameplay-edges: 28 min, efficiency 65

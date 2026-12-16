@@ -199,7 +199,7 @@
   }
   #hp[hidden] { display: none; }
   #hp .hlabel { display: block; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.22em; color: var(--accent); margin-bottom: 3px; }
-  #hp .hearts { display: flex; gap: 5px; justify-content: center; }
+  #hp .hearts { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: 111px; margin: 0 auto; }   /* four to a row: 4 x 24px + 3 gaps */
   #hp svg { width: 24px; height: 22px; display: block; }
   #hp .heart-full { fill: #e0243a; stroke: #8f1424; stroke-width: 1.5; filter: drop-shadow(0 0 3px rgba(224, 36, 58, 0.55)); }
   #hp .heart-empty { fill: rgba(43, 29, 20, 0.12); stroke: rgba(43, 29, 20, 0.45); stroke-width: 1.5; }
@@ -284,7 +284,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v218.8</div>
+    <div class="ver">v218.13</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -831,6 +831,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     </div>
     <label class="f">Ground<select id="terrain"><option value="">Flat Patchy Grass</option><option value="level1">Grass Canyon's Generated Terrain</option><option value="level2">Oceana Crags Act 1's Generated Terrain</option><option value="crags2">Oceana Crags Act 2's Generated Terrain (endless rock to a shore at Z +100, then sea)</option><option value="grass">Bumpy Grass (Grass Canyon's rolling ground only)</option><option value="ocean">Open Ocean (Oceana Crags' sea only)</option><option value="crags">Crags (the jagged rock of Oceana Crags only)</option><option value="giant">Giant Hill (one enormous hill, for Sunset Hill)</option><option value="sunset">Sunset Hill (the hill with wandering slopes, ravines and trees, under a sunset sky)</option></select></label>
     <div id="lvset" style="display:flex;flex-direction:column;gap:6px">
+      <label class="f" title="During the 3, 2, 1 countdown. Runner's Pose: Molly waits crouched and leaves at Runner's Pose speed on Go!">Start Animation<select id="lvstart"><option value="">None</option><option value="runner">Runner's Pose</option></select></label>
       <label class="f">Time Limit (seconds; 0 = no clock)<input id="tlim" type="number" min="0" max="36000" step="1" value="0"></label>
       <div class="f" style="gap:4px"><span>Score Needed for Each Rank (E is anything below D)</span>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
@@ -1217,8 +1218,9 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var nextId = 1, clock = null;
   function ensureIds() { var m = 0; S.objs.forEach(function (o) { if (o.id !== undefined) m = Math.max(m, o.id); }); nextId = m + 1; S.objs.forEach(function (o) { if (o.id === undefined) o.id = nextId++; }); }
   function byId(id) { for (var i = 0; i < S.objs.length; i++) if (S.objs[i].id === id) return S.objs[i]; return null; }
+  var JOINS = 1000;                                          // how far back a joined chain is followed (a guard against loops)
   function base(o, depth) {                                // where a strip starts: its own spot, or the end of the piece it is joined to
-    if (o.after !== undefined && depth < 60) { var t = byId(o.after); if (t && t !== o) { var e = t.t === 'cave' ? caveEnd(t) : shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
+    if (o.after !== undefined && depth < JOINS) { var t = byId(o.after); if (t && t !== o) { var e = t.t === 'cave' ? caveEnd(t) : shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
     return { x: o.x || 0, z: o.z || 0, th: (o.th || 0) * Math.PI / 180 };
   }
   function shapeAt(o, d, depth) {                          // a point d units along a strip: on the path, or on its own line / arc
@@ -1864,10 +1866,10 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     if (isFinite(lo) && v < lo) v = lo; if (isFinite(hi) && v > hi) v = hi; return v;
   }
   function applyOk(o, k, t, ghost) {                             // set one inspector field (key k, control t) on one stamp
-    if (k === 'X' || k === 'Z') { var p = pos(o), x = k === 'X' ? parseFloat(t.value) || 0 : p.x, z = k === 'Z' ? parseFloat(t.value) || 0 : p.z; place2(o, x, z); }
+    if (k === 'X' || k === 'Z') { var p = pos(o), x = k === 'X' ? boxNum(t) : p.x, z = k === 'Z' ? boxNum(t) : p.z; place2(o, x, z); }
     else if (k === 'after') {
       if (t.value === '') { if (o.after !== undefined) { var b0 = base(o, 0); o.x = b0.x; o.z = b0.z; o.th = b0.th * 180 / Math.PI; delete o.after; o.turn = 0; o.follow = false; } }
-      else { var tid = +t.value, cyc = false, w = byId(tid), g = 0; while (w && g++ < 60) { if (w === o) cyc = true; w = w.after !== undefined ? byId(w.after) : null; } if (!cyc) { o.after = tid; o.turn = 0; o.follow = false; } }
+      else { var tid = +t.value, cyc = false, w = byId(tid), g = 0; while (w && g++ < JOINS) { if (w === o) cyc = true; w = w.after !== undefined ? byId(w.after) : null; } if (!cyc) { o.after = tid; o.turn = 0; o.follow = false; } }
     }
     else if (k === 'follow') {
       if (t.value === '0' && o.follow !== false) {        // cut loose: keep the shape it has now, then it can be edited
@@ -1954,13 +1956,13 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
 
   function afterEdit(rerender) {
     ensureLayers(); ensureIds();
-    build(); $('terrain').value = S.terrain || ''; $('tlim').value = S.timeLimit || 0; ['S', 'A', 'B', 'C', 'D'].forEach(function (k) { $('rk' + k).value = S.ranks && S.ranks[k] !== undefined ? S.ranks[k] : DEFR[k]; }); if (rerender) { renderPieces(); $('width').value = S.width; }
+    build(); $('terrain').value = S.terrain || ''; $('tlim').value = S.timeLimit || 0; $('lvstart').value = S.startAnim || ''; ['S', 'A', 'B', 'C', 'D'].forEach(function (k) { $('rk' + k).value = S.ranks && S.ranks[k] !== undefined ? S.ranks[k] : DEFR[k]; }); if (rerender) { renderPieces(); $('width').value = S.width; }
     var e = samples[PEND.length ? samples.length - 1 : 0] || { x: 0, z: 0, y: 0 }, e0 = samples.filter(function (q) { return q.s < STRIDE; }).pop() || e;
     $('stats').textContent = 'Path 1: length ' + Math.round(e0.s) + ', ends at X ' + Math.round(e0.x) + ', Z ' + Math.round(e0.z) + ', rise ' + Math.round(e0.y) + (PEND.length > 1 ? '   (' + PEND.length + ' paths in all)' : '');
     var c = {}; S.objs.forEach(function (o) { c[o.t] = (c[o.t] || 0) + 1; });
     $('counts').textContent = Object.keys(NAMES).filter(function (k) { return c[k]; }).map(function (k) { return c[k] + ' ' + NAMES[k].toLowerCase() + (c[k] > 1 && k !== 'tip' ? 's' : ''); }).join(' · ') || 'No stamps yet';
     var R = function (v) { return Math.round(v * 10) / 10; };
-    $('json').value = JSON.stringify({ version: 2, width: S.width, terrain: S.terrain || undefined, timeLimit: S.timeLimit || undefined, ranks: S.ranks && Object.keys(DEFR).some(function (k) { return S.ranks[k] !== undefined && S.ranks[k] !== DEFR[k]; }) ? S.ranks : undefined, pieces: S.pieces, extraPaths: S.more && S.more.length ? S.more.map(function (m) { return { x: m.x || 0, z: m.z || 0, heading: m.th || 0, rise: m.y || 0, layer: m.layer !== undefined && m.layer !== S.layers[0].id ? m.layer : undefined, pieces: m.pieces }; }) : undefined, layers: S.layers.length > 1 || S.layers[0].name !== 'Layer 1' || S.layers[0].vis === false || S.layers[0].lock ? S.layers.map(function (l) { return { id: l.id, name: l.name, visible: l.vis !== false, locked: !!l.lock }; }) : undefined, pathLayer: S.pathLayer !== undefined && S.pathLayer !== S.layers[0].id ? S.pathLayer : undefined, motion: { clock: 'the level\'s own clock, never time since a platform loaded', offset: 'travel / 2 * sin(2 * pi * (T + phase) / period)' }, objects: S.objs.map(function (o) {
+    $('json').value = JSON.stringify({ version: 2, width: S.width, terrain: S.terrain || undefined, timeLimit: S.timeLimit || undefined, startAnim: S.startAnim || undefined, ranks: S.ranks && Object.keys(DEFR).some(function (k) { return S.ranks[k] !== undefined && S.ranks[k] !== DEFR[k]; }) ? S.ranks : undefined, pieces: S.pieces, extraPaths: S.more && S.more.length ? S.more.map(function (m) { return { x: m.x || 0, z: m.z || 0, heading: m.th || 0, rise: m.y || 0, layer: m.layer !== undefined && m.layer !== S.layers[0].id ? m.layer : undefined, pieces: m.pieces }; }) : undefined, layers: S.layers.length > 1 || S.layers[0].name !== 'Layer 1' || S.layers[0].vis === false || S.layers[0].lock ? S.layers.map(function (l) { return { id: l.id, name: l.name, visible: l.vis !== false, locked: !!l.lock }; }) : undefined, pathLayer: S.pathLayer !== undefined && S.pathLayer !== S.layers[0].id ? S.pathLayer : undefined, motion: { clock: 'the level\'s own clock, never time since a platform loaded', offset: 'travel / 2 * sin(2 * pi * (T + phase) / period)' }, objects: S.objs.map(function (o) {
       var r = { type: o.t, id: o.id }; if (o.hm === 'ind' && (o.t === 'ledge' || o.t === 'hill' || o.t === 'crag')) r.heightMode = 'independent'; else if (o.hm === 'sup' && (o.t === 'ledge' || o.t === 'hill' || o.t === 'crag')) r.heightMode = 'supersede'; else if (o.hm === 'add' && o.t === 'patch') r.heightMode = 'additive'; if (o.layer !== undefined && o.layer !== S.layers[0].id) r.layer = o.layer; if (o.s !== undefined) { r.s = R(o.s); r.u = R(o.u); } else { r.x = R(o.x); r.z = R(o.z); }
       if (o.rot) r.rot = o.rot; if (o.y) r.y = o.y; if (o.ya !== undefined) r.yAbs = o.ya; if (o.noat) r.noAttach = true;
       if (o.t === 'tree' && o.ex) { r.exact = true; r.trunkHeight = o.tH; r.trunkWidth = o.tW; r.canopyHeight = o.cH; r.canopyWidth = o.cW; }
@@ -2115,6 +2117,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   var DEFR = { S: 800000, A: 720000, B: 640000, C: 560000, D: 480000 };
   $('tlim').onchange = function () { snap(); S.timeLimit = Math.max(0, parseFloat(this.value) || 0); afterEdit(false); };
   ['S', 'A', 'B', 'C', 'D'].forEach(function (k) { $('rk' + k).onchange = function () { snap(); S.ranks = S.ranks || {}; ['S', 'A', 'B', 'C', 'D'].forEach(function (q) { S.ranks[q] = S.ranks[q] === undefined ? DEFR[q] : S.ranks[q]; }); S.ranks[k] = Math.max(0, parseFloat(this.value) || 0); afterEdit(false); }; });
+  $('lvstart').onchange = function () { snap(); S.startAnim = this.value; afterEdit(false); };
   $('terrain').onchange = function () { snap(); S.terrain = this.value; afterEdit(false); };
   $('undo').onclick = undo;
   var raf = 0, t0 = 0;
@@ -2166,11 +2169,13 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     r.onerror = function () { $('msg').textContent = 'Could not read that file.'; };
     r.readAsText(f);
   };
+  var FILE_NUMS = 'rot y s u x z width size length open closed phase speed shutTiltX shutTiltZ openTiltX openTiltZ height slope boost radius breakSpeed tilt spin hitbox sideTravel sidePeriod upTravel upPeriod thickness thick travel period group blowAngle upAngle strength topSpeed onTime offTime slowdown heading bend id layer turn after trunkHeight trunkWidth canopyHeight canopyWidth count seed baseRadius baseRadiusVar heightVar spacing spacingVar soften depth angle curvature carve roll waterAdjust every max linger above below rise arc number'.split(' ');
+  function fileNums(r) { if (r) FILE_NUMS.forEach(function (k) { if (typeof r[k] === 'string') r[k] = parseFloat(r[k]) || 0; }); return r; }   // a number a file gives as text reads as the boxes read it: not a number is 0
   $('load').onclick = function () {
     var S0 = S, snapped = false, unk = 0;                        // unk: stamps of a type the editor doesn't know, left out
     try {
       var j = JSON.parse($('json').value); if (!j.pieces) throw 0; snap(); snapped = true;
-      S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: j.width || 9, pieces: j.pieces, terrain: j.terrain || '', timeLimit: j.timeLimit || 0, ranks: j.ranks || null, objs: (j.objects || []).filter(function (r) { if (r && Object.prototype.hasOwnProperty.call(NAMES, r.type)) return true; unk++; return false; }).map(function (r) {
+      S = { layers: (j.layers || []).map(function (l) { return { id: +l.id, name: String(l.name || 'Layer'), vis: l.visible !== false, lock: !!l.locked }; }), pathLayer: j.pathLayer, more: (j.extraPaths || []).map(function (m) { fileNums(m); return { x: m.x || 0, z: m.z || 0, th: m.heading || 0, y: m.rise || 0, layer: m.layer, pieces: m.pieces || [] }; }), width: Math.max(2, Math.min(40, +j.width || 9)), pieces: j.pieces, terrain: j.terrain || '', timeLimit: +j.timeLimit || 0, startAnim: j.startAnim === 'runner' ? 'runner' : '', ranks: j.ranks || null, objs: (j.objects || []).map(fileNums).filter(function (r) { if (r && Object.prototype.hasOwnProperty.call(NAMES, r.type)) return true; unk++; return false; }).map(function (r) {
         var o = { t: r.type, rot: r.rot || 0, y: r.y || 0 }; if (typeof r.yAbs === 'number') o.ya = r.yAbs; if (r.noAttach) o.noat = true; if (r.s !== undefined) { o.s = r.s; o.u = r.u || 0; } else { o.x = r.x || 0; o.z = r.z || 0; }   // a file missing Across, X or Z: 0, as a reopened save reads it (not NaN)
         if (r.type === 'toxic') { o.w = r.width || r.size || 12; o.d = r.length || r.size || 12; }
         if (r.type === 'door') {
@@ -2210,7 +2215,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         return o; }) };
       var capped = 0; for (var ck = 0; ck <= S.more.length; ck++) if (capPath(ck)) capped++;
       S.objs.forEach(function (o) {                              // a file whose joined pieces loop round (A starts from B, B from A) would crash the editor on every redraw: the piece that closes the loop stands on its own instead
-        var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < 100) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
+        var w = o.after !== undefined ? byId(o.after) : null, g = 0, cyc = false; while (w && g++ < JOINS) { if (w === o) { cyc = true; break; } w = w.after !== undefined ? byId(w.after) : null; }
         if (cyc) { delete o.after; o.turn = 0; o.follow = false; if (o.x === undefined && o.s === undefined) { o.x = 0; o.z = 0; } }
       });
       setSel(-1); afterEdit(true); renderInsp(); fitView(); $('msg').textContent = (unk ? 'Loaded. Left out ' + unk + ' stamp' + (unk === 1 ? '' : 's') + ' of a type the editor does not know.' : 'Loaded.') + (capped ? ' ' + (capped === 1 ? 'A path was' : capped + ' paths were') + ' longer than ' + STRIDE + ': stopped at that length.' : '');
@@ -8731,7 +8736,7 @@ function toolsInit(stage){
     if(!ui.adding||e.button!==0||ui.mode==='barrier'||PAGE==='mobs')return;var d0=scr(e);e.stopPropagation();
     function up(ev){window.removeEventListener('pointerup',up);var d1=scr(ev);if(Math.hypot(d1[0]-d0[0],d1[1]-d0[1])<=5)lockPlace(d1);}
     window.addEventListener('pointerup',up);},true);
-  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.adding&&!HOST.hidden){lockAdding(false);}});
+  window.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.adding&&!HOST.hidden){lockAdding(false);}},true);   /* capture: the editor stops its keys on the way up */
   stage.addEventListener('pointerdown',function(e){                /* capture: ahead of the view's own drag */
     if(ui.adding)return;
     if(tool!=='draw'||e.button!==0||ui.mode==='barrier'||PAGE==='mobs')return;
@@ -9205,10 +9210,9 @@ function setPage(pg){
   if(pg==='mobs'&&tool)toolSet(null);
   SR.querySelectorAll('#pages button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.pg===pg));});
   $('#rigH1').textContent=pg==='mobs'?'Mobs':CHARNAME[c]+': Rig Editor';
-  if(pg==='comet'&&ui.mode==='barrier')setMode('run');
-  if(pg==='brass'&&/^(barrier|set|step)$/.test(ui.mode))setMode('run');   /* Brass has no Barrier, Runner's Pose or Strafe */
-  if(pg!=='comet'&&/^c[A-Z]/.test(ui.mode))setMode('run');
-  if(pg!=='brass'&&/^b[A-Z]/.test(ui.mode))setMode('run');
+  var lacks=function(m){return pg==='comet'&&m==='barrier'||pg==='brass'&&/^(barrier|set|step)$/.test(m)||pg!=='comet'&&/^c[A-Z]/.test(m)||pg!=='brass'&&/^b[A-Z]/.test(m);};   /* a pose this page has no button for (Brass has no Barrier, Runner's Pose or Strafe) */
+  if(lacks(ui.mode))setMode('run');
+  if(toolPrev&&lacks(toolPrev))toolPrev='run';   /* and the one a preview tool would put back */
   if(pg==='mobs'){minDirty=true;try{renderMinions();}catch(e){}}
   try{renderComet();renderBrass();statCardRefresh();}catch(e){}
 }
@@ -10140,6 +10144,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             physSpeedTo(0); stepLen = 0; blocked = true;
           } else if (ledgeHit && bdn < 0 && btl > 1e-6) {    // a ledge face again within the second: no penalty, she just slides along it (a straight face cannot spin her round)
             fx = btx / btl; fz = btz / btl; physHeadingTo(Math.atan2(-fx, -fz)); stepLen = speed * cfac * hdt;
+            var ax = ox + fx * stepLen + bumpNX * 0.02, az = oz + fz * stepLen + bumpNZ * 0.02;   // and this step is taken along it: held at a slant, every step runs into the face, so turning her alone left her pinned there
+            if (groundH(ax, az) <= pp.y + CLIMB_SLOPE * stepLen + 0.03) { pp.x = ax; pp.z = az; collide(); }
           } else if (ledgeHit) {                              // a ledge face that stopped the step but is not being run into (along it, or its sampled face points away): she cannot move, so her speed goes too, instead of staying on while she stands pinned
             physSpeedTo(0); stepLen = 0; blocked = true;
           }
@@ -11062,11 +11068,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var ce = Math.cos(pa * Math.PI / 180);
     done({ x: sm[sm.length - 1].x, y: sm[sm.length - 1].y, z: sm[sm.length - 1].z, th: ce < 0 ? th + Math.PI : th, th3: th, s: s });   // the next segment carries on the way it ends up facing (upside down: the other way); another 3D segment carries on its yaw as it is (th3)
   }
+  var SB_FILE_NUMS = 'rot y s u x z width size length open closed phase speed shutTiltX shutTiltZ openTiltX openTiltZ height slope boost radius breakSpeed tilt spin hitbox sideTravel sidePeriod upTravel upPeriod thickness thick travel period group blowAngle upAngle strength topSpeed onTime offTime slowdown heading bend id layer turn after trunkHeight trunkWidth canopyHeight canopyWidth count seed baseRadius baseRadiusVar heightVar spacing spacingVar soften depth angle curvature carve roll waterAdjust every max linger above below rise arc number'.split(' ');
+  function sbFileNums(r) { if (r) SB_FILE_NUMS.forEach(function (k) { if (typeof r[k] === 'string') r[k] = parseFloat(r[k]) || 0; }); return r; }   // a number a layout gives as text reads as the Path Editor's boxes read it: not a number is 0
   function sbBuild(j) {
     j = j || {};
-    var B = { winds: [], windP: [], windH: null, discs: [], width: j.width || 9, terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
+    var B = { winds: [], windP: [], windH: null, discs: [], width: Math.max(2, Math.min(40, +j.width || 9)), terrain: j.terrain || '', samples: [], total: 0, objs: [], trees: [], minions: [], gazers: [], toxic: [], segs: [], tips: [], goals: [], spawners: [], strips: [], meshes: [], tipDone: {}, ramps: [], hills: [], sups: [], lakes: [], bigs: [], caves: [], shafts: [], patches: [], timeLimit: Math.max(0, +j.timeLimit || 0), startAnim: j.startAnim === 'runner' ? 'runner' : '', ranks: null, noCave: false, caveOpen: null, caveCov: null, caveR: 8, cps: [], signs: [], movers: [], plates: [], targets: [], trig: {}, tgBits: [], T: 0, signDone: {}, waterY: null };
     var sm = B.samples, x = 0, z = 0, th = 0, s = 0, y0b = (deckGround(j.terrain) ? L2_Y : 0), y = y0b, STEP = 4;      // Oceana Crags' path runs at 40
-    var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
+    var PATHS = [{ x: 0, z: 0, th: 0, y: 0, pieces: j.pieces || [] }].concat((j.extraPaths || []).map(function (e) { sbFileNums(e); return { x: e.x || 0, z: e.z || 0, th: (e.heading || 0) * Math.PI / 180, y: e.rise || 0, pieces: e.pieces || [] }; }));
     B.pathStart = []; B.pathEnd = [];
     PATHS.forEach(function (pth, pk) {                             // each path is its own chain; its distances along it count from pk * 100000, so a stamp's "along" says which path it is on
       x = pth.x; z = pth.z; th = pth.th; s = pk * 100000; y = y0b + pth.y; var rl = 0, wd = B.width, sg0 = pth.pieces.length ? sbSeg(pth.pieces[0]) : null;
@@ -11130,7 +11138,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     var byId = {};
     function base(o, depth) {
-      if (o.after !== undefined && depth < 60) { var t = byId[o.after]; if (t && t !== o) { var e = shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
+      if (o.after !== undefined && depth < 1000) { var t = byId[o.after]; if (t && t !== o) { var e = shapeAt(t, t.len, depth + 1); return { x: e.x, z: e.z, th: e.th + (o.turn || 0) * Math.PI / 180 }; } }
       return { x: o.x || 0, z: o.z || 0, th: (o.th || 0) * Math.PI / 180 };
     }
     function shapeAt(o, d, depth) {
@@ -11149,6 +11157,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     // the objects
     (j.objects || []).forEach(function (r) {
+      sbFileNums(r);
       var o = { t: r.type, rot: r.rot || 0, id: r.id, y: r.y || 0, ind: r.heightMode === 'independent', sup: r.heightMode === 'supersede' && (r.type === 'hill' || r.type === 'crag' || r.type === 'ledge'), ya: typeof r.yAbs === 'number' ? r.yAbs : undefined, yc: r.yFrom && r.yFrom.length === 2 ? r.yFrom : null };   // ya: a true Y typed in the editor (measured from where her feet are at the start of the path); without one a stamp sits on the ground
       if (r.s !== undefined) { o.s = r.s; o.u = r.u; } else { o.x = r.x; o.z = r.z; }
       if (r.type === 'tree' && r.exact) { o.ex = true; o.tH = r.trunkHeight || 15.5; o.tW = r.trunkWidth || 1.6; o.cH = r.canopyHeight || 14.9; o.cW = r.canopyWidth || 7.4; }
@@ -11379,7 +11388,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       S.forEach(function (f) { if (f.cov) sbAddC(B.caveCov, f.x, f.z, f); else if (f.fy < f.surf - 0.2) sbAddC(B.caveOpen, f.x, f.z, f); });
       var zin = {}; for (k = 0; k < S.length; k++) if (S[k].cov) { for (var zk = Math.max(0, k - 3); zk <= k; zk++) if (!S[zk].cov || zk === k) zin[zk] = 1; zin[k] = 1; if (k + 1 < S.length && !S[k + 1].cov) for (var zk2 = k + 1; zk2 <= Math.min(S.length - 1, k + 3); zk2++) if (!S[zk2].cov) zin[zk2] = 1; } for (var zz in zin) sbAddC(B.caveZone, S[zz].x, S[zz].z, S[zz]);   // the mouth: where the tunnel goes under the surface
       B.caveR = Math.max(B.caveR, hwMax + 6);
-      for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 }); k = e1; }
+      for (k = 0; k < S.length; k++) if (S[k].cov && (k === 0 || !S[k - 1].cov)) { var e1 = k; while (e1 + 1 < S.length && S[e1 + 1].cov) e1++; B.caveRuns.push(c.lastRun = { S: S, a: Math.max(0, k - 1), b: Math.min(S.length - 1, e1 + 1), pts: pts, hw: hwMax, endsCov: e1 === S.length - 1 });
+        for (var mk = 0; mk < S.length; mk++) if (mk >= k - 4 && mk <= k - 1) S[mk].mouth = S[Math.max(0, k - 1)]; else if (mk >= e1 + 1 && mk <= e1 + 4 && e1 < S.length - 1) S[mk].mouth = S[e1 + 1];   // where the tunnel's mesh starts, for the lining at its mouth
+        k = e1; }
       if (joined && pv0.lastRun) pv0.lastRun.endsCov = false;       // no end wall where another tunnel carries on
     }
     B.caves.forEach(doCave);
@@ -12564,6 +12575,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     for (var key in chunks) { scene.remove(chunks[key]); chunks[key].geometry.dispose(); delete chunks[key]; }       // the ground is rebuilt for the new layout (its old tiles freed, as updateChunks does)
     level = 3; newRun(); TIME_LIMIT = SB.timeLimit > 0 ? SB.timeLimit : 300; timeLeft = TIME_LIMIT; sbMakeMeshes(); sbRampInit(); sbBoostZones();   /* after the meshes: Oceana's slab of path is marked out while they are made, and a ramp's foot can stand on it */
     spawnStart(); begin();
+    if (SB.startAnim) introStart();                              // a layout with a Start Animation has the Level Intro, official or not
   }
   function spawnStart() {                                   // a layout's own Player start if it has one, else the beginning of the path
     var sp0 = level === 3 && SB && SB.startPt;
@@ -12649,6 +12661,37 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var q = sbCaveQ(SB.caveZone, wx, wz, -0.1); if (!q) return false;   // a hair narrower than the tunnel, so the ground's cut edge tucks in behind its walls and no sky shows between them
     return y1 > q.fl + 0.25 && y0 < q.rf - 0.05;
   }
+  // The tunnel's lining at a cave's mouth: from every edge of the ground's cut to the nearest point of the tunnel's cross-section (a headwall above the roof, a ledge
+  // beside a wall), so no sky shows between the ground and the tunnel. Returned relative to the tile, both sides drawn.
+  function sbCaveLining(cut, x0, z0) {
+    var edges = new Map(), P = [], C = [], col = new THREE.Color().setHSL(0.08, 0.14, 0.37);
+    function id(p) { return p[0].toFixed(3) + ',' + p[1].toFixed(3) + ',' + p[2].toFixed(3); }
+    cut.forEach(function (tri) {
+      if (SB.shafts.length && sbShaftIn((tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][2] + tri[1][2] + tri[2][2]) / 3, -0.1)) return;   // a shaft has walls of its own
+      for (var i = 0; i < 3; i++) { var p = tri[i], q = tri[(i + 1) % 3], a = id(p), b = id(q), k = a < b ? a + '|' + b : b + '|' + a; edges.set(k, edges.has(k) ? null : [p, q]); }   // an edge two cut triangles share is inside the opening
+    });
+    function onto(p) {
+      var s = sbCaveQ(SB.caveZone, p[0], p[2], 1.5); p.side = p.lid = null; if (!s) return p;
+      var e = s.e, dx = p[0] - L3_X - e.x, dy = p[1] - e.y, dz = p[2] - e.z, l = dx * e.Lx + dz * e.Lz, v = dx * e.Nx + dy * e.Ny + dz * e.Nz;
+      var m = e.mouth, mr = m && polyRange(m.pts, Math.max(-m.hw, Math.min(m.hw, l)));   // an edge by the roof, outside the tunnel's mesh: the lining runs to where the roof starts
+      if (mr && v > mr[1] - 0.8) { var ml = Math.max(-m.hw, Math.min(m.hw, l)); p.lid = [L3_X + m.x + m.Lx * ml + m.Nx * mr[1], m.y + m.Ny * mr[1], m.z + m.Lz * ml + m.Nz * mr[1]]; }
+      if (Math.abs(l) >= e.hw - 0.7) { var k = Math.max(-e.hw, Math.min(e.hw, l)) - l, low = 1e9; e.pts.forEach(function (a) { low = Math.min(low, a[1]); }); p.side = [p[0] + e.Lx * k, Math.min(p[1], e.y + low / e.cp - e.tn * s.al), p[2] + e.Lz * k]; }   // beside a wall: the foot of the wall under this point
+      if (polySd(e.pts, l, v) <= 0) return p;
+      var best = 1e9, bl = l, bv = v;
+      e.pts.forEach(function (a, i) { var b = e.pts[(i + 1) % e.pts.length], ex = b[0] - a[0], ey = b[1] - a[1], t = Math.max(0, Math.min(1, ((l - a[0]) * ex + (v - a[1]) * ey) / (ex * ex + ey * ey || 1))), d = Math.hypot(a[0] + ex * t - l, a[1] + ey * t - v); if (d < best) { best = d; bl = a[0] + ex * t; bv = a[1] + ey * t; } });
+      return [p[0] + e.Lx * (bl - l) + e.Nx * (bv - v), p[1] + e.Ny * (bv - v), p[2] + e.Lz * (bl - l) + e.Nz * (bv - v)];
+    }
+    function tri(a, b, c) { [a, b, c, a, c, b].forEach(function (v) { P.push(v[0] - x0, v[1], v[2] - z0); C.push(col.r, col.g, col.b); }); }
+    edges.forEach(function (e) {
+      if (!e) return; var p = e[0], q = e[1], p2 = onto(p), q2 = onto(q);
+      if (p.lid && q.lid) { p2 = p.lid; q2 = q.lid; }
+      else if (p.lid) tri(p, p2, p.lid); else if (q.lid) tri(q, q2, q.lid);   // the corner between a stretch that runs to the roof's start and one that doesn't
+      if (q2 !== q) tri(p, q, q2);
+      if (p2 !== p) tri(p, q2, p2);
+      if (p.side && q.side) { tri(p2, q2, q.side); tri(p2, q.side, p.side); }   // and down that wall, where the tunnel's slanted end leaves none
+    });
+    return { P: P, C: C };
+  }
   function chunkKey(ci, cj) { return cj * 4096 + ci + 2048; }
   // One 100 x 100 tile of the world. Every random value comes from the vertex's position in the whole world, so two tiles
   // that share an edge build identical vertices there and no seam shows.
@@ -12684,7 +12727,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var tris = NX * NZ * 6;
     var pos = new Float32Array(tris * 9), col = new Float32Array(tris * 9);
     var color = new THREE.Color();
-    var t = 0, tOv = -1, riseOv = -1;
+    var t = 0, tOv = -1, riseOv = -1, cut = [];                              // cut: the triangles left out at a cave's mouth
     function emitSub(a, b, c, ha, hb, hc) {                                // a ground triangle near a cave's mouth is cut into 16 flat pieces first, so the opening follows the tunnel's outline closely and no wide sliver is left between them
       var n = 4, P = [], i, j, k = nv + 4, kinds = [vd[a], vd[b], vd[c]], K = vd[a], has = function (v) { return kinds.indexOf(v) >= 0; };
       K = has(4) ? 4 : has(7) ? 7 : has(8) ? 8 : has(9) ? 9 : has(6) ? 6 : has(5) ? 5 : has(1) ? 1 : (kinds[0] === 3 && kinds[1] === 3 && kinds[2] === 3) ? 3 : has(3) ? 1 : (kinds[0] === 2 && kinds[1] === 2 && kinds[2] === 2) ? 2 : 0;
@@ -12703,7 +12746,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     function emit(a, b, c, ha, hb, hc, face, sub) {
       if (!sub && !face && SB && ((SB.caveZone && sbCaveQ(SB.caveZone, x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, 4.5)) || (SB.shafts.length && sbShaftIn(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, 4.5)))) { emitSub(a, b, c, ha, hb, hc); return; }
       if ((t + 1) * 9 > pos.length) { var np = new Float32Array(pos.length * 2), nc = new Float32Array(pos.length * 2); np.set(pos); nc.set(col); pos = np; col = nc; }
-      if (!face && caveHole(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, Math.min(ha, hb, hc), Math.max(ha, hb, hc))) return;
+      if (!face && caveHole(x0 + (vx[a] + vx[b] + vx[c]) / 3, z0 + (vz[a] + vz[b] + vz[c]) / 3, Math.min(ha, hb, hc), Math.max(ha, hb, hc))) { cut.push([[x0 + vx[a], ha, z0 + vz[a]], [x0 + vx[b], hb, z0 + vz[b]], [x0 + vx[c], hc, z0 + vz[c]]]); return; }
       var o = t * 9;
       pos[o] = vx[a]; pos[o + 1] = ha; pos[o + 2] = vz[a]; pos[o + 3] = vx[b]; pos[o + 4] = hb; pos[o + 5] = vz[b]; pos[o + 6] = vx[c]; pos[o + 7] = hc; pos[o + 8] = vz[c];
       var cx = (pos[o] + pos[o + 3] + pos[o + 6]) / 3 + x0, cy = (pos[o + 1] + pos[o + 4] + pos[o + 7]) / 3;
@@ -12810,9 +12853,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (Math.abs(Ls - L) > 0.01) wallQuad(Cc, D, L, Ls, 0, 1);
       }
     }
+    var gp = pos.slice(0, t * 9), gc = col.slice(0, t * 9);
+    var ln = cut.length && SB.caveZone ? sbCaveLining(cut, x0, z0) : null;
+    if (ln && ln.P.length) { var gp2 = new Float32Array(gp.length + ln.P.length), gc2 = new Float32Array(gc.length + ln.C.length); gp2.set(gp); gp2.set(ln.P, gp.length); gc2.set(gc); gc2.set(ln.C, gc.length); gp = gp2; gc = gc2; }
     var geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos.slice(0, t * 9), 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(col.slice(0, t * 9), 3));
+    geo.setAttribute('position', new THREE.BufferAttribute(gp, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(gc, 3));
     geo.computeVertexNormals();           // not indexed, so every facet keeps its own normal
     var mesh = new THREE.Mesh(geo, terrainMat);
     mesh.position.set(x0, 0, z0);
@@ -14218,6 +14264,47 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v218.13', d: 'Dec 15, 2026', t: 'Nightly fixes', g: [
+    ['Changed', [
+      'Nightly 2026-12-15-1730-backlog: report and state',
+      'Physics: Glance-off, a ledge face at a slant slides her along it; tests: trace(pg, seconds)',
+      'Tests: start_level(pg, n) helper',
+      'Efficiency: tools/rebuild.py; SWEEPS.md testing rules (timeout, new test alone, --only syntax)',
+      'Level Intro: Start Animation setting with Runner\'s Pose; she animates through the countdown'
+    ]]
+  ] },
+  { v: 'v218.12', d: 'Dec 15, 2026', t: 'Nightly fixes', g: [
+    ['Changed', [
+      'Backlog sweep 2026-12-14 18:45: report',
+      'Test helper hurt_flashes',
+      'Blocked run: speed stays 0 while held against a face',
+      'Objects\' feet are measured on the plain ground',
+      'Respawn messages part 2: drop the unused message argument',
+      'Level Intro: camera sweep and countdown at an official level\'s start',
+      'Faceplant instead of damage into a low ledge or steep face',
+      'Nightly 2026-12-14-0615-tests: correct the report\'s counts',
+      'Nightly 2026-12-14-0615-tests: sandbox 3/3, three missing tests added',
+      'Nightly 2026-12-14-0500-path-editor-edges: installer stops with no game beside it; stale downloads page comment',
+      'Nightly 2026-12-14-0345-gameplay-edges: slice 12, nothing found, report',
+      'Nightly 2026-12-14-0230-perf: Rig Editor rebuild speed-ups (same output), report',
+      'Nightly 2026-12-14-0115-bugs: Draw fits ringlets to the line the built lock follows',
+      'Nightly 2026-12-14-0000-backlog: report',
+      'Path Editor: placing onto a hidden or locked layer shows it',
+      'Test: Mud ramp, she stops, turns round and slides back down',
+      'Plates are checked along her path each frame',
+      'Wind bottoms ignore moving platforms and doors',
+      'Heading hook part 3: characters and rig_editor tests use __setHd',
+      'Heading hook part 2: sandbox and ui tests use __setHd',
+      'Nightly 2026-12-13-1115-tests: sandbox 2/3, three slow tests sped up',
+      'Nightly 2026-12-14-2000-bugs: nine backlog entries, Round the Head slider drag',
+      'Nightly 2026-12-14-2230-gameplay-edges: cave mouth sky slits, Escape as Back, hearts wrap, recorder count, rig tool fixes',
+      'Nightly 2026-12-14-2115-perf: report, state, history',
+      'perf: the Tavern Account sign-in library starts after the first frame (about 11 ms off start-up); SWEEP-PERF: judge a speed-up by the real function',
+      'Nightly 2026-12-15 00:00 path-editor-edges: report, state, history',
+      'tools: bake_models.py imports the harness where it now lives; setup.sh pins the release\'s font version',
+      'path-editor-edges: hold a file\'s Width to 2-40 and read text numbers like the boxes; clamp X/Z boxes; follow joined chains to 1000; setup.sh installs the desktop build\'s fonts'
+    ]]
+  ] },
   { v: 'v218.8', d: 'Dec 13, 2026', t: 'Nightly fixes', g: [
     ['Changed', [
       'Nightly 2026-12-13-0345-backlog: report counts',
@@ -15066,11 +15153,16 @@ var CHANGELOG = [
   // ---- Level Intro: at an official level's start (and Restart) the camera sweeps from low in front of her round to its place while "3, 2, 1, Go!" counts down; she and the clock wait for Go! ----
   var INTRO_SECS; if (INTRO_SECS === undefined) INTRO_SECS = 3;   // (the test copy sets 0: no intro)
   var introT = 0, introGoT = 0, introEl = document.getElementById('intro');
-  function introStart() { introT = INTRO_SECS; introGoT = 0; introTick(0); }
-  function introStop() { introT = 0; introGoT = 0; introEl.hidden = true; }
+  var introRun = false;   // a Runner's Pose start (the layout's Start Animation; Molly only, as the pose is hers): she waits in the pose and leaves it at Runner's Pose speed on Go!
+  function introStart() {
+    introT = INTRO_SECS; introGoT = 0; introRun = introT > 0 && isMolly() && SB.startAnim === 'runner';
+    if (introRun) rpBlend = 1;                                   // in the pose from the first frame
+    introTick(0);
+  }
+  function introStop() { introT = 0; introGoT = 0; introRun = false; introEl.hidden = true; }
   function introEase() { var k = introT > 0 ? introT / INTRO_SECS : 0; return k * k * (3 - 2 * k); }   // 1 at the start of the sweep, 0 once the camera is in its place
   function introTick(dt) {                                       // dt: 0 while the game is paused
-    if (introT > 0) { jumpBuf = 0; introT -= dt; if (introT <= 0) { introT = 0; introGoT = 0.8; } } else if (introGoT > 0) introGoT -= dt;
+    if (introT > 0) { jumpBuf = 0; introT -= dt; if (introT <= 0) { introT = 0; introGoT = 0.8; if (introRun) { introRun = false; physSpeedTo(RP_SPEED); } } } else if (introGoT > 0) introGoT -= dt;
     var txt = introT > 0 ? String(Math.ceil(introT * 3 / INTRO_SECS)) : introGoT > 0 ? 'Go!' : '';
     introEl.hidden = !txt || !playing;
     if (txt && introEl.textContent !== txt) { introEl.textContent = txt; introEl.style.animation = 'none'; void introEl.offsetWidth; introEl.style.animation = ''; }   // each one slashes in afresh
@@ -16175,7 +16267,7 @@ function showScreen(name) {                                // the menu shows one
   });
   // Dev Mode: the Physics Recorder: while on, every frame of play is logged (time, speed, vy, the Velocity Parts, slope, pull, friction, the limit holding her, keys, position),
   // the last 10 seconds drawn as a live graph above the Physics Readout; Export Recording saves the log as JSON. Turning it on starts a fresh log.
-  var physRec = { on: false, graph: false, t: 0, rows: [], MAX: 36000 }, recCv = document.getElementById('physGraph'), recCx = recCv ? recCv.getContext('2d') : null;
+  var physRec = { on: false, graph: false, t: 0, rows: [], MAX: 36000, shown: 0 }, recCv = document.getElementById('physGraph'), recCx = recCv ? recCv.getContext('2d') : null;
   var REC_LINES = [['speed', '#3b2a1e', 2.5, 'Speed'], ['vDrive', '#257de0', 1.5, 'Drive'], ['vGrav', '#f47230', 1.5, 'Gravity'], ['vPush', '#00b894', 1.5, 'Pushes'], ['vy', '#6a4ce2', 1.5, 'vy']];   // speed in the card's ink, the parts and vy in a colour-blind-safe order
   function physRecTick(sdt) {
     if (!physRec.on || !(sdt > 0)) return;
@@ -16184,6 +16276,7 @@ function showScreen(name) {                                // the menu shows one
       slope: L.slope, pull: L.pull, fric: L.fric, drive: L.drive, lim: L.lim, grounded: L.grounded, ramp: L.grounded ? L.rampG : L.rampA,
       keys: (keys.w ? 'W' : '') + (keys.a ? 'A' : '') + (keys.s ? 'S' : '') + (keys.d ? 'D' : ''), x: p.x, y: p.y, z: p.z });
     if (physRec.rows.length > physRec.MAX) physRec.rows.splice(0, physRec.rows.length - physRec.MAX);
+    if (physRec.t - physRec.shown >= 1) { physRec.shown = physRec.t; physRecCount(); }   // the Export button's count, about once a second
     drawRecGraph();
   }
   function drawRecGraph() {                                      // the last 10 seconds: speed (thick), drive, gravity and pushes along her heading, and vy, in Zips
@@ -16203,12 +16296,13 @@ function showScreen(name) {                                // the menu shows one
     var lx = 44; REC_LINES.forEach(function (ln) { recCx.fillStyle = ln[1]; recCx.fillRect(lx, H - 8, 8, 4); recCx.fillStyle = '#3b2a1e'; recCx.fillText(ln[3], lx + 10, H - 2); lx += 16 + recCx.measureText(ln[3]).width; });   // the legend: a swatch and a name for each line
   }
   function setPhysRec(on) {
-    physRec.on = physRec.graph = on; if (on) { physRec.rows = []; physRec.t = 0; }
+    physRec.on = physRec.graph = on; if (on) { physRec.rows = []; physRec.t = physRec.shown = 0; }
     if (recCv) recCv.hidden = !on;
     document.getElementById('dvrecBtn').textContent = 'Physics Recorder: ' + (on ? 'On' : 'Off');
-    document.getElementById('dvrecExp').textContent = 'Export Recording (' + physRec.rows.length + ' frames)';
+    physRecCount();
     if (on) drawRecGraph();
   }
+  function physRecCount() { document.getElementById('dvrecExp').textContent = 'Export Recording (' + physRec.rows.length + ' frames)'; }
   on('dvrecBtn', function () { setPhysRec(!physRec.on); });
   on('dvrecExp', function () {
     if (!physRec.rows.length) return;
@@ -16277,7 +16371,7 @@ function showScreen(name) {                                // the menu shows one
   on('bMapL2', function () { showLevelMap(2); });
   on('bMapL3', function () { showLevelMap(3); });
   on('bLvMapBack', function () { showScreen('levels'); });
-  on('gostart', function () { newRun(); spawnStart(); begin(); if (level === 3 && SB && SB.official) introStart(); });
+  on('gostart', function () { newRun(); spawnStart(); begin(); if (level === 3 && SB && (SB.official || SB.startAnim)) introStart(); });
   var scoreTimer = 0, scoreE = 0, scoreLast = 0, scoreDone = false, clearTimer = 0, scoreSpace = false, scoreSpaceWait = false, SCORE_SLOW = 5, SCORE_FAST_MS = 2000;   // the count runs 5 times slower than its timeline; holding Space plays the whole thing in about 2 seconds
   var RATINGS = [[800000, 'S', '#e8a400'], [720000, 'A', '#2e9b4b'], [640000, 'B', '#2b7fd0'], [560000, 'C', '#8a5ad0'], [480000, 'D', '#c9602b'], [0, 'E', '#7a6a5a']];
   function fmtScore(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -16346,7 +16440,7 @@ function showScreen(name) {                                // the menu shows one
     if (!e.repeat && e.code === 'KeyQ') { if (isComet()) starPress('KeyQ'); else if (isBrass()) punchPress('KeyQ'); else strafe(-1); }
     if (e.code === 'Space' && playing) { e.preventDefault(); if (!e.repeat) { jumpBuf = 0.15; spaceDown = true; } }
     if (e.code === 'Escape' && playing) pause();
-    else if (e.code === 'Escape' && !startEl.hidden) { if (screenNow === 'controls') showScreen(controlsBack); else if (screenNow === 'levels') showScreen('main'); else if (screenNow === 'settings') showScreen(settingsBack); else if (screenNow === 'cps' || screenNow === 'map' || screenNow === 'dev') showScreen('pause'); else if (screenNow === 'lvmap') showScreen('levels'); }
+    else if (e.code === 'Escape' && !startEl.hidden) { if (screenNow === 'controls') showScreen(controlsBack); else if (screenNow === 'levels') showScreen('main'); else if (screenNow === 'settings') showScreen(settingsBack); else if (screenNow === 'cps' || screenNow === 'map' || screenNow === 'dev') showScreen('pause'); else if (screenNow === 'lvmap') showScreen('levels'); else { var bk = { chars: 'chBack', clog: 'clBack', devt: 'dtBack', saves: 'svBack', phys: 'physBack', pickchar: 'pcBack' }[screenNow]; if (bk && !(rigHost && !rigHost.hidden)) document.getElementById(bk).click(); } }
   });
   document.addEventListener('keyup', function (e) {
     if (starCharging && e.code === starKey) starRelease();
@@ -16637,7 +16731,7 @@ function showScreen(name) {                                // the menu shows one
       body.position.y += (0.12 - body.position.y) * sb;
     }
     // Runner's Pose: a sprinter's crouch (the body lowers and tips; the clip folds the limbs).
-    rpBlend += ((rpHold > 0.05 ? 1 : 0) - rpBlend) * Math.min(1, dt * 9);
+    rpBlend += ((rpHold > 0.05 || introRun ? 1 : 0) - rpBlend) * Math.min(1, dt * 9);
     if (rpBlend > 0.001) {
       var rb = rpBlend;
       body.rotation.x += (-0.85 - body.rotation.x) * rb;
@@ -16655,7 +16749,7 @@ function showScreen(name) {                                // the menu shows one
       var db = driftBlend;
       body.position.y += (-0.32 - body.position.y) * db * 0.6;
     }
-    if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(sdt, Math.abs(speed) / TILE); }
+    if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(waiting && playing ? dt : sdt, Math.abs(speed) / TILE); }   // (through the Level Intro she stands and breathes, or takes her start pose)
     cometPose(sdt); brassPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply
     // Pitch with her travel up and down (not over the special poses, which set their own body angle)
     var pk = pitchLean * (1 - Math.max(slideBlend, rpBlend, fpBlend));

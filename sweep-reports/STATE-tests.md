@@ -1,6 +1,7 @@
-Next part: characters 1/2
+Next part: characters 2/2
 
 ## Tests added by nights
+- (characters) tests/characters/strafe_streaks.py, a Q/E sidestep shows 9 Strafe streaks that are gone 0.6 s later, none before (2026-12-15-0115-tests; hook __streaks in tests/mk_test.py)
 - (core) tests/core/sidestep.py, left / right button walks her sideways at the Sidestep speed, Step clips show, the run wins over them; now waits for her heading to settle after the spawn (2026-12-06-tests)
 - (path_editor) tests/path_editor/presets.py, Save Selection, Stamp lays a linked copy where clicked, one undo, kept after a reload, ✕ deletes (2026-12-09-tests)
 - (path_editor) tests/path_editor/duplicate.py, Duplicate one stamp 12 over, a selection 20 over with links joined to the copies, one undo each (2026-12-09-tests)
@@ -21,3 +22,4 @@ Next part: characters 1/2
 - 2026-12-12-run2-tests: 15 min, efficiency 74
 - 2026-12-13-1115-tests: 20 min, efficiency 78
 - 2026-12-14-0615-tests: 10 min, efficiency 75
+- 2026-12-15-0115-tests: 9 min, efficiency 85

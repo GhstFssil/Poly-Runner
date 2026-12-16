@@ -4,7 +4,7 @@ from check import *
 from rig import *
 g = Rig(w=480, h=320, draw=False); pg = g.pg
 def click(*ids): pg.evaluate("ids=>ids.forEach(function(i){var e=document.getElementById(i);if(e)e.click()})", list(ids))
-click('bTitle', 'bLevels', 'bLevel1', 'pcLast'); until(pg, "()=>__dbg().playing", 30000); ticks(pg, 1)
+start_level(pg, 1); ticks(pg, 1)
 def st(): return pg.evaluate("(function(){var d=__dbg(),s=__state();return {playing:d.playing,y:+d.y.toFixed(2),ground:+d.ground.toFixed(2),speed:+s.speed.toFixed(1),grounded:s.grounded,official:d.SB.official,terrain:d.SB.terrain}})()")
 a = st(); pg.keyboard.down('KeyW'); until(pg, "()=>__state().speed>10&&__state().grounded", 8000); b = st(); pg.keyboard.up('KeyW')
 chk('Act 1 starts: playing, on the ground', a['playing'] and a['grounded'] and abs(a['y'] - a['ground']) < 0.1, a)

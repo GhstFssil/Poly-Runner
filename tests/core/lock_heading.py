@@ -6,7 +6,7 @@ from rig import *
 import sys, math
 html = sys.argv[1] if len(sys.argv) > 1 else HTML
 g = Rig(w=320, h=200, draw=False, html=html); pg = g.pg
-pg.evaluate("(ids)=>ids.forEach(function(i){var e=document.getElementById(i);if(e)e.click()})", ['bLevels', 'bLevel1', 'pcLast']); until(pg, "()=>__dbg().playing", 30000); ticks(pg, 1)
+start_level(pg, 1); ticks(pg, 1)
 def chk(name, c, L=None): return _chk(name, c, '' if c else ' %s' % lh())
 def wrap(a): return (a + math.pi) % (2 * math.pi) - math.pi
 def lh(): return pg.evaluate("__lh()")
