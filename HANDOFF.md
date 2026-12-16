@@ -1,10 +1,11 @@
 # Handoff
-Last updated 2026-12-14 23:45 (docs: v218.8 listed, the fixed slopes bug dropped).
+Last updated 2026-12-15 18:48 (docs: sweep reports give weekly and five-hour usage).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Done
+- 2026-12-15 (Ricky): sweep reports and messages give both usage readings, weekly and five-hour / 12 (SWEEPS.md, The report and the message).
 - v218.8 (published 2026-12-13 10:10 with the Publish button): `next` and four `Nightly-*` branches merged.
 - v218.5 (published 2026-12-12 with the Publish button): `next` and five `Nightly-*` branches merged. v218.1 (published 2026-12-11): the six `Nightly-*` branches merged. 2026-12-14 (Ricky): every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones first (SWEEPS.md, Your own entries first).
 - Plans (docs, Ricky asked, 2026-12-11): SURFACE-UNITE-PLAN.md (every path a slab on Surface Run, the height map terrain only; fixes the 3D-wall pillar) and PROGRESSION-PLAN.md (one character per level, locks, best rank, high score, bonus goals, Dev Mode switches). Their phases, the auto-slab and their questions (with Recs) are in BACKLOG Planned; nothing is built.
