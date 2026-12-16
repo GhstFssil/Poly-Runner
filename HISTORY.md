@@ -636,3 +636,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-16 03:48 | Nightly-path-editor-edges | path-editor-edges: slice 8 (src/data), nothing found; deleted the old build tools mk_electron.py and package.py (Ricky said yes); report sweep-reports/2026-12-16-0345-path-editor-edges.md; 3 min, efficiency 70
 - 2026-12-16 05:00 | Nightly-tests | tests: characters 2/2 (7 pass); added core tests fall_line, pitch, drift_crouch from BACKLOG; report sweep-reports/2026-12-16-0500-tests.md; 10 min, efficiency 78
 - 2026-12-16 09:14 | v218.15 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests; version 218.13 to 218.15; no SQL change
+- 2026-12-16 12:02 | main (docs) | backlog sweep: with no unassigned or own entry to build, it takes other sweeps' open tasks, oldest first, before the test sweep (Ricky)
