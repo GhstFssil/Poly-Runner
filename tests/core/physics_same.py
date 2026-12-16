@@ -42,7 +42,8 @@ place(*P0, ball=True); T['Barrier roll'] = keys(120, w=True)
 place(*P0, dy=30, ball=True, air=True); T['Barrier slam'] = keys(60, s=True)
 pg.evaluate("__st({ballOn:false})"); pg.evaluate("__unhold()")
 if REC:
-    json.dump(T, open(FIX, 'w'), separators=(',', ':')); print('recorded', FIX, sum(len(v) for v in T.values()), 'samples')
+    row = lambda r: json.dumps(r, separators=(',', ':'))   # one sample a line, so a search of tests/ never prints the whole file as one match
+    open(FIX, 'w').write('{\n' + ',\n'.join(json.dumps(n) + ':[\n' + ',\n'.join(map(row, v)) + ']' for n, v in T.items()) + '}\n'); print('recorded', FIX, sum(len(v) for v in T.values()), 'samples')
     chk('recorded', True)
 else:
     R = json.load(open(FIX))

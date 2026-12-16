@@ -1,5 +1,5 @@
 # Rig Editor undo (stage 5, 2026-12-01): Ctrl+Z undoes each saved change and Ctrl+Y (or Ctrl+Shift+Z) redoes it; one slider drag is one step; a new change after
-# an undo drops what could be redone; each runner has her own history; locks added and Ctrl+R mirror copies undo too; the undone stats are what is saved
+# an undo drops what could be redone; each runner has her own history; the Mobs, Comet and Brass rows show the undone values; locks added and Ctrl+R mirror copies undo too; the undone stats are what is saved
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'lib'))
 from check import *
 import sys, os, json
@@ -45,6 +45,12 @@ key('Control+z')
 chk('Molly\'s undo leaves Comet alone', saved('hair.spread','cometRig')==30)
 g.click('#pages button[data-pg="comet"]'); key('Control+z')
 chk('Comet\'s undo is her own', g.P('hair.spread')==c0 and saved('hair.spread','cometRig')==c0, (c0,g.P('hair.spread')))
+# the Mobs page's, Comet's and Brass's own stats show the undone values too
+for page,k in (('mobs','mn.min.top'),('comet','comet.hov.top'),('brass','brass.punch.reach')):
+    g.click('#pages button[data-pg="%s"]'%page)
+    inp=lambda: float(g.ev("k=>%s.querySelector('#s_'+k.replace(/\\./g,'_')).value"%R, k))
+    v=g.P(k); apart(); g.typed(k,v+2); apart(); key('Control+z')
+    chk('%s page: undo puts the old value back in its row'%page, g.P(k)==v and inp()==v, (v,g.P(k),inp()))
 errs=[e for e in g.errs if 'flatShading' not in e and 'ERR_FAILED' not in e and 'GPU stall' not in e]
 chk('no errors', not errs, errs[:3])
 g.close()
