@@ -25,4 +25,8 @@ for angle in (15, 30, 45, 60):
     X = pg.evaluate("__L3X()"); z = pg.evaluate("__dbg().SB.caves[0].S.filter(f=>f.cov)[0].z")
     n = holes(pg.evaluate(SHOT, [[X, 4, z + 8], [X, -1, z - 3]]))
     chk('%d degrees: no sky through the mouth, seen from just in front (%d pixels)' % (angle, n), n < 20, n)
+    for name, sure, (ex, ey, ez) in (('from high up', 45, (0, 14, 10)), ('from the side', 30, (9, 6, 6))):   # where the ledge turns into the wall beside it
+        if angle == sure:
+            n = holes(pg.evaluate(SHOT, [[X + ex, ey, z + ez], [X, -2, z - 2]]))
+            chk('%d degrees: no sky on the trench floor %s (%d pixels)' % (angle, name, n), n < 10, n)
 chk_errors(g, 'GPU stall'); done(g)

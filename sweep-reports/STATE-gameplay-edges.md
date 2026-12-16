@@ -1,4 +1,4 @@
-Next slice: 14
+Next slice: 15
 
 ## Tests added by nights
 - (core) tests/core/seg_respawn.py, a respawn after losing all hearts picks up no Segs on the line back to the spawn (2026-12-05-gameplay-edges)
@@ -12,6 +12,8 @@ Next slice: 14
 - (ui) tests/ui/heart_rows.py, hearts wrap after four (2026-12-14-2230-gameplay-edges)
 - (ui) tests/ui/recorder_count.py, the Physics Recorder's Export count keeps up (2026-12-14-2230-gameplay-edges)
 - (rig_editor) tests/rig_editor/tool_keys.py, Esc stops Add Lock; a preview tool never restores a pose the page lacks (2026-12-14-2230-gameplay-edges)
+- (rig_editor) tests/rig_editor/copy_all.py, copying and applying all four pages keeps point edits and hair locks (2026-12-16-0230-gameplay-edges)
+- (rig_editor) tests/rig_editor/comet_reset.py, Reset Comet's moves puts the open move's sliders back (2026-12-16-0230-gameplay-edges)
 
 ## Time and efficiency by nights
 - 2026-12-12-gameplay-edges: 13 min, efficiency 70
@@ -19,3 +21,4 @@ Next slice: 14
 - 2026-12-13-0645-gameplay-edges: 8 min, efficiency 78
 - 2026-12-14-0345-gameplay-edges: 34 min, efficiency 62
 - 2026-12-14-2230-gameplay-edges: 28 min, efficiency 65
+- 2026-12-16-0230-gameplay-edges: 15 min, efficiency 70
