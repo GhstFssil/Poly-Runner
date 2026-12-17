@@ -641,3 +641,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)
 - 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
 - 2026-12-16 20:45 | Nightly-backlog | tests/chk.py exits 1 when a check fails, so chained commands stop (backlog)
+- 2026-12-16 20:46 | Nightly-backlog | SWEEP-TESTS.md step 3: a part coming round again rereads only tests changed since its last night (Ricky approved)
