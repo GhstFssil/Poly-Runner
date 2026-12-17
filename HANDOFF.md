@@ -1,12 +1,12 @@
 # Handoff
-Last updated 2026-12-14 23:45 (docs: v218.8 listed, the fixed slopes bug dropped).
+Last updated 2026-12-16 12:02 (backlog sweep takes other sweeps' tasks when its own run out).
 
 ## Goal
 Physics Engine done (v216). Now: Ricky's physics bug reports from play.
 
 ## Done
-- v218.8 (published 2026-12-13 10:10 with the Publish button): `next` and four `Nightly-*` branches merged.
-- v218.5 (published 2026-12-12 with the Publish button): `next` and five `Nightly-*` branches merged. v218.1 (published 2026-12-11): the six `Nightly-*` branches merged. 2026-12-14 (Ricky): every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones first (SWEEPS.md, Your own entries first).
+- v218.8 (published 2026-12-13 10:10 with the Publish button): `next` and four `Nightly-*` branches merged. Latest publish (Publish button): 2026-12-16 09:14, version 218.15 (next, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests).
+- v218.5 (published 2026-12-12 with the Publish button): `next` and five `Nightly-*` branches merged. v218.1 (published 2026-12-11): the six `Nightly-*` branches merged. 2026-12-14 (Ricky): every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones first (SWEEPS.md, Your own entries first). 2026-12-16 (Ricky): when the backlog sweep has no unassigned or own entry to build, it takes the other sweeps' tasks before turning to tests (SWEEP-BACKLOG.md).
 - Plans (docs, Ricky asked, 2026-12-11): SURFACE-UNITE-PLAN.md (every path a slab on Surface Run, the height map terrain only; fixes the 3D-wall pillar) and PROGRESSION-PLAN.md (one character per level, locks, best rank, high score, bonus goals, Dev Mode switches). Their phases, the auto-slab and their questions (with Recs) are in BACKLOG Planned; nothing is built.
 - Sweeps write missing tests (Ricky asked, 2026-12-09; suggestions were piling up, 32 of 60 were missing tests): the tests sweep writes them for its area, at most 3 tests added/edited/deleted a night (SWEEP-TESTS.md); the backlog sweep may spend 2 of its 4 items on `Missing test:` / `No test:` entries (SWEEP-BACKLOG.md). Watch whether the suggestions count drops.
 - v218 (published 2026-12-08, Tavern server A6): Tavern Account sign-in on the main and pause menus (`src/ui/tavern-account.js`, vendored supabase-js as inert text), pointed at the Tavern project (BSH's Supabase project, publishable key); `tests/ui/tavern_account.py` checks the shipped setting and blank/mocked copies.

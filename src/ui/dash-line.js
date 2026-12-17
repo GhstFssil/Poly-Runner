@@ -37,9 +37,19 @@
     return n;
   }
   var DL_X = 0, DL_Z = 0, DL_H = 0;                              // where the line is and which way it runs (over the ground)
+  var DL_KEPT = false, DL_AT = [0, 0, 0, 0, false];             // the dots as laid are kept while she stands and faces the same way (where she stood: x, y, z, heading, on a wall)
+  function dashLineMoving() {                                    // is a platform or door within the line's reach? Then the ground under it can change, so it is laid again every frame
+    if (level !== 3 || !SB) return false;
+    var ex = player.position.x - L3_X, z = player.position.z, R = DASH_LINE_LEN + 40;
+    for (var i = 0; i < SB.movers.length; i++) { var m = SB.movers[i]; if (ex + R >= m.minx + m.off[0] && ex - R <= m.maxx + m.off[0] && z + R >= m.minz + m.off[1] && z - R <= m.maxz + m.off[1]) return true; }
+    return false;
+  }
   function dashLineTick(on) {                                   // called every frame from loop.js with dashNow
     dashLine.visible = !!on;
-    if (!on) return;
+    if (!on) { DL_KEPT = false; return; }                       // every new charge (and every return from a menu) lays it afresh
+    var p = player.position, a = DL_AT;
+    if (DL_KEPT && p.x === a[0] && p.y === a[1] && p.z === a[2] && heading === a[3] && wallOn === a[4]) return;
+    a[0] = p.x; a[1] = p.y; a[2] = p.z; a[3] = heading; a[4] = wallOn; DL_KEPT = !dashLineMoving();
     var walls = level === 3 && SB && SB.wallH, n = 0, k = 0, ny = 1;
     DL_X = player.position.x; DL_Z = player.position.z; DL_H = heading;
     if (walls && wallOn) { var w0 = srFind(DL_X - L3_X, DL_Z, player.position.y); if (w0) n = dashLineWall(w0, 0, false); }

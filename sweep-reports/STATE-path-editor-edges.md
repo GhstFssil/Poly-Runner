@@ -1,4 +1,4 @@
-Next slice: 8
+Next slice: 1
 
 ## Tests added by nights
 - (path_editor) tests/path_editor/path_long.py, a path over 100000 units, or a file with negative segment lengths, loads, draws and round-trips without errors (2026-12-04-path-editor-edges)
@@ -24,3 +24,4 @@ Next slice: 8
 - 2026-12-13-0730-path-editor-edges: 23 min, efficiency 62
 - 2026-12-14-0500-path-editor-edges: 2 min, efficiency 85
 - 2026-12-15-0000-path-editor-edges: 9 min, efficiency 78
+- 2026-12-16-0345-path-editor-edges: 3 min, efficiency 70

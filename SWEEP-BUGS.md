@@ -7,7 +7,7 @@ Never change features, physics, tuning numbers, level content, looks or design: 
 ## The work
 Read the slice for wrong math or units, off-by-one, null or NaN paths, state that is not reset, swallowed errors, mismatches between the editor and the game, event handlers that leak, values that can leave their range, and code that disagrees with its own comment.
 
-For each suspect, prove it: write a small headless test (CLAUDE.md Testing: `tests/<area>/<feature>.py`) that fails, or show the exact input that goes wrong. Fix only a proven bug, with the smallest change, and keep the test. Something that might be a bug but might be intended goes to "For Ricky", unchanged.
+For each suspect, pin it down: write a small headless test (CLAUDE.md Testing: `tests/<area>/<feature>.py`) that should fail on the bug (you don't run it: SWEEPS.md, Testing rules), or show the exact input that goes wrong. Fix only a bug pinned down that way, with the smallest change, and keep the test; end the fix's commit with `Fixes-test: <the test>` (SWEEPS.md, The test watcher), which runs it before and after the fix: until both are in, the fix is unproven, and the report says so. Something that might be a bug but might be intended goes to "For Ricky", unchanged.
 
 Every slice has code to read, so this sweep never skips one.
 
