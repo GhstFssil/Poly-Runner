@@ -39,6 +39,7 @@
 - (core) tests/core/level_start_pose.py, a Runner's Pose start animation (2026-12-15 17:30)
 - (path_editor) tests/path_editor/start_animation.py, the Start Animation setting (2026-12-15 17:30)
 - (sandbox) tests/sandbox/glance_off.py, sliding along a ledge face at a slant (2026-12-15 17:30)
+- (core) tests/core/glance_off_slide.py, Glance-off slide: held into a tall ledge at a slant for 3 s, she loses 30 Zips at most once (2026-12-16-2030-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-run2-backlog: 10 min, efficiency 82
@@ -46,3 +47,4 @@
 - 2026-12-14-0000-backlog: 15 min, efficiency 78
 - 2026-12-14-1845-backlog: 17 min, efficiency 80
 - 2026-12-15-1730-backlog: 16 min, efficiency 82
+- 2026-12-16-2030-backlog: 3 min, efficiency 85
