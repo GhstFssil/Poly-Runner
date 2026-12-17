@@ -643,3 +643,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-16 20:45 | Nightly-backlog | tests/chk.py exits 1 when a check fails, so chained commands stop (backlog)
 - 2026-12-16 20:46 | Nightly-backlog | SWEEP-TESTS.md step 3: a part coming round again rereads only tests changed since its last night (Ricky approved)
 - 2026-12-16 20:50 | Nightly-backlog | Glance-off: an unbroken slide along a face no longer takes the 30 Zips bump each second; test core/glance_off_slide.py
+- 2026-12-16 20:30 | Nightly-backlog | backlog: items 3 (glance-off slide, chk.py exit code, SWEEP-TESTS reread); report sweep-reports/2026-12-16-2030-backlog.md; 4 min, efficiency 85
