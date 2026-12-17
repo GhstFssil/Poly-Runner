@@ -65,14 +65,23 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (C261215) docs: [fact] HANDOFF.md stops at v218.8: at the end of the first Done bullet add "2026-12-15: v218.12 (11:36; `next` and five `Nightly-*` branches) and v218.13 (18:51; `next`, `Nightly-backlog`) published with the Publish button."; keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done
   - A (Ricky, 2026-12-15): yes
 - [ ] (C261216) bugs: In the Rig Editor, Reset Part puts back a part's numbers but keeps the points you moved by hand (only hair locks' points are cleared); should it clear that part's moved points too (Undo would bring them back)?; Rec: yes (55%); src/characters/rig-editor.html #resetPart; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
 - [ ] (C261216) bugs: Efficiency: save_to_game, comet_modes and pages in tests/rig_editor take 2 to 3 minutes each; open the Rig Editor tests that read no pixels with draw=False (not timed with it yet); Q: make it?; Rec: yes (65%); tests/rig_editor, tests/lib/rig.py Rig; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
 - [ ] (C261216) perf: Efficiency: when your own entries fill the night's changes, skip reading that night's slice and keep "Next slice" where it is (tonight 55 KB was read with no change left to make); Q: make it?; Rec: yes (70%); SWEEPS.md, Your own entries first; asked 2026-12-16
+  - A (Ricky, 2026-12-16): We can remove reading the next slices entirely.
 - [ ] (C261216) gameplay-edges: A thin sky slit is still there low beside a cave mouth, mostly seen from low on the far side; closing it needs a new backing wall behind the trench sides; Q: build it in a session?; Rec: yes (55%); src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
 - [ ] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page also resets every mob's stats, though the Mobs page has its own reset; Q: should Reset All leave the mobs alone?; Rec: yes (55%); src/characters/rig-editor.html, resetAll; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
 - [ ] (C261216) gameplay-edges: Efficiency: a shared tests/lib probe that renders a view with magenta sky and counts the holes, so seam and gap checks are not rewritten each night; Q: make it?; Rec: yes (60%); tests/lib, tests/sandbox/cave_sky.py; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
 - [ ] (C261216) path-editor-edges: Efficiency: the sweep file still names the deleted tools/mk_electron.py and calls one-line level files possibly empty; point it at build_release.py and say level files are one line; Q: make it?; Rec: yes (85%); SWEEP-PATH-EDITOR-EDGES.md, slices 6 to 8; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
 - [ ] (C261216) tests: Drift also lowers her body a little in the code, but the next line resets it, so only the Drift clip shows; remove the unused lowering rather than switch it on?; Rec: yes (65%); src/core/loop.js "Drift: she crouches a little"; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
 - [ ] (C261216) tests: Efficiency: correct the code comment that says she coasts in a straight line with no key down (she steers toward the camera whenever moving; it cost a test attempt); Q: make it?; Rec: yes (80%); src/core/loop.js, the Steering comment; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
 
 ## Nightly sweep suggestions
 
