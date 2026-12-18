@@ -8,6 +8,7 @@ New items go here until they are sorted into a group below.
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
 - [ ] (C261216) perf: Efficiency: no sweep reads its night's slice any more: take the slice reading out of "What a night does" steps 2 and 3 and the "Next slice" state (SWEEPS.md, the sweep files); SWEEPS.md, What a night does. answered 2026-12-16
+  - Left for backlog (2026-12-17): it changes SWEEPS.md and the sweep files, which the perf sweep may not edit
 - [ ] (C261216) gameplay-edges: Close the thin sky slit low beside a cave mouth with a new backing wall behind the trench sides; src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes. answered 2026-12-16
 - [ ] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page leaves the mobs' stats alone (the Mobs page has its own reset); src/characters/rig-editor.html, resetAll. answered 2026-12-16
 - [ ] (C261216) gameplay-edges: Efficiency: a shared tests/lib probe that renders a view with magenta sky and counts the holes, so seam and gap checks are not rewritten each night; tests/lib, tests/sandbox/cave_sky.py. answered 2026-12-16

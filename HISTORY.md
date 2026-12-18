@@ -646,3 +646,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-17 22:00 | Nightly-backlog | backlog: items: 8 built (other sweeps' tasks: test hooks, 5 tests read fewer __dbg fields, Rig Editor recolour and Reset Part points, 2 sweep-file notes); report sweep-reports/2026-12-17-2200-backlog.md; 20 min, efficiency 85
 - 2026-12-17 22:12 | main | test watcher: 2 `tests:` entries under Bugs (Nightly-backlog)
 - 2026-12-17 22:15 | Nightly-bugs | bugs: slice 15; nothing found (one question: srBump ignores the Bump dials); report sweep-reports/2026-12-17-2215-bugs.md; 6 min, efficiency 80
+- 2026-12-17 22:30 | Nightly-perf | perf: slice 15; nothing found; report sweep-reports/2026-12-17-2230-perf.md; 5 min, efficiency 85
