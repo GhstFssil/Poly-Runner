@@ -9265,7 +9265,7 @@ $('#applyJson').addEventListener('click',function(){
   catch(e){status('That is not valid settings JSON.');}
 });
 $('#rigClose').addEventListener('click',function(){HOST.__close();});
-$('#resetAll').addEventListener('click',function(){P=JSON.parse(JSON.stringify(DEF));syncAll();dirty=true;save();status(CHARNAME[CHAR]+' is back to her default build.');});
+$('#resetAll').addEventListener('click',function(){var mob={},k;for(k in P)if(k.indexOf('mn.')===0)mob[k]=P[k];P=JSON.parse(JSON.stringify(DEF));for(k in mob)P[k]=mob[k];syncAll();dirty=true;save();status(CHARNAME[CHAR]+' is back to her default build.');});
 
 
 /* ================= animation stats ================= */
