@@ -46,26 +46,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) backlog: Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261214) bugs: Efficiency: tests/fixtures/physics_same.json is one sample a line, so a search of tests/ no longer prints the whole file; on Nightly-bugs
-- [x] (C261213) perf: Efficiency: a Rig Editor rebuild timer, tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes); tests/tools, SWEEP-PERF.md The work.; on Nightly-perf
-- [x] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick.; on Nightly-perf
-- [x] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing; tests/lib, SWEEP-PERF.md The work.; on Nightly-perf
-- [x] (C261214) gameplay-edges: Sky slivers on the trench floor in front of a cave mouth, mostly closed (a missing triangle in the lining; the slit left over is asked below); on Nightly-gameplay-edges
-- [x] (C261215) path-editor-edges: Old build tools tools/mk_electron.py and tools/package.py deleted, with their font lines in tests/setup.sh; on Nightly-path-editor-edges
-- [x] (C261215) backlog: Glance-off: an unbroken slide along a wall face no longer takes the 30 Zips bump each second; tests/core/glance_off_slide.py; on Nightly-backlog
-- [x] (C261215) backlog: tests/chk.py exits 1 when a check fails; tests/chk.py; on Nightly-backlog
-- [x] (C261214) tests: Efficiency: a test part coming round again rereads only tests changed since its last night; SWEEP-TESTS.md step 3; on Nightly-backlog
-- [x] (C261214) perf: In the Rig Editor, changing only a colour (jumpsuit, hair, skin, belt, bands) repaints the built model instead of rebuilding it; src/characters/rig-editor.html recolour; tests/rig_editor/recolour.py; on Nightly-backlog
-- [x] (C261214) perf: Efficiency: the test copy makes the welds tests' text (`__soups0`) only when a test reads it; tests/mk_test.py; on Nightly-backlog
-- [x] (C261213) perf: Efficiency: SWEEPS.md notes that rig_editor tests take about 3 minutes each, each in its own `timeout 240` command; SWEEPS.md, Testing rules; on Nightly-backlog
-- [x] (C261213) tests: Efficiency: tests read only the __dbg() fields they check (five tests changed, ARCHITECTURE.md, Run and test, says so); on Nightly-backlog
-- [x] (C261212) tests: Efficiency: the test hook __ray works with sprites in the scene (its Raycaster gets the camera); tests/mk_test.py; on Nightly-backlog
-- [x] (C261216) bugs: In the Rig Editor, Reset Part also puts back the points moved by hand on that part (added and deleted points stay); tests/rig_editor/reset_part_points.py; on Nightly-backlog
-- [x] (C261216) bugs: Efficiency: save_to_game opens the Rig Editor with draw=False (comet_modes and pages keep drawing: they save screenshots); tests/rig_editor/save_to_game.py; on Nightly-backlog
-- [x] (C261216) path-editor-edges: Efficiency: SWEEP-PATH-EDITOR-EDGES.md slices 6 to 8 name build_release.py and say the level files are one line; on Nightly-backlog
 
-- [x] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page leaves the mobs' stats alone; on Nightly-gameplay-edges
-- [x] (C261216) gameplay-edges: Efficiency: shared tests/lib/sky_holes.py probe (used by cave_sky.py); on Nightly-gameplay-edges
 
 ## Nightly Sweep Questions
 - [x] (C261214) path-editor-edges: The desktop app always plays the update folder over its built-in game, so installing a newer app still shows the older game until she is updated by the button or Game > Use built-in version; should the newer of the two win?; Rec: yes, compare the version labels (55%); desktop/main.js gameDir; declined 2026-12-15
