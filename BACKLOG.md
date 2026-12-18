@@ -7,11 +7,12 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (C261214) perf: In the Rig Editor, changing only a colour recolours the existing model instead of redoing the whole rebuild (looks the same); src/characters/rig-editor.html rebuild. answered 2026-12-14
-- [ ] (C261214) perf: Efficiency: the test copy turns every part into text only when a test asks (the welds tests), so rebuild timings are true; tests/mk_test.py. answered 2026-12-14
-- [ ] (C261213) perf: Efficiency: SWEEPS.md notes that rig_editor tests take about 3 minutes each, so each runs in its own `timeout 240` command; SWEEPS.md, Testing rules. answered 2026-12-13
-- [ ] (C261213) tests: Efficiency: tests read only the __dbg() fields they check, not a copy of all of it (about 30 s); ARCHITECTURE.md, Run and test. answered 2026-12-13
-- [ ] (C261212) tests: Efficiency: the test hook __ray works with sprites in the scene (its Raycaster gets the camera), so tests can ray-cast the ground instead of reading mesh triangles; tests/mk_test.py, hooks (window.__ray). answered 2026-12-12
+- [ ] (C261216) perf: Efficiency: no sweep reads its night's slice any more: take the slice reading out of "What a night does" steps 2 and 3 and the "Next slice" state (SWEEPS.md, the sweep files); SWEEPS.md, What a night does. answered 2026-12-16
+- [ ] (C261216) gameplay-edges: Close the thin sky slit low beside a cave mouth with a new backing wall behind the trench sides; src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes. answered 2026-12-16
+- [ ] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page leaves the mobs' stats alone (the Mobs page has its own reset); src/characters/rig-editor.html, resetAll. answered 2026-12-16
+- [ ] (C261216) gameplay-edges: Efficiency: a shared tests/lib probe that renders a view with magenta sky and counts the holes, so seam and gap checks are not rewritten each night; tests/lib, tests/sandbox/cave_sky.py. answered 2026-12-16
+- [ ] (C261216) tests: Remove the unused Drift lowering of her body in the code (the next line resets it, only the Drift clip shows); src/core/loop.js "Drift: she crouches a little". answered 2026-12-16
+- [ ] (C261216) tests: Efficiency: correct the code comment that says she coasts in a straight line with no key down (she steers toward the camera whenever moving); src/core/loop.js, the Steering comment. answered 2026-12-16
 - [ ] (C261205) backlog: Auto-slab for the pillar (sandbox): a normal segment within reach of a 3D segment gets a Slab Thickness on its own, so it no longer makes a solid pillar she can be lifted onto (Y 238 to 1983 in one frame); workaround meanwhile: Slab Thickness (10) by hand; src/sandbox/sandbox.js, src/physics/ground.js. Waits on the One Surface Q1 below.
 - [ ] (C261211) backlog: **Q:** One Surface Q1, scope: the full plan in SURFACE-UNITE-PLAN.md now, or the auto-slab above first? Rec: the auto-slab now, the full plan when Ricky wants it (80%)
 - [ ] (C261211) backlog: **Q:** One Surface Q2, feel: re-record `physics_same` and the Test Track curves once, within a tolerance, since her movement on paths changes slightly? Rec: yes, every Test Track curve within 2% (75%)
@@ -54,6 +55,14 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261215) backlog: Glance-off: an unbroken slide along a wall face no longer takes the 30 Zips bump each second; tests/core/glance_off_slide.py; on Nightly-backlog
 - [x] (C261215) backlog: tests/chk.py exits 1 when a check fails; tests/chk.py; on Nightly-backlog
 - [x] (C261214) tests: Efficiency: a test part coming round again rereads only tests changed since its last night; SWEEP-TESTS.md step 3; on Nightly-backlog
+- [x] (C261214) perf: In the Rig Editor, changing only a colour (jumpsuit, hair, skin, belt, bands) repaints the built model instead of rebuilding it; src/characters/rig-editor.html recolour; tests/rig_editor/recolour.py; on Nightly-backlog
+- [x] (C261214) perf: Efficiency: the test copy makes the welds tests' text (`__soups0`) only when a test reads it; tests/mk_test.py; on Nightly-backlog
+- [x] (C261213) perf: Efficiency: SWEEPS.md notes that rig_editor tests take about 3 minutes each, each in its own `timeout 240` command; SWEEPS.md, Testing rules; on Nightly-backlog
+- [x] (C261213) tests: Efficiency: tests read only the __dbg() fields they check (five tests changed, ARCHITECTURE.md, Run and test, says so); on Nightly-backlog
+- [x] (C261212) tests: Efficiency: the test hook __ray works with sprites in the scene (its Raycaster gets the camera); tests/mk_test.py; on Nightly-backlog
+- [x] (C261216) bugs: In the Rig Editor, Reset Part also puts back the points moved by hand on that part (added and deleted points stay); tests/rig_editor/reset_part_points.py; on Nightly-backlog
+- [x] (C261216) bugs: Efficiency: save_to_game opens the Rig Editor with draw=False (comet_modes and pages keep drawing: they save screenshots); tests/rig_editor/save_to_game.py; on Nightly-backlog
+- [x] (C261216) path-editor-edges: Efficiency: SWEEP-PATH-EDITOR-EDGES.md slices 6 to 8 name build_release.py and say the level files are one line; on Nightly-backlog
 
 ## Nightly Sweep Questions
 - [x] (C261214) path-editor-edges: The desktop app always plays the update folder over its built-in game, so installing a newer app still shows the older game until she is updated by the button or Game > Use built-in version; should the newer of the two win?; Rec: yes, compare the version labels (55%); desktop/main.js gameDir; declined 2026-12-15
@@ -64,15 +73,6 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-15): no
 - [ ] (C261215) docs: [fact] HANDOFF.md stops at v218.8: at the end of the first Done bullet add "2026-12-15: v218.12 (11:36; `next` and five `Nightly-*` branches) and v218.13 (18:51; `next`, `Nightly-backlog`) published with the Publish button."; keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done
   - A (Ricky, 2026-12-15): yes
-- [ ] (C261216) bugs: In the Rig Editor, Reset Part puts back a part's numbers but keeps the points you moved by hand (only hair locks' points are cleared); should it clear that part's moved points too (Undo would bring them back)?; Rec: yes (55%); src/characters/rig-editor.html #resetPart; asked 2026-12-16
-- [ ] (C261216) bugs: Efficiency: save_to_game, comet_modes and pages in tests/rig_editor take 2 to 3 minutes each; open the Rig Editor tests that read no pixels with draw=False (not timed with it yet); Q: make it?; Rec: yes (65%); tests/rig_editor, tests/lib/rig.py Rig; asked 2026-12-16
-- [ ] (C261216) perf: Efficiency: when your own entries fill the night's changes, skip reading that night's slice and keep "Next slice" where it is (tonight 55 KB was read with no change left to make); Q: make it?; Rec: yes (70%); SWEEPS.md, Your own entries first; asked 2026-12-16
-- [ ] (C261216) gameplay-edges: A thin sky slit is still there low beside a cave mouth, mostly seen from low on the far side; closing it needs a new backing wall behind the trench sides; Q: build it in a session?; Rec: yes (55%); src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes; asked 2026-12-16
-- [ ] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page also resets every mob's stats, though the Mobs page has its own reset; Q: should Reset All leave the mobs alone?; Rec: yes (55%); src/characters/rig-editor.html, resetAll; asked 2026-12-16
-- [ ] (C261216) gameplay-edges: Efficiency: a shared tests/lib probe that renders a view with magenta sky and counts the holes, so seam and gap checks are not rewritten each night; Q: make it?; Rec: yes (60%); tests/lib, tests/sandbox/cave_sky.py; asked 2026-12-16
-- [ ] (C261216) path-editor-edges: Efficiency: the sweep file still names the deleted tools/mk_electron.py and calls one-line level files possibly empty; point it at build_release.py and say level files are one line; Q: make it?; Rec: yes (85%); SWEEP-PATH-EDITOR-EDGES.md, slices 6 to 8; asked 2026-12-16
-- [ ] (C261216) tests: Drift also lowers her body a little in the code, but the next line resets it, so only the Drift clip shows; remove the unused lowering rather than switch it on?; Rec: yes (65%); src/core/loop.js "Drift: she crouches a little"; asked 2026-12-16
-- [ ] (C261216) tests: Efficiency: correct the code comment that says she coasts in a straight line with no key down (she steers toward the camera whenever moving; it cost a test attempt); Q: make it?; Rec: yes (80%); src/core/loop.js, the Steering comment; asked 2026-12-16
 
 ## Nightly sweep suggestions
 
