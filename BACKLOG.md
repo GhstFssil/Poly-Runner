@@ -98,3 +98,7 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261214) tests: Missing test: Jumping Ramp, running off it launches her and a jump in its checkered last stretch gives a Style Boost; src/sandbox/sandbox.js ramps
 - [ ] (C261214) tests: Missing test: a sign stamp stands in the game as a post and board carrying its text; src/sandbox/sandbox.js "Signs"
 - [ ] (C261216) path-editor-edges: Missing test: each shipped level file opens in the Path Editor and saves back with nothing lost beyond heading becoming rot and the ignored trapped; tests/path_editor, src/data/*.json
+
+## Bugs
+- [ ] (C261217) tests: `tools/weld_report.py` on Nightly-backlog failed at c317c4c (IndexError: list index out of range)
+- [ ] (C261217) tests: `rig_editor/reset_part_points.py` on Nightly-backlog failed at c317c4c (SOME FAILED (2 of 4): the forearm's moved point is back, no errors)
