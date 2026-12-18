@@ -674,3 +674,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
 - 2026-12-18 12:00 | Nightly-bugs | bugs: slice 16; nothing fixed, 2 questions; report sweep-reports/2026-12-18-1200-bugs.md; 8 min, efficiency 85
 - 2026-12-18 14:24 | Nightly-perf | perf: slice 16; nothing found (physMove 3.6 us a call); report sweep-reports/2026-12-18-1424-perf.md; 6 min, efficiency 85
+- 2026-12-18 15:12 | Nightly-gameplay-edges | gameplay-edges: slice 1; the breath ran down during the Level Intro countdown, fixed; report sweep-reports/2026-12-18-1512-gameplay-edges.md; 12 min, efficiency 75
