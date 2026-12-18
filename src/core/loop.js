@@ -144,7 +144,7 @@
         if (sub && SB.caveCov) { var cqb = sbCaveQuery(pp.x, pp.z); if (cqb && pp.y < cqb.rf + 0.2 && pp.y >= cqb.fl - 4) sub = false; }   // inside a cave the surface is not over her head
       }
     }
-    var drowned = breathTick(dt, sub && !invulnMode);         // Dev Mode's Invulnerable: she never runs out of breath
+    var drowned = breathTick(sdt, sub && !invulnMode);         // Dev Mode's Invulnerable: she never runs out of breath; sdt: the breath waits through the Level Intro
     if (drowned) { outOfHearts(); segX0 = pp.x; segZ0 = pp.z; }
     else if (hp <= 0 || pp.y < bottomY) { outOfHearts(); segX0 = pp.x; segZ0 = pp.z; }   // a respawn is not a run: no Seg pickup along the line back to the spawn
 
