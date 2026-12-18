@@ -10,8 +10,7 @@ Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets 
 - [ ] (C261216) perf: Efficiency: no sweep reads its night's slice any more: take the slice reading out of "What a night does" steps 2 and 3 and the "Next slice" state (SWEEPS.md, the sweep files); SWEEPS.md, What a night does. answered 2026-12-16
   - Left for backlog (2026-12-17): it changes SWEEPS.md and the sweep files, which the perf sweep may not edit
 - [ ] (C261216) gameplay-edges: Close the thin sky slit low beside a cave mouth with a new backing wall behind the trench sides; src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes. answered 2026-12-16
-- [ ] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page leaves the mobs' stats alone (the Mobs page has its own reset); src/characters/rig-editor.html, resetAll. answered 2026-12-16
-- [ ] (C261216) gameplay-edges: Efficiency: a shared tests/lib probe that renders a view with magenta sky and counts the holes, so seam and gap checks are not rewritten each night; tests/lib, tests/sandbox/cave_sky.py. answered 2026-12-16
+  - Left for backlog (2026-12-17): a new wall is level geometry that must be checked on screen, and sweeps run no test or render; needs a session or the backlog sweep
 - [ ] (C261216) tests: Remove the unused Drift lowering of her body in the code (the next line resets it, only the Drift clip shows); src/core/loop.js "Drift: she crouches a little". answered 2026-12-16
 - [ ] (C261216) tests: Efficiency: correct the code comment that says she coasts in a straight line with no key down (she steers toward the camera whenever moving); src/core/loop.js, the Steering comment. answered 2026-12-16
 - [ ] (C261205) backlog: Auto-slab for the pillar (sandbox): a normal segment within reach of a 3D segment gets a Slab Thickness on its own, so it no longer makes a solid pillar she can be lifted onto (Y 238 to 1983 in one frame); workaround meanwhile: Slab Thickness (10) by hand; src/sandbox/sandbox.js, src/physics/ground.js. Waits on the One Surface Q1 below.
@@ -64,6 +63,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261216) bugs: In the Rig Editor, Reset Part also puts back the points moved by hand on that part (added and deleted points stay); tests/rig_editor/reset_part_points.py; on Nightly-backlog
 - [x] (C261216) bugs: Efficiency: save_to_game opens the Rig Editor with draw=False (comet_modes and pages keep drawing: they save screenshots); tests/rig_editor/save_to_game.py; on Nightly-backlog
 - [x] (C261216) path-editor-edges: Efficiency: SWEEP-PATH-EDITOR-EDGES.md slices 6 to 8 name build_release.py and say the level files are one line; on Nightly-backlog
+
+- [x] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page leaves the mobs' stats alone; on Nightly-gameplay-edges
+- [x] (C261216) gameplay-edges: Efficiency: shared tests/lib/sky_holes.py probe (used by cave_sky.py); on Nightly-gameplay-edges
 
 ## Nightly Sweep Questions
 - [x] (C261214) path-editor-edges: The desktop app always plays the update folder over its built-in game, so installing a newer app still shows the older game until she is updated by the button or Game > Use built-in version; should the newer of the two win?; Rec: yes, compare the version labels (55%); desktop/main.js gameDir; declined 2026-12-15
