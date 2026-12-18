@@ -1,4 +1,4 @@
-Next slice: 15
+Next slice: 1
 
 ## Tests added by nights
 - (core) tests/core/seg_respawn.py, a respawn after losing all hearts picks up no Segs on the line back to the spawn (2026-12-05-gameplay-edges)
@@ -14,6 +14,8 @@ Next slice: 15
 - (rig_editor) tests/rig_editor/tool_keys.py, Esc stops Add Lock; a preview tool never restores a pose the page lacks (2026-12-14-2230-gameplay-edges)
 - (rig_editor) tests/rig_editor/copy_all.py, copying and applying all four pages keeps point edits and hair locks (2026-12-16-0230-gameplay-edges)
 - (rig_editor) tests/rig_editor/comet_reset.py, Reset Comet's moves puts the open move's sliders back (2026-12-16-0230-gameplay-edges)
+- (rig_editor) tests/rig_editor/reset_all_mobs.py, Reset All on Molly's page keeps the mobs' stats (2026-12-17-2245-gameplay-edges)
+- (lib) tests/lib/sky_holes.py, the shared sky-hole probe (2026-12-17-2245-gameplay-edges)
 
 ## Time and efficiency by nights
 - 2026-12-12-gameplay-edges: 13 min, efficiency 70
@@ -22,3 +24,4 @@ Next slice: 15
 - 2026-12-14-0345-gameplay-edges: 34 min, efficiency 62
 - 2026-12-14-2230-gameplay-edges: 28 min, efficiency 65
 - 2026-12-16-0230-gameplay-edges: 15 min, efficiency 70
+- 2026-12-17-2245-gameplay-edges: 8 min, efficiency 60
