@@ -648,3 +648,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)
 - 2026-12-16 22:04 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 9 answers (Gh_stF_ssil)
 - 2026-12-17 22:00 | Nightly-backlog | test copy: __ray works with sprites, __soups0 text made only when read; tests/mk_test.py
+- 2026-12-17 22:00 | Nightly-backlog | five tests read only the __dbg() fields they check (about 30 s each saved); ARCHITECTURE.md Run and test notes it
