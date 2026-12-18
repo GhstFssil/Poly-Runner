@@ -640,8 +640,20 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-16 12:30 | main (docs) | SWEEPS.md: the usage line says when a run is on credits (Ricky)
 - 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)
 - 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
+- 2026-12-16 20:45 | Nightly-backlog | tests/chk.py exits 1 when a check fails, so chained commands stop (backlog)
+- 2026-12-16 20:46 | Nightly-backlog | SWEEP-TESTS.md step 3: a part coming round again rereads only tests changed since its last night (Ricky approved)
+- 2026-12-16 20:50 | Nightly-backlog | Glance-off: an unbroken slide along a face no longer takes the 30 Zips bump each second; test core/glance_off_slide.py
+- 2026-12-16 20:30 | Nightly-backlog | backlog: items 3 (glance-off slide, chk.py exit code, SWEEP-TESTS reread); report sweep-reports/2026-12-16-2030-backlog.md; 4 min, efficiency 85
 - 2026-12-16 20:30 | Nightly-backlog | backlog: items 3 (glance-off slide, chk.py exit code, SWEEP-TESTS reread); report sweep-reports/2026-12-16-2030-backlog.md; 4 min, efficiency 85
 - 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)
 - 2026-12-16 22:04 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 9 answers (Gh_stF_ssil)
 - 2026-12-17 22:00 | Nightly-backlog | backlog: items: 8 built (other sweeps' tasks: test hooks, 5 tests read fewer __dbg fields, Rig Editor recolour and Reset Part points, 2 sweep-file notes); report sweep-reports/2026-12-17-2200-backlog.md; 20 min, efficiency 85
 - 2026-12-17 22:12 | main | test watcher: 2 `tests:` entries under Bugs (Nightly-backlog)
+- 2026-12-17 22:00 | Nightly-backlog | test copy: __ray works with sprites, __soups0 text made only when read; tests/mk_test.py
+- 2026-12-17 22:00 | Nightly-backlog | five tests read only the __dbg() fields they check (about 30 s each saved); ARCHITECTURE.md Run and test notes it
+- 2026-12-17 22:00 | Nightly-backlog | SWEEPS.md Testing rules: rig_editor tests take about 3 minutes, each in its own timeout 240 command (approved efficiency answer)
+- 2026-12-17 22:00 | Nightly-backlog | Rig Editor: a colour change alone repaints the built mesh instead of a full rebuild (jumpsuit, hair, skin, belt, bands); new tests/rig_editor/recolour.py; src/characters/rig-editor.html
+- 2026-12-17 22:00 | Nightly-backlog | Rig Editor: Reset Part also puts back the points moved by hand on that part; new tests/rig_editor/reset_part_points.py
+- 2026-12-17 22:00 | Nightly-backlog | tests/rig_editor/save_to_game.py opens the editor with draw=False (reads no pixels); comet_modes and pages keep drawing (they save screenshots)
+- 2026-12-17 22:00 | Nightly-backlog | SWEEP-PATH-EDITOR-EDGES.md slices 6 to 8: names build_release.py (mk_electron.py is gone) and says level files are one line (approved efficiency answer)
+- 2026-12-17 22:00 | Nightly-backlog | backlog: items: 8 built (other sweeps' tasks: test hooks, 5 tests read fewer __dbg fields, Rig Editor recolour and Reset Part points, 2 sweep-file notes); report sweep-reports/2026-12-17-2200-backlog.md; 20 min, efficiency 85
