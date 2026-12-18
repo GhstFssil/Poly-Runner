@@ -1,4 +1,4 @@
-Next slice: 15
+Next slice: 16
 
 ## Tests added by nights
 - (core) tests/core/sunset_hill_sky.py, the Sunset Hill sky still shows after Fog Distance is turned down mid-game (2026-12-04-bugs)
@@ -21,3 +21,4 @@ Next slice: 15
 - 2026-12-14-0115-bugs: 13 min, efficiency 66
 - 2026-12-14-2000-bugs: 10 min, efficiency 80
 - 2026-12-16-0000-bugs: 20 min, efficiency 76
+- 2026-12-17-2215-bugs: 6 min, efficiency 80
