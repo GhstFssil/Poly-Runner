@@ -670,3 +670,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-17 23:00 | Nightly-path-editor-edges | path-editor-edges: slice 1; Layer-Split Overlap no longer leaves an empty undo step; report sweep-reports/2026-12-17-2300-path-editor-edges.md; 10 min, efficiency 80
 - 2026-12-17 23:15 | Nightly-tests | tests: area mobs 1/1; nothing failing, 3 tests added (power_refill, minion_chase, big_rest); report sweep-reports/2026-12-17-2315-tests.md; 9 min, efficiency 88
 - 2026-12-18 09:10 | v218.18 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests; version 218.15 to 218.18; 19 parked BACKLOG entries deleted; no SQL change
+- 2026-12-18 09:20 | main (docs) | docs: docs benchmark: Ricky's yes on HANDOFF already covered by its latest-publish line; entry removed
