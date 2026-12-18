@@ -633,3 +633,17 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-16 00:20 | Nightly-bugs | bugs: slice 14; physics fixture one sample a line; Save to Game no longer saves the preview's drift lean or armor; Undo refreshes the Mobs, Comet and Brass rows; report sweep-reports/2026-12-16-0000-bugs.md; 20 min, efficiency 76
 - 2026-12-16 01:20 | Nightly-perf | perf: slice 14; built three of its own BACKLOG entries (Dash Line kept while she stands, a hooked-copy test helper, a Rig Editor rebuild timer), nothing found in the slice; report sweep-reports/2026-12-16-0115-perf.md; 5 min, efficiency 80
 - 2026-12-16 02:44 | Nightly-gameplay-edges | gameplay-edges: slice 14 and the cave slivers; fixed most sky slivers at cave mouths, Copy/Apply Settings losing point edits and hair locks, stale Comet sliders after reset; report sweep-reports/2026-12-16-0230-gameplay-edges.md; 15 min, efficiency 70
+- 2026-12-16 03:48 | Nightly-path-editor-edges | path-editor-edges: slice 8 (src/data), nothing found; deleted the old build tools mk_electron.py and package.py (Ricky said yes); report sweep-reports/2026-12-16-0345-path-editor-edges.md; 3 min, efficiency 70
+- 2026-12-16 05:00 | Nightly-tests | tests: characters 2/2 (7 pass); added core tests fall_line, pitch, drift_crouch from BACKLOG; report sweep-reports/2026-12-16-0500-tests.md; 10 min, efficiency 78
+- 2026-12-16 09:14 | v218.15 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests; version 218.13 to 218.15; no SQL change
+- 2026-12-16 12:02 | main (docs) | backlog sweep: with no unassigned or own entry to build, it takes other sweeps' open tasks, oldest first, before the test sweep (Ricky)
+- 2026-12-16 12:30 | main (docs) | SWEEPS.md: the usage line says when a run is on credits (Ricky)
+- 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)
+- 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
+- 2026-12-16 20:30 | Nightly-backlog | backlog: items 3 (glance-off slide, chk.py exit code, SWEEP-TESTS reread); report sweep-reports/2026-12-16-2030-backlog.md; 4 min, efficiency 85
+- 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)
+- 2026-12-16 22:04 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 9 answers (Gh_stF_ssil)
+- 2026-12-17 22:00 | Nightly-backlog | backlog: items: 8 built (other sweeps' tasks: test hooks, 5 tests read fewer __dbg fields, Rig Editor recolour and Reset Part points, 2 sweep-file notes); report sweep-reports/2026-12-17-2200-backlog.md; 20 min, efficiency 85
+- 2026-12-17 22:12 | main | test watcher: 2 `tests:` entries under Bugs (Nightly-backlog)
+- 2026-12-17 22:15 | Nightly-bugs | bugs: slice 15; nothing found (one question: srBump ignores the Bump dials); report sweep-reports/2026-12-17-2215-bugs.md; 6 min, efficiency 80
+- 2026-12-17 22:30 | Nightly-perf | perf: slice 15; nothing found; report sweep-reports/2026-12-17-2230-perf.md; 5 min, efficiency 85
