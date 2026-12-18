@@ -94,7 +94,7 @@
     if (fpOn) physFaceplant(sdt);                            // the Physics Engine: sliding along on her face, no steering, until she stops
     // Steering. Her direction of travel is her own; the camera only says where she wants to go. While she runs or brakes
     // her feet can swing that direction toward the camera at GRIP / speed rad/s, so the faster she goes the wider the arc.
-    // With no key down she coasts in a straight line. Turning bleeds a little speed.
+    // She steers toward the camera whenever she is moving, key down or not. Turning bleeds a little speed.
     var turnStep = 0, driftNow = 0;
     if (fpOn) physHeadingTo(fpHead);
     if (mudStall) physMudTurn(sdt);                          // the Physics Engine: the mud ramp turns her to face downhill
@@ -235,11 +235,6 @@
       var fb2 = fpBlend;
       body.rotation.x += (-1.5 - body.rotation.x) * fb2;
       body.position.y += (0.3 - body.position.y) * fb2;
-    }
-    // Drift: she crouches a little (the clip reaches the inside arm down).
-    if (driftBlend > 0.001) {
-      var db = driftBlend;
-      body.position.y += (-0.32 - body.position.y) * db * 0.6;
     }
     if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(waiting && playing ? dt : sdt, Math.abs(speed) / TILE); }   // (through the Level Intro she stands and breathes, or takes her start pose)
     cometPose(sdt); brassPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply

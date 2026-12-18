@@ -61,7 +61,7 @@
     var endOn = Math.abs(along) > hn, into = speed * (endOn ? Math.abs(along) : hn);
     if (endOn) speed = 0;                                         // running straight at the foot of the wall along the path: it stops her dead
     else { heading = Math.atan2(-sg * w.fx, -sg * w.fz); speed *= Math.abs(along); yaw += Math.max(-0.8, Math.min(0.8, wrapA(heading - h0))); }   // coming at it from the side: she glances off along it
-    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + 1000; if (into >= 50 * TILE && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28); }
+    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + BUMP_COOL * 1000; if (into >= BUMP_HURT && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28); }
   }
   function srEnter(now) {                                       // onto a surface: from the ground beside it, or landing on it
     var pp0 = player.position, qx = wallQX, qy = wallQY, qz = wallQZ; wallQX = pp0.x; wallQY = pp0.y; wallQZ = pp0.z;
