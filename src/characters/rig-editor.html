@@ -1730,6 +1730,7 @@ $('#wire').addEventListener('click',function(){ui.wire=!ui.wire;this.setAttribut
 $('#seeThru').addEventListener('click',function(){seeSet(ui.sel,!seeOn(ui.sel));});
 $('#resetPart').addEventListener('click',function(){
   var id=ui.sel,key;for(key in DEF){if(key.indexOf(id+'.')===0)P[key]=DEF[key];}
+  for(key in P.pts||{})if(ptSegOf(key)===id)delete P.pts[key];   /* the points moved by hand go back too (added and deleted points stay; Undo brings them all back) */
   if(id==='Hair'){P.hairVol=DEF.hairVol;for(key in DEF)if(key.indexOf('hair.')===0)P[key]=DEF[key];P.locks=JSON.parse(JSON.stringify(DEF.locks||[]));for(key in P.pts||{})if(key.indexOf('Hair:lock')===0)delete P.pts[key];ui.lock=null;}
   dirty=true;save();renderPart();status('Part reset.');});
 
