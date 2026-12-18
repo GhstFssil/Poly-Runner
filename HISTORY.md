@@ -653,3 +653,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-17 22:00 | Nightly-backlog | Rig Editor: a colour change alone repaints the built mesh instead of a full rebuild (jumpsuit, hair, skin, belt, bands); new tests/rig_editor/recolour.py; src/characters/rig-editor.html
 - 2026-12-17 22:00 | Nightly-backlog | Rig Editor: Reset Part also puts back the points moved by hand on that part; new tests/rig_editor/reset_part_points.py
 - 2026-12-17 22:00 | Nightly-backlog | tests/rig_editor/save_to_game.py opens the editor with draw=False (reads no pixels); comet_modes and pages keep drawing (they save screenshots)
+- 2026-12-17 22:00 | Nightly-backlog | SWEEP-PATH-EDITOR-EDGES.md slices 6 to 8: names build_release.py (mk_electron.py is gone) and says level files are one line (approved efficiency answer)
