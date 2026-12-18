@@ -39,6 +39,9 @@
 - (core) tests/core/level_start_pose.py, a Runner's Pose start animation (2026-12-15 17:30)
 - (path_editor) tests/path_editor/start_animation.py, the Start Animation setting (2026-12-15 17:30)
 - (sandbox) tests/sandbox/glance_off.py, sliding along a ledge face at a slant (2026-12-15 17:30)
+- (core) tests/core/glance_off_slide.py, Glance-off slide: held into a tall ledge at a slant for 3 s, she loses 30 Zips at most once (2026-12-16-2030-backlog)
+- (rig_editor) tests/rig_editor/recolour.py, Recolour: a jumpsuit, hair or skin colour change repaints the same mesh with no rebuild and gives the colours a full rebuild would; an eye colour still rebuilds (2026-12-17-2200-backlog)
+- (rig_editor) tests/rig_editor/reset_part_points.py, Reset Part points: Reset Part puts back that part's hand-moved points and leaves another part's (2026-12-17-2200-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-run2-backlog: 10 min, efficiency 82
@@ -46,3 +49,5 @@
 - 2026-12-14-0000-backlog: 15 min, efficiency 78
 - 2026-12-14-1845-backlog: 17 min, efficiency 80
 - 2026-12-15-1730-backlog: 16 min, efficiency 82
+- 2026-12-16-2030-backlog: 3 min, efficiency 85
+- 2026-12-17-2200-backlog: 20 min, efficiency 85

@@ -16,3 +16,4 @@ print('syntax OK' if ok else 'SYNTAX ERRORS')
 out=subprocess.run(['python3',ROOT+'/tests/swallow.py',ROOT+'/poly-runner.html',ROOT+'/path-editor.html'],capture_output=True,text=True).stdout.split('\n')
 sw=[l for l in out if l.strip() and 'or a very low number' not in l and not re.match(r'poly-runner\.html:(7[4-9]\d|[89]\d\d|1[0-7]\d\d):',l)]
 print('swallowed-code check:', 'clean' if not sw else sw)
+if not ok or sw: sys.exit(1)   # a failed check fails the chained commands after it too

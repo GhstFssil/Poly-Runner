@@ -11,7 +11,7 @@ pg.evaluate("__tp(0,-500)"); ticks(pg, 0.3)                       # past every S
 chk('none collected by the teleport', pg.evaluate("__dbg().segTotal") == 0, pg.evaluate("__dbg().segTotal"))
 pg.evaluate("__pos(0,300,-500)")                                  # a fall that costs all her hearts: she respawns at the start
 until(pg, "()=>__dbg().z>-100", 90000); ticks(pg, 0.3)
-d = pg.evaluate("__dbg()")
+d = pg.evaluate("(d=>({z: d.z, hp: d.hp, segTotal: d.segTotal, segs: d.segs}))(__dbg())")   # only the fields used (copying all of __dbg() takes about 30 s)
 chk('she respawned at the start with full hearts', abs(d['z']) < 5 and d['hp'] == 3, (round(d['z'], 1), d['hp']))
 chk('the respawn picked up no Segs on the way back', d['segTotal'] == 0 and d['segs'] == 0, (d['segTotal'], d['segs']))
 chk_errors(g); done(g)
