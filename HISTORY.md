@@ -666,3 +666,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-17 22:30 | Nightly-perf | perf: slice 15; nothing found; report sweep-reports/2026-12-17-2230-perf.md; 5 min, efficiency 85
 - 2026-12-17 22:45 | Nightly-gameplay-edges | gameplay-edges: slice 15 not read (own backlog entries first); Reset All keeps mobs' stats, shared sky probe; report sweep-reports/2026-12-17-2245-gameplay-edges.md; 8 min, efficiency 60
 - 2026-12-17 23:00 | Nightly-path-editor-edges | path-editor-edges: slice 1; Layer-Split Overlap no longer leaves an empty undo step; report sweep-reports/2026-12-17-2300-path-editor-edges.md; 10 min, efficiency 80
+- 2026-12-17 23:15 | Nightly-tests | tests: area mobs 1/1; nothing failing, 3 tests added (power_refill, minion_chase, big_rest); report sweep-reports/2026-12-17-2315-tests.md; 9 min, efficiency 88
