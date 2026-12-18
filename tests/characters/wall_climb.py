@@ -4,7 +4,7 @@ from check import *
 from rig import *
 g = Rig(w=320, h=240, draw=False); pg = g.pg
 B = lambda: pg.evaluate("__brass()")
-D = lambda: pg.evaluate("__dbg()")
+D = lambda: pg.evaluate("(d=>({y: d.y, z: d.z, ground: d.ground}))(__dbg())")   # only the fields used (copying all of __dbg() takes about 30 s)
 pg.evaluate("__setChar('brass')"); until(pg, "()=>__comet().char==='brass'", 10000); frames(pg)
 pg.click('#bDevT'); pg.click('#dtBlank'); pg.click('#pcLast'); until(pg, "()=>__dbg().playing", 15000)
 J = {'width': 30, 'pieces': [{'t': 'straight', 'len': 400}], 'objects': [{'type': 'ledge', 'id': 1, 'x': 0, 'z': -60, 'heading': 90, 'bend': 0, 'length': 40, 'thickness': 16, 'height': 60, 'ends': 'square'}]}

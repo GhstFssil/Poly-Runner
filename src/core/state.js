@@ -6,6 +6,7 @@
   var phase = 0;
   var turnRate = 0;
   var cpTime = [], cpBest = 0;   // this run: the clock reading at each checkpoint (cpTime[1..3]) and the furthest she has got
+  var bumpTouchAt = -1e9;      // when she last touched a solid or ledge face (ms): contact kept up is a slide, which costs no speed
   var bumpUntil = 0;           // collisions cost speed at most once every BUMP_COOL seconds (a second by default)
   var heading = 0;             // the direction she is actually moving, as an angle like yaw (0 = toward -Z)
   var RP_DROP = -0.6;   // Runner's Pose: how far her body drops

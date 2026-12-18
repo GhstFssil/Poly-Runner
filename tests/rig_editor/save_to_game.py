@@ -10,7 +10,7 @@ def save(ms=20000):
     return until(g.pg, "s=>(%s.textContent||'').indexOf(s)>=0"%g.q('#status'), ms, SAVED)
 def ok(m, verts): return m['on'] and m['nan']==0 and m['verts']==verts and m['stored']>0
 
-g=Rig(); g.open()
+g=Rig(draw=False); g.open()
 m0=molly()
 chk('the game has the built-in Molly', m0['on'] and m0['nan']==0 and m0['stored']==0, m0)
 for label,steps in [('the run mode',[]),

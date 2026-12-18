@@ -41,6 +41,7 @@
         }
         if (bumped) {
           bumpedStep = true;
+          var slidingOn = now - bumpTouchAt < 150; bumpTouchAt = now;   // in contact on the step before too: an unbroken slide along the face, not a new hit
           // A collision no longer stops her: she glances off along the surface (a head-on hit goes whichever way the camera favours),
           // and, once every quarter second, loses 30 Zips and shakes the camera. At 50 Zips or more, outside the Barrier, it costs a heart.
           var bl = Math.sqrt(bumpNX * bumpNX + bumpNZ * bumpNZ);
@@ -59,7 +60,7 @@
             var drop = grounded ? 0 : Math.max(0, fallTop - low[2]);
             pp.x = low[0]; pp.z = low[1]; pp.y = fallTop = low[2]; grounded = true; physVyTo(0); gradAt(pp.x, pp.z); sgx = ggx; sgz = ggz;
             if (drop) landFall(drop);
-          } else if (bdn < 0 && now >= bumpUntil && speed > 0.5) {   // only a real hit, heading into it, and at most once a second
+          } else if (bdn < 0 && now >= bumpUntil && speed > 0.5 && !(slidingOn && speed * -bdn < BUMP_HURT)) {   // only a real hit, heading into it, and at most once a second; not a glancing slide she has been in all along (it just goes on sliding)
             btx /= btl; btz /= btl;
             if (!headOn) {
               fx = btx; fz = btz;
