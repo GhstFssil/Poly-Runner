@@ -284,7 +284,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v218.15</div>
+    <div class="ver">v218.18</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -14282,6 +14282,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v218.18', d: 'Dec 18, 2026', t: 'Nightly fixes', g: [
+    ['Changed', [
+      'Nightly 2026-12-17-2200-backlog: report and state',
+      'Nightly 2026-12-17 22:00 backlog: report and state',
+      'SWEEP-PATH-EDITOR-EDGES.md: build_release.py, level files are one line',
+      'tests: save_to_game opens the Rig Editor with draw=False',
+      'Rig Editor: Reset Part also clears the part\'s moved points',
+      'Rig Editor: a colour change repaints the mesh without a rebuild',
+      'SWEEPS.md: rig_editor tests run one per timeout 240 command',
+      'tests: read only the __dbg() fields checked',
+      'HISTORY: test hooks',
+      'tests: __ray gets the camera (sprites in the scene); __soups0 made only when read',
+      'Nightly 2026-12-16-2030-backlog: report and state',
+      'Nightly 2026-12-16-2030-backlog: report and state',
+      'Glance-off: an unbroken slide along a face costs no bump',
+      'SWEEP-TESTS: reread only changed tests on a repeat part',
+      'chk.py exits 1 when a check fails',
+      'Nightly 2026-12-17-2245-gameplay-edges: report and state',
+      'Gameplay edges: Reset All keeps the mobs\' stats; shared sky_holes test probe',
+      'Nightly 2026-12-17-2230-perf: report and state',
+      'Nightly 2026-12-17-2300-path-editor-edges: report and state',
+      'Nightly 2026-12-17-2300 report',
+      'Path Editor: Layer-Split Overlap leaves no undo step when it moves nothing'
+    ]]
+  ] },
   { v: 'v218.15', d: 'Dec 16, 2026', t: 'Nightly fixes', g: [
     ['Changed', [
       'Nightly 2026-12-16-0000-bugs: report and state',

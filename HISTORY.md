@@ -654,6 +654,8 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-17 22:45 | Nightly-gameplay-edges | gameplay-edges: slice 15 not read (own backlog entries first); Reset All keeps mobs' stats, shared sky probe; report sweep-reports/2026-12-17-2245-gameplay-edges.md; 8 min, efficiency 60
 - 2026-12-17 23:00 | Nightly-path-editor-edges | path-editor-edges: slice 1; Layer-Split Overlap no longer leaves an empty undo step; report sweep-reports/2026-12-17-2300-path-editor-edges.md; 10 min, efficiency 80
 - 2026-12-17 23:01 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-path-editor-edges)
+- 2026-12-17 23:15 | Nightly-tests | tests: area mobs 1/1; nothing failing, 3 tests added (power_refill, minion_chase, big_rest); report sweep-reports/2026-12-17-2315-tests.md; 9 min, efficiency 88
+- 2026-12-18 08:00 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 1 answer (Gh_stF_ssil)
 - 2026-12-17 22:00 | Nightly-backlog | test copy: __ray works with sprites, __soups0 text made only when read; tests/mk_test.py
 - 2026-12-17 22:00 | Nightly-backlog | five tests read only the __dbg() fields they check (about 30 s each saved); ARCHITECTURE.md Run and test notes it
 - 2026-12-17 22:00 | Nightly-backlog | SWEEPS.md Testing rules: rig_editor tests take about 3 minutes, each in its own timeout 240 command (approved efficiency answer)
@@ -667,3 +669,12 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-17 22:45 | Nightly-gameplay-edges | gameplay-edges: slice 15 not read (own backlog entries first); Reset All keeps mobs' stats, shared sky probe; report sweep-reports/2026-12-17-2245-gameplay-edges.md; 8 min, efficiency 60
 - 2026-12-17 23:00 | Nightly-path-editor-edges | path-editor-edges: slice 1; Layer-Split Overlap no longer leaves an empty undo step; report sweep-reports/2026-12-17-2300-path-editor-edges.md; 10 min, efficiency 80
 - 2026-12-17 23:15 | Nightly-tests | tests: area mobs 1/1; nothing failing, 3 tests added (power_refill, minion_chase, big_rest); report sweep-reports/2026-12-17-2315-tests.md; 9 min, efficiency 88
+- 2026-12-18 09:10 | v218.18 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests; version 218.15 to 218.18; 19 parked BACKLOG entries deleted; no SQL change
+- 2026-12-18 09:20 | main (docs) | docs: docs benchmark: Ricky's yes on HANDOFF already covered by its latest-publish line; entry removed
+- 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
+- 2026-12-18 12:00 | Nightly-bugs | bugs: slice 16; nothing fixed, 2 questions; report sweep-reports/2026-12-18-1200-bugs.md; 8 min, efficiency 85
+- 2026-12-18 14:24 | Nightly-perf | perf: slice 16; nothing found (physMove 3.6 us a call); report sweep-reports/2026-12-18-1424-perf.md; 6 min, efficiency 85
+- 2026-12-18 15:12 | Nightly-gameplay-edges | gameplay-edges: slice 1; the breath ran down during the Level Intro countdown, fixed; report sweep-reports/2026-12-18-1512-gameplay-edges.md; 12 min, efficiency 75
+- 2026-12-18 15:14 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-gameplay-edges)
+- 2026-12-18 16:00 | Nightly-path-editor-edges | path-editor-edges: slice 2; nothing found, wrote the level_files test for the backlog (not run); report sweep-reports/2026-12-18-1600-path-editor-edges.md; 12 min, efficiency 70
+- 2026-12-18 16:01 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-path-editor-edges)
