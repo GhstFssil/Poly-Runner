@@ -56,6 +56,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-15): no
   - A (Ricky, 2026-12-18): yes
 
+- [ ] (C261218) bugs: The Barrier's bounce off the ground never shakes the camera: the code asks for a shake of min(0.3, vy*0.004) but vy is negative on a bounce, so the shake is ignored (shake keeps only larger values). Should it shake by the size of the fall (-vy*0.004, up to 0.3)? Q: make it?; Rec: yes (60%); src/physics/ground.js, the ballOn bounce line
+- [ ] (C261218) bugs: The bump comment in physMove says a bump costs speed "once every quarter second" but BUMP_COOL is 1 second (and a later comment says a full second). Q: fix the comment to "once a second"?; Rec: yes (90%); src/physics/ground.js, 'A collision no longer stops her'
+
 ## Nightly sweep suggestions
 
 Missing tests the sweeps found are appended below by the sweeps themselves, one line each, tagged with the night (`(CYYMMDD) <tag>:`); details are in that night's report in `sweep-reports/`. Their questions go in "Nightly Sweep Questions" above (answered on the Tavern landing's Nightly Sweep Questions page). Ricky promotes or deletes them.
