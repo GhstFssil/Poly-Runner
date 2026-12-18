@@ -10006,7 +10006,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var endOn = Math.abs(along) > hn, into = speed * (endOn ? Math.abs(along) : hn);
     if (endOn) speed = 0;                                         // running straight at the foot of the wall along the path: it stops her dead
     else { heading = Math.atan2(-sg * w.fx, -sg * w.fz); speed *= Math.abs(along); yaw += Math.max(-0.8, Math.min(0.8, wrapA(heading - h0))); }   // coming at it from the side: she glances off along it
-    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + 1000; if (into >= 50 * TILE && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28); }
+    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + BUMP_COOL * 1000; if (into >= BUMP_HURT && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28); }
   }
   function srEnter(now) {                                       // onto a surface: from the ground beside it, or landing on it
     var pp0 = player.position, qx = wallQX, qy = wallQY, qz = wallQZ; wallQX = pp0.x; wallQY = pp0.y; wallQZ = pp0.z;
@@ -16664,7 +16664,7 @@ function showScreen(name) {                                // the menu shows one
     if (fpOn) physFaceplant(sdt);                            // the Physics Engine: sliding along on her face, no steering, until she stops
     // Steering. Her direction of travel is her own; the camera only says where she wants to go. While she runs or brakes
     // her feet can swing that direction toward the camera at GRIP / speed rad/s, so the faster she goes the wider the arc.
-    // With no key down she coasts in a straight line. Turning bleeds a little speed.
+    // She steers toward the camera whenever she is moving, key down or not. Turning bleeds a little speed.
     var turnStep = 0, driftNow = 0;
     if (fpOn) physHeadingTo(fpHead);
     if (mudStall) physMudTurn(sdt);                          // the Physics Engine: the mud ramp turns her to face downhill
@@ -16805,11 +16805,6 @@ function showScreen(name) {                                // the menu shows one
       var fb2 = fpBlend;
       body.rotation.x += (-1.5 - body.rotation.x) * fb2;
       body.position.y += (0.3 - body.position.y) * fb2;
-    }
-    // Drift: she crouches a little (the clip reaches the inside arm down).
-    if (driftBlend > 0.001) {
-      var db = driftBlend;
-      body.position.y += (-0.32 - body.position.y) * db * 0.6;
     }
     if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(waiting && playing ? dt : sdt, Math.abs(speed) / TILE); }   // (through the Level Intro she stands and breathes, or takes her start pose)
     cometPose(sdt); brassPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply

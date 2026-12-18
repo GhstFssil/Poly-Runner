@@ -673,3 +673,5 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-18 09:20 | main (docs) | docs: docs benchmark: Ricky's yes on HANDOFF already covered by its latest-publish line; entry removed
 - 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
 - 2026-12-18 12:00 | Nightly-bugs | bugs: slice 16; nothing fixed, 2 questions; report sweep-reports/2026-12-18-1200-bugs.md; 8 min, efficiency 85
+- 2026-12-18 11:40 | Nightly-backlog | backlog: srBump reads the Bump dials (Ricky yes); removed the unused Drift body lowering in loop.js; corrected the Steering comment
+- 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
