@@ -649,6 +649,13 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-16 22:04 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 9 answers (Gh_stF_ssil)
 - 2026-12-17 22:00 | Nightly-backlog | backlog: items: 8 built (other sweeps' tasks: test hooks, 5 tests read fewer __dbg fields, Rig Editor recolour and Reset Part points, 2 sweep-file notes); report sweep-reports/2026-12-17-2200-backlog.md; 20 min, efficiency 85
 - 2026-12-17 22:12 | main | test watcher: 2 `tests:` entries under Bugs (Nightly-backlog)
+- 2026-12-17 22:15 | Nightly-bugs | bugs: slice 15; nothing found (one question: srBump ignores the Bump dials); report sweep-reports/2026-12-17-2215-bugs.md; 6 min, efficiency 80
+- 2026-12-17 22:30 | Nightly-perf | perf: slice 15; nothing found; report sweep-reports/2026-12-17-2230-perf.md; 5 min, efficiency 85
+- 2026-12-17 22:45 | Nightly-gameplay-edges | gameplay-edges: slice 15 not read (own backlog entries first); Reset All keeps mobs' stats, shared sky probe; report sweep-reports/2026-12-17-2245-gameplay-edges.md; 8 min, efficiency 60
+- 2026-12-17 23:00 | Nightly-path-editor-edges | path-editor-edges: slice 1; Layer-Split Overlap no longer leaves an empty undo step; report sweep-reports/2026-12-17-2300-path-editor-edges.md; 10 min, efficiency 80
+- 2026-12-17 23:01 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-path-editor-edges)
+- 2026-12-17 23:15 | Nightly-tests | tests: area mobs 1/1; nothing failing, 3 tests added (power_refill, minion_chase, big_rest); report sweep-reports/2026-12-17-2315-tests.md; 9 min, efficiency 88
+- 2026-12-18 08:00 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 1 answer (Gh_stF_ssil)
 - 2026-12-17 22:00 | Nightly-backlog | test copy: __ray works with sprites, __soups0 text made only when read; tests/mk_test.py
 - 2026-12-17 22:00 | Nightly-backlog | five tests read only the __dbg() fields they check (about 30 s each saved); ARCHITECTURE.md Run and test notes it
 - 2026-12-17 22:00 | Nightly-backlog | SWEEPS.md Testing rules: rig_editor tests take about 3 minutes, each in its own timeout 240 command (approved efficiency answer)
@@ -658,3 +665,10 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-17 22:00 | Nightly-backlog | SWEEP-PATH-EDITOR-EDGES.md slices 6 to 8: names build_release.py (mk_electron.py is gone) and says level files are one line (approved efficiency answer)
 - 2026-12-17 22:00 | Nightly-backlog | backlog: items: 8 built (other sweeps' tasks: test hooks, 5 tests read fewer __dbg fields, Rig Editor recolour and Reset Part points, 2 sweep-file notes); report sweep-reports/2026-12-17-2200-backlog.md; 20 min, efficiency 85
 - 2026-12-17 22:15 | Nightly-bugs | bugs: slice 15; nothing found (one question: srBump ignores the Bump dials); report sweep-reports/2026-12-17-2215-bugs.md; 6 min, efficiency 80
+- 2026-12-17 22:30 | Nightly-perf | perf: slice 15; nothing found; report sweep-reports/2026-12-17-2230-perf.md; 5 min, efficiency 85
+- 2026-12-17 22:45 | Nightly-gameplay-edges | gameplay-edges: slice 15 not read (own backlog entries first); Reset All keeps mobs' stats, shared sky probe; report sweep-reports/2026-12-17-2245-gameplay-edges.md; 8 min, efficiency 60
+- 2026-12-17 23:00 | Nightly-path-editor-edges | path-editor-edges: slice 1; Layer-Split Overlap no longer leaves an empty undo step; report sweep-reports/2026-12-17-2300-path-editor-edges.md; 10 min, efficiency 80
+- 2026-12-17 23:15 | Nightly-tests | tests: area mobs 1/1; nothing failing, 3 tests added (power_refill, minion_chase, big_rest); report sweep-reports/2026-12-17-2315-tests.md; 9 min, efficiency 88
+- 2026-12-18 09:10 | v218.18 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests; version 218.15 to 218.18; 19 parked BACKLOG entries deleted; no SQL change
+- 2026-12-18 09:20 | main (docs) | docs: docs benchmark: Ricky's yes on HANDOFF already covered by its latest-publish line; entry removed
+- 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
