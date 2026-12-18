@@ -13,7 +13,7 @@ pg.evaluate("__put(0,0,-42)"); ticks(pg, 0.3)
 pg.keyboard.down('KeyW'); ys=[]
 for i in range(16):
     pg.keyboard.press('Space'); ticks(pg, 0.45)
-    d=pg.evaluate("__dbg()"); ys.append((round(d['y'],1),0,d.get('grounded',d.get('gr'))))
+    d=pg.evaluate("(d=>({y: d.y, grounded: d.grounded, gr: d.gr}))(__dbg())"); ys.append((round(d['y'],1),0,d.get('grounded',d.get('gr'))))
 pg.keyboard.up('KeyW')
 chk('jumping into it 16 times does not climb it', max(y for y,z,gr in ys)<10, [y for y,z,gr in ys])
 chk_errors(g); done(g)

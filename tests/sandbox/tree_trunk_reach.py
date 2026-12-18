@@ -16,7 +16,7 @@ chk('both trees built', pts == [(-30, -100), (30, -100)], pts)
 def nudge(x):
     """Put her 0.4 from the trunk's centre line (well inside its collider), let the game run, and say how far she was pushed."""
     pg.evaluate("([x])=>__tp(x,-100)", [x + 0.4]); ticks(pg, 0.3)
-    d = pg.evaluate("__dbg()")
+    d = pg.evaluate("(d=>({x: d.x, y: d.y, z: d.z}))(__dbg())")   # only the fields used: copying all of __dbg() takes about 30 s
     return round(((d['x'] - x - 0.4) ** 2 + (d['z'] + 100) ** 2) ** 0.5, 2), round(d['y'], 2)
 
 a = nudge(-30)
