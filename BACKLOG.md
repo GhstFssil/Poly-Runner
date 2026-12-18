@@ -7,12 +7,12 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (C261213) perf: Efficiency: a Rig Editor rebuild timer, tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes); tests/tools, SWEEP-PERF.md The work. answered 2026-12-13
-- [ ] (C261213) perf: Efficiency: SWEEPS.md notes that rig_editor tests take about 3 minutes each, so each runs in its own `timeout 240` command; SWEEPS.md, Testing rules. answered 2026-12-13
-- [ ] (C261213) tests: Efficiency: tests read only the __dbg() fields they check, not a copy of all of it (about 30 s); ARCHITECTURE.md, Run and test. answered 2026-12-13
-- [ ] (C261212) tests: Efficiency: the test hook __ray works with sprites in the scene (its Raycaster gets the camera), so tests can ray-cast the ground instead of reading mesh triangles; tests/mk_test.py, hooks (window.__ray). answered 2026-12-12
-- [ ] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick. answered 2026-12-12
-- [ ] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing; tests/lib, SWEEP-PERF.md The work. answered 2026-12-12
+- [ ] (C261216) perf: Efficiency: no sweep reads its night's slice any more: take the slice reading out of "What a night does" steps 2 and 3 and the "Next slice" state (SWEEPS.md, the sweep files); SWEEPS.md, What a night does. answered 2026-12-16
+- [ ] (C261216) gameplay-edges: Close the thin sky slit low beside a cave mouth with a new backing wall behind the trench sides; src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes. answered 2026-12-16
+- [ ] (C261216) gameplay-edges: In the Rig Editor, Reset All on Molly's page leaves the mobs' stats alone (the Mobs page has its own reset); src/characters/rig-editor.html, resetAll. answered 2026-12-16
+- [ ] (C261216) gameplay-edges: Efficiency: a shared tests/lib probe that renders a view with magenta sky and counts the holes, so seam and gap checks are not rewritten each night; tests/lib, tests/sandbox/cave_sky.py. answered 2026-12-16
+- [ ] (C261216) tests: Remove the unused Drift lowering of her body in the code (the next line resets it, only the Drift clip shows); src/core/loop.js "Drift: she crouches a little". answered 2026-12-16
+- [ ] (C261216) tests: Efficiency: correct the code comment that says she coasts in a straight line with no key down (she steers toward the camera whenever moving); src/core/loop.js, the Steering comment. answered 2026-12-16
 - [ ] (C261205) backlog: Auto-slab for the pillar (sandbox): a normal segment within reach of a 3D segment gets a Slab Thickness on its own, so it no longer makes a solid pillar she can be lifted onto (Y 238 to 1983 in one frame); workaround meanwhile: Slab Thickness (10) by hand; src/sandbox/sandbox.js, src/physics/ground.js. Waits on the One Surface Q1 below.
 - [ ] (C261211) backlog: **Q:** One Surface Q1, scope: the full plan in SURFACE-UNITE-PLAN.md now, or the auto-slab above first? Rec: the auto-slab now, the full plan when Ricky wants it (80%)
 - [ ] (C261211) backlog: **Q:** One Surface Q2, feel: re-record `physics_same` and the Test Track curves once, within a tolerance, since her movement on paths changes slightly? Rec: yes, every Test Track curve within 2% (75%)
@@ -47,39 +47,37 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 
 ## Built on Nightly-backlog (not yet published)
 - [x] (C261214) bugs: Efficiency: tests/fixtures/physics_same.json is one sample a line, so a search of tests/ no longer prints the whole file; on Nightly-bugs
+- [x] (C261213) perf: Efficiency: a Rig Editor rebuild timer, tests/tools/rig_rebuild_ms.py (rebuild ms, per-function CPU profile for a line range, geometry and face-pixel hashes); tests/tools, SWEEP-PERF.md The work.; on Nightly-perf
+- [x] (C261212) perf: The Dash Line is laid again only when she has moved or turned, else last frame's dots are kept; moving ground (a moving platform or other moving object) is looked up only when one is within the line's range from her; src/ui/dash-line.js dashLineTick.; on Nightly-perf
+- [x] (C261212) perf: Efficiency: a tests/lib helper that makes a hooked copy of the game exposing named inner functions for timing; tests/lib, SWEEP-PERF.md The work.; on Nightly-perf
+- [x] (C261214) gameplay-edges: Sky slivers on the trench floor in front of a cave mouth, mostly closed (a missing triangle in the lining; the slit left over is asked below); on Nightly-gameplay-edges
+- [x] (C261215) path-editor-edges: Old build tools tools/mk_electron.py and tools/package.py deleted, with their font lines in tests/setup.sh; on Nightly-path-editor-edges
+- [x] (C261215) backlog: Glance-off: an unbroken slide along a wall face no longer takes the 30 Zips bump each second; tests/core/glance_off_slide.py; on Nightly-backlog
+- [x] (C261215) backlog: tests/chk.py exits 1 when a check fails; tests/chk.py; on Nightly-backlog
+- [x] (C261214) tests: Efficiency: a test part coming round again rereads only tests changed since its last night; SWEEP-TESTS.md step 3; on Nightly-backlog
+- [x] (C261214) perf: In the Rig Editor, changing only a colour (jumpsuit, hair, skin, belt, bands) repaints the built model instead of rebuilding it; src/characters/rig-editor.html recolour; tests/rig_editor/recolour.py; on Nightly-backlog
+- [x] (C261214) perf: Efficiency: the test copy makes the welds tests' text (`__soups0`) only when a test reads it; tests/mk_test.py; on Nightly-backlog
+- [x] (C261213) perf: Efficiency: SWEEPS.md notes that rig_editor tests take about 3 minutes each, each in its own `timeout 240` command; SWEEPS.md, Testing rules; on Nightly-backlog
+- [x] (C261213) tests: Efficiency: tests read only the __dbg() fields they check (five tests changed, ARCHITECTURE.md, Run and test, says so); on Nightly-backlog
+- [x] (C261212) tests: Efficiency: the test hook __ray works with sprites in the scene (its Raycaster gets the camera); tests/mk_test.py; on Nightly-backlog
+- [x] (C261216) bugs: In the Rig Editor, Reset Part also puts back the points moved by hand on that part (added and deleted points stay); tests/rig_editor/reset_part_points.py; on Nightly-backlog
+- [x] (C261216) bugs: Efficiency: save_to_game opens the Rig Editor with draw=False (comet_modes and pages keep drawing: they save screenshots); tests/rig_editor/save_to_game.py; on Nightly-backlog
+- [x] (C261216) path-editor-edges: Efficiency: SWEEP-PATH-EDITOR-EDGES.md slices 6 to 8 name build_release.py and say the level files are one line; on Nightly-backlog
 
 ## Nightly Sweep Questions
-- [ ] (C261214) perf: Changing only a colour in the Rig Editor redoes the whole model rebuild (about 200 ms headless); recolour the existing model instead, looking the same? Rec: yes (55%); src/characters/rig-editor.html rebuild
-  - A (Ricky, 2026-12-14): Yes
-- [ ] (C261214) perf: Efficiency: the test copy turns every part into text on each rebuild (about 28 ms) for the welds tests; do it only when a test asks, so rebuild timings are true; Q: make it?; Rec: yes (65%); tests/mk_test.py
-  - A (Ricky, 2026-12-14): yes
 - [x] (C261214) path-editor-edges: The desktop app always plays the update folder over its built-in game, so installing a newer app still shows the older game until she is updated by the button or Game > Use built-in version; should the newer of the two win?; Rec: yes, compare the version labels (55%); desktop/main.js gameDir; declined 2026-12-15
   - A (Ricky, 2026-12-14): No, leave it.
 - [x] (C261214) path-editor-edges: The downloads page says to "paste its contents over ~/.config/PolyRunner/game", which with the unzipped download can give game/game and change nothing; reword to "paste what is inside the game folder over ..."?; Rec: yes (80%); site/index.html (and the release notes written by the server hook); declined 2026-12-15
   - A (Ricky, 2026-12-14): No, leave it.
-- [ ] (C261214) tests: Efficiency: when a test part comes round again, reread only the tests added or changed since its last night (tonight 13 unchanged, sound tests were reread for nothing); Q: make it?; Rec: yes (60%); SWEEP-TESTS.md, The work, step 3
-  - A (Ricky, 2026-12-14): yes
-- [ ] (C261215) path-editor-edges: The three built-in models were baked 2026-12-01 and a fresh bake differs in the face mesh only (18 to 24 fewer points each; not compared by eye); bake them again?; Rec: yes (55%); tools/bake_models.py, src/data/*.glb
+- [x] (C261215) path-editor-edges: The three built-in models were baked 2026-12-01 and a fresh bake differs in the face mesh only (18 to 24 fewer points each; not compared by eye); bake them again?; Rec: yes (55%); tools/bake_models.py, src/data/*.glb; declined 2026-12-16
   - A (Ricky, 2026-12-15): no
-- [ ] (C261215) path-editor-edges: tools/mk_electron.py and tools/package.py look replaced by build_release.py (package.py can also keep removed files in an old zip on a second run); delete both, and the font lines in tests/setup.sh?; Rec: yes (60%); tools/, tests/setup.sh, tests/core/repo_paths.py
-  - A (Ricky, 2026-12-15): yes
-- [ ] (R261206) backlog: Level start animations, part 2, the boxer hop (jumping back and forth, chosen per level in the Path Editor's Start Animation): the built-in models only get a new animation by baking them again into src/data/, which sweeps may not change; build it in a session you start?; Rec: yes (60%); src/characters/rig-editor.html, tools/bake_models.py; asked 2026-12-15
-  - A (Ricky, 2026-12-15): no
-- [ ] (C261215) backlog: Glance-off: while she is held into a wall at a slant, the once-a-second bump still takes 30 Zips and shakes the camera, so she slides slowly; exempt an unbroken slide along the face?; Rec: yes (65%); src/physics/ground.js physMove bumps; asked 2026-12-15
-  - A (Ricky, 2026-12-15): yes
-- [ ] (C261215) backlog: tests/chk.py exits 0 even when a check fails, so the commands chained after it still run; make it exit 1?; Rec: yes (85%); tests/chk.py; asked 2026-12-15
-  - A (Ricky, 2026-12-15): yes
 - [ ] (C261215) docs: [fact] HANDOFF.md stops at v218.8: at the end of the first Done bullet add "2026-12-15: v218.12 (11:36; `next` and five `Nightly-*` branches) and v218.13 (18:51; `next`, `Nightly-backlog`) published with the Publish button."; keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done
   - A (Ricky, 2026-12-15): yes
-- [ ] (C261216) bugs: In the Rig Editor, Reset Part puts back a part's numbers but keeps the points you moved by hand (only hair locks' points are cleared); should it clear that part's moved points too (Undo would bring them back)?; Rec: yes (55%); src/characters/rig-editor.html #resetPart
-- [ ] (C261216) bugs: Efficiency: save_to_game, comet_modes and pages in tests/rig_editor take 2 to 3 minutes each; open the Rig Editor tests that read no pixels with draw=False (not timed with it yet); Q: make it?; Rec: yes (65%); tests/rig_editor, tests/lib/rig.py Rig
+- [ ] (C261217) bugs: Surface Run's wall bump ignores the Bump dials: srBump uses 50 * TILE and 1000 ms, ground.js uses BUMP_HURT and BUMP_COOL; same at defaults. Q: make srBump read the dials?; Rec: yes (75%); src/physics/surface.js srBump
 
 ## Nightly sweep suggestions
 
 Missing tests the sweeps found are appended below by the sweeps themselves, one line each, tagged with the night (`(CYYMMDD) <tag>:`); details are in that night's report in `sweep-reports/`. Their questions go in "Nightly Sweep Questions" above (answered on the Tavern landing's Nightly Sweep Questions page). Ricky promotes or deletes them.
-- [ ] (C261204) tests: Missing test: slopes push her along the fall line; src/core/loop.js "Slopes".
-- [ ] (C261204) tests: Missing test: Pitch, her frame tilts nose up rising and nose down falling; src/core/loop.js "Pitch".
-- [ ] (C261204) tests: Missing test: Drift crouch shows while drifting; src/core/loop.js "Drift".
 - [ ] (C261205) tests: No test: View 3D picking (tests/path_editor/view3d_picking.py deleted by the path-editor-edges sweep: Shift+click add / remove in the 3D View failed 2 of 4 runs after one fix attempt; may be a real intermittent fault)
 - [ ] (C261207) tests: Missing test: minion chase, within 100 units a minion chases her and tops out at 10 Zips, an idle one only turns to face her; src/mobs/mobs.js (updateMobs, chase)
 - [ ] (C261207) tests: Missing test: touch damage, a minion touched from the side without the Barrier costs a heart, then the hit cooldown, its head is harmless; src/mobs/mobs.js (touch rules)
@@ -100,4 +98,8 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261209) tests: Missing test: Paste after a reload, Ctrl+V pastes what was copied before the page was reloaded (the copy is kept in browser storage, polyrunner-pe-clip); path-editor.html copySel / pasteClip.
 - [ ] (C261214) tests: Missing test: Jumping Ramp, running off it launches her and a jump in its checkered last stretch gives a Style Boost; src/sandbox/sandbox.js ramps
 - [ ] (C261214) tests: Missing test: a sign stamp stands in the game as a post and board carrying its text; src/sandbox/sandbox.js "Signs"
-- [ ] (C261214) gameplay-edges: Small sky slivers can still show on the trench floor in front of a cave mouth, seen from high up or from the side (15 to 45 degrees); src/sandbox/sandbox.js sbCaveLining and the lip floor in sbCaveMeshes
+- [ ] (C261216) path-editor-edges: Missing test: each shipped level file opens in the Path Editor and saves back with nothing lost beyond heading becoming rot and the ignored trapped; tests/path_editor, src/data/*.json
+
+## Bugs
+- [ ] (C261217) tests: `tools/weld_report.py` on Nightly-backlog failed at c317c4c (IndexError: list index out of range)
+- [ ] (C261217) tests: `rig_editor/reset_part_points.py` on Nightly-backlog failed at c317c4c (SOME FAILED (2 of 4): the forearm's moved point is back, no errors)

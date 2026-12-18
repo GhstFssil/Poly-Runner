@@ -1,4 +1,4 @@
-Next part: characters 2/2
+Next part: mobs 1/1
 
 ## Tests added by nights
 - (characters) tests/characters/strafe_streaks.py, a Q/E sidestep shows 9 Strafe streaks that are gone 0.6 s later, none before (2026-12-15-0115-tests; hook __streaks in tests/mk_test.py)
@@ -16,6 +16,9 @@ Next part: characters 2/2
 - (sandbox) tests/levels/grass_canyon_act1.py, Grass Canyon Act 1 starts from Levels as the official layout, she runs, its Map draws (2026-12-14-0615-tests)
 - (sandbox) tests/sandbox/sink_poison.py, in the Sink she loses a heart a second and is sent back; the rock outside does not hurt (2026-12-14-0615-tests)
 - (sandbox) tests/sandbox/crag_spikes.py, Oceana Crags' level2 ground is the shelf plus tall spikes (2026-12-14-0615-tests)
+- (core) tests/core/fall_line.py, the fall line turns her heading downhill across a slope (grip turned down), not on flat ground or with S held (2026-12-16-0500-tests)
+- (core) tests/core/pitch.py, her frame noses up uphill, down downhill, level on flat ground and in the air; hook __bodyFwd in tests/mk_test.py (2026-12-16-0500-tests)
+- (core) tests/core/drift_crouch.py, A / D at 30 Zips or more shows the Drift crouch clip on that side, not slower, gone when let go (2026-12-16-0500-tests)
 
 ## Time and efficiency by nights
 - 2026-12-12-tests: 32 min, efficiency 80
@@ -23,3 +26,4 @@ Next part: characters 2/2
 - 2026-12-13-1115-tests: 20 min, efficiency 78
 - 2026-12-14-0615-tests: 10 min, efficiency 75
 - 2026-12-15-0115-tests: 9 min, efficiency 85
+- 2026-12-16-0500-tests: 10 min, efficiency 78

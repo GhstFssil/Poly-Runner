@@ -1754,7 +1754,8 @@
       else if (p.lid) tri(p, p2, p.lid); else if (q.lid) tri(q, q2, q.lid);   // the corner between a stretch that runs to the roof's start and one that doesn't
       if (q2 !== q) tri(p, q, q2);
       if (p2 !== p) tri(p, q2, p2);
-      if (p.side && q.side) { tri(p2, q2, q.side); tri(p2, q.side, p.side); }   // and down that wall, where the tunnel's slanted end leaves none
+      if (p.side && q.side) { tri(p2, q2, q.side); tri(p2, q.side, p.side); }
+      else if (p.side) tri(p2, q2, p.side); else if (q.side) tri(p2, q2, q.side);   // and down that wall, where the tunnel's slanted end leaves none
     });
     return { P: P, C: C };
   }
