@@ -677,3 +677,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-18 15:12 | Nightly-gameplay-edges | gameplay-edges: slice 1; the breath ran down during the Level Intro countdown, fixed; report sweep-reports/2026-12-18-1512-gameplay-edges.md; 12 min, efficiency 75
 - 2026-12-18 15:14 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-gameplay-edges)
 - 2026-12-18 16:00 | Nightly-path-editor-edges | path-editor-edges: slice 2; nothing found, wrote the level_files test for the backlog (not run); report sweep-reports/2026-12-18-1600-path-editor-edges.md; 12 min, efficiency 70
+- 2026-12-18 16:01 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-path-editor-edges)

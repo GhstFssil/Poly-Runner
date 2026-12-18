@@ -86,3 +86,4 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261217) tests: `rig_editor/reset_part_points.py` on Nightly-backlog failed at c317c4c (SOME FAILED (2 of 4): the forearm's moved point is back, no errors)
 - [ ] (C261217) tests: `path_editor/split_undo.py` on Nightly-path-editor-edges failed at 96627e9 (TypeError: '<' not supported between instances of 'int' and 'NoneType')
 - [ ] (C261218) tests: `core/intro_breath.py` on Nightly-gameplay-edges failed at 6481ff8 (SOME FAILED (2 of 3): the intro is counting, under water but waiting for Go!, the breath has not started to run down)
+- [ ] (C261218) tests: `path_editor/level_files.py` on Nightly-path-editor-edges failed at 149c43f (SOME FAILED (3 of 16): grass-canyon: opening the saved text again gives it back identical, oceana-crags: opening the saved text again gives it back identical, t)
