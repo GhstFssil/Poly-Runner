@@ -73,6 +73,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-15): no
 - [ ] (C261215) docs: [fact] HANDOFF.md stops at v218.8: at the end of the first Done bullet add "2026-12-15: v218.12 (11:36; `next` and five `Nightly-*` branches) and v218.13 (18:51; `next`, `Nightly-backlog`) published with the Publish button."; keep it under 40 lines; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done
   - A (Ricky, 2026-12-15): yes
+- [ ] (C261217) bugs: Surface Run's wall bump ignores the Bump dials: srBump uses 50 * TILE and 1000 ms, ground.js uses BUMP_HURT and BUMP_COOL; same at defaults. Q: make srBump read the dials?; Rec: yes (75%); src/physics/surface.js srBump
 
 ## Nightly sweep suggestions
 
