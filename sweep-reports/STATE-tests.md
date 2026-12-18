@@ -1,4 +1,4 @@
-Next part: mobs 1/1
+Next part: ui 1/1
 
 ## Tests added by nights
 - (characters) tests/characters/strafe_streaks.py, a Q/E sidestep shows 9 Strafe streaks that are gone 0.6 s later, none before (2026-12-15-0115-tests; hook __streaks in tests/mk_test.py)
@@ -19,6 +19,9 @@ Next part: mobs 1/1
 - (core) tests/core/fall_line.py, the fall line turns her heading downhill across a slope (grip turned down), not on flat ground or with S held (2026-12-16-0500-tests)
 - (core) tests/core/pitch.py, her frame noses up uphill, down downhill, level on flat ground and in the air; hook __bodyFwd in tests/mk_test.py (2026-12-16-0500-tests)
 - (core) tests/core/drift_crouch.py, A / D at 30 Zips or more shows the Drift crouch clip on that side, not slower, gone when let go (2026-12-16-0500-tests)
+- (mobs) tests/mobs/power_refill.py, beating a minion adds 5 to the Power Line, a Big Minion 20 (2026-12-17-2315-tests)
+- (mobs) tests/mobs/minion_chase.py, within 100 units a minion runs at her and tops out at its top speed, an idle one and one beyond 100 stay put (2026-12-17-2315-tests)
+- (mobs) tests/mobs/big_rest.py, for 1.5 s after it is damaged a Big Minion's touch does not hurt her, after that it does (2026-12-17-2315-tests)
 
 ## Time and efficiency by nights
 - 2026-12-12-tests: 32 min, efficiency 80
@@ -27,3 +30,4 @@ Next part: mobs 1/1
 - 2026-12-14-0615-tests: 10 min, efficiency 75
 - 2026-12-15-0115-tests: 9 min, efficiency 85
 - 2026-12-16-0500-tests: 10 min, efficiency 78
+- 2026-12-17-2315-tests: 9 min, efficiency 88

@@ -1,4 +1,4 @@
-Next slice: 1
+Next slice: 2
 
 ## Tests added by nights
 - (path_editor) tests/path_editor/path_long.py, a path over 100000 units, or a file with negative segment lengths, loads, draws and round-trips without errors (2026-12-04-path-editor-edges)
@@ -17,6 +17,7 @@ Next slice: 1
 - (path_editor) tests/path_editor/carry_key_hold.py, holding G in the 3D View picks a stamp up once; the key's repeats neither drop nor move it, a second press drops it (2026-12-13-0730-path-editor-edges)
 - (ui) tests/ui/installer_no_game.py, build-and-install.sh with no game folder stops before npm runs or the installed app is touched (2026-12-14-0500-path-editor-edges)
 - (path_editor) tests/path_editor/file_values.py, a file's Width and numbers given as text are read as the boxes read them (editor and game), X / Z stop at 99999, 80 joined pieces lay out in order, a 120-loop is broken (2026-12-15-0000-path-editor-edges)
+- (path_editor) tests/path_editor/split_undo.py, Layer-Split Overlap leaves no undo step when it moves nothing (2026-12-17-2300-path-editor-edges; written, not run)
 
 ## Time and efficiency by nights
 - 2026-12-12-path-editor-edges: 2 min, efficiency 88
@@ -25,3 +26,4 @@ Next slice: 1
 - 2026-12-14-0500-path-editor-edges: 2 min, efficiency 85
 - 2026-12-15-0000-path-editor-edges: 9 min, efficiency 78
 - 2026-12-16-0345-path-editor-edges: 3 min, efficiency 70
+- 2026-12-17-2300-path-editor-edges: 10 min, efficiency 80

@@ -284,7 +284,7 @@
 <div id="stage">
   <canvas id="view" aria-label="3D view of a girl in a red jumpsuit with a ponytail running through a long grass valley with stone walls"></canvas>
   <div id="start" class="splash">
-    <div class="ver">v218.15</div>
+    <div class="ver">v218.18</div>
     <button id="bUpd" class="clogBtn updBtn" type="button" title="Get the newest version from the Downloads page">Update</button>
     <button id="bClog" class="clogBtn" type="button" title="What changed in each version">Changes</button>
     <section class="scr on" id="scr-main" aria-label="Main menu">
@@ -1309,7 +1309,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     var sl = selList(); if (sl.length < 2) return;
     var n = sl.length, adj = sl.map(function () { return []; }), i, j;
     footMemo = new Map(); try { for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (overlaps(sl[i], sl[j])) { adj[i].push(j); adj[j].push(i); } } finally { footMemo = null; }
-    var seen = new Array(n), moved = 0, made = 0, piles = 0; snap();
+    var seen = new Array(n), moved = 0, made = 0, piles = 0, before = JSON.stringify(S);   // the undo step is kept only if something moved
     for (i = 0; i < n; i++) {
       if (seen[i] || !adj[i].length) continue; piles++;
       var pile = [], st = [i]; seen[i] = true; while (st.length) { var q = st.pop(); pile.push(q); adj[q].forEach(function (r) { if (!seen[r]) { seen[r] = true; st.push(r); } }); }
@@ -1321,6 +1321,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
         while (!tl) { if (li >= S.layers.length) { S.layers.push({ id: nextLayer++, name: 'Layer ' + (S.layers.length + 1), vis: true, lock: false }); made++; } if ((li === base || !S.layers[li].lock) && ++cc === c) tl = S.layers[li]; li++; } if (tl.vis === false) tl.vis = true; if (lyrOf(sl[q]).id !== tl.id) { sl[q].layer = tl.id; moved++; }
       });
     }
+    if (moved || made) { hist.push(before); if (hist.length > 80) hist.shift(); }
     dropUnpickable(); afterEdit(false); renderLayers(); renderInsp();
     $('msg').textContent = piles ? 'Split ' + piles + ' overlapping pile' + (piles > 1 ? 's' : '') + ': moved ' + moved + ' stamp' + (moved === 1 ? '' : 's') + (made ? ', made ' + made + ' new layer' + (made > 1 ? 's' : '') : '') + '.' : 'None of the selected stamps overlap.';
   }
@@ -9265,7 +9266,7 @@ $('#applyJson').addEventListener('click',function(){
   catch(e){status('That is not valid settings JSON.');}
 });
 $('#rigClose').addEventListener('click',function(){HOST.__close();});
-$('#resetAll').addEventListener('click',function(){P=JSON.parse(JSON.stringify(DEF));syncAll();dirty=true;save();status(CHARNAME[CHAR]+' is back to her default build.');});
+$('#resetAll').addEventListener('click',function(){var mob={},k;for(k in P)if(k.indexOf('mn.')===0)mob[k]=P[k];P=JSON.parse(JSON.stringify(DEF));for(k in mob)P[k]=mob[k];syncAll();dirty=true;save();status(CHARNAME[CHAR]+' is back to her default build.');});
 
 
 /* ================= animation stats ================= */
@@ -14281,6 +14282,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 // ---- the change log on the main menu. Newest first. Add an entry (and bump the version label in the page) with every build.
 var CHANGELOG = [
+  { v: 'v218.18', d: 'Dec 18, 2026', t: 'Nightly fixes', g: [
+    ['Changed', [
+      'Nightly 2026-12-17-2200-backlog: report and state',
+      'Nightly 2026-12-17 22:00 backlog: report and state',
+      'SWEEP-PATH-EDITOR-EDGES.md: build_release.py, level files are one line',
+      'tests: save_to_game opens the Rig Editor with draw=False',
+      'Rig Editor: Reset Part also clears the part\'s moved points',
+      'Rig Editor: a colour change repaints the mesh without a rebuild',
+      'SWEEPS.md: rig_editor tests run one per timeout 240 command',
+      'tests: read only the __dbg() fields checked',
+      'HISTORY: test hooks',
+      'tests: __ray gets the camera (sprites in the scene); __soups0 made only when read',
+      'Nightly 2026-12-16-2030-backlog: report and state',
+      'Nightly 2026-12-16-2030-backlog: report and state',
+      'Glance-off: an unbroken slide along a face costs no bump',
+      'SWEEP-TESTS: reread only changed tests on a repeat part',
+      'chk.py exits 1 when a check fails',
+      'Nightly 2026-12-17-2245-gameplay-edges: report and state',
+      'Gameplay edges: Reset All keeps the mobs\' stats; shared sky_holes test probe',
+      'Nightly 2026-12-17-2230-perf: report and state',
+      'Nightly 2026-12-17-2300-path-editor-edges: report and state',
+      'Nightly 2026-12-17-2300 report',
+      'Path Editor: Layer-Split Overlap leaves no undo step when it moves nothing'
+    ]]
+  ] },
   { v: 'v218.15', d: 'Dec 16, 2026', t: 'Nightly fixes', g: [
     ['Changed', [
       'Nightly 2026-12-16-0000-bugs: report and state',
