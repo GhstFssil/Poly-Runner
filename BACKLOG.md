@@ -44,6 +44,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [x] (C261216) tests: Efficiency: correct the code comment about coasting (Steering comment, loop.js); on Nightly-backlog; comment only
 - [x] (C261217) bugs: Surface Run's wall bump reads the Bump dials (srBump); on Nightly-backlog; tests/sandbox/wall_path_surface_run.py
 
+- [x] (C261216) path-editor-edges: Missing test: each shipped level file opens in the Path Editor and saves back with nothing lost beyond heading becoming rot and the ignored trapped; tests/path_editor, src/data/*.json; on Nightly-path-editor-edges
 
 ## Nightly Sweep Questions
 - [ ] (C261216) perf: Efficiency: take the slice reading out of the sweeps' "What a night does" steps 2 and 3 and the "Next slice" state (SWEEPS.md, the sweep files); it was answered yes, but it is unclear what a code sweep's share should be instead (whole set each night? a rotating focus?) and it rewrites SWEEPS.md and six sweep files. Q: what replaces the slice?; Rec: keep the slice for choosing what to fix, but stop requiring a full read of it (60%); SWEEPS.md steps 2 and 3; asked 2026-12-18
@@ -79,7 +80,6 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261209) tests: Missing test: Paste after a reload, Ctrl+V pastes what was copied before the page was reloaded (the copy is kept in browser storage, polyrunner-pe-clip); path-editor.html copySel / pasteClip.
 - [ ] (C261214) tests: Missing test: Jumping Ramp, running off it launches her and a jump in its checkered last stretch gives a Style Boost; src/sandbox/sandbox.js ramps
 - [ ] (C261214) tests: Missing test: a sign stamp stands in the game as a post and board carrying its text; src/sandbox/sandbox.js "Signs"
-- [ ] (C261216) path-editor-edges: Missing test: each shipped level file opens in the Path Editor and saves back with nothing lost beyond heading becoming rot and the ignored trapped; tests/path_editor, src/data/*.json
 
 ## Bugs
 - [ ] (C261217) tests: `tools/weld_report.py` on Nightly-backlog failed at c317c4c (IndexError: list index out of range)
