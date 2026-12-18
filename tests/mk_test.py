@@ -26,7 +26,7 @@ hooks=r"""
   window.__gr = function () { return grounded; };
   window.__grad = function (x, z) { gradAt(x, z); return [ggx, ggz, typeof ggPath === 'undefined' ? null : ggPath, typeof tooSteep === 'function' ? tooSteep(x, z) : null]; };
   window.__chunks = function (x, z) { updateChunks(x, z, 99); scene.updateMatrixWorld(true); };
-  window.__ray = function (x, z, y0) { var r = new THREE.Raycaster(new THREE.Vector3(x, y0 === undefined ? 2000 : y0, z), new THREE.Vector3(0, -1, 0)); return r.intersectObjects(scene.children, true).filter(function (h) { var o = h.object; while (o) { if (o === player) return false; o = o.parent; } return h.object.visible !== false; }).slice(0, 4).map(function (h) { var o = h.object, kind = o.userData && o.userData.ci !== undefined ? 'chunk' : (o.geometry && o.geometry.type === 'PlaneGeometry' && o.material === waterMesh.material) ? 'water' : (SB && SB.meshes.indexOf(o) >= 0) ? 'sb' + SB.meshes.indexOf(o) : o.type; return [+h.point.y.toFixed(3), kind]; }); };
+  window.__ray = function (x, z, y0) { var r = new THREE.Raycaster(new THREE.Vector3(x, y0 === undefined ? 2000 : y0, z), new THREE.Vector3(0, -1, 0)); r.camera = camera; return r.intersectObjects(scene.children, true).filter(function (h) { var o = h.object; while (o) { if (o === player) return false; o = o.parent; } return h.object.visible !== false; }).slice(0, 4).map(function (h) { var o = h.object, kind = o.userData && o.userData.ci !== undefined ? 'chunk' : (o.geometry && o.geometry.type === 'PlaneGeometry' && o.material === waterMesh.material) ? 'water' : (SB && SB.meshes.indexOf(o) >= 0) ? 'sb' + SB.meshes.indexOf(o) : o.type; return [+h.point.y.toFixed(3), kind]; }); };
   window.__l3m = function (x, z) { return level3H(x, z); };
   window.__L3X = function () { return L3_X; };
   window.__wTop = function (x, z) { return sbWaterTop(x, z); };
@@ -61,7 +61,7 @@ assert s.count(a6)==1, a6
 s=s.replace(a6,a6+" window.__simT = (window.__simT || 0) + sdt;")   # sim time, for rates that must not depend on the frame rate
 a4="  prims.forEach(function(pr){soups[pr.key]=soupOf(pr);});"
 assert s.count(a4)==1
-s=s.replace(a4,a4+"window.__soups0=JSON.stringify(soups);window.__weldlog=[];")
+s=s.replace(a4,a4+"Object.defineProperty(window,'__soups0',{configurable:true,get:function(){return JSON.stringify(soups);}});window.__weldlog=[];")   # the text is made only when a test reads it
 a5="        if(la.length!==1||lb.length!==1||la[0].open||lb[0].open||la[0].pts.length<3||lb[0].pts.length<3){ok=false;return;}"
 assert s.count(a5)==1
 s=s.replace(a5,"window.__weldlog.push([ch.key,la.map(function(l){return l.pts.length+(l.open?'o':'')}),lb.map(function(l){return l.pts.length+(l.open?'o':'')})]);"+a5)
