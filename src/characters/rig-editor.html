@@ -837,10 +837,18 @@ function weldPoints(work,done,byKey){
 }
 /* which side joints are welded, and whether the weld is kept to the stretch of the joint near its pivot (an arm lies against the torso far below the shoulder: welded all the way down, raising it would stretch a web of skin from her ribs) */
 var WELDJ={'LowerTorso>Thigh':{gate:0,soft:3,st:'wHip'},'UpperTorso>UpperArm':{gate:1,soft:1.5,st:'wShoulder'}};   /* st: the weld's own stats (<st>.cutBody, .cutLimb, .tilt, .bulge, .rows) */   /* soft: how far, in blend sizes, the hand-over from body to limb reaches each side of the weld. Wide at the hip, where the leg swings far and her belt marks where the pelvis must stay rigid; tighter at the shoulder, so a raised arm does not drag the collar off the neck */
+function palette(){return {suit:hex2lin(P.cSuit),hair:hex2lin(P.cHair),skin:hex2lin(P.cSkin),blk:hex2lin(P.cBlk),wht:hex2lin(P.cWht),eye:hex2lin(P.cEye),mouth:hex2lin('#7a3a2c'),nose:hex2lin(P.cSkin)};}
+/* A colour change alone repaints the built mesh (recolour) instead of rebuilding it: every vertex keeps its colour name and its shade (COLMEM, made by rebuild). */
+var COLMEM=null;
+function recolour(key){
+  var m=COLMEM;if(dirty||!m||!skMesh||m.geo!==skMesh.geometry||!/^c(Suit|Hair|Skin|Blk|Wht)$/.test(key))return false;
+  var pal=palette(),a=m.geo.getAttribute('color'),arr=a.array,i,c;
+  for(i=0;i<m.tag.length;i++){c=pal[m.tag[i]];arr[i*3]=Math.min(1,c[0]*m.f[i]);arr[i*3+1]=Math.min(1,c[1]*m.f[i]);arr[i*3+2]=Math.min(1,c[2]*m.f[i]);}
+  a.needsUpdate=true;return true;}
 function rebuild(){bulgeMirSync();
   var t0=performance.now();
   disposeRig();
-  var pal={suit:hex2lin(P.cSuit),hair:hex2lin(P.cHair),skin:hex2lin(P.cSkin),blk:hex2lin(P.cBlk),wht:hex2lin(P.cWht),eye:hex2lin(P.cEye),mouth:hex2lin('#7a3a2c'),nose:hex2lin(P.cSkin)};
+  var pal=palette();
   rigRoot=new THREE.Group();rigRoot.name='Runner';
   var rg=rigDef();
   rg.bones.forEach(function(r){
@@ -938,6 +946,7 @@ function rebuild(){bulgeMirSync();
     return e;
   }
   PTV={};PIDV=[];PRIMS=byKey;
+  var colTag=[],colF=[];
   SEGS.forEach(function(seg){
     var start=pos.length/3,pv=PTV[seg.id]={};
     sidesOf(seg).forEach(function(s){
@@ -951,7 +960,7 @@ function rebuild(){bulgeMirSync();
           var ps=v.pid?segOf.get(v.pid):null;if(ps===undefined)segOf.set(v.pid,ps=ptSegOf(v.pid));   /* each point ID is split up only once */
           var own=ps===seg.id?v.pid:null;PIDV.push(v.pid||null);if(own&&pv[own]===undefined)pv[own]=pos.length/3;   /* where each point is in the mesh (its dot); a weld's bridge carries the body's cut-edge points, which stay the body's */
           pos.push(v[0],v[1],v[2]);
-          col.push(Math.min(1,c[0]*f),Math.min(1,c[1]*f),Math.min(1,c[2]*f));
+          col.push(Math.min(1,c[0]*f),Math.min(1,c[1]*f),Math.min(1,c[2]*f));colTag.push(t[3]);colF.push(f);
         }});
     });
     ranges[seg.id]=[start,pos.length/3-start];
@@ -962,6 +971,7 @@ function rebuild(){bulgeMirSync();
   gm.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));
   gm.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
   gm.computeVertexNormals();
+  COLMEM={geo:gm,tag:colTag,f:colF};
   skMesh=new THREE.SkinnedMesh(gm,[mat,seeMat]);skMesh.name='Runner_body';skMesh.frustumCulled=false;
   rigRoot.add(skMesh);rigRoot.updateMatrixWorld(true);
   skeleton=new THREE.Skeleton(NAMES.map(function(n){return bones[n];}));
@@ -1654,7 +1664,7 @@ function buildStatic(){
   COLORS.forEach(function(c){
     var l=document.createElement('label');l.innerHTML='<input type="color" id="c_'+c[0]+'" value="'+P[c[0]]+'"><span>'+c[1]+'</span>';
     cl.appendChild(l);var inp=l.querySelector('input');
-    inp.addEventListener('input',function(){P[c[0]]=inp.value;dirty=true;save();});
+    inp.addEventListener('input',function(){P[c[0]]=inp.value;if(!recolour(c[0]))dirty=true;save();});
   });
 }
 function syncAll(){

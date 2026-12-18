@@ -650,3 +650,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-17 22:00 | Nightly-backlog | test copy: __ray works with sprites, __soups0 text made only when read; tests/mk_test.py
 - 2026-12-17 22:00 | Nightly-backlog | five tests read only the __dbg() fields they check (about 30 s each saved); ARCHITECTURE.md Run and test notes it
 - 2026-12-17 22:00 | Nightly-backlog | SWEEPS.md Testing rules: rig_editor tests take about 3 minutes, each in its own timeout 240 command (approved efficiency answer)
+- 2026-12-17 22:00 | Nightly-backlog | Rig Editor: a colour change alone repaints the built mesh instead of a full rebuild (jumpsuit, hair, skin, belt, bands); new tests/rig_editor/recolour.py; src/characters/rig-editor.html
