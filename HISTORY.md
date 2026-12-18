@@ -675,3 +675,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-18 12:00 | Nightly-bugs | bugs: slice 16; nothing fixed, 2 questions; report sweep-reports/2026-12-18-1200-bugs.md; 8 min, efficiency 85
 - 2026-12-18 14:24 | Nightly-perf | perf: slice 16; nothing found (physMove 3.6 us a call); report sweep-reports/2026-12-18-1424-perf.md; 6 min, efficiency 85
 - 2026-12-18 15:12 | Nightly-gameplay-edges | gameplay-edges: slice 1; the breath ran down during the Level Intro countdown, fixed; report sweep-reports/2026-12-18-1512-gameplay-edges.md; 12 min, efficiency 75
+- 2026-12-18 15:14 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-gameplay-edges)
