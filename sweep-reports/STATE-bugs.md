@@ -1,6 +1,6 @@
 Next slice: 18
 
-## Tests added by nights
+## Tests added by runs
 - (core) tests/core/sunset_hill_sky.py, the Sunset Hill sky still shows after Fog Distance is turned down mid-game (2026-12-04-bugs)
 - (sandbox) tests/sandbox/tree_trunk_reach.py, a tree standing high above her (its true Y) does not push her away underneath it; a ground tree still does (2026-12-05-bugs)
 - (sandbox) tests/sandbox/target_push_out.py, standing still inside a flat target she is pushed out behind her, not forward through it (2026-12-08-bugs)
@@ -14,7 +14,7 @@ Next slice: 18
 - (rig_editor) tests/rig_editor/lock_round_head.py, one drag of a hair lock's Round the Head slider follows the mouse (2026-12-14-2000-bugs)
 - (rig_editor) tests/rig_editor/save_preview.py, Save to Game from the Drift or armor previews saves her upright, without armor (2026-12-16-0000-bugs)
 
-## Time and efficiency by nights
+## Time and efficiency by runs
 - 2026-12-12-bugs: 37 min, efficiency 78
 - 2026-12-12-run2-bugs: 6 min, efficiency 85
 - 2026-12-13-0430-bugs: 2 min, efficiency 82
