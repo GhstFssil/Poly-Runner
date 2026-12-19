@@ -40,14 +40,7 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) backlog: Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261218) bugs: The Barrier's bounce shakes the camera by the fall's size; on Nightly-backlog; tests/core/barrier_bounce_shake.py
-- [x] (C261216) perf: Efficiency: a slice need not be read whole (SWEEPS.md step 3); on Nightly-backlog; docs only
-- [x] (C261218) bugs: The bump comment says once a second; on Nightly-backlog; comment only
-- [x] (C261216) tests: Remove the unused Drift lowering of her body; on Nightly-backlog; tests/core/drift_crouch.py
-- [x] (C261216) tests: Efficiency: correct the code comment about coasting (Steering comment, loop.js); on Nightly-backlog; comment only
-- [x] (C261217) bugs: Surface Run's wall bump reads the Bump dials (srBump); on Nightly-backlog; tests/sandbox/wall_path_surface_run.py
 
-- [x] (C261216) path-editor-edges: Missing test: each shipped level file opens in the Path Editor and saves back with nothing lost beyond heading becoming rot and the ignored trapped; tests/path_editor, src/data/*.json; on Nightly-path-editor-edges
 
 ## Nightly Sweep Questions
 - [ ] (C261216) gameplay-edges: The thin sky slit low beside a cave mouth: answered yes to a new backing wall behind the trench sides, but a wall is level geometry that must be seen on screen and the sweeps run no render. Q: build it in a session, or describe the wall (height, material, how far along the trench)?; Rec: a session builds it (70%); src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes; asked 2026-12-18

@@ -1,5 +1,41 @@
 [
   {
+    "v": "v218.21",
+    "d": "Dec 19, 2026",
+    "t": "Nightly fixes",
+    "g": [
+      [
+        "Changed",
+        [
+          "Nightly 2026-12-19-0048-backlog: report and state",
+          "SWEEPS.md: a slice need not be read whole",
+          "The Barrier's bounce shakes the camera by the fall",
+          "Fix the bump comment: once a second",
+          "Nightly 2026-12-18-1648-tests: report and state",
+          "Tests sweep 2026-12-18 16:48: ui tests for the Changes screen and the scoring",
+          "Nightly 2026-12-18-1600-path-editor-edges: report and state",
+          "Nightly 2026-12-18-1600 path-editor-edges: test for shipped level files (slice 2)",
+          "Nightly 2026-12-18-1512-gameplay-edges: report and state",
+          "Gameplay edges: the breath waits through the Level Intro",
+          "Nightly 2026-12-18-1424-perf: report and state",
+          "Nightly 2026-12-18-1424-perf: report and state",
+          "Nightly 2026-12-18-1200-bugs: report and state",
+          "Nightly 2026-12-18 12:00 bugs: report and state",
+          "Nightly 2026-12-18-1112-backlog: report and state",
+          "Nightly 2026-12-18 11:12: report and state",
+          "HISTORY: backlog items",
+          "backlog: srBump reads the Bump dials; unused Drift body lowering removed; Steering comment corrected",
+          "Nightly 2026-12-19-0312-gameplay-edges: report and state",
+          "Nightly 2026-12-19-0312-gameplay-edges: report and state",
+          "Nightly 2026-12-19-0224-perf: report and state",
+          "perf: path editor redraw reads each CSS value once per redraw",
+          "Nightly 2026-12-19-0400-path-editor-edges: report and state",
+          "Path Editor: a drawn patch's Width and Length boxes hold their 4 to 20000 range"
+        ]
+      ]
+    ]
+  },
+  {
     "v": "v218.18",
     "d": "Dec 18, 2026",
     "t": "Nightly fixes",
