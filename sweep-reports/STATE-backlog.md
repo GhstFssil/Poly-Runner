@@ -1,4 +1,4 @@
-## Tests added by nights
+## Tests added by runs
 - (ui) tests/ui/camera_zoom.py, Camera Zoom: wheel notches of 10%, held to 4 to 20, saved and read back (out-of-range saved value ignored), camera distance = zoom x speed stretch, stretch at most 30% (2026-12-06-backlog)
 - (ui) tests/ui/free_look.py, Free Look: Caps Lock flips it; on, the mouse turns only the camera (standing and running, flat strip); off, the camera swings back and the mouse steers her again (2026-12-06-backlog)
 - (sandbox) tests/sandbox/wind_push.py, Wind: pushes her the way it blows, never past its Top Speed; nothing beside it; streaks near her, none far off; On a Cycle: resting no push and no streaks, then blows again (2026-12-06-backlog)
@@ -43,7 +43,7 @@
 - (rig_editor) tests/rig_editor/recolour.py, Recolour: a jumpsuit, hair or skin colour change repaints the same mesh with no rebuild and gives the colours a full rebuild would; an eye colour still rebuilds (2026-12-17-2200-backlog)
 - (rig_editor) tests/rig_editor/reset_part_points.py, Reset Part points: Reset Part puts back that part's hand-moved points and leaves another part's (2026-12-17-2200-backlog)
 
-## Time and efficiency by nights
+## Time and efficiency by runs
 - 2026-12-12-run2-backlog: 10 min, efficiency 82
 - 2026-12-13-0345-backlog: 15 min, efficiency 80
 - 2026-12-14-0000-backlog: 15 min, efficiency 78
@@ -52,9 +52,9 @@
 - 2026-12-16-2030-backlog: 3 min, efficiency 85
 - 2026-12-17-2200-backlog: 20 min, efficiency 85
 
-## Time and efficiency by nights
+## Time and efficiency by runs
 - 2026-12-18-1112-backlog: 6 min, efficiency 85
 - (core) tests/core/barrier_bounce_shake.py, Barrier bounce shake: dropping onto flat ground in the Barrier shakes the camera (2026-12-19-0048-backlog)
 
-## Time and efficiency by nights
+## Time and efficiency by runs
 - 2026-12-19-0048-backlog: 8 min, efficiency 85
