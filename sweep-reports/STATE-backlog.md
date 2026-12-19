@@ -54,3 +54,7 @@
 
 ## Time and efficiency by nights
 - 2026-12-18-1112-backlog: 6 min, efficiency 85
+- (core) tests/core/barrier_bounce_shake.py, Barrier bounce shake: dropping onto flat ground in the Barrier shakes the camera (2026-12-19-0048-backlog)
+
+## Time and efficiency by nights
+- 2026-12-19-0048-backlog: 8 min, efficiency 85

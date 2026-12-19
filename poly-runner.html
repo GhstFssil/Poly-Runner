@@ -10124,7 +10124,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           bumpedStep = true;
           var slidingOn = now - bumpTouchAt < 150; bumpTouchAt = now;   // in contact on the step before too: an unbroken slide along the face, not a new hit
           // A collision no longer stops her: she glances off along the surface (a head-on hit goes whichever way the camera favours),
-          // and, once every quarter second, loses 30 Zips and shakes the camera. At 50 Zips or more, outside the Barrier, it costs a heart.
+          // and, once a second, loses 30 Zips and shakes the camera. At 50 Zips or more, outside the Barrier, it costs a heart.
           var bl = Math.sqrt(bumpNX * bumpNX + bumpNZ * bumpNZ);
           if (bl < 1e-6) { bumpNX = -fx; bumpNZ = -fz; bl = 1; }
           bumpNX /= bl; bumpNZ /= bl;
@@ -10194,7 +10194,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       if (!grounded && pp.y <= g && !slidSteep) {
         pp.y = g;
-        if (vy <= 0 && ballOn && playing && Math.floor(-vy * BOUNCE_KEEP / TILE) >= 1) { physVyTo(Math.floor(-vy * BOUNCE_KEEP / TILE) * TILE); shake(Math.min(0.3, vy * 0.004)); }   // the Barrier does not land: it bounces back up at half the speed it came down at, keeping its run along the ground
+        if (vy <= 0 && ballOn && playing && Math.floor(-vy * BOUNCE_KEEP / TILE) >= 1) { physVyTo(Math.floor(-vy * BOUNCE_KEEP / TILE) * TILE); shake(Math.min(0.3, -vy * 0.004)); }   // the Barrier does not land: it bounces back up at half the speed it came down at, keeping its run along the ground
         else if (vy <= 0) { grounded = true; physVyTo(0); gradAt(pp.x, pp.z); sgx = ggx; sgz = ggz; landFall(fallTop - pp.y); }
       }
     }
