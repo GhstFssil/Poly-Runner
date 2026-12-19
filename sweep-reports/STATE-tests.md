@@ -1,6 +1,6 @@
 Next part: core 1/3
 
-## Tests added by runs
+## Tests added by nights
 - (characters) tests/characters/strafe_streaks.py, a Q/E sidestep shows 9 Strafe streaks that are gone 0.6 s later, none before (2026-12-15-0115-tests; hook __streaks in tests/mk_test.py)
 - (core) tests/core/sidestep.py, left / right button walks her sideways at the Sidestep speed, Step clips show, the run wins over them; now waits for her heading to settle after the spawn (2026-12-06-tests)
 - (path_editor) tests/path_editor/presets.py, Save Selection, Stamp lays a linked copy where clicked, one undo, kept after a reload, ✕ deletes (2026-12-09-tests)
@@ -25,7 +25,7 @@ Next part: core 1/3
 - (ui) tests/ui/changes_screen.py, the Changes button opens the version list (newest open), Back closes it (2026-12-18-1648-tests)
 - (ui) tests/ui/scoring.py, the Level Cleared score is a whole number of tenths x 100 x 2^hearts + Segs, at 3 and 1 hearts (2026-12-18-1648-tests)
 
-## Time and efficiency by runs
+## Time and efficiency by nights
 - 2026-12-12-tests: 32 min, efficiency 80
 - 2026-12-12-run2-tests: 15 min, efficiency 74
 - 2026-12-13-1115-tests: 20 min, efficiency 78
