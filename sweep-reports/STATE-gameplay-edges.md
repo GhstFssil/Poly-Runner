@@ -1,4 +1,4 @@
-Next slice: 1
+Next slice: 2
 
 ## Tests added by nights
 - (core) tests/core/seg_respawn.py, a respawn after losing all hearts picks up no Segs on the line back to the spawn (2026-12-05-gameplay-edges)
@@ -17,6 +17,8 @@ Next slice: 1
 - (rig_editor) tests/rig_editor/reset_all_mobs.py, Reset All on Molly's page keeps the mobs' stats (2026-12-17-2245-gameplay-edges)
 - (lib) tests/lib/sky_holes.py, the shared sky-hole probe (2026-12-17-2245-gameplay-edges)
 
+- (core) tests/core/intro_breath.py, the breath waits through the Level Intro (2026-12-18-1512-gameplay-edges)
+
 ## Time and efficiency by nights
 - 2026-12-12-gameplay-edges: 13 min, efficiency 70
 - 2026-12-12-run2-gameplay-edges: 14 min, efficiency 72
@@ -25,3 +27,4 @@ Next slice: 1
 - 2026-12-14-2230-gameplay-edges: 28 min, efficiency 65
 - 2026-12-16-0230-gameplay-edges: 15 min, efficiency 70
 - 2026-12-17-2245-gameplay-edges: 8 min, efficiency 60
+- 2026-12-18-1512-gameplay-edges: 12 min, efficiency 75
