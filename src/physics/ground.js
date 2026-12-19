@@ -43,7 +43,7 @@
           bumpedStep = true;
           var slidingOn = now - bumpTouchAt < 150; bumpTouchAt = now;   // in contact on the step before too: an unbroken slide along the face, not a new hit
           // A collision no longer stops her: she glances off along the surface (a head-on hit goes whichever way the camera favours),
-          // and, once every quarter second, loses 30 Zips and shakes the camera. At 50 Zips or more, outside the Barrier, it costs a heart.
+          // and, once a second, loses 30 Zips and shakes the camera. At 50 Zips or more, outside the Barrier, it costs a heart.
           var bl = Math.sqrt(bumpNX * bumpNX + bumpNZ * bumpNZ);
           if (bl < 1e-6) { bumpNX = -fx; bumpNZ = -fz; bl = 1; }
           bumpNX /= bl; bumpNZ /= bl;
