@@ -698,3 +698,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-19 00:48 | Nightly-backlog | SWEEPS.md step 3: the slice no longer has to be read whole (Ricky's yes to the perf Efficiency question)
 - 2026-12-19 00:48 | Nightly-backlog | backlog: items: 3 built (other sweeps' answered); report sweep-reports/2026-12-19-0048-backlog.md; 8 min, efficiency 85
 - 2026-12-19 09:54 | Sweep-backlog | state headings say "by runs" (the night/nightly rename; Ricky)
+- 2026-12-19 09:55 | Sweep-backlog | state headings back to "by nights": renaming them on each branch made the branches conflict; left for the State rework (Ricky's docs update)
