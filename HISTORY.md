@@ -671,7 +671,11 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-17 23:15 | Nightly-tests | tests: area mobs 1/1; nothing failing, 3 tests added (power_refill, minion_chase, big_rest); report sweep-reports/2026-12-17-2315-tests.md; 9 min, efficiency 88
 - 2026-12-18 09:10 | v218.18 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-bugs, Nightly-gameplay-edges, Nightly-path-editor-edges, Nightly-tests; version 218.15 to 218.18; 19 parked BACKLOG entries deleted; no SQL change
 - 2026-12-18 09:20 | main (docs) | docs: docs benchmark: Ricky's yes on HANDOFF already covered by its latest-publish line; entry removed
+- 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
+- 2026-12-18 12:00 | Nightly-bugs | bugs: slice 16; nothing fixed, 2 questions; report sweep-reports/2026-12-18-1200-bugs.md; 8 min, efficiency 85
+- 2026-12-18 14:24 | Nightly-perf | perf: slice 16; nothing found (physMove 3.6 us a call); report sweep-reports/2026-12-18-1424-perf.md; 6 min, efficiency 85
 - 2026-12-18 11:40 | Nightly-backlog | backlog: srBump reads the Bump dials (Ricky yes); removed the unused Drift body lowering in loop.js; corrected the Steering comment
+- 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
 - 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
 - 2026-12-18 12:00 | Nightly-bugs | bugs: slice 16; nothing fixed, 2 questions; report sweep-reports/2026-12-18-1200-bugs.md; 8 min, efficiency 85
 - 2026-12-18 14:24 | Nightly-perf | perf: slice 16; nothing found (physMove 3.6 us a call); report sweep-reports/2026-12-18-1424-perf.md; 6 min, efficiency 85
@@ -683,3 +687,15 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-18 21:27 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
 - 2026-12-19 00:48 | Nightly-backlog | backlog: items: 3 built (other sweeps' answered); report sweep-reports/2026-12-19-0048-backlog.md; 8 min, efficiency 85
 - 2026-12-19 00:50 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-backlog)
+- 2026-12-18 11:40 | Nightly-backlog | backlog: srBump reads the Bump dials (Ricky yes); removed the unused Drift body lowering in loop.js; corrected the Steering comment
+- 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
+- 2026-12-18 12:00 | Nightly-bugs | bugs: slice 16; nothing fixed, 2 questions; report sweep-reports/2026-12-18-1200-bugs.md; 8 min, efficiency 85
+- 2026-12-18 11:40 | Nightly-backlog | backlog: srBump reads the Bump dials (Ricky yes); removed the unused Drift body lowering in loop.js; corrected the Steering comment
+- 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
+- 2026-12-18 12:00 | Nightly-bugs | bugs: slice 16; nothing fixed, 2 questions; report sweep-reports/2026-12-18-1200-bugs.md; 8 min, efficiency 85
+- 2026-12-18 16:00 | Nightly-path-editor-edges | path-editor-edges: slice 2; nothing found, wrote the level_files test for the backlog (not run); report sweep-reports/2026-12-18-1600-path-editor-edges.md; 12 min, efficiency 70
+- 2026-12-18 16:48 | Nightly-tests | tests: ui 1/1; wrote 2 tests (changes_screen, scoring), nothing failing; report sweep-reports/2026-12-18-1648-tests.md; 12 min, efficiency 78
+- 2026-12-19 00:48 | Nightly-backlog | bump comment in physMove says once a second (BUMP_COOL is 1 s)
+- 2026-12-19 00:48 | Nightly-backlog | the Barrier's bounce shakes the camera by the fall's size (vy was negative, shake ignored); test core/barrier_bounce_shake.py
+- 2026-12-19 00:48 | Nightly-backlog | SWEEPS.md step 3: the slice no longer has to be read whole (Ricky's yes to the perf Efficiency question)
+- 2026-12-19 00:48 | Nightly-backlog | backlog: items: 3 built (other sweeps' answered); report sweep-reports/2026-12-19-0048-backlog.md; 8 min, efficiency 85
