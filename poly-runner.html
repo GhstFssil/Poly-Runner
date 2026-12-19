@@ -10006,7 +10006,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var endOn = Math.abs(along) > hn, into = speed * (endOn ? Math.abs(along) : hn);
     if (endOn) speed = 0;                                         // running straight at the foot of the wall along the path: it stops her dead
     else { heading = Math.atan2(-sg * w.fx, -sg * w.fz); speed *= Math.abs(along); yaw += Math.max(-0.8, Math.min(0.8, wrapA(heading - h0))); }   // coming at it from the side: she glances off along it
-    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + 1000; if (into >= 50 * TILE && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28); }
+    if (now >= bumpUntil && into > 0.5) { bumpUntil = now + BUMP_COOL * 1000; if (into >= BUMP_HURT && !ballOn && !invulnMode && hp > 0 && pyrDmg(1) > 0) { hp = Math.max(0, hp - pyrDmg(1)); drawHearts(); flashHurt(); } else shake(0.28); }
   }
   function srEnter(now) {                                       // onto a surface: from the ground beside it, or landing on it
     var pp0 = player.position, qx = wallQX, qy = wallQY, qz = wallQZ; wallQX = pp0.x; wallQY = pp0.y; wallQZ = pp0.z;
@@ -10124,7 +10124,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           bumpedStep = true;
           var slidingOn = now - bumpTouchAt < 150; bumpTouchAt = now;   // in contact on the step before too: an unbroken slide along the face, not a new hit
           // A collision no longer stops her: she glances off along the surface (a head-on hit goes whichever way the camera favours),
-          // and, once every quarter second, loses 30 Zips and shakes the camera. At 50 Zips or more, outside the Barrier, it costs a heart.
+          // and, once a second, loses 30 Zips and shakes the camera. At 50 Zips or more, outside the Barrier, it costs a heart.
           var bl = Math.sqrt(bumpNX * bumpNX + bumpNZ * bumpNZ);
           if (bl < 1e-6) { bumpNX = -fx; bumpNZ = -fz; bl = 1; }
           bumpNX /= bl; bumpNZ /= bl;
@@ -10194,7 +10194,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       if (!grounded && pp.y <= g && !slidSteep) {
         pp.y = g;
-        if (vy <= 0 && ballOn && playing && Math.floor(-vy * BOUNCE_KEEP / TILE) >= 1) { physVyTo(Math.floor(-vy * BOUNCE_KEEP / TILE) * TILE); shake(Math.min(0.3, vy * 0.004)); }   // the Barrier does not land: it bounces back up at half the speed it came down at, keeping its run along the ground
+        if (vy <= 0 && ballOn && playing && Math.floor(-vy * BOUNCE_KEEP / TILE) >= 1) { physVyTo(Math.floor(-vy * BOUNCE_KEEP / TILE) * TILE); shake(Math.min(0.3, -vy * 0.004)); }   // the Barrier does not land: it bounces back up at half the speed it came down at, keeping its run along the ground
         else if (vy <= 0) { grounded = true; physVyTo(0); gradAt(pp.x, pp.z); sgx = ggx; sgz = ggz; landFall(fallTop - pp.y); }
       }
     }
@@ -16664,7 +16664,7 @@ function showScreen(name) {                                // the menu shows one
     if (fpOn) physFaceplant(sdt);                            // the Physics Engine: sliding along on her face, no steering, until she stops
     // Steering. Her direction of travel is her own; the camera only says where she wants to go. While she runs or brakes
     // her feet can swing that direction toward the camera at GRIP / speed rad/s, so the faster she goes the wider the arc.
-    // With no key down she coasts in a straight line. Turning bleeds a little speed.
+    // She steers toward the camera whenever she is moving, key down or not. Turning bleeds a little speed.
     var turnStep = 0, driftNow = 0;
     if (fpOn) physHeadingTo(fpHead);
     if (mudStall) physMudTurn(sdt);                          // the Physics Engine: the mud ramp turns her to face downhill
@@ -16714,7 +16714,7 @@ function showScreen(name) {                                // the menu shows one
         if (sub && SB.caveCov) { var cqb = sbCaveQuery(pp.x, pp.z); if (cqb && pp.y < cqb.rf + 0.2 && pp.y >= cqb.fl - 4) sub = false; }   // inside a cave the surface is not over her head
       }
     }
-    var drowned = breathTick(dt, sub && !invulnMode);         // Dev Mode's Invulnerable: she never runs out of breath
+    var drowned = breathTick(sdt, sub && !invulnMode);         // Dev Mode's Invulnerable: she never runs out of breath; sdt: the breath waits through the Level Intro
     if (drowned) { outOfHearts(); segX0 = pp.x; segZ0 = pp.z; }
     else if (hp <= 0 || pp.y < bottomY) { outOfHearts(); segX0 = pp.x; segZ0 = pp.z; }   // a respawn is not a run: no Seg pickup along the line back to the spawn
 
@@ -16805,11 +16805,6 @@ function showScreen(name) {                                // the menu shows one
       var fb2 = fpBlend;
       body.rotation.x += (-1.5 - body.rotation.x) * fb2;
       body.position.y += (0.3 - body.position.y) * fb2;
-    }
-    // Drift: she crouches a little (the clip reaches the inside arm down).
-    if (driftBlend > 0.001) {
-      var db = driftBlend;
-      body.position.y += (-0.32 - body.position.y) * db * 0.6;
     }
     if (mollyOn && !ballOn) { body.rotation.x = 0; body.position.y = 0; updateMolly(waiting && playing ? dt : sdt, Math.abs(speed) / TILE); }   // (through the Level Intro she stands and breathes, or takes her start pose)
     cometPose(sdt); brassPose(sdt);   // the clips pose her; only the lean into turns and the slope pitch below still apply

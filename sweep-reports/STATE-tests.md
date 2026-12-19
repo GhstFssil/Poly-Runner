@@ -1,4 +1,4 @@
-Next part: ui 1/1
+Next part: levels 1/1
 
 ## Tests added by nights
 - (characters) tests/characters/strafe_streaks.py, a Q/E sidestep shows 9 Strafe streaks that are gone 0.6 s later, none before (2026-12-15-0115-tests; hook __streaks in tests/mk_test.py)
@@ -22,6 +22,8 @@ Next part: ui 1/1
 - (mobs) tests/mobs/power_refill.py, beating a minion adds 5 to the Power Line, a Big Minion 20 (2026-12-17-2315-tests)
 - (mobs) tests/mobs/minion_chase.py, within 100 units a minion runs at her and tops out at its top speed, an idle one and one beyond 100 stay put (2026-12-17-2315-tests)
 - (mobs) tests/mobs/big_rest.py, for 1.5 s after it is damaged a Big Minion's touch does not hurt her, after that it does (2026-12-17-2315-tests)
+- (ui) tests/ui/changes_screen.py, the Changes button opens the version list (newest open), Back closes it (2026-12-18-1648-tests)
+- (ui) tests/ui/scoring.py, the Level Cleared score is a whole number of tenths x 100 x 2^hearts + Segs, at 3 and 1 hearts (2026-12-18-1648-tests)
 
 ## Time and efficiency by nights
 - 2026-12-12-tests: 32 min, efficiency 80
@@ -31,3 +33,4 @@ Next part: ui 1/1
 - 2026-12-15-0115-tests: 9 min, efficiency 85
 - 2026-12-16-0500-tests: 10 min, efficiency 78
 - 2026-12-17-2315-tests: 9 min, efficiency 88
+- 2026-12-18-1648-tests: 12 min, efficiency 78
