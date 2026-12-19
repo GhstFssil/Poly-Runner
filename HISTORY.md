@@ -702,3 +702,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-19 00:48 | Nightly-backlog | SWEEPS.md step 3: the slice no longer has to be read whole (Ricky's yes to the perf Efficiency question)
 - 2026-12-19 00:48 | Nightly-backlog | backlog: items: 3 built (other sweeps' answered); report sweep-reports/2026-12-19-0048-backlog.md; 8 min, efficiency 85
 - 2026-12-19 01:36 | Nightly-bugs | bugs: slice 17; nothing found; report sweep-reports/2026-12-19-0136-bugs.md; 5 min, efficiency 85
+- 2026-12-19 02:24 | Nightly-perf | perf: slice 17; path editor redraw reads each CSS value once (15.7 -> 11.4 ms with 300 stamps); report sweep-reports/2026-12-19-0224-perf.md; 8 min, efficiency 80
