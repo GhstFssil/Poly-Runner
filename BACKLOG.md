@@ -48,7 +48,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 
 ## Nightly Sweep Questions
 - [ ] (C261216) perf: Efficiency: take the slice reading out of the sweeps' "What a night does" steps 2 and 3 and the "Next slice" state (SWEEPS.md, the sweep files); it was answered yes, but it is unclear what a code sweep's share should be instead (whole set each night? a rotating focus?) and it rewrites SWEEPS.md and six sweep files. Q: what replaces the slice?; Rec: keep the slice for choosing what to fix, but stop requiring a full read of it (60%); SWEEPS.md steps 2 and 3; asked 2026-12-18
+  - A (Ricky, 2026-12-18): keep the slice for choosing what to fix, but stop requiring a full read of it
 - [ ] (C261216) gameplay-edges: The thin sky slit low beside a cave mouth: answered yes to a new backing wall behind the trench sides, but a wall is level geometry that must be seen on screen and the sweeps run no render. Q: build it in a session, or describe the wall (height, material, how far along the trench)?; Rec: a session builds it (70%); src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes; asked 2026-12-18
+  - A (Ricky, 2026-12-18): a session builds it
 - [x] (C261214) path-editor-edges: The desktop app always plays the update folder over its built-in game, so installing a newer app still shows the older game until she is updated by the button or Game > Use built-in version; should the newer of the two win?; Rec: yes, compare the version labels (55%); desktop/main.js gameDir; declined 2026-12-15
   - A (Ricky, 2026-12-14): No, leave it.
 - [x] (C261214) path-editor-edges: The downloads page says to "paste its contents over ~/.config/PolyRunner/game", which with the unzipped download can give game/game and change nothing; reword to "paste what is inside the game folder over ..."?; Rec: yes (80%); site/index.html (and the release notes written by the server hook); declined 2026-12-15
@@ -58,7 +60,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - A (Ricky, 2026-12-18): yes
 
 - [ ] (C261218) bugs: The Barrier's bounce off the ground never shakes the camera: the code asks for a shake of min(0.3, vy*0.004) but vy is negative on a bounce, so the shake is ignored (shake keeps only larger values). Should it shake by the size of the fall (-vy*0.004, up to 0.3)? Q: make it?; Rec: yes (60%); src/physics/ground.js, the ballOn bounce line
+  - A (Ricky, 2026-12-18): yes
 - [ ] (C261218) bugs: The bump comment in physMove says a bump costs speed "once every quarter second" but BUMP_COOL is 1 second (and a later comment says a full second). Q: fix the comment to "once a second"?; Rec: yes (90%); src/physics/ground.js, 'A collision no longer stops her'
+  - A (Ricky, 2026-12-18): yes
 
 ## Nightly sweep suggestions
 
