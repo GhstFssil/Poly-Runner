@@ -1,4 +1,4 @@
-Next part: levels 1/1
+Next part: core 1/3
 
 ## Tests added by nights
 - (characters) tests/characters/strafe_streaks.py, a Q/E sidestep shows 9 Strafe streaks that are gone 0.6 s later, none before (2026-12-15-0115-tests; hook __streaks in tests/mk_test.py)
@@ -34,3 +34,4 @@ Next part: levels 1/1
 - 2026-12-16-0500-tests: 10 min, efficiency 78
 - 2026-12-17-2315-tests: 9 min, efficiency 88
 - 2026-12-18-1648-tests: 12 min, efficiency 78
+- 2026-12-19-0448-tests: 3 min, efficiency 92
