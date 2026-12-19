@@ -1157,7 +1157,7 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
     else if (k === 'big') { o.big = t.value === '1'; DEF[o.t].big = o.big; }
     else if (o.t === 'patch' && k === 'shape') { o.shape = t.value === 'drawn' && !o.pts ? 'ellipse' : t.value; if (o.shape !== 'drawn') DEF.patch.shape = o.shape; }
     else if (o.t === 'patch' && o.shape === 'drawn' && o.pts && (k === 'w' || k === 'd')) {   // a drawn patch: Width / Length stretch its outline
-      var nv = parseFloat(t.value) || 0, ax = k === 'w' ? 0 : 1; if (nv >= 1 && o[k] > 0) { var fk = nv / o[k]; o.pts = o.pts.map(function (q) { var c = q.slice(); c[ax] = Math.round(c[ax] * fk * 10) / 10; return c; }); o[k] = nv; }
+      var nv = boxNum(t), ax = k === 'w' ? 0 : 1; if (nv >= 1 && o[k] > 0) { var fk = nv / o[k]; o.pts = o.pts.map(function (q) { var c = q.slice(); c[ax] = Math.round(c[ax] * fk * 10) / 10; return c; }); o[k] = nv; }
     }
     else if (k === 'text' || k === 'shape' || k === 'move' || k === 'kind' || k === 'style' || k === 'rock' || k === 'ground' || k === 'edge' || k === 'ends' || k === 'gm' || k === 'wdir' || k === 'wcyc' || k === 'wtg' || k === 'mob') { o[k] = t.value; DEF[o.t][k] = t.value; }
     else if (k === 'tox') { o.tox = t.value === '1'; DEF[o.t].tox = o.tox; }
