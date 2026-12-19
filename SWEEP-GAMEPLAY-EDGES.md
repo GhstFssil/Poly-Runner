@@ -1,6 +1,6 @@
-# Nightly sweep: gameplay edge cases
+# Sweep: gameplay edge cases
 
-Tag `gameplay-edges`, branch `Nightly-gameplay-edges`, slice set `gameplay` (15 slices: the game and the Rig Editor, without the Path Editor, which has its own sweep). Every night this sweep runs what one slice of the code does, headless, pushes it to its edges, and looks at the result and the behaviour; it fixes only what is clearly broken. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
+Tag `gameplay-edges`, branch `Sweep-gameplay-edges`, slice set `gameplay` (15 slices: the game and the Rig Editor, without the Path Editor, which has its own sweep). Every run this sweep runs what one slice of the code does, headless, pushes it to its edges, and looks at the result and the behaviour; it fixes only what is clearly broken. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
 
 Never change features, physics, tuning numbers, level content, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
 
@@ -17,7 +17,7 @@ This sweep watches the game run rather than reading for bugs (the bugs sweep doe
 
 **Look for, in behaviour**: Molly (or Comet, or Brass) falling through or sticking in things, getting stuck in a state (still "held", still hurt, still paused), values running away or turning NaN, anything that differs after a save and reload, errors in the console.
 
-Fix only a clear fault with one obvious cause, locally, with a test that shows it (for something visual, before and after screenshots in `sweep-reports/<night>/`, plus a test where one can be written). If the fix would change how something is designed or how it plays (a shape, a colour, a size, a speed, a rule), do not change it: it goes to "For Ricky" with the screenshot's path or the exact steps. If a slice has nothing to see, check behaviour only.
+Fix only a clear fault with one obvious cause, locally, with a test that shows it (for something visual, before and after screenshots in `sweep-reports/<run>/`, plus a test where one can be written). If the fix would change how something is designed or how it plays (a shape, a colour, a size, a speed, a rule), do not change it: it goes to "For Ricky" with the screenshot's path or the exact steps. If a slice has nothing to see, check behaviour only.
 
 ## The message
 Name the sweep "gameplay edge cases".

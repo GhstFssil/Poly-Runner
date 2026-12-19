@@ -1,6 +1,6 @@
-# Nightly sweep: Editor edge cases & etc.
+# Sweep: Editor edge cases & etc.
 
-Tag `path-editor-edges`, branch `Nightly-path-editor-edges` (the names stay from when it was the Path Editor sweep alone), 8 slices: 1 to 5 are slice set `path_editor` (`path-editor.html` and the game's side of it, `src/ui/path-editor-host.js`); 6 to 8 are the "etc." slices below, the folders no other sweep reads. The whole round takes eight nights, so try different edges each time round: the reports of the last pass over the same slice say which. Every night this sweep drives one slice to its edges and reads it for economy, and fixes only what is clearly broken or provably wasteful. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
+Tag `path-editor-edges`, branch `Sweep-path-editor-edges` (the names stay from when it was the Path Editor sweep alone), 8 slices: 1 to 5 are slice set `path_editor` (`path-editor.html` and the game's side of it, `src/ui/path-editor-host.js`); 6 to 8 are the "etc." slices below, the folders no other sweep reads. The whole round takes eight runs, so try different edges each time round: the reports of the last pass over the same slice say which. Every run this sweep drives one slice to its edges and reads it for economy, and fixes only what is clearly broken or provably wasteful. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
 
 Never change features, physics, tuning numbers, level content, character models, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
 
@@ -24,7 +24,7 @@ Find out what the slice does (tools, stamps, the inspector, the piece list, pres
 
 **Look for, in behaviour**: the editor and the game disagreeing about the same layout, anything that differs after a save and reload or a round trip, values that turn NaN or leave their range, a selection or tool stuck on, errors in the console.
 
-Fix only a clear fault with one obvious cause, locally, with a test that shows it (`tests/path_editor/<feature>.py`; for something visual, before and after screenshots in `sweep-reports/<night>/`). If the fix would change how the editor is designed or how a stamp plays, do not change it: it goes to "For Ricky" with the steps. Never hand-edit between `<!--PE-BEGIN-->` and `<!--PE-END-->`: edit `path-editor.html`, then `python3 tools/mk_pe_embed.py`.
+Fix only a clear fault with one obvious cause, locally, with a test that shows it (`tests/path_editor/<feature>.py`; for something visual, before and after screenshots in `sweep-reports/<run>/`). If the fix would change how the editor is designed or how a stamp plays, do not change it: it goes to "For Ricky" with the steps. Never hand-edit between `<!--PE-BEGIN-->` and `<!--PE-END-->`: edit `path-editor.html`, then `python3 tools/mk_pe_embed.py`.
 
 ## The work: slices 6 to 8 (etc.)
 Read all of the slice, run what can be run headless, and look for bugs, edges and economy alike:

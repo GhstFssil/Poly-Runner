@@ -39,10 +39,10 @@ Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets 
 Parked by Ricky. Not part of backlog reviews: skip this section and never bring these up unless Ricky does first.
 - [ ] (R261129) backlog: Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
-## Built on Nightly-backlog (not yet published)
+## Built on sweep branches (not yet published)
 
 
-## Nightly Sweep Questions
+## Sweep Questions
 - [ ] (C261216) gameplay-edges: The thin sky slit low beside a cave mouth: answered yes to a new backing wall behind the trench sides, but a wall is level geometry that must be seen on screen and the sweeps run no render. Q: build it in a session, or describe the wall (height, material, how far along the trench)?; Rec: a session builds it (70%); src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes; asked 2026-12-18
   - A (Ricky, 2026-12-18): a session builds it
   - Needs a session (2026-12-19): level geometry that must be seen on screen; the sweeps run no render
@@ -56,9 +56,9 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
   - Needs a session (2026-12-19): src/data is never changed by a sweep; run `python3 tools/bake_models.py` in a session
 
 
-## Nightly sweep suggestions
+## Sweep suggestions
 
-Missing tests the sweeps found are appended below by the sweeps themselves, one line each, tagged with the night (`(CYYMMDD) <tag>:`); details are in that night's report in `sweep-reports/`. Their questions go in "Nightly Sweep Questions" above (answered on the Tavern landing's Nightly Sweep Questions page). Ricky promotes or deletes them.
+Missing tests the sweeps found are appended below by the sweeps themselves, one line each, tagged with the date (`(CYYMMDD) <tag>:`); details are in that night's report in `sweep-reports/`. Their questions go in "Sweep Questions" above (answered on the Tavern landing's Sweep Questions page). Ricky promotes or deletes them.
 - [ ] (C261205) tests: No test: View 3D picking (tests/path_editor/view3d_picking.py deleted by the path-editor-edges sweep: Shift+click add / remove in the 3D View failed 2 of 4 runs after one fix attempt; may be a real intermittent fault)
 - [ ] (C261207) tests: Missing test: touch damage, a minion touched from the side without the Barrier costs a heart, then the hit cooldown, its head is harmless; src/mobs/mobs.js (touch rules)
 - [ ] (C261207) tests: Missing test: Wind on mobs, Wind pushes mobs (idle ones too) but cannot blow one up a wall; src/mobs/mobs.js (mobWind)
@@ -76,9 +76,9 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261214) tests: Missing test: a sign stamp stands in the game as a post and board carrying its text; src/sandbox/sandbox.js "Signs"
 
 ## Bugs
-- [ ] (C261217) tests: `tools/weld_report.py` on Nightly-backlog failed at c317c4c (IndexError: list index out of range)
-- [ ] (C261217) tests: `rig_editor/reset_part_points.py` on Nightly-backlog failed at c317c4c (SOME FAILED (2 of 4): the forearm's moved point is back, no errors)
-- [ ] (C261217) tests: `path_editor/split_undo.py` on Nightly-path-editor-edges failed at 96627e9 (TypeError: '<' not supported between instances of 'int' and 'NoneType')
-- [ ] (C261218) tests: `core/intro_breath.py` on Nightly-gameplay-edges failed at 6481ff8 (SOME FAILED (2 of 3): the intro is counting, under water but waiting for Go!, the breath has not started to run down)
-- [ ] (C261218) tests: `path_editor/level_files.py` on Nightly-path-editor-edges failed at 149c43f (SOME FAILED (3 of 16): grass-canyon: opening the saved text again gives it back identical, oceana-crags: opening the saved text again gives it back identical, t)
-- [ ] (C261219) tests: `core/barrier_bounce_shake.py` on Nightly-backlog failed at d8bdb65 (SOME FAILED (1 of 2): the bounce should shake the camera)
+- [ ] (C261217) tests: `tools/weld_report.py` on Sweep-backlog failed at c317c4c (IndexError: list index out of range)
+- [ ] (C261217) tests: `rig_editor/reset_part_points.py` on Sweep-backlog failed at c317c4c (SOME FAILED (2 of 4): the forearm's moved point is back, no errors)
+- [ ] (C261217) tests: `path_editor/split_undo.py` on Sweep-path-editor-edges failed at 96627e9 (TypeError: '<' not supported between instances of 'int' and 'NoneType')
+- [ ] (C261218) tests: `core/intro_breath.py` on Sweep-gameplay-edges failed at 6481ff8 (SOME FAILED (2 of 3): the intro is counting, under water but waiting for Go!, the breath has not started to run down)
+- [ ] (C261218) tests: `path_editor/level_files.py` on Sweep-path-editor-edges failed at 149c43f (SOME FAILED (3 of 16): grass-canyon: opening the saved text again gives it back identical, oceana-crags: opening the saved text again gives it back identical, t)
+- [ ] (C261219) tests: `core/barrier_bounce_shake.py` on Sweep-backlog failed at d8bdb65 (SOME FAILED (1 of 2): the bounce should shake the camera)

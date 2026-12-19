@@ -14,11 +14,11 @@
 - `tools/`:
   - `mk_pe_embed.py`, `bake_models.py`;
   - `build_release.py` (the offline game zip and desktop zip);
-  - `reslice.py` (the nightly sweeps' slices: `--set all|gameplay|path_editor`, prints the table).
+  - `reslice.py` (the sweeps' slices: `--set all|gameplay|path_editor`, prints the table).
 - `tests/`: the Playwright + swiftshader harness: one folder per area (`tests/<area>/`), shared code in `tests/lib/` (`rig.py` has the `Rig` class and `start_level(pg, n)` (menus to play), `check.py`'s `trace(pg, seconds)` samples her state every frame, `check.py` the PASS/FAIL contract, `phys.py` the core physics tests' `Phys` set-up: start a level, `place`, `put`, `run` fixed 1/60 s frames, the only place they use the movement hooks), scripts that take arguments or only report in `tests/tools/`, committed inputs in `tests/fixtures/`.
 - Releases: the home server's release hook (`/srv/git/hooks/release`, Tavern-Manager's `SERVER.md`, Releases) publishes under the `<div class="ver">` label into `/srv/releases/poly-runner/<tag>/` when a push of `main` to the server (`origin`, `/srv/git/poly-runner.git`) touches the game, `desktop/` or the release tooling.
 - `site/`: the Downloads page, served by the home server (Caddy from `/srv/www/poly-runner`, online through the Cloudflare Tunnel) at poly-runner.theunassumingtavern.dev. A push of `main` redeploys it; after each release the hook puts the newest release's zips in `files/` and writes `latest.json` (`version`, `app`, `date`, `game` / `desktop`: `{name, size}`).
-- `SWEEPS.md` (shared rules) and `SWEEP-BUGS.md`, `SWEEP-PERF.md`, `SWEEP-GAMEPLAY-EDGES.md`, `SWEEP-PATH-EDITOR-EDGES.md`, `SWEEP-TESTS.md`, `SWEEP-BACKLOG.md`: the six nightly sweeps; their state files and reports go in `sweep-reports/`.
+- `SWEEPS.md` (shared rules) and `SWEEP-BUGS.md`, `SWEEP-PERF.md`, `SWEEP-GAMEPLAY-EDGES.md`, `SWEEP-PATH-EDITOR-EDGES.md`, `SWEEP-TESTS.md`, `SWEEP-BACKLOG.md`: the six sweeps; their state files and reports go in `sweep-reports/`.
 - `GLOSSARY.md`: the one list of terms (what each means, which spelling to use, which names are frozen because they hold saved data). Use it in text, comments and docs; add a term when you introduce one.
 - `audit-notes.md`: the long log, frozen on 2026-11-20 (last entry v184); `HISTORY.md` continues it. The `var CHANGELOG` in the game is the player-facing log.
 
@@ -45,11 +45,11 @@
 - Interactables: pressure plates (`B.plates`) and targets (`B.targets`), registered in `B.trig` by id; a door switches to its After mode once every linked minion is beaten, plate pressed and target broken (`sbDoorLinked`).
 
 ## Branches and versions
-- `next`: interactive work (push freely). `main`: releases; a push publishes when it touches the game, `desktop/` or the release tooling, under the `<div class="ver">` label. `Nightly-<tag>` (`Nightly-backlog`, `Nightly-bugs`, `Nightly-perf`, `Nightly-gameplay-edges`, `Nightly-path-editor-edges`, `Nightly-tests`): one long-lived branch per nightly sweep (staggered times), created from `main` on its first night; every night adds to it and first takes in `main` and the other `Nightly-*` branches, never `next`; interactive sessions take in all of them (CLAUDE.md, Shipping). They never touch `main` except appending to `.md` docs (SWEEPS.md).
+- `next`: interactive work (push freely). `main`: releases; a push publishes when it touches the game, `desktop/` or the release tooling, under the `<div class="ver">` label. `Sweep-<tag>` (`Sweep-backlog`, `Sweep-bugs`, `Sweep-perf`, `Sweep-gameplay-edges`, `Sweep-path-editor-edges`, `Sweep-tests`): one long-lived branch per sweep (staggered times), created from `main` on its first run; every run adds to it and first takes in `main` and the other `Sweep-*` branches, never `next`; interactive sessions take in all of them (CLAUDE.md, Shipping). They never touch `main` except appending to `.md` docs (SWEEPS.md).
 - By default, every push to `main` that makes a release (touches the game, `desktop/` or the release tooling) bumps the label in that same push to the next whole number (v184 -> v185), with its CHANGELOG entry, unless Ricky says otherwise. The release hook rebuilds the files of a release with the same label, so a push without a bump overwrites the current release. Always ask before merging `next` into `main`.
 - Docs-only pushes (only `.md` files, `.gitignore` and `.gitattributes`) never change the version unless Ricky explicitly says so.
-- Nightly sweeps get one decimal per merge: when Ricky merges one or more `Nightly-*` branches to `main` and the merge makes a release (it touches the game, `desktop/` or the release tooling; a merge of only tests, sweep reports or docs gets no bump of any kind), add a decimal to `main`'s current label if it has none (v184 -> v184.1), otherwise raise it (v184.1 -> v184.2), with one CHANGELOG entry for that label covering every branch merged in that sitting. Merge each with `git merge --no-ff` on the command line (HISTORY.md's union driver). The sweeps never edit the label themselves. Then merge `main` into `next`; the branches carry on and take in `main` and each other on their next night.
-- Find nightly branches with `git ls-remote origin 'refs/heads/Nightly-*'` (`git fetch` leaves no remote-tracking refs). What one holds that `next` doesn't, and its unmerged reports: SWEEPS.md, Merging.
+- Sweeps get one decimal per merge: when Ricky merges one or more `Sweep-*` branches to `main` and the merge makes a release (it touches the game, `desktop/` or the release tooling; a merge of only tests, sweep reports or docs gets no bump of any kind), add a decimal to `main`'s current label if it has none (v184 -> v184.1), otherwise raise it (v184.1 -> v184.2), with one CHANGELOG entry for that label covering every branch merged in that sitting. Merge each with `git merge --no-ff` on the command line (HISTORY.md's union driver). The sweeps never edit the label themselves. Then merge `main` into `next`; the branches carry on and take in `main` and each other on their next run.
+- Find sweep branches with `git ls-remote origin 'refs/heads/Sweep-*'` (`git fetch` leaves no remote-tracking refs). What one holds that `next` doesn't, and its unmerged reports: SWEEPS.md, Merging.
 - Publish (only when Ricky says): bump the label on `next` (rule above), merge `--no-ff` into `main`, push, check the last line of `/srv/releases/release.log`, fast-forward `next`. Never push tags yourself: the release hook makes them.
 - `HISTORY.md` is append-only and merges with git's union driver (`.gitattributes`), so branches that both appended keep every line. Merge with `git merge` as above so the driver applies.
 
@@ -71,10 +71,10 @@
 - `CLAUDE.md`: working rules for sessions (Ricky approves edits).
 - `ARCHITECTURE.md`: this file.
 - `HANDOFF.md`: current state; overwritten each time.
-- `BACKLOG.md`: open bugs and ideas (the nightly sweeps append their suggestions here).
-- `HISTORY.md`: append-only record of every change since 2026-11-20; not read unless Ricky asks. The nightly sweeps add their own line each night.
+- `BACKLOG.md`: open bugs and ideas (the sweeps append their suggestions here).
+- `HISTORY.md`: append-only record of every change since 2026-11-20; not read unless Ricky asks. The sweeps add their own line each run.
 - `PATHFINDER-PLAN.md`: the plan for the Pathfinder (Dev Mode auto-play at a level's fastest); on the backburner.
 - `PHYSICS.md`: the Physics Engine inventory (every movement rule and number, where it lives) and what each phase built.
 - `PHYSICS-PHASE6-PLAN.md` (3D path surfaces and loops) and `PHYSICS-PHASE7-PLAN.md` (the rest onto the engine): Physics Engine plans, both done (published in v216); kept as records.
-- `SWEEPS.md`, `SWEEP-*.md`, `sweep-reports/`: the nightly sweeps (see Files).
+- `SWEEPS.md`, `SWEEP-*.md`, `sweep-reports/`: the sweeps (see Files).
 - `audit-notes.md`: frozen long log (see Files). `desktop/README.md`: the desktop app.

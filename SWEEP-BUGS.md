@@ -1,6 +1,6 @@
-# Nightly sweep: bugs in the code
+# Sweep: bugs in the code
 
-Tag `bugs`, branch `Nightly-bugs`, slice set `all` (20 slices of about 5%). Every night this sweep reads one slice of the code for bugs, proves each one with a test, and fixes only what is proven. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
+Tag `bugs`, branch `Sweep-bugs`, slice set `all` (20 slices of about 5%). Every run this sweep reads one slice of the code for bugs, proves each one with a test, and fixes only what is proven. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
 
 Never change features, physics, tuning numbers, level content, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
 
