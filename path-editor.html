@@ -604,12 +604,14 @@ canvas{display:block;width:100%;height:min(76vh,760px);min-height:360px;touch-ac
   }
 
   // ---- drawing ----
-  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  var cssMemo = null;                                            // while draw() runs: each style value read once (the theme can't change mid-draw)
+  function css(n) { if (cssMemo && n in cssMemo) return cssMemo[n]; var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); if (cssMemo) cssMemo[n] = v; return v; }
   function w2s(x, z) { return [(x - view.cx) * view.zoom + cv.width / 2 / dpr, (z - view.cz) * view.zoom + cv.height / 2 / dpr]; }
   function s2w(px, py) { return [(px - cv.width / 2 / dpr) / view.zoom + view.cx, (py - cv.height / 2 / dpr) / view.zoom + view.cz]; }
   function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.round(cv.clientWidth * dpr); cv.height = Math.round(cv.clientHeight * dpr); draw(); }
   var MAPMODE = false;
-  function draw() {
+  function draw() { cssMemo = {}; try { drawAll(); } finally { cssMemo = null; } }
+  function drawAll() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     var W = cv.width / dpr, H = cv.height / dpr, z = view.zoom;
     var a = s2w(0, 0), b = s2w(W, H), step = z < 0.2 ? 500 : z < 0.6 ? 100 : 50;

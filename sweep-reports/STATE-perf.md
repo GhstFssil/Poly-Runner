@@ -1,4 +1,4 @@
-Next slice: 17
+Next slice: 18
 
 ## Tests added by nights
 - (core) tests/core/dash_line_moving.py, the Dash Line is kept while she stands and laid again on a turn or a moving platform (2026-12-16-0115-perf)
@@ -12,3 +12,4 @@ Next slice: 17
 - 2026-12-16-0115-perf: 5 min, efficiency 80
 - 2026-12-17-2230-perf: 5 min, efficiency 85
 - 2026-12-18-1424-perf: 6 min, efficiency 85
+- 2026-12-19-0224-perf: 8 min, efficiency 80
