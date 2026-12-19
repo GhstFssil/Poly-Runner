@@ -694,3 +694,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-18 16:00 | Nightly-path-editor-edges | path-editor-edges: slice 2; nothing found, wrote the level_files test for the backlog (not run); report sweep-reports/2026-12-18-1600-path-editor-edges.md; 12 min, efficiency 70
 - 2026-12-18 16:48 | Nightly-tests | tests: ui 1/1; wrote 2 tests (changes_screen, scoring), nothing failing; report sweep-reports/2026-12-18-1648-tests.md; 12 min, efficiency 78
 - 2026-12-19 00:48 | Nightly-backlog | bump comment in physMove says once a second (BUMP_COOL is 1 s)
+- 2026-12-19 00:48 | Nightly-backlog | the Barrier's bounce shakes the camera by the fall's size (vy was negative, shake ignored); test core/barrier_bounce_shake.py
