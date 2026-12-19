@@ -703,3 +703,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-19 01:36 | Nightly-bugs | bugs: slice 17; nothing found; report sweep-reports/2026-12-19-0136-bugs.md; 5 min, efficiency 85
 - 2026-12-19 02:24 | Nightly-perf | perf: slice 17; path editor redraw reads each CSS value once (15.7 -> 11.4 ms with 300 stamps); report sweep-reports/2026-12-19-0224-perf.md; 8 min, efficiency 80
 - 2026-12-19 09:54 | Sweep-perf | state headings say "by runs" (the night/nightly rename; Ricky)
+- 2026-12-19 09:55 | Sweep-perf | state headings back to "by nights": renaming them on each branch made the branches conflict; left for the State rework (Ricky's docs update)
