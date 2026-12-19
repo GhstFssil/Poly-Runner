@@ -673,3 +673,12 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-18 09:20 | main (docs) | docs: docs benchmark: Ricky's yes on HANDOFF already covered by its latest-publish line; entry removed
 - 2026-12-18 11:40 | Nightly-backlog | backlog: srBump reads the Bump dials (Ricky yes); removed the unused Drift body lowering in loop.js; corrected the Steering comment
 - 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
+- 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
+- 2026-12-18 12:00 | Nightly-bugs | bugs: slice 16; nothing fixed, 2 questions; report sweep-reports/2026-12-18-1200-bugs.md; 8 min, efficiency 85
+- 2026-12-18 14:24 | Nightly-perf | perf: slice 16; nothing found (physMove 3.6 us a call); report sweep-reports/2026-12-18-1424-perf.md; 6 min, efficiency 85
+- 2026-12-18 15:12 | Nightly-gameplay-edges | gameplay-edges: slice 1; the breath ran down during the Level Intro countdown, fixed; report sweep-reports/2026-12-18-1512-gameplay-edges.md; 12 min, efficiency 75
+- 2026-12-18 15:14 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-gameplay-edges)
+- 2026-12-18 16:00 | Nightly-path-editor-edges | path-editor-edges: slice 2; nothing found, wrote the level_files test for the backlog (not run); report sweep-reports/2026-12-18-1600-path-editor-edges.md; 12 min, efficiency 70
+- 2026-12-18 16:01 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-path-editor-edges)
+- 2026-12-18 16:48 | Nightly-tests | tests: ui 1/1; wrote 2 tests (changes_screen, scoring), nothing failing; report sweep-reports/2026-12-18-1648-tests.md; 12 min, efficiency 78
+- 2026-12-18 21:27 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)

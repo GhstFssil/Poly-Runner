@@ -7,12 +7,6 @@ New items go here until they are sorted into a group below.
 
 ## Planned
 Sorted 2026-12-02. Groups are in the suggested order, top to bottom; Ricky sets the real priority. **Q:** marks a question for Ricky before that item starts.
-- [ ] (C261216) perf: Efficiency: no sweep reads its night's slice any more: take the slice reading out of "What a night does" steps 2 and 3 and the "Next slice" state (SWEEPS.md, the sweep files); SWEEPS.md, What a night does. answered 2026-12-16
-  - Left for backlog (2026-12-17): it changes SWEEPS.md and the sweep files, which the perf sweep may not edit
-- [ ] (C261216) gameplay-edges: Close the thin sky slit low beside a cave mouth with a new backing wall behind the trench sides; src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes. answered 2026-12-16
-  - Left for backlog (2026-12-17): a new wall is level geometry that must be checked on screen, and sweeps run no test or render; needs a session or the backlog sweep
-- [ ] (C261216) tests: Remove the unused Drift lowering of her body in the code (the next line resets it, only the Drift clip shows); src/core/loop.js "Drift: she crouches a little". answered 2026-12-16
-- [ ] (C261216) tests: Efficiency: correct the code comment that says she coasts in a straight line with no key down (she steers toward the camera whenever moving); src/core/loop.js, the Steering comment. answered 2026-12-16
 - [ ] (C261205) backlog: Auto-slab for the pillar (sandbox): a normal segment within reach of a 3D segment gets a Slab Thickness on its own, so it no longer makes a solid pillar she can be lifted onto (Y 238 to 1983 in one frame); workaround meanwhile: Slab Thickness (10) by hand; src/sandbox/sandbox.js, src/physics/ground.js. Waits on the One Surface Q1 below.
 - [ ] (C261211) backlog: **Q:** One Surface Q1, scope: the full plan in SURFACE-UNITE-PLAN.md now, or the auto-slab above first? Rec: the auto-slab now, the full plan when Ricky wants it (80%)
 - [ ] (C261211) backlog: **Q:** One Surface Q2, feel: re-record `physics_same` and the Test Track curves once, within a tolerance, since her movement on paths changes slightly? Rec: yes, every Test Track curve within 2% (75%)
@@ -46,16 +40,28 @@ Parked by Ricky. Not part of backlog reviews: skip this section and never bring 
 - [ ] (R261129) backlog: Pathfinder (Dev Mode): plays a level at its true fastest (or within a few seconds) to set rank times and find unintended shortcuts. Backburner; plan in PATHFINDER-PLAN.md.
 
 ## Built on Nightly-backlog (not yet published)
+- [x] (C261216) tests: Remove the unused Drift lowering of her body; on Nightly-backlog; tests/core/drift_crouch.py
+- [x] (C261216) tests: Efficiency: correct the code comment about coasting (Steering comment, loop.js); on Nightly-backlog; comment only
+- [x] (C261217) bugs: Surface Run's wall bump reads the Bump dials (srBump); on Nightly-backlog; tests/sandbox/wall_path_surface_run.py
 
+- [x] (C261216) path-editor-edges: Missing test: each shipped level file opens in the Path Editor and saves back with nothing lost beyond heading becoming rot and the ignored trapped; tests/path_editor, src/data/*.json; on Nightly-path-editor-edges
 
 ## Nightly Sweep Questions
+- [ ] (C261216) perf: Efficiency: take the slice reading out of the sweeps' "What a night does" steps 2 and 3 and the "Next slice" state (SWEEPS.md, the sweep files); it was answered yes, but it is unclear what a code sweep's share should be instead (whole set each night? a rotating focus?) and it rewrites SWEEPS.md and six sweep files. Q: what replaces the slice?; Rec: keep the slice for choosing what to fix, but stop requiring a full read of it (60%); SWEEPS.md steps 2 and 3; asked 2026-12-18
+  - A (Ricky, 2026-12-18): keep the slice for choosing what to fix, but stop requiring a full read of it
+- [ ] (C261216) gameplay-edges: The thin sky slit low beside a cave mouth: answered yes to a new backing wall behind the trench sides, but a wall is level geometry that must be seen on screen and the sweeps run no render. Q: build it in a session, or describe the wall (height, material, how far along the trench)?; Rec: a session builds it (70%); src/sandbox/sandbox.js sbCaveLining, sbCaveMeshes; asked 2026-12-18
+  - A (Ricky, 2026-12-18): a session builds it
 - [x] (C261214) path-editor-edges: The desktop app always plays the update folder over its built-in game, so installing a newer app still shows the older game until she is updated by the button or Game > Use built-in version; should the newer of the two win?; Rec: yes, compare the version labels (55%); desktop/main.js gameDir; declined 2026-12-15
   - A (Ricky, 2026-12-14): No, leave it.
 - [x] (C261214) path-editor-edges: The downloads page says to "paste its contents over ~/.config/PolyRunner/game", which with the unzipped download can give game/game and change nothing; reword to "paste what is inside the game folder over ..."?; Rec: yes (80%); site/index.html (and the release notes written by the server hook); declined 2026-12-15
   - A (Ricky, 2026-12-14): No, leave it.
 - [x] (C261215) path-editor-edges: The three built-in models were baked 2026-12-01 and a fresh bake differs in the face mesh only (18 to 24 fewer points each; not compared by eye); bake them again?; Rec: yes (55%); tools/bake_models.py, src/data/*.glb; declined 2026-12-16
   - A (Ricky, 2026-12-15): no
-- [ ] (C261217) bugs: Surface Run's wall bump ignores the Bump dials: srBump uses 50 * TILE and 1000 ms, ground.js uses BUMP_HURT and BUMP_COOL; same at defaults. Q: make srBump read the dials?; Rec: yes (75%); src/physics/surface.js srBump
+  - A (Ricky, 2026-12-18): yes
+
+- [ ] (C261218) bugs: The Barrier's bounce off the ground never shakes the camera: the code asks for a shake of min(0.3, vy*0.004) but vy is negative on a bounce, so the shake is ignored (shake keeps only larger values). Should it shake by the size of the fall (-vy*0.004, up to 0.3)? Q: make it?; Rec: yes (60%); src/physics/ground.js, the ballOn bounce line
+  - A (Ricky, 2026-12-18): yes
+- [ ] (C261218) bugs: The bump comment in physMove says a bump costs speed "once every quarter second" but BUMP_COOL is 1 second (and a later comment says a full second). Q: fix the comment to "once a second"?; Rec: yes (90%); src/physics/ground.js, 'A collision no longer stops her'
   - A (Ricky, 2026-12-18): yes
 
 ## Nightly sweep suggestions
@@ -70,17 +76,16 @@ Missing tests the sweeps found are appended below by the sweeps themselves, one 
 - [ ] (C261208) tests: Missing test: hard landing tiers, a fall past each landing height costs one more heart (the heights are a stat: read them from landFall, don't fix them in the test); src/ui/health.js landFall
 - [ ] (C261208) tests: Missing test: Breath, fully under water five bubbles show, one pops every 10 s and the last sends her back; src/ui/health.js "Breath"
 - [ ] (C261208) tests: Missing test: Physics Recorder, while on every frame of play is logged and can be exported; src/ui/screens.js "Physics Recorder"
-- [ ] (C261208) tests: Missing test: scoring, 100 points per tenth of a second left, doubled per heart, plus the Segs; src/ui/screens.js "The scoring"
 - [ ] (C261208) tests: Missing test: Dodecadash charge bar, fills over 6 s inside the speedometer ring and shows only while the Barrier is up; src/ui/speedometer.js
-- [ ] (C261208) tests: Missing test: Changes screen, the Changes button opens the version list and Back closes it; src/ui/page-body.html (bClog)
 - [ ] (C261209) tests: Missing test: Grass Canyon's old terrain, the Valley's cliff walls, the cave, the doorway and the mud ramp heights; src/level1/level1.js sections.
 - [ ] (C261209) tests: Missing test: Level 2's water, below its surface she drowns; src/level1/goal.js "Level 2's water".
 - [ ] (C261209) tests: Missing test: Paste after a reload, Ctrl+V pastes what was copied before the page was reloaded (the copy is kept in browser storage, polyrunner-pe-clip); path-editor.html copySel / pasteClip.
 - [ ] (C261214) tests: Missing test: Jumping Ramp, running off it launches her and a jump in its checkered last stretch gives a Style Boost; src/sandbox/sandbox.js ramps
 - [ ] (C261214) tests: Missing test: a sign stamp stands in the game as a post and board carrying its text; src/sandbox/sandbox.js "Signs"
-- [ ] (C261216) path-editor-edges: Missing test: each shipped level file opens in the Path Editor and saves back with nothing lost beyond heading becoming rot and the ignored trapped; tests/path_editor, src/data/*.json
 
 ## Bugs
 - [ ] (C261217) tests: `tools/weld_report.py` on Nightly-backlog failed at c317c4c (IndexError: list index out of range)
 - [ ] (C261217) tests: `rig_editor/reset_part_points.py` on Nightly-backlog failed at c317c4c (SOME FAILED (2 of 4): the forearm's moved point is back, no errors)
 - [ ] (C261217) tests: `path_editor/split_undo.py` on Nightly-path-editor-edges failed at 96627e9 (TypeError: '<' not supported between instances of 'int' and 'NoneType')
+- [ ] (C261218) tests: `core/intro_breath.py` on Nightly-gameplay-edges failed at 6481ff8 (SOME FAILED (2 of 3): the intro is counting, under water but waiting for Go!, the breath has not started to run down)
+- [ ] (C261218) tests: `path_editor/level_files.py` on Nightly-path-editor-edges failed at 149c43f (SOME FAILED (3 of 16): grass-canyon: opening the saved text again gives it back identical, oceana-crags: opening the saved text again gives it back identical, t)
