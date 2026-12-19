@@ -689,6 +689,7 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-19 00:50 | main | test watcher: 1 `tests:` entry under Bugs (Nightly-backlog)
 - 2026-12-19 01:36 | Nightly-bugs | bugs: slice 17; nothing found; report sweep-reports/2026-12-19-0136-bugs.md; 5 min, efficiency 85
 - 2026-12-19 02:24 | Nightly-perf | perf: slice 17; path editor redraw reads each CSS value once (15.7 -> 11.4 ms with 300 stamps); report sweep-reports/2026-12-19-0224-perf.md; 8 min, efficiency 80
+- 2026-12-19 03:12 | Nightly-gameplay-edges | gameplay-edges: slice 2; nothing found; report sweep-reports/2026-12-19-0312-gameplay-edges.md; 6 min, efficiency 80
 - 2026-12-18 11:40 | Nightly-backlog | backlog: srBump reads the Bump dials (Ricky yes); removed the unused Drift body lowering in loop.js; corrected the Steering comment
 - 2026-12-18 11:12 | Nightly-backlog | backlog: items: srBump reads Bump dials, Drift lowering removed, Steering comment fixed; 2 moved to questions; report sweep-reports/2026-12-18-1112-backlog.md; 6 min, efficiency 85
 - 2026-12-18 12:00 | Nightly-bugs | bugs: slice 16; nothing fixed, 2 questions; report sweep-reports/2026-12-18-1200-bugs.md; 8 min, efficiency 85
@@ -712,3 +713,4 @@ Add a line with `echo '- ...' >> HISTORY.md`. Nightly sweeps tag theirs `nightly
 - 2026-12-19 01:36 | Nightly-bugs | bugs: slice 17; nothing found; report sweep-reports/2026-12-19-0136-bugs.md; 5 min, efficiency 85
 - 2026-12-19 02:24 | Nightly-perf | perf: slice 17; path editor redraw reads each CSS value once (15.7 -> 11.4 ms with 300 stamps); report sweep-reports/2026-12-19-0224-perf.md; 8 min, efficiency 80
 - 2026-12-19 03:12 | Nightly-gameplay-edges | gameplay-edges: slice 2; nothing found; report sweep-reports/2026-12-19-0312-gameplay-edges.md; 6 min, efficiency 80
+- 2026-12-19 04:00 | Nightly-path-editor-edges | path-editor-edges: slice 3; a drawn patch's Width/Length now held to 4-20000; report sweep-reports/2026-12-19-0400-path-editor-edges.md; 0 min, efficiency 85
